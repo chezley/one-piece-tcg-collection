@@ -22,6 +22,8 @@ struct CatalogCardDTO: Decodable {
     let traits: [String]?
     let effect: String?
     let trigger: String?
+    /// Alternate-art / reprint print IDs (`OP01-001_p1`).
+    let variants: [String]?
 }
 
 struct CatalogSetDTO: Decodable {
@@ -141,7 +143,8 @@ enum CatalogLoader {
                     counter: dto.counter,
                     traits: dto.traits ?? [],
                     effect: dto.effect,
-                    trigger: dto.trigger
+                    trigger: dto.trigger,
+                    variants: dto.variants ?? []
                 )
                 context.insert(card)
                 index.cards[dto.id] = card
@@ -172,5 +175,6 @@ enum CatalogLoader {
         if let traits = dto.traits { set(\.traitsRaw, traits.joined(separator: "/")) }
         set(\.effect, dto.effect)
         set(\.trigger, dto.trigger)
+        if let variants = dto.variants { set(\.variantsRaw, variants.joined(separator: "/")) }
     }
 }

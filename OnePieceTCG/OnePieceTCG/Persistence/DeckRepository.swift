@@ -23,7 +23,11 @@ protocol DeckRepository {
     func setLeader(_ leader: Card, for deck: Deck) throws
     func addCopy(of card: Card, to deck: Deck) throws
     func removeCopy(of card: Card, from deck: Deck) throws
+    /// Picks the art (printing) the deck uses for `card` (its Leader or a main-deck card).
+    func setArt(_ printingID: String, for card: Card, in deck: Deck) throws
     func deleteDeck(_ deck: Deck) throws
+    /// Owned copies per card ID across all conditions (for Quick buy's "only cards I don't own").
+    func ownedCopies() throws -> [String: Int]
 }
 
 final class SwiftDataDeckRepository: DeckRepository {
@@ -90,6 +94,9 @@ final class SwiftDataDeckRepository: DeckRepository {
                 modelContext.delete(entry)
             }
         }
+        // Keep art choices only for cards still in the deck.
+        let kept = Set(deck.entries.map(\.cardID))
+        deck.art = deck.art.filter { kept.contains($0.key) }
         deck.updatedAt = Date()
         try modelContext.save()
     }
@@ -120,6 +127,19 @@ final class SwiftDataDeckRepository: DeckRepository {
         }
         deck.updatedAt = Date()
         try modelContext.save()
+    }
+
+    func setArt(_ printingID: String, for card: Card, in deck: Deck) throws {
+        guard card.printings.contains(printingID) else { return }
+        deck.art = Printings.setting(deck.art, cardID: card.id, to: printingID)
+        deck.updatedAt = Date()
+        try modelContext.save()
+    }
+
+    func ownedCopies() throws -> [String: Int] {
+        try modelContext.fetch(FetchDescriptor<OwnedCard>()).reduce(into: [:]) { totals, owned in
+            if let id = owned.card?.id { totals[id, default: 0] += owned.quantity }
+        }
     }
 
     func deleteDeck(_ deck: Deck) throws {

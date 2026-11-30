@@ -12,6 +12,8 @@ struct DeckBuilderView: View {
     @State private var model: DeckBuilderViewModel
     @State private var tab: Tab = .pool
     @State private var isChangingLeader = false
+    @State private var artCard: Card?
+    @State private var isBuying = false
     private let repository: DeckRepository
 
     init(deck: Deck, repository: DeckRepository, playRates: PlayRateStore = .shared) {
@@ -43,6 +45,8 @@ struct DeckBuilderView: View {
         .toolbar {
             Menu {
                 Button("Change Leader") { isChangingLeader = true }
+                Button("Quick buy") { isBuying = true }
+                    .disabled(model.leader == nil && model.deckCards.isEmpty)
             } label: { Image(systemName: "ellipsis.circle") }
         }
         .sheet(isPresented: $isChangingLeader) {
@@ -52,6 +56,17 @@ struct DeckBuilderView: View {
                     model.changeLeader(to: leader)
                 }
             }
+        }
+        .sheet(item: $artCard) { card in
+            NavigationStack {
+                ArtPickerView(card: card, selected: model.printing(of: card)) { printing in
+                    model.setArt(printing, for: card)
+                    artCard = nil
+                }
+            }
+        }
+        .sheet(isPresented: $isBuying) {
+            NavigationStack { QuickBuyView(model: model) }
         }
         .safeAreaInset(edge: .bottom) {
             if let message = model.errorMessage {
@@ -72,9 +87,14 @@ struct DeckBuilderView: View {
     @ViewBuilder private var header: some View {
         if let leader = model.leader {
             HStack(alignment: .top, spacing: 12) {
-                CardThumbnail(urlString: leader.imageURL, width: 64)
+                CardThumbnail(urlString: leader.printingImageURL(model.printing(of: leader)), width: 64)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(leader.name).font(.headline)
+                    HStack(spacing: 8) {
+                        Text(leader.name).font(.headline)
+                        if !leader.variants.isEmpty {
+                            ArtButton(printing: model.printing(of: leader), card: leader) { artCard = leader }
+                        }
+                    }
                     HStack(spacing: 6) {
                         ColorDots(colors: leader.colors)
                         Text(leader.colors.joined(separator: "/")).font(.caption)
@@ -154,7 +174,9 @@ struct DeckBuilderView: View {
                     copies: entry.count,
                     canAdd: model.canAdd(entry.card),
                     onAdd: { model.add(entry.card) },
-                    onRemove: { model.remove(entry.card) }
+                    onRemove: { model.remove(entry.card) },
+                    printing: model.printing(of: entry.card),
+                    onPickArt: { artCard = entry.card }
                 )
             }
         }
@@ -175,10 +197,13 @@ private struct CardRow: View {
     let canAdd: Bool
     let onAdd: () -> Void
     let onRemove: () -> Void
+    /// The deck's chosen art; shown, with a picker, only in the deck list.
+    var printing: String? = nil
+    var onPickArt: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 10) {
-            CardThumbnail(urlString: card.imageURL, width: 40)
+            CardThumbnail(urlString: card.printingImageURL(printing ?? card.id), width: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                 HStack(spacing: 4) {
@@ -188,17 +213,23 @@ private struct CardRow: View {
                 playRateLine
             }
             Spacer(minLength: 4)
-            HStack(spacing: 6) {
-                Button(action: onRemove) { Image(systemName: "minus.circle") }
-                    .disabled(copies == 0)
-                Text("\(copies)").font(.body.monospacedDigit()).frame(minWidth: 14)
-                Button(action: onAdd) { Image(systemName: "plus.circle.fill") }
-                    .disabled(!canAdd)
+            VStack(spacing: 2) {
+                HStack(spacing: 6) {
+                    Button(action: onRemove) { Image(systemName: "minus.circle") }
+                        .disabled(copies == 0)
+                    Text("\(copies)").font(.body.monospacedDigit()).frame(minWidth: 14)
+                    Button(action: onAdd) { Image(systemName: "plus.circle.fill") }
+                        .disabled(!canAdd)
+                }
+                .font(.title3)
+                if let onPickArt, !card.variants.isEmpty {
+                    ArtButton(printing: printing ?? card.id, card: card, action: onPickArt)
+                }
             }
             .buttonStyle(.borderless)
-            .font(.title3)
         }
-        .accessibilityElement(children: .combine)
+        // Keep the art button its own element so VoiceOver can reach it.
+        .accessibilityElement(children: onPickArt == nil || card.variants.isEmpty ? .combine : .contain)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onAdd()
@@ -238,5 +269,20 @@ private struct CardRow: View {
 
     private func badgeColor(_ rate: Double) -> Color {
         rate >= 0.75 ? .green : rate >= 0.35 ? .orange : .secondary
+    }
+}
+
+/// "Choose art" / "Parallel 2": opens the art picker for a card in the deck.
+private struct ArtButton: View {
+    let printing: String
+    let card: Card
+    let action: () -> Void
+
+    var body: some View {
+        Button(printing == card.id ? "Choose art" : Printings.label(printing), action: action)
+            .font(.caption)
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Choose art for \(card.name)")
+            .accessibilityValue(Printings.label(printing))
     }
 }

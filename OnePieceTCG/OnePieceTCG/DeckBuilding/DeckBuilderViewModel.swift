@@ -126,6 +126,26 @@ final class DeckBuilderViewModel {
         perform { try repository.removeCopy(of: card, from: deck) }
     }
 
+    // MARK: - Art and Quick buy
+
+    /// The printing (standard or alternate art) the deck uses for `card`.
+    func printing(of card: Card) -> String { deck.printing(of: card) }
+
+    func setArt(_ printingID: String, for card: Card) {
+        perform { try repository.setArt(printingID, for: card, in: deck) }
+    }
+
+    /// Quick buy lines: the Leader and every deck card in its chosen art,
+    /// optionally minus the copies already in the collection.
+    func buyLines(onlyMissing: Bool) -> [BuyLine] {
+        let owned = onlyMissing ? ((try? repository.ownedCopies()) ?? [:]) : nil
+        return QuickBuy.lines(
+            leader: leader.map { (card: $0, printingID: printing(of: $0)) },
+            cards: deckCards.map { (card: $0.card, count: $0.count, printingID: printing(of: $0.card)) },
+            owned: owned
+        )
+    }
+
     func changeLeader(to newLeader: Card) {
         perform { try repository.setLeader(newLeader, for: deck) }
         reload()

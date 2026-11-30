@@ -95,4 +95,31 @@ final class DeckRepositoryTests: XCTestCase {
         XCTAssertEqual(deck.leaderID, "L-BLUE")
         XCTAssertEqual(deck.counts, ["RB-1": 1])
     }
+
+    func testArtChoiceIsSavedAndDroppedWithTheCard() throws {
+        let red = Card(id: "RED-1", name: "Red", setCode: "T", cardNumber: "RED-1", rarity: "C",
+                       type: "Character", colors: ["Red"], variants: ["RED-1_p1", "RED-1_p2"])
+        context.insert(red)
+        let deck = try repository.createDeck(name: "Deck", leader: redLeader)
+        try repository.addCopy(of: red, to: deck)
+
+        try repository.setArt("RED-1_p2", for: red, in: deck)
+        XCTAssertEqual(deck.printing(of: red), "RED-1_p2")
+        try repository.setArt("RED-1_p9", for: red, in: deck) // not a printing of this card: ignored
+        XCTAssertEqual(deck.printing(of: red), "RED-1_p2")
+        try repository.setArt("RED-1", for: red, in: deck)
+        XCTAssertEqual(deck.art, [:])
+
+        try repository.setArt("RED-1_p1", for: red, in: deck)
+        try repository.setLeader(blueLeader, for: deck) // RED-1 leaves the deck
+        XCTAssertEqual(deck.art, [:])
+    }
+
+    func testOwnedCopiesSumsConditions() throws {
+        let red = insert("RED-1")
+        context.insert(OwnedCard(card: red, quantity: 2, condition: .nearMint))
+        context.insert(OwnedCard(card: red, quantity: 1, condition: .damaged))
+        try context.save()
+        XCTAssertEqual(try repository.ownedCopies(), ["RED-1": 3])
+    }
 }

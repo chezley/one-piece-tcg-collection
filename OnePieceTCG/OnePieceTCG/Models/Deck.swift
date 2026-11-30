@@ -12,6 +12,10 @@ final class Deck {
     var updatedAt: Date
     @Relationship(deleteRule: .cascade, inverse: \DeckEntry.deck)
     var entries: [DeckEntry] = []
+    /// Alternate art chosen per card: base card ID (Leader or main deck) ->
+    /// print ID (`OP01-001_p1`). Cards not listed use the standard art.
+    /// Same as `Deck.art` on the website.
+    var art: [String: String] = [:]
 
     init(id: UUID = UUID(), name: String, leaderID: String? = nil, createdAt: Date = Date()) {
         self.id = id
@@ -27,6 +31,11 @@ final class Deck {
     }
 
     var mainDeckCount: Int { entries.reduce(0) { $0 + $1.quantity } }
+
+    /// The printing this deck uses for `card`: the player's pick, else the standard art.
+    func printing(of card: Card) -> String {
+        Printings.chosen(in: art, id: card.id, variants: card.variants)
+    }
 }
 
 /// `quantity` copies of one card in a `Deck`'s main deck.
