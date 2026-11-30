@@ -211,7 +211,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 
 /* ---------- Card detail ---------- */
 .detail { display: grid; gap: 20px; }
-.detail-art { display: flex; justify-content: center; }
+.detail-art { display: flex; flex-direction: column; align-items: center; }
 .detail-art .card-img-lg { max-width: 200px; }
 .detail-sub { margin: 0 0 12px; color: var(--muted); }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; margin: 0; }
@@ -327,3 +327,6 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   width: 100%; box-sizing: border-box; margin-top: 6px; font: 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace;
   background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
 }
+.detail-art-label { text-align: center; margin: 6px 0 0; }
+.detail-info .art-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.detail-info .art-option { padding: 6px; }

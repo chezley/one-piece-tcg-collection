@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
 import { quantityOf } from '../lib/collection';
+import { printingLabel, printingsOf } from '../lib/printings';
 import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
 import { RARITY_LABELS } from '../lib/search';
 import { CONDITIONS } from '../lib/types';
@@ -32,6 +34,8 @@ export function CardPage() {
   const { id = '' } = useParams();
   const { cardsById, catalog, owned, addOwned, setOwnedQuantity, playRates } = useStore();
   const card = cardsById.get(id);
+  // Which printing the big image shows; reset when navigating to another card.
+  const [shown, setShown] = useState<{ cardId: string; printing: string } | null>(null);
   if (!card) {
     return (
       <div className="page">
@@ -41,6 +45,8 @@ export function CardPage() {
     );
   }
   const set = catalog.sets.find((s) => s.code === card.set);
+  const printings = printingsOf(card);
+  const shownPrinting = shown?.cardId === card.id ? shown.printing : card.id;
   const total = quantityOf(owned, card.id);
   // Leaders: show how many sampled decklists use it; others: the Leaders that play it most.
   // All appearances (incl. leader-only events) vs. full decklists (card play rates only).
@@ -79,7 +85,8 @@ export function CardPage() {
       <PageHeader title={card.name} back={<BackButton />} />
       <div className="detail">
         <div className="detail-art">
-          <CardImage card={card} size="lg" />
+          <CardImage card={card} size="lg" printing={shownPrinting} />
+          {printings.length > 1 && <p className="muted small detail-art-label">{printingLabel(shownPrinting)} · {shownPrinting}</p>}
         </div>
         <div className="detail-info">
           <p className="detail-sub">
@@ -183,10 +190,38 @@ export function CardPage() {
             </section>
           )}
 
-          {(card.variants.length > 0 || card.products.length > 0) && (
+          {printings.length > 1 && (
             <section className="panel">
-              {card.variants.length > 0 && <p className="muted">Parallel printings: {card.variants.join(', ')}</p>}
-              {card.products.length > 0 && <p className="muted">Released in: {card.products.join(', ')}</p>}
+              <h2>Alternate arts · {printings.length - 1}</h2>
+              <p className="muted small">Tap one to see it bigger. Pick the art a deck uses in the deck builder.</p>
+              <div className="art-grid" role="radiogroup" aria-label={`Printings of ${card.name}`}>
+                {printings.map((printing) => (
+                  <button
+                    key={printing}
+                    type="button"
+                    role="radio"
+                    aria-checked={printing === shownPrinting}
+                    className={`art-option${printing === shownPrinting ? ' selected' : ''}`}
+                    onClick={() => {
+                      setShown({ cardId: card.id, printing });
+                      // On phones the big image is above the fold: bring it into view.
+                      if (!window.matchMedia('(min-width: 900px)').matches) {
+                        document.querySelector('.detail-art')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }
+                    }}
+                  >
+                    <CardImage card={card} printing={printing} size="md" />
+                    <span className="small">{printingLabel(printing)}</span>
+                    <span className="faint small">{printing}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {card.products.length > 0 && (
+            <section className="panel">
+              <p className="muted">Released in: {card.products.join(', ')}</p>
             </section>
           )}
         </div>
