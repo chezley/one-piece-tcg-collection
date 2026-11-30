@@ -3,6 +3,7 @@ import { PageHeader } from '../components/ui';
 import type { Deck, OwnedCard } from '../lib/types';
 import { useStore, type Theme } from '../state/Store';
 
+/** Backup file. The iOS app reads and writes the same JSON (OnePieceTCG/.../Persistence/Backup.swift): change them together. */
 interface Backup {
   app: 'one-piece-tcg';
   version: string;
@@ -65,7 +66,7 @@ export function SettingsPage() {
       </section>
       <section className="panel">
         <h2>Your data</h2>
-        <p className="muted small">Your collection and decks are saved in this browser. Export a backup to move them to another browser.</p>
+        <p className="muted small">Your collection and decks are saved in this browser. Export a backup to move them to another browser or to the iOS app (Settings → Import backup).</p>
         <div className="row"><span>Collection entries</span><span className="muted">{owned.length}</span></div>
         <div className="row"><span>Decks</span><span className="muted">{decks.length}</span></div>
         <div className="button-row">

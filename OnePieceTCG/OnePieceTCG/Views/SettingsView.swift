@@ -1,14 +1,196 @@
 import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
 
+/// App appearance. Same choices as the website's theme setting.
+enum AppTheme: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .system: "Match system"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    static let storageKey = "theme"
+}
+
+/// "Settings" tab: theme, backup export / import (same file as the website,
+/// so data moves between them), delete all data, catalog info and version.
+/// Port of the website's `web/src/pages/SettingsPage.tsx`.
 struct SettingsView: View {
+    @Environment(\.modelContext) private var modelContext
+    @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
+    @State private var counts = (owned: 0, decks: 0, cards: 0, sets: 0)
+    @State private var exportDocument: BackupDocument?
+    @State private var isExporting = false
+    @State private var isImporting = false
+    @State private var pendingImport: Backup?
+    @State private var isConfirmingDelete = false
+    @State private var message: String?
+
+    private var playRates: PlayRateStore { .shared }
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+    }
+
     var body: some View {
         NavigationStack {
-            Text("Settings")
-                .navigationTitle("Settings")
+            Form {
+                Section("Appearance") {
+                    Picker("Theme", selection: $theme) {
+                        ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
+                    }
+                }
+
+                Section {
+                    LabeledContent("Collection entries", value: "\(counts.owned)")
+                    LabeledContent("Decks", value: "\(counts.decks)")
+                    Button("Export backup", action: export)
+                    Button("Import backup") { isImporting = true }
+                    Button("Delete all data", role: .destructive) { isConfirmingDelete = true }
+                    if let message {
+                        Text(message).font(.footnote).foregroundStyle(.green)
+                    }
+                } header: {
+                    Text("Your data")
+                } footer: {
+                    Text("Your collection and decks are saved on this device. A backup is the same file the website uses, so you can move your data between the app and the website.")
+                }
+
+                Section("Catalog") {
+                    LabeledContent("Cards", value: counts.cards.formatted())
+                    LabeledContent("Sets", value: "\(counts.sets)")
+                    LabeledContent("Play-rate window",
+                                   value: playRates.dataset.from.isEmpty ? "Not available" : "\(playRates.dataset.from) – \(playRates.dataset.to)")
+                }
+
+                Section {
+                    LabeledContent("Version", value: version)
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text("The website, iOS app and Android app are always released on the same version.")
+                }
+            }
+            .navigationTitle("Settings")
+            .onAppear(perform: reload)
+            .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
+            .fileExporter(isPresented: $isExporting, document: exportDocument, contentType: .json,
+                          defaultFilename: "one-piece-tcg-backup-\(BackupService.string(from: Date()).prefix(10))") { result in
+                if case .failure(let error) = result { message = error.localizedDescription }
+            }
+            .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { result in
+                switch result {
+                case .success(let url): read(url)
+                case .failure(let error): message = error.localizedDescription
+                }
+            }
+            .confirmationDialog(
+                "Replace your collection and decks with this backup?",
+                isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button("Replace", role: .destructive) { if let backup = pendingImport { restore(backup) } }
+                Button("Cancel", role: .cancel) { pendingImport = nil }
+            } message: {
+                if let backup = pendingImport {
+                    Text("The backup has \(backup.collection.count) collection entries and \(backup.decks.count) decks.")
+                }
+            }
+            .confirmationDialog("Delete your whole collection and all decks from this device?",
+                                isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                Button("Delete all data", role: .destructive, action: deleteAll)
+            }
         }
+    }
+
+    private func reload() {
+        counts = (
+            owned: (try? modelContext.fetchCount(FetchDescriptor<OwnedCard>())) ?? 0,
+            decks: (try? modelContext.fetchCount(FetchDescriptor<Deck>())) ?? 0,
+            cards: (try? modelContext.fetchCount(FetchDescriptor<Card>())) ?? 0,
+            sets: (try? modelContext.fetchCount(FetchDescriptor<CardSet>())) ?? 0
+        )
+    }
+
+    private func export() {
+        do {
+            let backup = try BackupService.makeBackup(from: modelContext, version: version)
+            exportDocument = BackupDocument(data: try BackupService.encode(backup))
+            isExporting = true
+        } catch {
+            message = error.localizedDescription
+        }
+    }
+
+    private func read(_ url: URL) {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            pendingImport = try BackupService.decode(try Data(contentsOf: url))
+        } catch {
+            message = (error as? LocalizedError)?.errorDescription ?? BackupError.notABackup.localizedDescription
+        }
+    }
+
+    private func restore(_ backup: Backup) {
+        pendingImport = nil
+        do {
+            let result = try BackupService.restore(backup, into: modelContext)
+            message = result.skippedCards > 0
+                ? "Backup restored. \(result.skippedCards) cards that aren't in this app's catalog were skipped."
+                : "Backup restored."
+        } catch {
+            message = error.localizedDescription
+        }
+        reload()
+    }
+
+    private func deleteAll() {
+        do {
+            try BackupService.deleteAll(in: modelContext)
+            message = "All data deleted."
+        } catch {
+            message = error.localizedDescription
+        }
+        reload()
+    }
+}
+
+/// A backup JSON file for `.fileExporter`.
+struct BackupDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+
+    var data: Data
+
+    init(data: Data) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else { throw BackupError.notABackup }
+        self.data = data
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
     }
 }
 
 #Preview {
     SettingsView()
+        .modelContainer(PersistenceController.makeContainer(inMemory: true))
 }

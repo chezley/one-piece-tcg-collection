@@ -1,0 +1,155 @@
+import Foundation
+import SwiftData
+
+/// The backup file shared with the website (Settings → Export / Import
+/// backup): the same JSON, so a backup made on one platform restores on the
+/// other. Matches `Backup` in `web/src/pages/SettingsPage.tsx` — change them
+/// together. Dates are ISO 8601 strings, card conditions their display names.
+struct Backup: Codable, Equatable {
+    static let appID = "one-piece-tcg"
+
+    var app: String = Backup.appID
+    var version: String
+    var exportedAt: String
+    var collection: [OwnedEntry]
+    var decks: [DeckEntryDTO]
+
+    struct OwnedEntry: Codable, Equatable {
+        var cardId: String
+        var condition: String
+        var quantity: Int
+        var dateAdded: String
+    }
+
+    struct DeckEntryDTO: Codable, Equatable {
+        var id: String
+        var name: String
+        var leaderId: String?
+        /// Card ID -> copies in the main deck.
+        var cards: [String: Int]
+        /// Card ID -> chosen alternate-art print ID. Optional, like on the website.
+        var art: [String: String]?
+        var createdAt: String
+        var updatedAt: String
+    }
+}
+
+enum BackupError: Error, LocalizedError {
+    case notABackup
+
+    var errorDescription: String? { "That file isn't a One Piece TCG backup." }
+}
+
+enum BackupService {
+    struct RestoreResult: Equatable {
+        var collectionEntries: Int
+        var decks: Int
+        /// Owned entries and deck cards whose card isn't in this app's catalog.
+        var skippedCards: Int
+    }
+
+    // MARK: Dates (same format as JavaScript's toISOString)
+
+    private static func formatter(fractional: Bool) -> ISO8601DateFormatter {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = fractional ? [.withInternetDateTime, .withFractionalSeconds] : [.withInternetDateTime]
+        return f
+    }
+
+    static func string(from date: Date) -> String { formatter(fractional: true).string(from: date) }
+
+    static func date(from string: String) -> Date? {
+        formatter(fractional: true).date(from: string) ?? formatter(fractional: false).date(from: string)
+    }
+
+    // MARK: Export
+
+    static func makeBackup(from context: ModelContext, version: String, now: Date = Date()) throws -> Backup {
+        let owned = try context.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.dateAdded)]))
+        let decks = try context.fetch(FetchDescriptor<Deck>(sortBy: [SortDescriptor(\.createdAt)]))
+        return Backup(
+            version: version,
+            exportedAt: string(from: now),
+            collection: owned.compactMap { entry in
+                guard let card = entry.card else { return nil }
+                return Backup.OwnedEntry(cardId: card.id, condition: entry.condition.rawValue,
+                                         quantity: entry.quantity, dateAdded: string(from: entry.dateAdded))
+            },
+            decks: decks.map { deck in
+                Backup.DeckEntryDTO(id: deck.id.uuidString.lowercased(), name: deck.name, leaderId: deck.leaderID,
+                                    cards: deck.counts, art: deck.art.isEmpty ? nil : deck.art,
+                                    createdAt: string(from: deck.createdAt), updatedAt: string(from: deck.updatedAt))
+            }
+        )
+    }
+
+    static func encode(_ backup: Backup) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        return try encoder.encode(backup)
+    }
+
+    static func decode(_ data: Data) throws -> Backup {
+        guard let backup = try? JSONDecoder().decode(Backup.self, from: data), backup.app == Backup.appID else {
+            throw BackupError.notABackup
+        }
+        return backup
+    }
+
+    // MARK: Restore
+
+    /// Deletes the whole collection and every deck. The catalog is untouched.
+    static func deleteAll(in context: ModelContext) throws {
+        for entry in try context.fetch(FetchDescriptor<OwnedCard>()) { context.delete(entry) }
+        for deck in try context.fetch(FetchDescriptor<Deck>()) { context.delete(deck) } // cascades to its entries
+        try context.save()
+    }
+
+    /// Replaces the collection and decks with the backup's. Cards that aren't
+    /// in the catalog are skipped (and counted). The old data is deleted and
+    /// saved first: restoring this app's own backup re-inserts decks with the
+    /// same unique IDs, which must not collide with the rows being replaced.
+    @discardableResult
+    static func restore(_ backup: Backup, into context: ModelContext) throws -> RestoreResult {
+        let cards = Dictionary(try context.fetch(FetchDescriptor<Card>()).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        try deleteAll(in: context)
+
+        var skipped = 0
+        // One entry per (card, condition), like CardRepository.addOwnedCard.
+        var merged: [String: OwnedCard] = [:]
+        for item in backup.collection where item.quantity > 0 {
+            guard let card = cards[item.cardId], let condition = CardCondition(rawValue: item.condition) else {
+                skipped += 1
+                continue
+            }
+            let key = "\(card.id)|\(condition.rawValue)"
+            if let existing = merged[key] {
+                existing.quantity += item.quantity
+            } else {
+                let owned = OwnedCard(card: card, quantity: item.quantity, condition: condition,
+                                      dateAdded: date(from: item.dateAdded) ?? Date())
+                context.insert(owned)
+                merged[key] = owned
+            }
+        }
+
+        for dto in backup.decks {
+            let created = date(from: dto.createdAt) ?? Date()
+            // Website deck IDs are UUIDs except in very old browsers; give those a new one.
+            let deck = Deck(id: UUID(uuidString: dto.id) ?? UUID(), name: dto.name,
+                            leaderID: dto.leaderId.flatMap { cards[$0] != nil ? $0 : nil }, createdAt: created)
+            context.insert(deck)
+            for (cardID, count) in dto.cards.sorted(by: { $0.key < $1.key }) where count > 0 {
+                guard cards[cardID] != nil else { skipped += 1; continue }
+                let entry = DeckEntry(cardID: cardID, quantity: count)
+                context.insert(entry)
+                deck.entries.append(entry)
+            }
+            deck.art = (dto.art ?? [:]).filter { cardID, _ in cardID == deck.leaderID || deck.counts[cardID] != nil }
+            deck.updatedAt = date(from: dto.updatedAt) ?? created
+        }
+
+        try context.save()
+        return RestoreResult(collectionEntries: merged.count, decks: backup.decks.count, skippedCards: skipped)
+    }
+}

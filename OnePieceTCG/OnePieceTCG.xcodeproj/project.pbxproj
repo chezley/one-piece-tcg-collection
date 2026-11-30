@@ -24,10 +24,12 @@
 		33489B3BABD0B039D4536FBB /* CardRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */; };
 		B7AF88CDE32A463891F368DE /* CatalogLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */; };
 		43F6F44FA56B5D11BDCB1C7F /* CardSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7861725849247DF780F33E86 /* CardSearch.swift */; };
+		B413369EEB5DDF1175716E96 /* CollectionStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704A0987AC544DA6092AA807 /* CollectionStats.swift */; };
 		7ADBB5B31695CAB21B4BF0CF /* CollectionList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432C86423E2E6E7DBB13158D /* CollectionList.swift */; };
 		41567F52D9B94B3A9BE6FFB0 /* CatalogLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C67300142D464D86EC004F /* CatalogLoaderTests.swift */; };
 		703DFFCBA0B0F62015C7419A /* Deck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1F064E5E5DC70CDB124A35 /* Deck.swift */; };
 		2CA98F2D41136D8F5AC59F28 /* DeckRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1409F9C943855FCDF366E9F1 /* DeckRepository.swift */; };
+		4F172E0B7523DCBB54B8ECCE /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7F81B9C911A90EEFF0DB3C7 /* Backup.swift */; };
 		1D0A4C6964801B2C24009E5E /* DeckRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFE22E9A6324B6D1AAB95DBE /* DeckRules.swift */; };
 		9F257B5C08764C4380D44D41 /* QuickBuy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2055B12A1074FFF3728468C8 /* QuickBuy.swift */; };
 		54EE9863E21F0F1CBDD26A86 /* Printings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639BC257AF612AABB074B2C7 /* Printings.swift */; };
@@ -42,6 +44,8 @@
 		D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */ = {isa = PBXBuildFile; fileRef = 3314C2F9F49953AE17A35F57 /* playrates.json */; };
 		91A5DCF827E81E7738918000 /* DeckRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB644D010524953B5782DE1 /* DeckRulesTests.swift */; };
 		8BB2B633D38C78BE3CCF4785 /* CardSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B88227B7ADB54AD058F94A3A /* CardSearchTests.swift */; };
+		AD12B565132EAD09A9E211C5 /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7AF835DED8164CD4D6B4E39 /* BackupTests.swift */; };
+		A669E75EFC2F19615F7AB3F4 /* CollectionStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */; };
 		9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9737160B33B84FB787D347 /* CollectionListTests.swift */; };
 		6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */; };
 		FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */; };
@@ -80,10 +84,12 @@
 		9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardRepositoryTests.swift; sourceTree = "<group>"; };
 		ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoader.swift; sourceTree = "<group>"; };
 		7861725849247DF780F33E86 /* CardSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSearch.swift; sourceTree = "<group>"; };
+		704A0987AC544DA6092AA807 /* CollectionStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionStats.swift; sourceTree = "<group>"; };
 		432C86423E2E6E7DBB13158D /* CollectionList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionList.swift; sourceTree = "<group>"; };
 		67C67300142D464D86EC004F /* CatalogLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoaderTests.swift; sourceTree = "<group>"; };
 		3A1F064E5E5DC70CDB124A35 /* Deck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Deck.swift; sourceTree = "<group>"; };
 		1409F9C943855FCDF366E9F1 /* DeckRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRepository.swift; sourceTree = "<group>"; };
+		A7F81B9C911A90EEFF0DB3C7 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
 		EFE22E9A6324B6D1AAB95DBE /* DeckRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRules.swift; sourceTree = "<group>"; };
 		2055B12A1074FFF3728468C8 /* QuickBuy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuy.swift; sourceTree = "<group>"; };
 		639BC257AF612AABB074B2C7 /* Printings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Printings.swift; sourceTree = "<group>"; };
@@ -98,6 +104,8 @@
 		3314C2F9F49953AE17A35F57 /* playrates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = playrates.json; sourceTree = "<group>"; };
 		ECB644D010524953B5782DE1 /* DeckRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRulesTests.swift; sourceTree = "<group>"; };
 		B88227B7ADB54AD058F94A3A /* CardSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSearchTests.swift; sourceTree = "<group>"; };
+		C7AF835DED8164CD4D6B4E39 /* BackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupTests.swift; sourceTree = "<group>"; };
+		94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionStatsTests.swift; sourceTree = "<group>"; };
 		1C9737160B33B84FB787D347 /* CollectionListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionListTests.swift; sourceTree = "<group>"; };
 		A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuyTests.swift; sourceTree = "<group>"; };
 		BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayRateStoreTests.swift; sourceTree = "<group>"; };
@@ -149,6 +157,7 @@
 			isa = PBXGroup;
 			children = (
 				1409F9C943855FCDF366E9F1 /* DeckRepository.swift */,
+				A7F81B9C911A90EEFF0DB3C7 /* Backup.swift */,
 				11F3896785CE3DB1177CD4D1 /* PersistenceController.swift */,
 				F3BD5E5B427B573D66E9C32E /* CardRepository.swift */,
 			);
@@ -160,6 +169,7 @@
 			children = (
 				ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */,
 				7861725849247DF780F33E86 /* CardSearch.swift */,
+				704A0987AC544DA6092AA807 /* CollectionStats.swift */,
 				432C86423E2E6E7DBB13158D /* CollectionList.swift */,
 			);
 			path = Catalog;
@@ -197,6 +207,8 @@
 				BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */,
 				ECB644D010524953B5782DE1 /* DeckRulesTests.swift */,
 				B88227B7ADB54AD058F94A3A /* CardSearchTests.swift */,
+				C7AF835DED8164CD4D6B4E39 /* BackupTests.swift */,
+				94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */,
 				1C9737160B33B84FB787D347 /* CollectionListTests.swift */,
 				A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */,
 				052369A9DE63186ECC4C3156 /* OnePieceTCGTests.swift */,
@@ -331,6 +343,8 @@
 				FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */,
 				91A5DCF827E81E7738918000 /* DeckRulesTests.swift in Sources */,
 				8BB2B633D38C78BE3CCF4785 /* CardSearchTests.swift in Sources */,
+				AD12B565132EAD09A9E211C5 /* BackupTests.swift in Sources */,
+				A669E75EFC2F19615F7AB3F4 /* CollectionStatsTests.swift in Sources */,
 				9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */,
 				6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */,
 				957D2DD56D2ABE90BB652B9B /* OnePieceTCGTests.swift in Sources */,
@@ -356,6 +370,7 @@
 				9F257B5C08764C4380D44D41 /* QuickBuy.swift in Sources */,
 				54EE9863E21F0F1CBDD26A86 /* Printings.swift in Sources */,
 				2CA98F2D41136D8F5AC59F28 /* DeckRepository.swift in Sources */,
+				4F172E0B7523DCBB54B8ECCE /* Backup.swift in Sources */,
 				703DFFCBA0B0F62015C7419A /* Deck.swift in Sources */,
 				34B157334892ED86E6B3BD77 /* BrowseView.swift in Sources */,
 				F64F9B0E243534D2684A1262 /* CollectionView.swift in Sources */,
@@ -371,6 +386,7 @@
 				7FF67849549DEE6D8CFE0B9A /* CardRepository.swift in Sources */,
 				B7AF88CDE32A463891F368DE /* CatalogLoader.swift in Sources */,
 				43F6F44FA56B5D11BDCB1C7F /* CardSearch.swift in Sources */,
+				B413369EEB5DDF1175716E96 /* CollectionStats.swift in Sources */,
 				7ADBB5B31695CAB21B4BF0CF /* CollectionList.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

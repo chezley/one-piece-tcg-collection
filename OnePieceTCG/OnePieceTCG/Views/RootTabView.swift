@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct RootTabView: View {
+    /// Settings → Appearance; `.system` follows the device.
+    @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
+
     var body: some View {
         TabView {
             BrowseView()
@@ -18,6 +21,7 @@ struct RootTabView: View {
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
+        .preferredColorScheme(theme.colorScheme)
     }
 }
 
