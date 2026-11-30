@@ -334,7 +334,10 @@
    "products": [
     "ST-09",
     "OTHER"
-   ]
+   ],
+   "variantRarities": {
+    "ST09-012_p1": "UP"
+   }
   },
   {
    "id": "ST09-013",
@@ -393,7 +396,11 @@
    "products": [
     "PRB-01",
     "ST-09"
-   ]
+   ],
+   "variantRarities": {
+    "ST09-014_p2": "C",
+    "ST09-014_p3": "C"
+   }
   },
   {
    "id": "ST09-015",

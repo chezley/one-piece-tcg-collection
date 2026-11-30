@@ -32,7 +32,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-001_p1": "L"
+   }
   },
   {
    "id": "ST22-002",
@@ -62,7 +65,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-002_p1": "SR"
+   }
   },
   {
    "id": "ST22-003",
@@ -92,7 +98,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-003_p1": "C"
+   }
   },
   {
    "id": "ST22-004",
@@ -121,7 +130,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-004_p1": "C"
+   }
   },
   {
    "id": "ST22-005",
@@ -152,7 +164,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-005_p1": "SR"
+   }
   },
   {
    "id": "ST22-006",
@@ -181,7 +196,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-006_p1": "C"
+   }
   },
   {
    "id": "ST22-007",
@@ -210,7 +228,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-007_p1": "C"
+   }
   },
   {
    "id": "ST22-008",
@@ -239,7 +260,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-008_p1": "C"
+   }
   },
   {
    "id": "ST22-009",
@@ -268,7 +292,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-009_p1": "C"
+   }
   },
   {
    "id": "ST22-010",
@@ -297,7 +324,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-010_p1": "C"
+   }
   },
   {
    "id": "ST22-011",
@@ -326,7 +356,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-011_p1": "C"
+   }
   },
   {
    "id": "ST22-012",
@@ -355,7 +388,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-012_p1": "C"
+   }
   },
   {
    "id": "ST22-013",
@@ -385,7 +421,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-013_p1": "C"
+   }
   },
   {
    "id": "ST22-014",
@@ -414,7 +453,10 @@
    ],
    "products": [
     "ST-22"
-   ]
+   ],
+   "variantRarities": {
+    "ST22-014_p1": "C"
+   }
   },
   {
    "id": "ST22-015",

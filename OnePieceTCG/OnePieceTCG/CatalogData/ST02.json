@@ -119,7 +119,12 @@
    "products": [
     "PRB-01",
     "ST-02"
-   ]
+   ],
+   "variantRarities": {
+    "ST02-004_p2": "C",
+    "ST02-004_p3": "C",
+    "ST02-004_p4": "C"
+   }
   },
   {
    "id": "ST02-005",
@@ -210,7 +215,12 @@
     "OP-08",
     "ST-02",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST02-007_p3": "C",
+    "ST02-007_p2": "SP",
+    "ST02-007_p1": "STP"
+   }
   },
   {
    "id": "ST02-008",
@@ -241,7 +251,10 @@
    "products": [
     "ST-02",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST02-008_p1": "CS"
+   }
   },
   {
    "id": "ST02-009",
@@ -383,7 +396,10 @@
    "products": [
     "ST-02",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST02-013_p1": "STP"
+   }
   },
   {
    "id": "ST02-014",

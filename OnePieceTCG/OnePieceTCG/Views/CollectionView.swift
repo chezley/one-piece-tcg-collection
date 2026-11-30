@@ -113,7 +113,7 @@ private struct CollectionRowView: View {
 
     private var card: Card { row.card }
     private var label: String {
-        row.isAlternateArt ? "\(card.name), \(Printings.label(row.printing))" : card.name
+        row.isAlternateArt ? "\(card.name), \(card.printingLabel(row.printing))" : card.name
     }
 
     var body: some View {
@@ -125,7 +125,7 @@ private struct CollectionRowView: View {
                         Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         HStack(spacing: 4) {
                             ColorDots(colors: card.colors)
-                            Text("\(row.printing) · \(card.rarity)" + (row.isAlternateArt ? " · \(Printings.label(row.printing))" : ""))
+                            Text("\(row.printing) · \(row.isAlternateArt ? card.printingLabel(row.printing) : card.rarity)")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }

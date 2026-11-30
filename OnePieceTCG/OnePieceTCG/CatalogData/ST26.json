@@ -141,7 +141,10 @@
    "products": [
     "OP15-EB04",
     "ST-26"
-   ]
+   ],
+   "variantRarities": {
+    "ST26-005_p1": "SP"
+   }
   }
  ]
 }

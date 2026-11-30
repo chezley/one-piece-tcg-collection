@@ -299,10 +299,10 @@ private struct ArtButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(printing == card.id ? "Choose art" : Printings.label(printing), action: action)
+        Button(printing == card.id ? "Choose art" : card.printingLabel(printing), action: action)
             .font(.caption)
             .buttonStyle(.borderless)
             .accessibilityLabel("Choose art for \(card.name)")
-            .accessibilityValue(Printings.label(printing))
+            .accessibilityValue(card.printingLabel(printing))
     }
 }

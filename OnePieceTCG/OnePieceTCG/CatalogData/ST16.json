@@ -88,7 +88,10 @@
    "products": [
     "PRB-02",
     "ST-16"
-   ]
+   ],
+   "variantRarities": {
+    "ST16-003_p1": "C"
+   }
   },
   {
    "id": "ST16-004",
@@ -123,7 +126,11 @@
     "PRB-02",
     "OP-11",
     "ST-16"
-   ]
+   ],
+   "variantRarities": {
+    "ST16-004_p2": "SR",
+    "ST16-004_p1": "SP"
+   }
   },
   {
    "id": "ST16-005",
@@ -156,7 +163,10 @@
    "products": [
     "PRB-02",
     "ST-16"
-   ]
+   ],
+   "variantRarities": {
+    "ST16-005_p1": "C"
+   }
   }
  ]
 }

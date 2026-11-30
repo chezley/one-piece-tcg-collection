@@ -63,7 +63,12 @@
     "PRB-02",
     "ST-19",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST19-002_p3": "C",
+    "ST19-002_p1": "STP",
+    "ST19-002_p2": "STP"
+   }
   },
   {
    "id": "ST19-003",

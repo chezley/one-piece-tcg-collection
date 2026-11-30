@@ -33,7 +33,10 @@
    ],
    "products": [
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-001_p1": "L"
+   }
   },
   {
    "id": "ST13-002",
@@ -63,7 +66,10 @@
    ],
    "products": [
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-002_p1": "L"
+   }
   },
   {
    "id": "ST13-003",
@@ -96,7 +102,11 @@
    "products": [
     "ST-13",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-003_p1": "L",
+    "ST13-003_p2": "UP"
+   }
   },
   {
    "id": "ST13-004",
@@ -129,7 +139,11 @@
    "products": [
     "PRB-02",
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-004_p2": "C",
+    "ST13-004_p1": "C"
+   }
   },
   {
    "id": "ST13-005",
@@ -158,7 +172,10 @@
    ],
    "products": [
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-005_p1": "R"
+   }
   },
   {
    "id": "ST13-006",
@@ -187,7 +204,10 @@
    ],
    "products": [
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-006_p1": "C"
+   }
   },
   {
    "id": "ST13-007",
@@ -219,7 +239,11 @@
    "products": [
     "PRB-02",
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-007_p2": "C",
+    "ST13-007_p1": "C"
+   }
   },
   {
    "id": "ST13-008",
@@ -249,7 +273,10 @@
    ],
    "products": [
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-008_p1": "SR"
+   }
   },
   {
    "id": "ST13-009",
@@ -279,7 +306,10 @@
    ],
    "products": [
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-009_p1": "C"
+   }
   },
   {
    "id": "ST13-010",
@@ -311,7 +341,11 @@
    "products": [
     "PRB-02",
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-010_p2": "C",
+    "ST13-010_p1": "C"
+   }
   },
   {
    "id": "ST13-011",
@@ -342,7 +376,11 @@
    "products": [
     "OP-12",
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-011_p2": "SP",
+    "ST13-011_p1": "SR"
+   }
   },
   {
    "id": "ST13-012",
@@ -373,7 +411,11 @@
    "products": [
     "ST-13",
     "OTHER"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-012_p1": "C",
+    "ST13-012_p2": "UP"
+   }
   },
   {
    "id": "ST13-013",
@@ -402,7 +444,10 @@
    ],
    "products": [
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-013_p1": "SR"
+   }
   },
   {
    "id": "ST13-014",
@@ -434,7 +479,11 @@
    "products": [
     "PRB-02",
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-014_p2": "C",
+    "ST13-014_p1": "C"
+   }
   },
   {
    "id": "ST13-015",
@@ -466,7 +515,11 @@
    "products": [
     "ST-13",
     "OTHER"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-015_p1": "SR",
+    "ST13-015_p2": "UP"
+   }
   },
   {
    "id": "ST13-016",
@@ -497,7 +550,10 @@
    "products": [
     "ST-28",
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-016_p1": "C"
+   }
   },
   {
    "id": "ST13-017",
@@ -584,7 +640,10 @@
    "products": [
     "PRB-02",
     "ST-13"
-   ]
+   ],
+   "variantRarities": {
+    "ST13-019_p1": "C"
+   }
   }
  ]
 }

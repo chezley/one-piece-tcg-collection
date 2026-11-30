@@ -33,6 +33,8 @@ final class Card {
     var variantsRaw: String = ""
     /// Products the card was released in ("OP-01", "PRB-01", "PROMO"), joined with "/".
     var productsRaw: String = ""
+    /// Rarity code of each alt art ("OP01-016_p4=SP/…"); use `variantRarities`.
+    var variantRaritiesRaw: String = ""
 
     init(
         id: String,
@@ -52,7 +54,8 @@ final class Card {
         effect: String? = nil,
         trigger: String? = nil,
         variants: [String] = [],
-        products: [String] = []
+        products: [String] = [],
+        variantRarities: [String: String] = [:]
     ) {
         self.id = id
         self.name = name
@@ -72,6 +75,7 @@ final class Card {
         self.trigger = trigger
         self.variantsRaw = variants.joined(separator: "/")
         self.productsRaw = products.joined(separator: "/")
+        self.variantRaritiesRaw = Printings.encodeRarities(variantRarities)
     }
 
     var colors: [String] {
@@ -84,6 +88,22 @@ final class Card {
 
     var variants: [String] {
         variantsRaw.split(separator: "/").map(String.init)
+    }
+
+    /// Rarity code of each alt art (`OP01-016_p4` → "SP"): SP, TR, JDG, STP,
+    /// PRE, CS, UP, or the card's own rarity for a plain parallel.
+    var variantRarities: [String: String] {
+        Printings.decodeRarities(variantRaritiesRaw)
+    }
+
+    /// "SP", "UP 2", "SR Alt Art", "Standard"… See `Printings.label`.
+    func printingLabel(_ printingID: String) -> String {
+        Printings.label(printingID, id: id, variants: variants, rarities: variantRarities)
+    }
+
+    /// "Special Rare (SP)" etc. See `Printings.title`.
+    func printingTitle(_ printingID: String) -> String {
+        Printings.title(printingID, id: id, variants: variants, rarities: variantRarities)
     }
 
     var products: [String] {

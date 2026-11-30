@@ -10,6 +10,7 @@ prefix (OP01.json, ST21.json, EB02.json, PRB01.json, P.json, ...) in the shape
 Cards are de-duplicated on their base card ID: parallel/alt-art printings
 (`OP01-001_p1`) and reprints that appear in later products (e.g. PRB-01) are
 folded into the original card, and listed under `variants` / `products`.
+Each alt art's rarity goes in `variantRarities` (see `printing_rarity`).
 
 Stdlib only. Usage:
     python3 tools/fetch_catalog.py [--out OnePieceTCG/OnePieceTCG/CatalogData] [--cache DIR]
@@ -106,6 +107,11 @@ def parse_cards(page: str):
         color_raw = field(block, "color") or ""
         colors = [c for c in re.split(r"[/\s]+", color_raw) if c]
         trigger = field(block, "trigger")
+        obtained = field(block, "getInfo")
+        if obtained:
+            # Drop the "CARDS" / "Product Information" link labels after the source.
+            obtained = re.sub(r"\s+", " ", obtained)
+            obtained = re.sub(r"\s*CARDS(\s*Product Information)?$", "", obtained).strip()
         if trigger:
             trigger = re.sub(r"^\[Trigger\]\s*", "", trigger)
         yield {
@@ -124,7 +130,45 @@ def parse_cards(page: str):
             "effect": field(block, "text"),
             "trigger": trigger,
             "blockIcon": to_int(field(block, "block")),
+            "obtained": obtained,
         }
+
+
+# Rarity codes for alt arts that aren't simply a parallel of the card's own
+# rarity. The apps name alt arts by these (web/src/lib/printings.ts,
+# OnePieceTCG/.../DeckBuilding/Printings.swift); keep the three in step.
+# Promo rules are tried in order against where the card list says the
+# printing was obtained. Bandai's English list names no judge kit yet; the
+# rule is there so judge promos are labelled as soon as one appears.
+PROMO_RULES = [
+    ("JDG", re.compile(r"judge", re.I)),
+    ("PRE", re.compile(r"pre-?release", re.I)),
+    ("CS", re.compile(r"regional|championship|\bCS \d|celebration pack", re.I)),
+    ("STP", re.compile(r"tournament|winner|treasure cup|store|pirates league|event pack|battle", re.I)),
+]
+
+
+def printing_rarity(rarity: str, obtained: str | None, product_code: str) -> str:
+    """Rarity code for an alt-art printing (`_pN`).
+
+    `SP CARD` → SP and `TR` stay as Bandai prints them. Alt arts handed out as
+    promos (the Promotion / Other Product lists) are named for how they were
+    distributed: JDG (judge), PRE (pre-release), CS (championship / regionals),
+    STP (store tournament: tournament & winner packs, Treasure Cups, store
+    events) and UP (unnumbered promo: everything else, e.g. Premium Card
+    Collections, gift sets, anniversary sets, release events). An alt art from
+    a booster or deck keeps its own rarity (SR, SEC, L, …).
+    """
+    if rarity == "SP CARD":
+        return "SP"
+    if rarity == "TR":
+        return "TR"
+    if product_code in ("PROMO", "OTHER"):
+        for code, pattern in PROMO_RULES:
+            if obtained and pattern.search(obtained):
+                return code
+        return "UP"
+    return rarity
 
 
 def pretty(name: str) -> str:
@@ -167,13 +211,16 @@ def main() -> int:
                 set_names.setdefault(set_code, pretty(product_name or label))
             existing = cards.get(c["id"])
             if existing is None:
-                base = {k: v for k, v in c.items() if k != "printId"}
+                base = {k: v for k, v in c.items() if k not in ("printId", "obtained")}
                 base["imageURL"] = IMAGE_BASE + c["id"] + ".png"
                 base["variants"] = []
+                base["variantRarities"] = {}
                 base["products"] = []
                 cards[c["id"]] = existing = base
             if c["printId"] != c["id"] and c["printId"] not in existing["variants"]:
                 existing["variants"].append(c["printId"])
+                if re.search(r"_p\d+$", c["printId"]):
+                    existing["variantRarities"][c["printId"]] = printing_rarity(c["rarity"], c["obtained"], code)
             if code not in existing["products"]:
                 existing["products"].append(code)
         print(f"  {code:<10} {n:4d} printings  {label}", file=sys.stderr)
@@ -199,6 +246,7 @@ def main() -> int:
                     "attribute": c["attribute"], "traits": c["traits"], "effect": c["effect"],
                     "trigger": c["trigger"], "blockIcon": c["blockIcon"], "imageURL": c["imageURL"],
                     "variants": c["variants"], "products": c["products"],
+                    **({"variantRarities": c["variantRarities"]} if c["variantRarities"] else {}),
                 }
                 for c in set_cards
             ],

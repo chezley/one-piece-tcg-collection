@@ -28,7 +28,7 @@ export function ArtPicker({
             onClick={() => onPick(printing)}
           >
             <CardImage card={card} printing={printing} size="md" />
-            <span className="small">{printingLabel(printing)}</span>
+            <span className="small">{printingLabel(printing, card)}</span>
             <span className="faint small">{printing}</span>
           </button>
         ))}

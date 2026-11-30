@@ -115,7 +115,10 @@
    "products": [
     "OP-17",
     "ST-31"
-   ]
+   ],
+   "variantRarities": {
+    "ST31-004_p1": "SP"
+   }
   },
   {
    "id": "ST31-005",

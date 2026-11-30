@@ -87,7 +87,10 @@
    "products": [
     "PRB-02",
     "ST-20"
-   ]
+   ],
+   "variantRarities": {
+    "ST20-003_p1": "C"
+   }
   },
   {
    "id": "ST20-004",

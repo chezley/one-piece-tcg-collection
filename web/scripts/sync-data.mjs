@@ -33,6 +33,7 @@ for (const file of readdirSync(join(app, 'CatalogData')).filter((f) => f.endsWit
       trigger: c.trigger ?? null,
       image: c.imageURL ?? null,
       variants: c.variants ?? [],
+      variantRarities: c.variantRarities ?? {},
       products: c.products ?? [],
     });
   }

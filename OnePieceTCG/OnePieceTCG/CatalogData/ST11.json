@@ -32,7 +32,10 @@
    "products": [
     "ST-16",
     "ST-11"
-   ]
+   ],
+   "variantRarities": {
+    "ST11-001_p1": "L"
+   }
   },
   {
    "id": "ST11-002",
@@ -93,7 +96,11 @@
     "ST-16",
     "ST-11",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST11-003_p2": "C",
+    "ST11-003_p1": "STP"
+   }
   },
   {
    "id": "ST11-004",
@@ -126,7 +133,11 @@
     "ST-16",
     "ST-11",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST11-004_p2": "SR",
+    "ST11-004_p1": "STP"
+   }
   },
   {
    "id": "ST11-005",
@@ -159,7 +170,11 @@
     "ST-16",
     "ST-11",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST11-005_p2": "C",
+    "ST11-005_p1": "STP"
+   }
   }
  ]
 }

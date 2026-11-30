@@ -7,6 +7,11 @@
 // base card ID (deck rules count copies across all printings); the art a
 // player picked is stored separately in `Deck.art`. Owned copies likewise keep
 // the base card ID and record their printing in `OwnedCard.printing`.
+//
+// Alt arts are named by their rarity (`Card.variantRarities`, from
+// tools/fetch_catalog.py): "SP", "TR", "STP", "UP"… or "SR Alt Art" for a
+// plain parallel of the card's own rarity. Port: OnePieceTCG/OnePieceTCG/
+// DeckBuilding/Printings.swift — change them together.
 
 import type { Card, Deck } from './types';
 
@@ -24,11 +29,50 @@ export function printingsOf(card: Pick<Card, 'id' | 'variants'>): string[] {
   return [card.id, ...[...new Set(card.variants)].filter((v) => v !== card.id).sort((a, b) => printingRank(a) - printingRank(b))];
 }
 
-/** "Standard", "Parallel 2", "Reprint 1". */
-export function printingLabel(printingId: string): string {
+/**
+ * Alt-art rarities that aren't a plain parallel of the card's own rarity,
+ * with their full names. Any other code (SR, SEC, L…) is a parallel.
+ */
+export const ALT_ART_RARITIES: Record<string, string> = {
+  SP: 'Special Rare',
+  TR: 'Treasure Rare',
+  JDG: 'Judge Promo',
+  STP: 'Store Tournament Promo',
+  PRE: 'Pre-Release Promo',
+  CS: 'Championship Promo',
+  UP: 'Unnumbered Promo',
+};
+
+type Printable = Pick<Card, 'id' | 'variants'> & Partial<Pick<Card, 'variantRarities'>>;
+
+/** "SP", "UP" or "SR Alt Art"; null when the catalog has no rarity for it. */
+function rarityName(card: Printable | undefined, printingId: string): string | null {
+  const code = card?.variantRarities?.[printingId];
+  if (!code) return null;
+  return code in ALT_ART_RARITIES ? code : `${code} Alt Art`;
+}
+
+/**
+ * "Standard", "SP", "STP 2", "SR Alt Art", "Reprint 1". Alt arts are named by
+ * their rarity, numbered when a card has several of one rarity ("UP",
+ * "UP 2"…, in printing order). Without a known rarity: "Parallel 2".
+ */
+export function printingLabel(printingId: string, card?: Printable): string {
   const m = SUFFIX.exec(printingId);
   if (!m) return 'Standard';
-  return `${m[1] === 'p' ? 'Parallel' : 'Reprint'} ${m[2]}`;
+  const name = rarityName(card, printingId);
+  if (!name || !card) return `${m[1] === 'p' ? 'Parallel' : 'Reprint'} ${m[2]}`;
+  const same = printingsOf(card).filter((p) => rarityName(card, p) === name);
+  const n = same.indexOf(printingId) + 1;
+  return n > 1 ? `${name} ${n}` : name;
+}
+
+/** "Special Rare (SP)" for promo / special rarities, else the short label. */
+export function printingTitle(printingId: string, card?: Printable): string {
+  const code = card?.variantRarities?.[printingId];
+  const label = printingLabel(printingId, card);
+  if (!code || !(code in ALT_ART_RARITIES)) return label;
+  return `${ALT_ART_RARITIES[code]} (${label})`;
 }
 
 /** The base card ID of a printing ID (`OP01-001_p1` → `OP01-001`). */

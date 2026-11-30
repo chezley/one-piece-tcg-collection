@@ -43,11 +43,17 @@ struct BuyLine: Equatable, Identifiable {
     /// `cardID` (standard art) or one of the card's variants.
     let printingID: String
     let quantity: Int
+    /// The card's printings and their rarities, to name the art.
+    var variants: [String] = []
+    var variantRarities: [String: String] = [:]
 
     var id: String { cardID }
 
-    /// "Parallel 1" etc. for display; nil for the standard art.
-    var artNote: String? { printingID == cardID ? nil : Printings.label(printingID) }
+    /// "SP", "SR Alt Art" etc. for display; nil for the standard art.
+    var artNote: String? {
+        printingID == cardID ? nil
+            : Printings.label(printingID, id: cardID, variants: variants, rarities: variantRarities)
+    }
 }
 
 enum QuickBuy {
@@ -107,7 +113,8 @@ enum QuickBuy {
             let quantity = item.count - (owned?[item.card.id] ?? 0)
             guard quantity > 0 else { return nil }
             return BuyLine(cardID: item.card.id, name: item.card.name, setCode: item.card.setCode,
-                           printingID: item.printingID, quantity: quantity)
+                           printingID: item.printingID, quantity: quantity,
+                           variants: item.card.variants, variantRarities: item.card.variantRarities)
         }
     }
 }

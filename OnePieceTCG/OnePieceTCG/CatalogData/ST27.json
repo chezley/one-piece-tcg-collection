@@ -143,7 +143,10 @@
    "products": [
     "OP-17",
     "ST-27"
-   ]
+   ],
+   "variantRarities": {
+    "ST27-005_p1": "SP"
+   }
   }
  ]
 }
