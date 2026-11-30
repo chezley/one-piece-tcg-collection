@@ -14,6 +14,8 @@ struct DeckBuilderView: View {
     @State private var isChangingLeader = false
     @State private var artCard: Card?
     @State private var isBuying = false
+    /// Card whose detail page is shown (tap a card's image or name).
+    @State private var detailCard: Card?
     private let repository: DeckRepository
 
     init(deck: Deck, repository: DeckRepository, playRates: PlayRateStore = .shared) {
@@ -65,6 +67,9 @@ struct DeckBuilderView: View {
                 }
             }
         }
+        .navigationDestination(item: $detailCard) { card in
+            CardDetailView(card: card, playRates: model.playRates)
+        }
         .sheet(isPresented: $isBuying) {
             NavigationStack { QuickBuyView(model: model) }
         }
@@ -87,7 +92,11 @@ struct DeckBuilderView: View {
     @ViewBuilder private var header: some View {
         if let leader = model.leader {
             HStack(alignment: .top, spacing: 12) {
-                CardThumbnail(urlString: leader.printingImageURL(model.printing(of: leader)), width: 64)
+                Button { detailCard = leader } label: {
+                    CardThumbnail(urlString: leader.printingImageURL(model.printing(of: leader)), width: 64)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Show \(leader.name) details")
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(leader.name).font(.headline)
@@ -151,7 +160,8 @@ struct DeckBuilderView: View {
                     copies: model.copies(of: card),
                     canAdd: model.canAdd(card),
                     onAdd: { model.add(card) },
-                    onRemove: { model.remove(card) }
+                    onRemove: { model.remove(card) },
+                    onOpen: { detailCard = card }
                 )
             }
         }
@@ -176,7 +186,8 @@ struct DeckBuilderView: View {
                     onAdd: { model.add(entry.card) },
                     onRemove: { model.remove(entry.card) },
                     printing: model.printing(of: entry.card),
-                    onPickArt: { artCard = entry.card }
+                    onPickArt: { artCard = entry.card },
+                    onOpen: { detailCard = entry.card }
                 )
             }
         }
@@ -200,19 +211,27 @@ private struct CardRow: View {
     /// The deck's chosen art; shown, with a picker, only in the deck list.
     var printing: String? = nil
     var onPickArt: (() -> Void)? = nil
+    /// Opens the card's detail page.
+    var onOpen: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 10) {
-            CardThumbnail(urlString: card.printingImageURL(printing ?? card.id), width: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                HStack(spacing: 4) {
-                    ColorDots(colors: card.colors)
-                    Text(details).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Button(action: onOpen) {
+                HStack(spacing: 10) {
+                    CardThumbnail(urlString: card.printingImageURL(printing ?? card.id), width: 40)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        HStack(spacing: 4) {
+                            ColorDots(colors: card.colors)
+                            Text(details).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        playRateLine
+                    }
+                    Spacer(minLength: 4)
                 }
-                playRateLine
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 4)
+            .buttonStyle(.plain)
             VStack(spacing: 2) {
                 HStack(spacing: 6) {
                     Button(action: onRemove) { Image(systemName: "minus.circle") }
@@ -230,6 +249,7 @@ private struct CardRow: View {
         }
         // Keep the art button its own element so VoiceOver can reach it.
         .accessibilityElement(children: onPickArt == nil || card.variants.isEmpty ? .combine : .contain)
+        .accessibilityAction(named: "Show card details", onOpen)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onAdd()

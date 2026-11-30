@@ -31,6 +31,8 @@ final class Card {
     /// Alternate-art / reprint print IDs (`OP01-001_p1`, `OP01-001_r1`)
     /// joined with "/". See `Printings`; use `variants`.
     var variantsRaw: String = ""
+    /// Products the card was released in ("OP-01", "PRB-01", "PROMO"), joined with "/".
+    var productsRaw: String = ""
 
     init(
         id: String,
@@ -49,7 +51,8 @@ final class Card {
         traits: [String] = [],
         effect: String? = nil,
         trigger: String? = nil,
-        variants: [String] = []
+        variants: [String] = [],
+        products: [String] = []
     ) {
         self.id = id
         self.name = name
@@ -68,6 +71,7 @@ final class Card {
         self.effect = effect
         self.trigger = trigger
         self.variantsRaw = variants.joined(separator: "/")
+        self.productsRaw = products.joined(separator: "/")
     }
 
     var colors: [String] {
@@ -81,6 +85,18 @@ final class Card {
     var variants: [String] {
         variantsRaw.split(separator: "/").map(String.init)
     }
+
+    var products: [String] {
+        productsRaw.split(separator: "/").map(String.init)
+    }
+
+    /// Display names for rarity codes. Same as `RARITY_LABELS` in web/src/lib/search.ts.
+    static let rarityLabels: [String: String] = [
+        "L": "Leader", "C": "Common", "UC": "Uncommon", "R": "Rare", "SR": "Super Rare",
+        "SEC": "Secret Rare", "SP CARD": "Special", "TR": "Treasure Rare", "P": "Promo",
+    ]
+
+    var rarityLabel: String { Card.rarityLabels[rarity] ?? rarity }
 
     /// Standard art first, then the alternate arts and reprints.
     var printings: [String] {

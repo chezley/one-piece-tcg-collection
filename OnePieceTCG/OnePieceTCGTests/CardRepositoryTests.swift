@@ -104,4 +104,40 @@ final class CardRepositoryTests: XCTestCase {
         XCTAssertEqual(owned.first?.quantity, 4)
         XCTAssertEqual(owned.first?.condition, .lightlyPlayed)
     }
+
+    func testDifferentConditionsAreSeparateEntries() throws {
+        let card = makeCard()
+        context.insert(card)
+
+        try repository.addOwnedCard(card, quantity: 2, condition: .nearMint)
+        try repository.addOwnedCard(card, quantity: 1, condition: .lightlyPlayed)
+
+        XCTAssertEqual(try repository.fetchOwnedCards().count, 2)
+        XCTAssertEqual(try repository.ownedQuantities(of: card), [.nearMint: 2, .lightlyPlayed: 1])
+    }
+
+    func testSetOwnedQuantityPerCondition() throws {
+        let card = makeCard()
+        context.insert(card)
+
+        try repository.setOwnedQuantity(3, of: card, condition: .damaged)
+        try repository.setOwnedQuantity(1, of: card, condition: .nearMint)
+        try repository.setOwnedQuantity(2, of: card, condition: .damaged)
+        XCTAssertEqual(try repository.ownedQuantities(of: card), [.damaged: 2, .nearMint: 1])
+
+        try repository.setOwnedQuantity(0, of: card, condition: .damaged)
+        XCTAssertEqual(try repository.ownedQuantities(of: card), [.nearMint: 1])
+        try repository.setOwnedQuantity(0, of: card, condition: .heavilyPlayed) // nothing to remove
+        XCTAssertEqual(try repository.fetchOwnedCards().count, 1)
+    }
+
+    func testLooksUpCardsAndSets() throws {
+        context.insert(makeCard(id: "OP01-001"))
+        context.insert(CardSet(code: "OP01", name: "Romance Dawn"))
+        try context.save()
+
+        XCTAssertEqual(try repository.card(withID: "OP01-001")?.id, "OP01-001")
+        XCTAssertNil(try repository.card(withID: "NOPE"))
+        XCTAssertEqual(try repository.cardSet(code: "OP01")?.name, "Romance Dawn")
+    }
 }
