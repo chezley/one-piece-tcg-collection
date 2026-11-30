@@ -40,7 +40,7 @@ final class CollectionListTests: XCTestCase {
         container = nil
     }
 
-    private func keys(_ query: String = "", _ sort: CollectionSort, _ filter: PrintingFilter = .all) -> [String] {
+    private func keys(_ sort: CollectionSort, query: String = "", filter: PrintingFilter = .all) -> [String] {
         CollectionList.rows(owned, query: query, sort: sort, filter: filter).map { "\($0.printing)/\($0.quantity)" }
     }
 
@@ -63,12 +63,12 @@ final class CollectionListTests: XCTestCase {
     }
 
     func testSearchesLikeBrowse() {
-        XCTAssertEqual(keys("straw hat", .number), ["OP01-016/3", "OP01-016_p1/1", "OP01-016_r1/1"])
+        XCTAssertEqual(keys(.number, query: "straw hat"), ["OP01-016/3", "OP01-016_p1/1", "OP01-016_r1/1"])
     }
 
     func testFiltersStandardOrAlternateArt() {
-        XCTAssertEqual(keys(.number, .standard), ["EB01-002/3", "OP01-016/3"])
-        XCTAssertEqual(keys(.number, .alternate), ["OP01-001_p2/1", "OP01-016_p1/1", "OP01-016_r1/1"])
+        XCTAssertEqual(keys(.number, filter: .standard), ["EB01-002/3", "OP01-016/3"])
+        XCTAssertEqual(keys(.number, filter: .alternate), ["OP01-001_p2/1", "OP01-016_p1/1", "OP01-016_r1/1"])
     }
 
     /// Mirrors 'totals standard and alternate art per card' in web/src/lib/collection.test.ts.
