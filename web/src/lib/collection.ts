@@ -89,6 +89,40 @@ export function quantitiesByPrinting(owned: OwnedCard[], cardId: string): Map<st
   return totals;
 }
 
+export interface PrintingSplit {
+  standard: number;
+  alternate: number;
+  total: number;
+  /** How many different printings have copies. */
+  printings: number;
+}
+
+/**
+ * Card ID -> copies split into standard and alternate art (reprints count as
+ * alternate art), with the total across both.
+ */
+export function printingSplits(owned: OwnedCard[]): Map<string, PrintingSplit> {
+  const splits = new Map<string, PrintingSplit>();
+  const seen = new Map<string, Set<string>>();
+  for (const o of owned) {
+    const s = splits.get(o.cardId) ?? { standard: 0, alternate: 0, total: 0, printings: 0 };
+    if (printingOfEntry(o) === o.cardId) s.standard += o.quantity;
+    else s.alternate += o.quantity;
+    s.total += o.quantity;
+    const printings = seen.get(o.cardId) ?? new Set<string>();
+    printings.add(printingOfEntry(o));
+    seen.set(o.cardId, printings);
+    s.printings = printings.size;
+    splits.set(o.cardId, s);
+  }
+  return splits;
+}
+
+/** "Total 3 · 1 standard · 2 alt art". */
+export function splitSummary(split: PrintingSplit): string {
+  return `Total ${split.total} · ${split.standard} standard · ${split.alternate} alt art`;
+}
+
 /** "Near Mint" for the standard art, "Parallel 1 · Near Mint" for others. */
 export function entryLabel(o: Pick<OwnedCard, 'cardId' | 'condition' | 'printing'>): string {
   const p = printingOfEntry(o);

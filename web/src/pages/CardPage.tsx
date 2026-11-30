@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
-import { quantitiesByPrinting, quantityOf } from '../lib/collection';
+import { printingSplits, quantitiesByPrinting, quantityOf, splitSummary } from '../lib/collection';
 import { printingLabel, printingsOf } from '../lib/printings';
 import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
 import { RARITY_LABELS } from '../lib/search';
@@ -53,6 +53,7 @@ export function CardPage() {
   const total = quantityOf(owned, card.id);
   // Copies per printing: the collection panel edits the printing being shown.
   const byPrinting = quantitiesByPrinting(owned, card.id);
+  const split = printingSplits(owned).get(card.id);
   const showPrinting = (printing: string) => setShown({ cardId: card.id, printing });
   // Leaders: show how many sampled decklists use it; others: the Leaders that play it most.
   // All appearances (incl. leader-only events) vs. full decklists (card play rates only).
@@ -104,6 +105,7 @@ export function CardPage() {
             <h2>In your collection · {total}</h2>
             {printings.length > 1 && (
               <>
+                {split && <p className="split-total">{splitSummary(split)}</p>}
                 <div className="chips" role="group" aria-label="Printing to edit">
                   {printings.map((printing) => (
                     <Chip key={printing} active={printing === shownPrinting} onClick={() => showPrinting(printing)}>

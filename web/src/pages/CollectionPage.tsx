@@ -6,6 +6,8 @@ import {
   entryLabel,
   matchesPrintingFilter,
   printingOfEntry,
+  printingSplits,
+  splitSummary,
   type CollectionSort,
   type PrintingFilter,
 } from '../lib/collection';
@@ -21,6 +23,8 @@ export function CollectionPage() {
     () => collectionRows(owned, cardsById, query, sort, printingFilter),
     [owned, cardsById, query, sort, printingFilter],
   );
+  // Per-card totals across printings, shown on rows of cards owned in more than one art.
+  const splits = useMemo(() => printingSplits(owned), [owned]);
   const altCopies = owned.filter((o) => matchesPrintingFilter(o, 'alternate')).reduce((s, o) => s + o.quantity, 0);
 
   const copies = owned.reduce((s, o) => s + o.quantity, 0);
@@ -66,6 +70,7 @@ export function CollectionPage() {
             {rows.map(({ entry, card }) => {
               const printing = printingOfEntry(entry);
               const label = entryLabel(entry);
+              const split = splits.get(card.id);
               return (
                 <li key={`${card.id}|${printing}|${entry.condition}`} className="list-row">
                   <Link to={`/card/${card.id}`} state={{ printing }} className="list-main">
@@ -75,6 +80,7 @@ export function CollectionPage() {
                       <span className="muted small">
                         <ColorDots colors={card.colors} /> {printing} · {card.rarity} · {label}
                       </span>
+                      {split && split.printings > 1 && <span className="small split-total">{splitSummary(split)}</span>}
                     </span>
                   </Link>
                   <Stepper

@@ -197,6 +197,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .list-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .list-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list-text .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-text .small.split-total { white-space: normal; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; }
 .row + .row { border-top: 1px solid var(--border); }
 
@@ -312,6 +313,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   border: 2px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer;
 }
 .art-option .card-img { width: 100%; height: auto; }
+.split-total { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
 .art-option .owned-note { color: var(--ok); font-weight: 600; }
 .art-option.selected { border-color: var(--accent); background: var(--surface-2); }
 .art-option:focus-visible, .market-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

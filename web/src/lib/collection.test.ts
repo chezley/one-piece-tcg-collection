@@ -4,6 +4,8 @@ import {
   collectionRows,
   entryLabel,
   printingOfEntry,
+  printingSplits,
+  splitSummary,
   quantitiesByPrinting,
   quantityOf,
   setOwnedQuantity,
@@ -95,6 +97,19 @@ describe('printings in the collection', () => {
     const legacy: OwnedCard[] = [{ cardId: 'A', condition: 'Damaged', quantity: 1, dateAdded: 't' }];
     expect(printingOfEntry(legacy[0])).toBe('A');
     expect(setOwnedQuantity(legacy, 'A', 'Damaged', 3, 't')).toEqual([{ cardId: 'A', condition: 'Damaged', quantity: 3, dateAdded: 't' }]);
+  });
+  it('totals standard and alternate art per card', () => {
+    const owned: OwnedCard[] = [
+      { cardId: 'A', condition: 'Near Mint', quantity: 1, dateAdded: 't' },
+      { cardId: 'A', condition: 'Damaged', quantity: 1, dateAdded: 't' },
+      { cardId: 'A', condition: 'Near Mint', printing: 'A_p1', quantity: 2, dateAdded: 't' },
+      { cardId: 'A', condition: 'Near Mint', printing: 'A_r1', quantity: 1, dateAdded: 't' },
+      { cardId: 'B', condition: 'Near Mint', quantity: 4, dateAdded: 't' },
+    ];
+    const splits = printingSplits(owned);
+    expect(splits.get('A')).toEqual({ standard: 2, alternate: 3, total: 5, printings: 3 });
+    expect(splits.get('B')).toEqual({ standard: 4, alternate: 0, total: 4, printings: 1 });
+    expect(splitSummary(splits.get('A')!)).toBe('Total 5 · 2 standard · 3 alt art');
   });
   it('labels entries', () => {
     expect(entryLabel({ cardId: 'A', condition: 'Near Mint' })).toBe('Near Mint');

@@ -23,6 +23,8 @@ struct CollectionView: View {
         let rows = CollectionList.rows(owned, query: query, sort: sort, filter: printingFilter)
         let totals = CollectionList.totals(owned)
         let alternateCopies = CollectionList.alternateArtCopies(owned)
+        // Per-card totals across printings, shown on rows of cards owned in more than one art.
+        let splits = CollectionList.printingSplits(owned)
         NavigationStack {
             List {
                 if totals.unique == 0 {
@@ -44,6 +46,7 @@ struct CollectionView: View {
                                 CollectionRow(
                                     card: card,
                                     entry: entry,
+                                    split: splits[card.id].flatMap { $0.printings > 1 ? $0 : nil },
                                     onOpen: { detailPrinting = entry.printing; detailCard = card },
                                     onIncrement: { setQuantity(entry, entry.quantity + 1) },
                                     onDecrement: { setQuantity(entry, entry.quantity - 1) }
@@ -105,6 +108,8 @@ struct CollectionView: View {
 private struct CollectionRow: View {
     let card: Card
     let entry: OwnedCard
+    /// The card's total across printings, when it is owned in more than one.
+    let split: CollectionList.PrintingSplit?
     let onOpen: () -> Void
     let onIncrement: () -> Void
     let onDecrement: () -> Void
@@ -121,6 +126,9 @@ private struct CollectionRow: View {
                             Text("\(entry.printing) · \(card.rarity) · \(CollectionList.label(entry))")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
+                        if let split {
+                            Text(split.summary).font(.caption.weight(.semibold).monospacedDigit()).lineLimit(2)
+                        }
                     }
                     Spacer(minLength: 4)
                 }
@@ -136,7 +144,8 @@ private struct CollectionRow: View {
             .font(.title3)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(card.name), \(CollectionList.label(entry)), \(entry.quantity) copies")
+        .accessibilityLabel("\(card.name), \(CollectionList.label(entry)), \(entry.quantity) copies"
+                            + (split.map { ". \($0.summary)" } ?? ""))
         .accessibilityAction(named: "Show card details", onOpen)
         .accessibilityAdjustableAction { direction in
             switch direction {

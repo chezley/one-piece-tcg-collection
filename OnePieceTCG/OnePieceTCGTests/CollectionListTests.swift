@@ -116,6 +116,15 @@ final class CollectionListPrintingTests: XCTestCase {
         XCTAssertEqual(CollectionList.alternateArtCopies(owned), 3)
     }
 
+    /// Mirrors 'totals standard and alternate art per card' in web/src/lib/collection.test.ts.
+    func testTotalsStandardAndAlternateArtPerCard() {
+        let splits = CollectionList.printingSplits(owned)
+        XCTAssertEqual(splits["OP01-016"], .init(standard: 2, alternate: 2, printings: 3))
+        XCTAssertEqual(splits["OP01-016"]?.total, 4)
+        XCTAssertEqual(splits["OP01-001"], .init(standard: 0, alternate: 1, printings: 1))
+        XCTAssertEqual(splits["OP01-016"]?.summary, "Total 4 · 2 standard · 2 alt art")
+    }
+
     func testStandardArtPrintingIDIsStoredAsNil() {
         let card = Card(id: "OP01-002", name: "Law", setCode: "OP01", cardNumber: "OP01-002", rarity: "C")
         let entry = OwnedCard(card: card, printingID: "OP01-002")

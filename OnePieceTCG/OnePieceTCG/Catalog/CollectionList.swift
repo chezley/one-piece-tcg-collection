@@ -81,6 +81,34 @@ enum CollectionList {
         return "\(Printings.label(printingID)) · \(entry.condition.rawValue)"
     }
 
+    /// One card's copies split into standard and alternate art (reprints
+    /// count as alternate art), with the total across both. Same as
+    /// `PrintingSplit` in the website's `web/src/lib/collection.ts`.
+    struct PrintingSplit: Equatable {
+        var standard = 0
+        var alternate = 0
+        var total: Int { standard + alternate }
+        /// How many different printings have copies.
+        var printings = 0
+
+        /// "Total 3 · 1 standard · 2 alt art".
+        var summary: String { "Total \(total) · \(standard) standard · \(alternate) alt art" }
+    }
+
+    /// Card ID -> copies split into standard and alternate art.
+    static func printingSplits(_ owned: [OwnedCard]) -> [String: PrintingSplit] {
+        var splits: [String: PrintingSplit] = [:]
+        var seen: [String: Set<String>] = [:]
+        for entry in owned {
+            guard let cardID = entry.card?.id else { continue }
+            if entry.isAlternateArt { splits[cardID, default: .init()].alternate += entry.quantity }
+            else { splits[cardID, default: .init()].standard += entry.quantity }
+            seen[cardID, default: []].insert(entry.printing)
+            splits[cardID]?.printings = seen[cardID]?.count ?? 0
+        }
+        return splits
+    }
+
     /// Copies of alternate arts and reprints across the whole collection.
     static func alternateArtCopies(_ owned: [OwnedCard]) -> Int {
         owned.filter { $0.card != nil && $0.isAlternateArt }.reduce(0) { $0 + $1.quantity }

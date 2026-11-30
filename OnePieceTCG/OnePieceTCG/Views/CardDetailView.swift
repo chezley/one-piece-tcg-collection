@@ -111,8 +111,11 @@ struct CardDetailView: View {
     private var collectionSection: some View {
         let total = ownedByPrinting.values.reduce(0, +)
         let hasPrintings = card.printings.count > 1
+        let standard = ownedByPrinting[card.id, default: 0]
+        let split = CollectionList.PrintingSplit(standard: standard, alternate: total - standard)
         return Section {
             if hasPrintings {
+                Text(split.summary).font(.subheadline.weight(.semibold).monospacedDigit())
                 Picker("Printing", selection: Binding(get: { printing }, set: { showPrinting($0) })) {
                     ForEach(card.printings, id: \.self) { p in
                         let count = ownedByPrinting[p, default: 0]
