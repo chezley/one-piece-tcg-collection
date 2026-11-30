@@ -1,0 +1,494 @@
+{
+ "set": {
+  "code": "ST14",
+  "name": "3D2Y"
+ },
+ "cards": [
+  {
+   "id": "ST14-001",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST14-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Black"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] All of your Characters gain +1 cost. If you have a Character with a cost of 8 or more, this Leader gains +1000 power.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-001.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-002",
+   "name": "Usopp",
+   "cardNumber": "ST14-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] If you have a Character with a cost of 8 or more, K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-002.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-003",
+   "name": "Sanji",
+   "cardNumber": "ST14-003",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] If you have a Character with a cost of 6 or more, K.O. up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-003.png",
+   "variants": [
+    "ST14-003_p1"
+   ],
+   "products": [
+    "OP-10",
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-004",
+   "name": "Jinbe",
+   "cardNumber": "ST14-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "The Sun Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Up to 1 of your black {Straw Hat Crew} type Characters gains +2 cost until the end of your opponent's next turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-004.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-005",
+   "name": "Tony Tony.Chopper",
+   "cardNumber": "ST14-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Animal",
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-005.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-006",
+   "name": "Nami",
+   "cardNumber": "ST14-006",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you have 6 or less cards in your hand and a Character with a cost of 8 or more, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-006.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-007",
+   "name": "Nico Robin",
+   "cardNumber": "ST14-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play]/[When Attacking] If you have a Character with a cost of 8 or more, give up to 1 of your opponent's Characters −5 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-007.png",
+   "variants": [
+    "ST14-007_p1",
+    "ST14-007_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-008",
+   "name": "Haredas",
+   "cardNumber": "ST14-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Sky Island"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: Up to 1 of your black {Straw Hat Crew} type Characters gains +2 cost until the end of your opponent's next turn. Then, if you have a Character with a cost of 8 or more, draw 1 card and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-008.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-009",
+   "name": "Franky",
+   "cardNumber": "ST14-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [Opponent's Turn] If you have a Character with a cost of 6 or more, this Character cannot be K.O.'d by your opponent's effects and gains +2000 power.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-009.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-010",
+   "name": "Brook",
+   "cardNumber": "ST14-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-010.png",
+   "variants": [
+    "ST14-010_p1",
+    "ST14-010_r2",
+    "ST14-010_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-26",
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-011",
+   "name": "Heracles",
+   "cardNumber": "ST14-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Bowin Island"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: Up to 1 of your black {Straw Hat Crew} type Characters gains +2 cost until the end of your opponent's next turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-011.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-012",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST14-012",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": 10000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "If you have a Character with a cost of 10 or more, this Character gains [Rush].\n(This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-012.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-013",
+   "name": "Roronoa Zoro",
+   "cardNumber": "ST14-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 8000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-013.png",
+   "variants": [
+    "ST14-013_p1",
+    "ST14-013_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-014",
+   "name": "Gum-Gum Giant Rifle",
+   "cardNumber": "ST14-014",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] If you have a Character with a cost of 8 or more, up to 1 of your Leader or Character cards gains +3000 power during this battle.",
+   "trigger": "Add up to 1 of your Character cards with a cost of 2 or less from your trash to your hand.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-014.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-015",
+   "name": "Gum-Gum Diable Three-Swords Style Mouten Jet Six Hundred Pound Phoenix Cannon",
+   "cardNumber": "ST14-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Up to 1 of your Leader or Character cards gains +3000 power during this turn. Then, if you have a Character with a cost of 8 or more, K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": "If you have a Character with a cost of 8 or more, K.O. up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-015.png",
+   "variants": [],
+   "products": [
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-016",
+   "name": "I Have My Crew!!",
+   "cardNumber": "ST14-016",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Draw 1 card. Then, up to 1 of your Characters gains +3 cost until the end of your opponent's next turn.",
+   "trigger": "K.O. up to 1 of your opponent's Characters with a cost of 3 or less.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-016.png",
+   "variants": [
+    "ST14-016_p1",
+    "ST14-016_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-14"
+   ]
+  },
+  {
+   "id": "ST14-017",
+   "name": "Thousand Sunny",
+   "cardNumber": "ST14-017",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "All of your black {Straw Hat Crew} type Characters gain +1 cost.\n[On Play] If your Leader has the {Straw Hat Crew} type, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST14-017.png",
+   "variants": [
+    "ST14-017_p1",
+    "ST14-017_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-14"
+   ]
+  }
+ ]
+}

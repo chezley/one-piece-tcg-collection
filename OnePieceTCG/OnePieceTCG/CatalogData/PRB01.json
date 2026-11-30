@@ -1,0 +1,37 @@
+{
+ "set": {
+  "code": "PRB01",
+  "name": "One Piece Card The Best"
+ },
+ "cards": [
+  {
+   "id": "PRB01-001",
+   "name": "Sanji",
+   "cardNumber": "PRB01-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Up to 1 of your Characters without an [On Play] effect and with a cost of 8 or less gains [Rush] during this turn.\n(This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB01-001.png",
+   "variants": [
+    "PRB01-001_p1"
+   ],
+   "products": [
+    "PRB-01"
+   ]
+  }
+ ]
+}

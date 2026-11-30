@@ -1,0 +1,56 @@
+# Data tools
+
+Stdlib-only Python 3 scripts that build the data bundled into the apps.
+
+## `fetch_catalog.py` — full card catalog
+
+```bash
+python3 tools/fetch_catalog.py --cache /tmp/opcg-html
+```
+
+Scrapes the official English card list (`en.onepiece-cardgame.com/cardlist`)
+for every product in its series menu and writes one JSON file per card-ID
+prefix to `OnePieceTCG/OnePieceTCG/CatalogData/`:
+
+| Files | Contents |
+|---|---|
+| `OP01`–`OP18` | Booster packs (OP-14/OP-15 were released as `OP14-EB04` / `OP15-EB04`) |
+| `EB01`–`EB05` | Extra boosters (`EB04` cards ship inside OP-14/OP-15) |
+| `PRB01`, `PRB02` | Cards new in the Premium Boosters (their reprints keep their original ID) |
+| `ST01`–`ST36` | Starter decks, Starter Deck EX and Ultra Decks |
+| `P` | Promotion cards |
+
+Cards are de-duplicated on their base card number: parallel / alt-art
+printings (`_p1`, `_p2`, …) and reprints are folded into the original card and
+listed in its `variants` / `products`. Each card has its category, colors,
+cost or life, power, counter, attribute, traits, effect and trigger.
+
+`CatalogData/` is an Xcode folder reference, so a new set file is bundled
+automatically, and `CatalogLoader` upserts it into existing installs on next launch.
+
+## `fetch_playrates.py` — per-Leader card play rates
+
+```bash
+python3 tools/fetch_playrates.py --days 90 --cache /tmp/opcg-limitless
+```
+
+Pulls One Piece tournaments from the public [Limitless TCG API](https://docs.limitlesstcg.com/developer.html)
+(no key, ≤ 50 requests / 5 min; the script spaces requests ~6.5 s apart, so a
+90-day run takes ~20–30 minutes; re-runs with `--cache` are instant). Every
+Limitless event records its platform: events played on **OPTCGSim**
+(`platform: SIM`) count as OPTCGSim data, all others as tournament data.
+
+For each Leader, a card's **play rate** = share of that Leader's decklists that
+run ≥ 1 copy. We also store the average copies when played and the rate split
+by source. Output: `OnePieceTCG/OnePieceTCG/PlayRates/playrates.json`.
+
+Limits of the data:
+- OPTCGSim itself publishes no match, deck or ladder statistics, so only
+  OPTCGSim *tournaments* hosted on Limitless are covered, not casual or ranked SIM games.
+- Some events (e.g. most ChinoizeCups) publish only each player's Leader, not
+  the list; those are skipped.
+- Events with non-standard rules (`EXTRA`, `CUSTOM` formats) and events with fewer
+  than `--min-players` (default 8) players are excluded.
+- Leaders with few sampled lists have noisy rates; the app shows the sample size.
+
+Re-run both scripts after each set release / ban-list update and commit the output.

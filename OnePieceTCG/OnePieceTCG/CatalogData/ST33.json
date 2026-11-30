@@ -1,0 +1,143 @@
+{
+ "set": {
+  "code": "ST33",
+  "name": "BLUE Kuzan"
+ },
+ "cards": [
+  {
+   "id": "ST33-001",
+   "name": "Koby",
+   "cardNumber": "ST33-001",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] You may trash 1 card from your hand: Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST33-001.png",
+   "variants": [],
+   "products": [
+    "ST-33"
+   ]
+  },
+  {
+   "id": "ST33-002",
+   "name": "Sakazuki",
+   "cardNumber": "ST33-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[When Attacking] You may trash 1 card from your hand: If your opponent has 6 or more cards in their hand, your opponent trashes 1 card from their hand.\n[On K.O.] Play up to 1 {Navy} type Character card with a cost of 4 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST33-002.png",
+   "variants": [],
+   "products": [
+    "ST-33"
+   ]
+  },
+  {
+   "id": "ST33-003",
+   "name": "Smoker",
+   "cardNumber": "ST33-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] You may trash 1 card from your hand: Place up to 2 of your opponent's Characters with a cost of 2 or less at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST33-003.png",
+   "variants": [],
+   "products": [
+    "ST-33"
+   ]
+  },
+  {
+   "id": "ST33-004",
+   "name": "Borsalino",
+   "cardNumber": "ST33-004",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "During the turn in which a card in your hand is trashed by an effect, give this card in your hand −3 cost.\n[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST33-004.png",
+   "variants": [],
+   "products": [
+    "ST-33"
+   ]
+  },
+  {
+   "id": "ST33-005",
+   "name": "Monkey.D.Garp",
+   "cardNumber": "ST33-005",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] If your Leader has the {Navy} type, play up to 1 blue {Navy} type Character card with 8000 power or less other than [Monkey.D.Garp] from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST33-005.png",
+   "variants": [],
+   "products": [
+    "ST-33"
+   ]
+  }
+ ]
+}

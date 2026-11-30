@@ -1,0 +1,551 @@
+{
+ "set": {
+  "code": "ST01",
+  "name": "Straw Hat Crew"
+ },
+ "cards": [
+  {
+   "id": "ST01-001",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST01-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Give this Leader or 1 of your Characters up to 1 rested DON!! card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-001.png",
+   "variants": [],
+   "products": [
+    "ST-01"
+   ]
+  },
+  {
+   "id": "ST01-002",
+   "name": "Usopp",
+   "cardNumber": "ST01-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x2] [When Attacking] Your opponent cannot activate a [Blocker] Character that has 5000 or more power during this battle.",
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-002.png",
+   "variants": [
+    "ST01-002_p1",
+    "ST01-002_p2"
+   ],
+   "products": [
+    "ST-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-003",
+   "name": "Karoo",
+   "cardNumber": "ST01-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal",
+    "Alabasta"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-003.png",
+   "variants": [],
+   "products": [
+    "ST-01"
+   ]
+  },
+  {
+   "id": "ST01-004",
+   "name": "Sanji",
+   "cardNumber": "ST01-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x2] This Character gains [Rush].\n(This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-004.png",
+   "variants": [
+    "ST01-004_p1",
+    "ST01-004_p2"
+   ],
+   "products": [
+    "ST-01",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-005",
+   "name": "Jinbe",
+   "cardNumber": "ST01-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Up to 1 of your Leader or Character cards other than this card gains +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-005.png",
+   "variants": [
+    "ST01-005_p1",
+    "ST01-005_p2"
+   ],
+   "products": [
+    "ST-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-006",
+   "name": "Tony Tony.Chopper",
+   "cardNumber": "ST01-006",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Animal",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-006.png",
+   "variants": [
+    "ST01-006_p6",
+    "ST01-006_p7",
+    "ST01-006_p8",
+    "ST01-006_r1",
+    "ST01-006_p1",
+    "ST01-006_p2",
+    "ST01-006_p3",
+    "ST01-006_p4"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-007",
+   "name": "Nami",
+   "cardNumber": "ST01-007",
+   "rarity": "TR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-007.png",
+   "variants": [
+    "ST01-007_p3",
+    "ST01-007_p2",
+    "ST01-007_p4",
+    "ST01-007_p5",
+    "ST01-007_p1"
+   ],
+   "products": [
+    "OP-06",
+    "ST-01",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-008",
+   "name": "Nico Robin",
+   "cardNumber": "ST01-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-008.png",
+   "variants": [
+    "ST01-008_p1",
+    "ST01-008_p2"
+   ],
+   "products": [
+    "ST-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-009",
+   "name": "Nefeltari Vivi",
+   "cardNumber": "ST01-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Alabasta"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-009.png",
+   "variants": [
+    "ST01-009_p1"
+   ],
+   "products": [
+    "ST-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST01-010",
+   "name": "Franky",
+   "cardNumber": "ST01-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-010.png",
+   "variants": [
+    "ST01-010_p1",
+    "ST01-010_p2"
+   ],
+   "products": [
+    "ST-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-011",
+   "name": "Brook",
+   "cardNumber": "ST01-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Give up to 2 rested DON!! cards to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-011.png",
+   "variants": [
+    "ST01-011_p4",
+    "ST01-011_r1",
+    "ST01-011_p2",
+    "ST01-011_p1",
+    "ST01-011_p3",
+    "ST01-011_p5"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-01",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-012",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST01-012",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Rush] (This card can attack on the turn in which it is played.)\n[DON!! x2] [When Attacking] Your opponent cannot activate [Blocker] during this battle.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-012.png",
+   "variants": [
+    "ST01-012_p2",
+    "ST01-012_p3",
+    "ST01-012_p1",
+    "ST01-012_p4",
+    "ST01-012_p5",
+    "ST01-012_p6"
+   ],
+   "products": [
+    "OP-05",
+    "OP-03",
+    "ST-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST01-013",
+   "name": "Roronoa Zoro",
+   "cardNumber": "ST01-013",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] This Character gains +1000 power.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-013.png",
+   "variants": [
+    "ST01-013_p1",
+    "ST01-013_p2"
+   ],
+   "products": [
+    "ST-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST01-014",
+   "name": "Guard Point",
+   "cardNumber": "ST01-014",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Animal",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle.",
+   "trigger": "Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-014.png",
+   "variants": [
+    "ST01-014_p2",
+    "ST01-014_p3",
+    "ST01-014_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-01"
+   ]
+  },
+  {
+   "id": "ST01-015",
+   "name": "Gum-Gum Jet Pistol",
+   "cardNumber": "ST01-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] K.O. up to 1 of your opponent's Characters with 6000 power or less.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-015.png",
+   "variants": [
+    "ST01-015_p1"
+   ],
+   "products": [
+    "ST-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST01-016",
+   "name": "Diable Jambe",
+   "cardNumber": "ST01-016",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Select up to 1 of your {Straw Hat Crew} type Leader or Character cards. Your opponent cannot activate [Blocker] if that Leader or Character attacks during this turn.",
+   "trigger": "K.O. up to 1 of your opponent's [Blocker] Characters with a cost of 3 or less.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-016.png",
+   "variants": [],
+   "products": [
+    "ST-01"
+   ]
+  },
+  {
+   "id": "ST01-017",
+   "name": "Thousand Sunny",
+   "cardNumber": "ST01-017",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] You may rest this Stage: Up to 1 {Straw Hat Crew} type Leader or Character card on your field gains +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-017.png",
+   "variants": [],
+   "products": [
+    "ST-01"
+   ]
+  }
+ ]
+}

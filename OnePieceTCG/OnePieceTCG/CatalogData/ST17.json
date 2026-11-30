@@ -1,0 +1,170 @@
+{
+ "set": {
+  "code": "ST17",
+  "name": "Blue Donquixote Doflamingo"
+ },
+ "cards": [
+  {
+   "id": "ST17-001",
+   "name": "Crocodile",
+   "cardNumber": "ST17-001",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[On Play] Reveal 1 card from the top of your deck. If that card is a {The Seven Warlords of the Sea} type card, draw 2 cards and place 1 card from your hand at the top of your deck.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST17-001.png",
+   "variants": [],
+   "products": [
+    "ST-17"
+   ]
+  },
+  {
+   "id": "ST17-002",
+   "name": "Trafalgar Law",
+   "cardNumber": "ST17-002",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Heart Pirates"
+   ],
+   "effect": "[On Play] You may return 1 of your Characters to the owner's hand: If your Leader has the {The Seven Warlords of the Sea} type, return up to 1 Character with a cost of 4 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST17-002.png",
+   "variants": [
+    "ST17-002_p1",
+    "ST17-002_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-17"
+   ]
+  },
+  {
+   "id": "ST17-003",
+   "name": "Buggy",
+   "cardNumber": "ST17-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Buggy's Delivery"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck and place them at the top of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST17-003.png",
+   "variants": [
+    "ST17-003_p3",
+    "ST17-003_r1",
+    "ST17-003_p1",
+    "ST17-003_p2",
+    "ST17-003_p4"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-17",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST17-004",
+   "name": "Boa Hancock",
+   "cardNumber": "ST17-004",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Look at 3 cards from the top of your deck and place them at the top or bottom of your deck in any order. Then, give up to 1 rested DON!! card to 1 of your {The Seven Warlords of the Sea} type Leader or Character cards.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST17-004.png",
+   "variants": [
+    "ST17-004_p1"
+   ],
+   "products": [
+    "EB-05",
+    "ST-17"
+   ]
+  },
+  {
+   "id": "ST17-005",
+   "name": "Marshall.D.Teach",
+   "cardNumber": "ST17-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Blackbeard Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may place 1 card from your hand at the top of your deck: Give up to 2 rested DON!! cards to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST17-005.png",
+   "variants": [
+    "ST17-005_p1",
+    "ST17-005_r1",
+    "ST17-005_p2"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-17",
+    "OTHER"
+   ]
+  }
+ ]
+}

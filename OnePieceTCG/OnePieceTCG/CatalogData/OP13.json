@@ -1,0 +1,3463 @@
+{
+ "set": {
+  "code": "OP13",
+  "name": "Carrying on His Will"
+ },
+ "cards": [
+  {
+   "id": "OP13-001",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "OP13-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Green"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [On Your Opponent's Attack] If you have 5 or less active DON!! cards, you may rest any number of your DON!! cards. For every DON!! card rested this way, this Leader or up to 1 of your {Straw Hat Crew} type Characters gains +2000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-001.png",
+   "variants": [
+    "OP13-001_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-002",
+   "name": "Portgas.D.Ace",
+   "cardNumber": "OP13-002",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Blue"
+   ],
+   "cost": null,
+   "life": 3,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[On Your Opponent's Attack] [Once Per Turn] You may trash 1 card from your hand: Give up to 1 of your opponent's Leader or Character cards −2000 power during this battle.\n[DON!! x1] [Once Per Turn] When you take damage or your Character with 6000 base power or more is K.O.'d, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-002.png",
+   "variants": [
+    "OP13-002_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-003",
+   "name": "Gol.D.Roger",
+   "cardNumber": "OP13-003",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "King of the Pirates",
+    "Roger Pirates"
+   ],
+   "effect": "If you have any DON!! cards on your field, 1 DON!! card placed during your DON!! Phase is given to your Leader.\nIf you have 9 or less DON!! cards on your field, give this Leader −2000 power.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-003.png",
+   "variants": [
+    "OP13-003_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-004",
+   "name": "Sabo",
+   "cardNumber": "OP13-004",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Black"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Dressrosa",
+    "Revolutionary Army"
+   ],
+   "effect": "If you have 4 or more Life cards, give this Leader −1000 power.\n[DON!! x1] If you have a Character with a cost of 8 or more, your Leader and all of your Characters gain +1000 power.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-004.png",
+   "variants": [
+    "OP13-004_p1",
+    "OP13-004_p2"
+   ],
+   "products": [
+    "OP-13",
+    "ST-35"
+   ]
+  },
+  {
+   "id": "OP13-005",
+   "name": "Inazuma",
+   "cardNumber": "OP13-005",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": "[On Play] Give up to 1 rested DON!! card to your Leader.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-005.png",
+   "variants": [
+    "OP13-005_r1"
+   ],
+   "products": [
+    "OP-13",
+    "ST-35"
+   ]
+  },
+  {
+   "id": "OP13-006",
+   "name": "Woop Slap",
+   "cardNumber": "OP13-006",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Windmill Village"
+   ],
+   "effect": "[On Play] Give up to 2 rested DON!! cards to 1 of your [Monkey.D.Luffy] cards.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-006.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-007",
+   "name": "Ace & Sabo & Luffy",
+   "cardNumber": "OP13-007",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Goa Kingdom"
+   ],
+   "effect": "[Activate: Main] You may give 1 of your active DON!! cards to 1 of your Leader or Character cards and trash this Character: Give up to 1 of your opponent's Characters −3000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-007.png",
+   "variants": [
+    "OP13-007_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-008",
+   "name": "Emporio.Ivankov",
+   "cardNumber": "OP13-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": "If your {Revolutionary Army} type Character would be K.O.'d by your opponent's effect, you may trash this Character instead.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-008.png",
+   "variants": [
+    "OP13-008_r1"
+   ],
+   "products": [
+    "OP-13",
+    "ST-35"
+   ]
+  },
+  {
+   "id": "OP13-009",
+   "name": "Curly.Dadan",
+   "cardNumber": "OP13-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Mountain Bandits"
+   ],
+   "effect": "If you have a {Mountain Bandits} type Character other than this card, this Character gains [Double Attack].",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-009.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-010",
+   "name": "Lord of the Coast",
+   "cardNumber": "OP13-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 8000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Neptunian",
+    "East Blue"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-010.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-011",
+   "name": "Nefeltari Cobra",
+   "cardNumber": "OP13-011",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Alabasta"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-011.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-012",
+   "name": "Nefeltari Vivi",
+   "cardNumber": "OP13-012",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Alabasta"
+   ],
+   "effect": "[On Play] Look at 4 cards from the top of your deck; reveal up to 1 {Alabasta} or {Straw Hat Crew} type card with a cost of 2 or more and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-012.png",
+   "variants": [
+    "OP13-012_p1"
+   ],
+   "products": [
+    "OP-18",
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-013",
+   "name": "Higuma",
+   "cardNumber": "OP13-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Mountain Bandits"
+   ],
+   "effect": "[On Play] K.O. up to 1 of your opponent's Characters with 0 power or less.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-013.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-014",
+   "name": "Portgas.D.Rouge",
+   "cardNumber": "OP13-014",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Baterilla"
+   ],
+   "effect": null,
+   "trigger": "Up to 1 of your [Portgas.D.Ace] cards gains +3000 power during this turn.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-014.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-015",
+   "name": "Makino",
+   "cardNumber": "OP13-015",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Windmill Village"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: Up to 1 of your [Monkey.D.Luffy] cards gains +2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-015.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-016",
+   "name": "Monkey.D.Garp",
+   "cardNumber": "OP13-016",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] If your Leader is [Sabo], [Portgas.D.Ace] or [Monkey.D.Luffy], look at 4 cards from the top of your deck; reveal up to 1 card with a cost of 3 or more and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-016.png",
+   "variants": [
+    "OP13-016_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-017",
+   "name": "Monkey.D.Dragon",
+   "cardNumber": "OP13-017",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": "[Once Per Turn] If your {Revolutionary Army} type Character would be removed from the field by your opponent's effect, you may give this Character −2000 power during this turn instead.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-017.png",
+   "variants": [
+    "OP13-017_r1"
+   ],
+   "products": [
+    "OP-13",
+    "ST-35"
+   ]
+  },
+  {
+   "id": "OP13-018",
+   "name": "Wapol",
+   "cardNumber": "OP13-018",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Evil Black Drum Kingdom"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-018.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-019",
+   "name": "But Ace Here Said You Deserved It!!",
+   "cardNumber": "OP13-019",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Dressrosa",
+    "Revolutionary Army"
+   ],
+   "effect": "[Main] You may rest 4 of your DON!! cards: Give up to 1 of your opponent's Characters −3000 power during this turn. Then, K.O. up to 1 of your opponent's Characters with 3000 power or less.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-019.png",
+   "variants": [
+    "OP13-019_p2"
+   ],
+   "products": [
+    "OP-13",
+    "ST-35"
+   ]
+  },
+  {
+   "id": "OP13-020",
+   "name": "Meteor Fist",
+   "cardNumber": "OP13-020",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Main] Give up to 1 of your opponent's Characters −5000 power during this turn.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-020.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-021",
+   "name": "Gum-Gum Gatling Gun",
+   "cardNumber": "OP13-021",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Give up to 1 rested DON!! card to 1 of your [Monkey.D.Luffy] cards. Then, give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "trigger": "Give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-021.png",
+   "variants": [
+    "OP13-021_r1"
+   ],
+   "products": [
+    "OP-13",
+    "ST-31"
+   ]
+  },
+  {
+   "id": "OP13-022",
+   "name": "Windmill Village",
+   "cardNumber": "OP13-022",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Windmill Village"
+   ],
+   "effect": "[Activate: Main] You may rest this Stage: Up to 1 of your Characters with 2000 base power or less gains +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-022.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-023",
+   "name": "Uta",
+   "cardNumber": "OP13-023",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[On Play] Set up to 2 of your DON!! cards as active. Then, you cannot play Character cards with a base cost of 5 or more during this turn.\n[On K.O.] Play up to 1 Character card with a cost of 5 or less from your hand rested.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-023.png",
+   "variants": [
+    "OP13-023_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-024",
+   "name": "Gordon",
+   "cardNumber": "OP13-024",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[On Play] You may reveal 1 {Music} or {FILM} type card from your hand: Set up to 2 of your DON!! cards as active at the end of this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-024.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-025",
+   "name": "Koby",
+   "cardNumber": "OP13-025",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Navy"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If your Leader has the {FILM} type or the <Strike> attribute, set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-025.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-026",
+   "name": "Sunny-Kun",
+   "cardNumber": "OP13-026",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may rest 1 of your DON!! cards: This Character gains +2000 power until the end of your opponent's next turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-026.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-027",
+   "name": "Sanji",
+   "cardNumber": "OP13-027",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Set up to 2 of your DON!! cards as active.\n[End of Your Turn] If your Leader has the {FILM} or {Straw Hat Crew} type, set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-027.png",
+   "variants": [
+    "OP13-027_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-028",
+   "name": "Shanks",
+   "cardNumber": "OP13-028",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 12000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "The Four Emperors",
+    "Red-Haired Pirates"
+   ],
+   "effect": "[On Play] Set all of your DON!! cards as active. Then, you cannot play cards from your hand during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-028.png",
+   "variants": [
+    "OP13-028_p2",
+    "OP13-028_p1"
+   ],
+   "products": [
+    "OP-17",
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-029",
+   "name": "Jinbe",
+   "cardNumber": "OP13-029",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-029.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-030",
+   "name": "Tony Tony.Chopper",
+   "cardNumber": "OP13-030",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal",
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Set up to 2 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-030.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-031",
+   "name": "Trafalgar Law",
+   "cardNumber": "OP13-031",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "Supernovas",
+    "Heart Pirates"
+   ],
+   "effect": "If you have 1 or less Life cards, this Character gains [Blocker].\n[On Play] You may return 1 of your Characters to the owner's hand: Play up to 1 Character card with a cost of 5 or less from your hand rested.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-031.png",
+   "variants": [
+    "OP13-031_p1"
+   ],
+   "products": [
+    "OP15-EB04",
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-032",
+   "name": "Nico Robin",
+   "cardNumber": "OP13-032",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Up to 1 of your opponent's Characters with a cost of 8 or less cannot be rested until the end of your opponent's next End Phase.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-032.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-033",
+   "name": "Franky",
+   "cardNumber": "OP13-033",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On K.O.] Rest up to 2 of your opponent's cards.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-033.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-034",
+   "name": "Brook",
+   "cardNumber": "OP13-034",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] If your Leader has the {FILM} or {Straw Hat Crew} type, set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-034.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-035",
+   "name": "Bepo",
+   "cardNumber": "OP13-035",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Minks",
+    "FILM",
+    "Heart Pirates"
+   ],
+   "effect": "[End of Your Turn] Set this Character or up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-035.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-036",
+   "name": "Helmeppo",
+   "cardNumber": "OP13-036",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-036.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-037",
+   "name": "Roronoa Zoro",
+   "cardNumber": "OP13-037",
+   "rarity": "TR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] If your Leader has the {FILM} or {Straw Hat Crew} type, set up to 2 of your DON!! cards as active.\n[End of Your Turn] Set this Character as active.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-037.png",
+   "variants": [
+    "OP13-037_p1",
+    "OP13-037_p2"
+   ],
+   "products": [
+    "OP15-EB04",
+    "OP-13",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP13-038",
+   "name": "Gum-Gum Elephant Gun",
+   "cardNumber": "OP13-038",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Rest up to 1 of your opponent's Characters with a cost of 5 or less. Then, set up to 2 of your DON!! cards as active at the end of this turn.",
+   "trigger": "Rest up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-038.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-039",
+   "name": "Gum-Gum Snake Shot",
+   "cardNumber": "OP13-039",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Fish-Man Island",
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
+   "trigger": "Activate this card's [Counter] effect.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-039.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-040",
+   "name": "I Know You're Strong... So I'll Go All Out from the Very Start!!!",
+   "cardNumber": "OP13-040",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] You may rest 2 of your DON!! cards: Up to 2 of your opponent's rested Characters with a cost of 7 or less will not become active in your opponent's next Refresh Phase.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-040.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-041",
+   "name": "Izo",
+   "cardNumber": "OP13-041",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Land of Wano",
+    "Whitebeard Pirates"
+   ],
+   "effect": "[On Play] Draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-041.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-042",
+   "name": "Edward.Newgate",
+   "cardNumber": "OP13-042",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 12000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Four Emperors",
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Blocker]\n[On Play] Draw 2 cards and trash 1 card from your hand. Then, give your Leader and 1 Character up to 2 rested DON!! cards each.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-042.png",
+   "variants": [
+    "OP13-042_p2",
+    "OP13-042_p1"
+   ],
+   "products": [
+    "OP15-EB04",
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-043",
+   "name": "Otama",
+   "cardNumber": "OP13-043",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[On Play] If you have 3 or less Life cards, draw 2 cards and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-043.png",
+   "variants": [
+    "OP13-043_p1"
+   ],
+   "products": [
+    "OP-13",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP13-044",
+   "name": "Curiel",
+   "cardNumber": "OP13-044",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": null,
+   "attribute": "Ranged",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[When Attacking] Give up to 1 rested DON!! card to your Leader with a type including \"Whitebeard Pirates\" or 1 Character with a type including \"Whitebeard Pirates\".\n[On K.O.] Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-044.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-045",
+   "name": "Haruta",
+   "cardNumber": "OP13-045",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[When Attacking] If you have 4 or less cards in your hand, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-045.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-046",
+   "name": "Vista",
+   "cardNumber": "OP13-046",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Double Attack]\n[Once Per Turn] If this Character would be K.O.'d or would be removed from the field by your opponent's effect, you may trash 1 card with a type including \"Whitebeard Pirates\" from your hand instead.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-046.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-047",
+   "name": "Fossa",
+   "cardNumber": "OP13-047",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "If your Character with a type including \"Whitebeard Pirates\" would be K.O.'d by your opponent's effect, you may trash this Character instead.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-047.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-048",
+   "name": "Blamenco",
+   "cardNumber": "OP13-048",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-048.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-049",
+   "name": "Blenheim",
+   "cardNumber": "OP13-049",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-049.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-050",
+   "name": "Boa Sandersonia",
+   "cardNumber": "OP13-050",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Kuja Pirates"
+   ],
+   "effect": "[On Play] If your Leader is [Boa Hancock], play up to 1 [Boa Hancock] with a cost of 3 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-050.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-051",
+   "name": "Boa Hancock",
+   "cardNumber": "OP13-051",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[On K.O.] If your Leader is [Boa Hancock] or multicolored, draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-051.png",
+   "variants": [
+    "OP13-051_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-052",
+   "name": "Boa Marigold",
+   "cardNumber": "OP13-052",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Kuja Pirates"
+   ],
+   "effect": "[Blocker]\n[On Play] If your Leader is [Boa Hancock], play up to 1 [Boa Hancock] with a cost of 6 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-052.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-053",
+   "name": "Marshall.D.Teach",
+   "cardNumber": "OP13-053",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[When Attacking] You may trash 1 of your Characters with a type including \"Whitebeard Pirates\": Draw 1 card and this Character gains [Banish] during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-053.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-054",
+   "name": "Yamato",
+   "cardNumber": "OP13-054",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[On Play] If you have 3 or less Life cards, draw 2 cards. Then, give up to 1 rested DON!! card to your Leader.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-054.png",
+   "variants": [
+    "OP13-054_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-055",
+   "name": "Rakuyo",
+   "cardNumber": "OP13-055",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[When Attacking] If you have 4 or less cards in your hand, all of your Characters with a type including \"Whitebeard Pirates\" gain +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-055.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-056",
+   "name": "LittleOars Jr.",
+   "cardNumber": "OP13-056",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Giant",
+    "Whitebeard Pirates Allies"
+   ],
+   "effect": "[When Attacking] If your Leader's type includes \"Whitebeard Pirates\", draw 1 card.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-056.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-057",
+   "name": "If I Bowed Down to Power, What's the Point in Living?",
+   "cardNumber": "OP13-057",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Main] You may rest 1 of your DON!! cards: If you have 1 or less Life cards, your opponent cannot activate [Blocker] whenever your Leader attacks during this turn.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-057.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-058",
+   "name": "Phoenix Pyreapple",
+   "cardNumber": "OP13-058",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Former Whitebeard Pirates"
+   ],
+   "effect": "[Main] You may rest 1 of your DON!! cards: Place up to 1 of your opponent's Characters with 3000 power or less at the bottom of the owner's deck.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-058.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-059",
+   "name": "Brilliant Punk",
+   "cardNumber": "OP13-059",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Main] You may return 1 of your Characters to the owner's hand: Return up to 1 Character with a cost of 6 or less to the owner's hand.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-059.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-060",
+   "name": "Amatsuki Toki",
+   "cardNumber": "OP13-060",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano",
+    "Roger Pirates"
+   ],
+   "effect": "If your Character with a type including \"Roger Pirates\" would be K.O.'d by your opponent's effect, you may trash this Character instead.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-060.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-061",
+   "name": "Inuarashi",
+   "cardNumber": "OP13-061",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Minks",
+    "Roger Pirates"
+   ],
+   "effect": "[On Play] If you have any DON!! cards given, add up to 1 DON!! card from your DON!! deck and rest it. Then, K.O. up to 1 of your opponent's Characters with a cost of 1 or less.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-061.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-062",
+   "name": "Crocus",
+   "cardNumber": "OP13-062",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Roger Pirates"
+   ],
+   "effect": "[On Play] If you have any DON!! cards given, add up to 1 DON!! card from your DON!! deck and set it as active.\n[When Attacking] Return up to 1 of your opponent's Characters with a base power of 3000 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-062.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-063",
+   "name": "Kouzuki Oden",
+   "cardNumber": "OP13-063",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan",
+    "Roger Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you have any DON!! cards given, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-063.png",
+   "variants": [
+    "OP13-063_p1"
+   ],
+   "products": [
+    "OP-13",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP13-064",
+   "name": "Gol.D.Roger",
+   "cardNumber": "OP13-064",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 13000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "King of the Pirates",
+    "Roger Pirates"
+   ],
+   "effect": "Your Leader and all of your Characters that do not have a type including \"Roger Pirates\" have their effects negated.\n[On Play] DON!! −3: Your Leader gains +2000 power until the end of your opponent's next End Phase. Then, give all of your opponent's Characters −2000 power until the end of your opponent's next End Phase.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-064.png",
+   "variants": [
+    "OP13-064_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-065",
+   "name": "Shanks",
+   "cardNumber": "OP13-065",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Roger Pirates"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 card with a type including \"Roger Pirates\" other than [Shanks] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-065.png",
+   "variants": [
+    "OP13-065_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-066",
+   "name": "Silvers Rayleigh",
+   "cardNumber": "OP13-066",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": 9000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Roger Pirates"
+   ],
+   "effect": "[Rush]\n[On Play] If you have any DON!! cards given, rest up to 1 of your opponent's Characters with a cost of 5 or less. Then, add up to 1 DON!! card from your DON!! deck and set it as active at the end of this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-066.png",
+   "variants": [
+    "OP13-066_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-067",
+   "name": "Scopper Gaban",
+   "cardNumber": "OP13-067",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Roger Pirates"
+   ],
+   "effect": "[On Play] If your Leader's type includes \"Roger Pirates\", draw 2 cards and trash 1 card from your hand. Then, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-067.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-068",
+   "name": "Douglas Bullet",
+   "cardNumber": "OP13-068",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "Former Roger Pirates"
+   ],
+   "effect": "If you have 8 or more DON!! cards on your field, this Character gains +2000 power.\n[On Play] If your Leader's type includes \"Roger Pirates\", add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-068.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-069",
+   "name": "Tom",
+   "cardNumber": "OP13-069",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Fish-Man",
+    "Water Seven"
+   ],
+   "effect": "[On Play] DON!! −1: Add up to 1 Stage card with a cost of 3 or less from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-069.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-070",
+   "name": "Napoleon",
+   "cardNumber": "OP13-070",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Homies",
+    "Big Mom Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-070.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-071",
+   "name": "Nekomamushi",
+   "cardNumber": "OP13-071",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Minks",
+    "Roger Pirates"
+   ],
+   "effect": "[On Play] If you have 8 or more DON!! cards on your field, K.O. up to 1 of your opponent's Characters with 3000 base power or less.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-071.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-072",
+   "name": "Buggy",
+   "cardNumber": "OP13-072",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Roger Pirates"
+   ],
+   "effect": "[On Play] If your Leader's type includes \"Roger Pirates\" and you have any DON!! cards given, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-072.png",
+   "variants": [
+    "OP13-072_p1"
+   ],
+   "products": [
+    "OP-13",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP13-073",
+   "name": "Prometheus",
+   "cardNumber": "OP13-073",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Homies",
+    "Big Mom Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-073.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-074",
+   "name": "Hera",
+   "cardNumber": "OP13-074",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Homies",
+    "Big Mom Pirates"
+   ],
+   "effect": "[On Play] Play up to 1 {Homies} type Character card with 3000 power or less from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-074.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-075",
+   "name": "Guess We'll Have Another Scrap. You Can Only Risk Death While You're Still Alive!!",
+   "cardNumber": "OP13-075",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "King of the Pirates",
+    "Roger Pirates"
+   ],
+   "effect": "[Main] You may rest 1 of your DON!! cards: If your Leader is [Gol.D.Roger] and you have any DON!! cards given, add up to 1 DON!! card from your DON!! deck and rest it.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-075.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-076",
+   "name": "Divine Departure",
+   "cardNumber": "OP13-076",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": null,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "King of the Pirates",
+    "Roger Pirates"
+   ],
+   "effect": "[Main] You may rest 5 of your DON!! cards: If you have any DON!! cards given, give up to 1 of your opponent's Characters −8000 power during this turn.\n[Counter] You may trash 1 card from your hand: Up to 1 of your Leader or Character cards gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-076.png",
+   "variants": [
+    "OP13-076_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-077",
+   "name": "Go All the Way to the Top!!",
+   "cardNumber": "OP13-077",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Former Roger Pirates"
+   ],
+   "effect": "[Main] You may rest 3 of your DON!! cards: If you have any DON!! cards given, K.O. up to 1 of your opponent's Characters with 4000 base power or less and up to 1 of your opponent's Characters with 3000 base power or less.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-077.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-078",
+   "name": "Oro Jackson",
+   "cardNumber": "OP13-078",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Roger Pirates"
+   ],
+   "effect": "[Once Per Turn] When your Character with a type including \"Roger Pirates\" is removed from the field by your opponent's effect, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-078.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-079",
+   "name": "Imu",
+   "cardNumber": "OP13-079",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Black"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "?",
+   "traits": [
+    "?"
+   ],
+   "effect": "Under the rules of this game, you cannot include Events with a cost of 2 or more in your deck and at the start of the game, play up to 1 {Mary Geoise} type Stage card from your deck.\n[Activate: Main] [Once Per Turn] You may trash 1 of your {Celestial Dragons} type Characters or 1 card from your hand: Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-079.png",
+   "variants": [
+    "OP13-079_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-080",
+   "name": "St. Ethanbaron V. Nusjuro",
+   "cardNumber": "OP13-080",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "If you have 7 or more cards in your trash, this Character cannot be removed from the field by your opponent's effects and gains [Rush].\n[When Attacking] If you have 10 or more cards in your trash, give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-080.png",
+   "variants": [
+    "OP13-080_p1",
+    "OP13-080_p2"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-081",
+   "name": "Koala",
+   "cardNumber": "OP13-081",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Dressrosa",
+    "Revolutionary Army"
+   ],
+   "effect": "If your Leader has the {Revolutionary Army} type, this Character gains +3 cost.\n[Activate: Main] [Once Per Turn] You may place 1 card from your trash at the bottom of your deck: Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-081.png",
+   "variants": [
+    "OP13-081_r1"
+   ],
+   "products": [
+    "OP-13",
+    "ST-35"
+   ]
+  },
+  {
+   "id": "OP13-082",
+   "name": "Five Elders",
+   "cardNumber": "OP13-082",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 12000,
+   "counter": null,
+   "attribute": "Slash/Special",
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "[Activate: Main] If your Leader is [Imu], you may rest 1 of your DON!! cards and trash 1 card from your hand: Trash all of your Characters and play up to 5 {Five Elders} type Character cards with 5000 power and different card names from your trash.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-082.png",
+   "variants": [
+    "OP13-082_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-083",
+   "name": "St. Jaygarcia Saturn",
+   "cardNumber": "OP13-083",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "If you have 7 or more cards in your trash, this Character cannot be removed from the field by your opponent's effects.\n[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Five Elders} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-083.png",
+   "variants": [
+    "OP13-083_p1",
+    "OP13-083_p2"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-084",
+   "name": "St. Shepherd Ju Peter",
+   "cardNumber": "OP13-084",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "If you have 7 or more cards in your trash, this Character cannot be removed from the field by your opponent's effects.\n[Your Turn] If you have 10 or more cards in your trash, set the base power of all of your {Five Elders} type Characters to 7000.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-084.png",
+   "variants": [
+    "OP13-084_p1",
+    "OP13-084_p2"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-085",
+   "name": "Saint Jalmac",
+   "cardNumber": "OP13-085",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Celestial Dragons"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-085.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-086",
+   "name": "Saint Shalria",
+   "cardNumber": "OP13-086",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Celestial Dragons"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck; reveal up to 1 {Celestial Dragons} type card other than [Saint Shalria] and add it to your hand. Then, trash the rest and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-086.png",
+   "variants": [
+    "OP13-086_p1"
+   ],
+   "products": [
+    "OP-13",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP13-087",
+   "name": "Saint Charlos",
+   "cardNumber": "OP13-087",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Celestial Dragons"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Trash 1 card from the top of your deck.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-087.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-088",
+   "name": "Terry Gilteo",
+   "cardNumber": "OP13-088",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-088.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-089",
+   "name": "St. Topman Warcury",
+   "cardNumber": "OP13-089",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "If you have 7 or more cards in your trash, this Character cannot be removed from the field by your opponent's effects and gains [Blocker].\n[On K.O.] Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-089.png",
+   "variants": [
+    "OP13-089_p1",
+    "OP13-089_p2"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-090",
+   "name": "Hack",
+   "cardNumber": "OP13-090",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "Dressrosa",
+    "Revolutionary Army"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-090.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-091",
+   "name": "St. Marcus Mars",
+   "cardNumber": "OP13-091",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "If you have 7 or more cards in your trash, this Character cannot be removed from the field by your opponent's effects and gains [Blocker].\n[On Play] You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a base cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-091.png",
+   "variants": [
+    "OP13-091_p1",
+    "OP13-091_p2"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-092",
+   "name": "Saint Mjosgard",
+   "cardNumber": "OP13-092",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Celestial Dragons"
+   ],
+   "effect": "[On Play] If you have 3 or less Life cards, play up to 1 {Mary Geoise} type Stage card with a cost of 1 from your trash.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-092.png",
+   "variants": [
+    "OP13-092_p1"
+   ],
+   "products": [
+    "OP-13",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP13-093",
+   "name": "Morgans",
+   "cardNumber": "OP13-093",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Journalist"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Draw 2 cards and trash 2 cards from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-093.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-094",
+   "name": "York",
+   "cardNumber": "OP13-094",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": "[On Play] Up to 1 of your {Celestial Dragons} type Characters gains +2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-094.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-095",
+   "name": "Saint Rosward",
+   "cardNumber": "OP13-095",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Celestial Dragons"
+   ],
+   "effect": "[On Play] You may trash 1 card from your hand: If you only have {Celestial Dragons} type Characters, K.O. up to 2 of your opponent's Characters with a base cost of 3 or less.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-095.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-096",
+   "name": "The Five Elders Are at Your Service!!!",
+   "cardNumber": "OP13-096",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "[Main] Look at 3 cards from the top of your deck; reveal up to 1 {Celestial Dragons} type card other than [The Five Elders Are at Your Service!!!] and add it to your hand. Then, trash the rest.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-096.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-097",
+   "name": "The World's Equilibrium Cannot Be Maintained Forever",
+   "cardNumber": "OP13-097",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "[Main] You may rest 5 of your DON!! cards: If the only Characters on your field are {Celestial Dragons} type Characters, K.O. up to 1 of your opponent's Characters with a base cost of 6 or less.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-097.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-098",
+   "name": "Never Existed... in the First Place...",
+   "cardNumber": "OP13-098",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Celestial Dragons",
+    "Five Elders"
+   ],
+   "effect": "[Main] You may rest 1 of your DON!! cards: If your Leader is [Imu], K.O. up to 1 of your opponent's Stages with a cost of 7.\n[Counter] If your Leader is [Imu], up to 1 of your Leader or Character cards gains +4000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-098.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-099",
+   "name": "The Empty Throne",
+   "cardNumber": "OP13-099",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Black"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Mary Geoise"
+   ],
+   "effect": "[Your Turn] If you have 19 or more cards in your trash, your Leader gains +1000 power.\n[Activate: Main] You may rest this card and 3 of your DON!! cards: Play up to 1 black {Five Elders} type Character card with a cost equal to or less than the number of DON!! cards on your field from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-099.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-100",
+   "name": "Jewelry Bonney",
+   "cardNumber": "OP13-100",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Egghead",
+    "Bonney Pirates"
+   ],
+   "effect": "[Your Turn] [Once Per Turn] This effect can be activated when you play a Character with a [Trigger]. Give up to 2 rested DON!! cards to 1 of your Leader or Character cards.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-100.png",
+   "variants": [
+    "OP13-100_p2",
+    "OP13-100_p1"
+   ],
+   "products": [
+    "EB-05",
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-101",
+   "name": "Atlas",
+   "cardNumber": "OP13-101",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-101.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-102",
+   "name": "Edison",
+   "cardNumber": "OP13-102",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": "[Activate: Main] You may trash this Character: If the number of your Life cards is equal to or less than the number of your opponent's Life cards, draw 1 card. Then, rest up to 1 of your opponent's Characters with a cost of 3 or less.",
+   "trigger": "Draw 1 card and rest up to 1 of your opponent's Characters with a cost of 3 or less.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-102.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-103",
+   "name": "Gyogyo",
+   "cardNumber": "OP13-103",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Bonney Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-103.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-104",
+   "name": "Kouzuki Hiyori",
+   "cardNumber": "OP13-104",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[Blocker]\n[On K.O.] You may trash 1 card from your hand: If your Leader is multicolored, add up to 1 card from the top of your deck to the top of your Life cards.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-104.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-105",
+   "name": "Kouzuki Momonosuke",
+   "cardNumber": "OP13-105",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[On Play] Look at all of your Life cards and place them back in your Life area in any order.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-105.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-106",
+   "name": "Conney",
+   "cardNumber": "OP13-106",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Bonney Pirates"
+   ],
+   "effect": "[Opponent's Turn] When a [Trigger] activates, this Character gains [Blocker] during this turn.",
+   "trigger": "Play this card.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-106.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-107",
+   "name": "Shaka",
+   "cardNumber": "OP13-107",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-107.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-108",
+   "name": "Jewelry Bonney",
+   "cardNumber": "OP13-108",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 10000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Egghead",
+    "Bonney Pirates"
+   ],
+   "effect": "[On Play] If your Leader has the {Egghead} type, this Character gains [Rush] during this turn. Then, your opponent adds 1 card from the top of their Life cards to their hand.",
+   "trigger": "If you have 1 or less Life cards, rest up to 1 of your opponent's Characters with a cost of 7 or less.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-108.png",
+   "variants": [
+    "OP13-108_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-109",
+   "name": "Jewelry Bonney",
+   "cardNumber": "OP13-109",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Supernovas",
+    "Bonney Pirates"
+   ],
+   "effect": "If this Character would be removed from the field by your opponent's effect, you may turn 1 card from the top of your Life cards face-up instead.",
+   "trigger": "Draw 2 cards and trash 1 card from your hand.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-109.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-110",
+   "name": "Stussy",
+   "cardNumber": "OP13-110",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Egghead",
+    "CP0"
+   ],
+   "effect": "[Blocker]\n[On Play] If your Leader has the {Egghead} type, play up to 1 Character card with a cost of 5 or less and a [Trigger] from your hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-110.png",
+   "variants": [
+    "OP13-110_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-111",
+   "name": "Pythagoras",
+   "cardNumber": "OP13-111",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-111.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-112",
+   "name": "Vegapunk",
+   "cardNumber": "OP13-112",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": "If you have a total of 2 or more given DON!! cards, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-112.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-113",
+   "name": "Lilith",
+   "cardNumber": "OP13-113",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": "[On Play] Look at 4 cards from the top of your deck; reveal up to 1 card with a [Trigger] other than [Lilith] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Activate this card's [On Play] effect.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-113.png",
+   "variants": [
+    "OP13-113_p2",
+    "OP13-113_p1"
+   ],
+   "products": [
+    "OP-18",
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-114",
+   "name": "S-Snake",
+   "cardNumber": "OP13-114",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Seraphim",
+    "Egghead"
+   ],
+   "effect": "[On Play]/[When Attacking] You may turn 1 card from the top of your Life cards face-up: Give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "trigger": "You may trash 1 card from your hand: Play this card.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-114.png",
+   "variants": [
+    "OP13-114_p1"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-115",
+   "name": "Paper Art Afterimage",
+   "cardNumber": "OP13-115",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Egghead",
+    "CP0"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +3000 power during this battle. Then, if your opponent has 2 or less Life cards, up to 1 of your Leader or Character cards gains +1000 power during this turn.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-115.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-116",
+   "name": "The One Who Is the Most Free Is the Pirate King!!!",
+   "cardNumber": "OP13-116",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type Character card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-116.png",
+   "variants": [
+    "OP13-116_r1"
+   ],
+   "products": [
+    "OP-13",
+    "ST-36"
+   ]
+  },
+  {
+   "id": "OP13-117",
+   "name": "Gum-Gum Dawn Stamp",
+   "cardNumber": "OP13-117",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Egghead",
+    "The Four Emperors",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] You may turn 1 card from the top of your Life cards face-up: K.O. up to 1 of your opponent's Characters with a base cost of 6 or less.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-117.png",
+   "variants": [],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-118",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "OP13-118",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man Island",
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Double Attack]\n[On Play] If your Leader is multicolored, set up to 4 of your DON!! cards as active. Then, you cannot play Character cards with a base cost of 5 or more during this turn.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-118.png",
+   "variants": [
+    "OP13-118_p1",
+    "OP13-118_p2",
+    "OP13-118_p3",
+    "OP13-118_p4"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-119",
+   "name": "Portgas.D.Ace",
+   "cardNumber": "OP13-119",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "If you have 3 or less Life cards, this Character gains [Rush].\n[On Play] Give up to 1 rested DON!! card to your Leader. Then, you may return up to 1 of your opponent's Characters with a cost of 5 or less to the owner's hand. If you do, your opponent plays up to 1 Character card with a cost of 4 or less from their hand.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-119.png",
+   "variants": [
+    "OP13-119_p1",
+    "OP13-119_p2",
+    "OP13-119_p3",
+    "OP13-119_p4"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  },
+  {
+   "id": "OP13-120",
+   "name": "Sabo",
+   "cardNumber": "OP13-120",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Dressrosa",
+    "Revolutionary Army"
+   ],
+   "effect": "[Blocker]\n[Activate: Main] [Once Per Turn] Up to 1 of your Characters gains +2 cost until the end of your opponent's next turn. Then, give up to 1 rested DON!! card to your Leader.",
+   "trigger": null,
+   "blockIcon": 4,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP13-120.png",
+   "variants": [
+    "OP13-120_p1",
+    "OP13-120_p2",
+    "OP13-120_p3",
+    "OP13-120_p4"
+   ],
+   "products": [
+    "OP-13"
+   ]
+  }
+ ]
+}

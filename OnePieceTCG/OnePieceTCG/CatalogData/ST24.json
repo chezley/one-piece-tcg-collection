@@ -1,0 +1,156 @@
+{
+ "set": {
+  "code": "ST24",
+  "name": "GREEN Jewelry Bonney"
+ },
+ "cards": [
+  {
+   "id": "ST24-001",
+   "name": "Capone\"Gang\"Bege",
+   "cardNumber": "ST24-001",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Supernovas",
+    "Firetank Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you have 6 or more rested cards, draw 1 card and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST24-001.png",
+   "variants": [],
+   "products": [
+    "ST-24"
+   ]
+  },
+  {
+   "id": "ST24-002",
+   "name": "Kid & Killer",
+   "cardNumber": "ST24-002",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash/Special",
+   "traits": [
+    "Supernovas",
+    "Kid Pirates"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Supernovas} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.\n[On Your Opponent's Attack] You may trash this Character: Set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST24-002.png",
+   "variants": [],
+   "products": [
+    "ST-24"
+   ]
+  },
+  {
+   "id": "ST24-003",
+   "name": "Basil Hawkins",
+   "cardNumber": "ST24-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Hawkins Pirates"
+   ],
+   "effect": "[End of Your Turn] Set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST24-003.png",
+   "variants": [],
+   "products": [
+    "ST-24"
+   ]
+  },
+  {
+   "id": "ST24-004",
+   "name": "Law & Bepo",
+   "cardNumber": "ST24-004",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 11000,
+   "counter": null,
+   "attribute": "Slash/Strike",
+   "traits": [
+    "Minks",
+    "Supernovas",
+    "Heart Pirates"
+   ],
+   "effect": "[On Play] Rest up to 1 of your opponent's Characters and that Character will not become active in your opponent's next Refresh Phase. Then, if your opponent has 2 or more rested Characters, your Leader gains +2000 power until the end of your opponent's next End Phase.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST24-004.png",
+   "variants": [
+    "ST24-004_p1"
+   ],
+   "products": [
+    "OP-18",
+    "ST-24"
+   ]
+  },
+  {
+   "id": "ST24-005",
+   "name": "X.Drake",
+   "cardNumber": "ST24-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Navy",
+    "Drake Pirates"
+   ],
+   "effect": "[On Play] If your Leader has the {Supernovas} type, rest up to 1 of your opponent's Characters with a cost of 5 or less. Then, set up to 1 of your DON!! cards as active at the end of this turn.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST24-005.png",
+   "variants": [
+    "ST24-005_r1"
+   ],
+   "products": [
+    "ST-32",
+    "ST-24"
+   ]
+  }
+ ]
+}

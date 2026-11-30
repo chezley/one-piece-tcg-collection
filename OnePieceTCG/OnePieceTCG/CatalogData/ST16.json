@@ -1,0 +1,162 @@
+{
+ "set": {
+  "code": "ST16",
+  "name": "Green Uta"
+ },
+ "cards": [
+  {
+   "id": "ST16-001",
+   "name": "Uta",
+   "cardNumber": "ST16-001",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[Activate: Main] [Once Per Turn] You may trash 1 {FILM} type card from your hand: Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST16-001.png",
+   "variants": [],
+   "products": [
+    "ST-16"
+   ]
+  },
+  {
+   "id": "ST16-002",
+   "name": "Gordon",
+   "cardNumber": "ST16-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Your Opponent's Attack] You may trash any number of {Music} type cards from your hand. Your Leader or 1 of your Characters gains +1000 power during this battle for every card trashed.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST16-002.png",
+   "variants": [],
+   "products": [
+    "ST-16"
+   ]
+  },
+  {
+   "id": "ST16-003",
+   "name": "Charlotte Katakuri",
+   "cardNumber": "ST16-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Big Mom Pirates"
+   ],
+   "effect": "If your Leader has the {FILM} type and you have 6 or more rested cards, this Character gains +2000 power.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST16-003.png",
+   "variants": [
+    "ST16-003_p1",
+    "ST16-003_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-16"
+   ]
+  },
+  {
+   "id": "ST16-004",
+   "name": "Shanks",
+   "cardNumber": "ST16-004",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 11000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "The Four Emperors",
+    "Red-Haired Pirates"
+   ],
+   "effect": "[On Play] K.O. up to 1 of your opponent's rested Characters.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST16-004.png",
+   "variants": [
+    "ST16-004_p2",
+    "ST16-004_r1",
+    "ST16-004_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-11",
+    "ST-16"
+   ]
+  },
+  {
+   "id": "ST16-005",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST16-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "If you have a rested [Uta], this Character gains +1000 power.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST16-005.png",
+   "variants": [
+    "ST16-005_p1",
+    "ST16-005_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-16"
+   ]
+  }
+ ]
+}

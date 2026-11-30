@@ -1,0 +1,148 @@
+{
+ "set": {
+  "code": "ST23",
+  "name": "RED Shanks"
+ },
+ "cards": [
+  {
+   "id": "ST23-001",
+   "name": "Uta",
+   "cardNumber": "ST23-001",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "If you have a Character with 10000 power or more, give this card in your hand −4 cost.\n[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST23-001.png",
+   "variants": [],
+   "products": [
+    "ST-23"
+   ]
+  },
+  {
+   "id": "ST23-002",
+   "name": "Shanks",
+   "cardNumber": "ST23-002",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 10000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "The Four Emperors",
+    "Red-Haired Pirates"
+   ],
+   "effect": "If your opponent has a Character with 8000 base power or more, give this card in your hand −3 cost.\n[On Play] If your Leader has the {Red-Haired Pirates} type or is [Uta], your Leader gains +2000 power until the end of your opponent's next End Phase.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST23-002.png",
+   "variants": [],
+   "products": [
+    "ST-23"
+   ]
+  },
+  {
+   "id": "ST23-003",
+   "name": "Benn.Beckman",
+   "cardNumber": "ST23-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Red-Haired Pirates"
+   ],
+   "effect": "[On Play] You may trash 1 card from your hand: If your Leader has the {Red-Haired Pirates} type, K.O. up to 1 of your opponent's Characters with 4000 base power or less.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST23-003.png",
+   "variants": [],
+   "products": [
+    "ST-23"
+   ]
+  },
+  {
+   "id": "ST23-004",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST23-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] You may rest 1 of your DON!! cards and this Character: Give up to 1 of your opponent's Characters −1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST23-004.png",
+   "variants": [
+    "ST23-004_r1"
+   ],
+   "products": [
+    "ST-31",
+    "ST-23"
+   ]
+  },
+  {
+   "id": "ST23-005",
+   "name": "Yasopp",
+   "cardNumber": "ST23-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Red-Haired Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST23-005.png",
+   "variants": [],
+   "products": [
+    "ST-23"
+   ]
+  }
+ ]
+}

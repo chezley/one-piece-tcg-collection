@@ -23,8 +23,20 @@
 		7FF67849549DEE6D8CFE0B9A /* CardRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3BD5E5B427B573D66E9C32E /* CardRepository.swift */; };
 		33489B3BABD0B039D4536FBB /* CardRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */; };
 		B7AF88CDE32A463891F368DE /* CatalogLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */; };
-		506F73FB8A914276A1FB88B7 /* OP01.json in Resources */ = {isa = PBXBuildFile; fileRef = 4D7CA59F3A884FC8A6331C0E /* OP01.json */; };
 		41567F52D9B94B3A9BE6FFB0 /* CatalogLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C67300142D464D86EC004F /* CatalogLoaderTests.swift */; };
+		703DFFCBA0B0F62015C7419A /* Deck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1F064E5E5DC70CDB124A35 /* Deck.swift */; };
+		2CA98F2D41136D8F5AC59F28 /* DeckRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1409F9C943855FCDF366E9F1 /* DeckRepository.swift */; };
+		1D0A4C6964801B2C24009E5E /* DeckRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFE22E9A6324B6D1AAB95DBE /* DeckRules.swift */; };
+		899AD0282333331B4D530902 /* PlayRates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7EF25865B6BA91820036021 /* PlayRates.swift */; };
+		FB1278E0416BB5844D49D609 /* DeckBuilderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */; };
+		4862340B60F7A57025C869F9 /* DecksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541AF2FBF404E8867998626B /* DecksView.swift */; };
+		58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */; };
+		D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */; };
+		D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */ = {isa = PBXBuildFile; fileRef = 3314C2F9F49953AE17A35F57 /* playrates.json */; };
+		91A5DCF827E81E7738918000 /* DeckRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB644D010524953B5782DE1 /* DeckRulesTests.swift */; };
+		FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */; };
+		D9B0D90BD1EE48E388D7030C /* DeckRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */; };
+		64BCB4B14F0B5F3F3FDFC3D8 /* CatalogData in Resources */ = {isa = PBXBuildFile; fileRef = 9137686C30794ABA6B9799DF /* CatalogData */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,8 +68,20 @@
 		F3BD5E5B427B573D66E9C32E /* CardRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardRepository.swift; sourceTree = "<group>"; };
 		9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardRepositoryTests.swift; sourceTree = "<group>"; };
 		ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoader.swift; sourceTree = "<group>"; };
-		4D7CA59F3A884FC8A6331C0E /* OP01.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = OP01.json; sourceTree = "<group>"; };
 		67C67300142D464D86EC004F /* CatalogLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoaderTests.swift; sourceTree = "<group>"; };
+		3A1F064E5E5DC70CDB124A35 /* Deck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Deck.swift; sourceTree = "<group>"; };
+		1409F9C943855FCDF366E9F1 /* DeckRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRepository.swift; sourceTree = "<group>"; };
+		EFE22E9A6324B6D1AAB95DBE /* DeckRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRules.swift; sourceTree = "<group>"; };
+		D7EF25865B6BA91820036021 /* PlayRates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayRates.swift; sourceTree = "<group>"; };
+		DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderViewModel.swift; sourceTree = "<group>"; };
+		541AF2FBF404E8867998626B /* DecksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecksView.swift; sourceTree = "<group>"; };
+		559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPickerView.swift; sourceTree = "<group>"; };
+		AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderView.swift; sourceTree = "<group>"; };
+		3314C2F9F49953AE17A35F57 /* playrates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = playrates.json; sourceTree = "<group>"; };
+		ECB644D010524953B5782DE1 /* DeckRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRulesTests.swift; sourceTree = "<group>"; };
+		BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayRateStoreTests.swift; sourceTree = "<group>"; };
+		DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRepositoryTests.swift; sourceTree = "<group>"; };
+		9137686C30794ABA6B9799DF /* CatalogData */ = {isa = PBXFileReference; lastKnownFileType = folder; path = CatalogData; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -72,6 +96,9 @@
 		7D255C807E2EED808270ABC9 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */,
+				559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */,
+				541AF2FBF404E8867998626B /* DecksView.swift */,
 				EF34AAA6DB303B369054AEC2 /* BrowseView.swift */,
 				5BFA912B7C0E38A18D14B83E /* CollectionView.swift */,
 				F4CDECACEB1F56A56C800CD5 /* RootTabView.swift */,
@@ -84,6 +111,7 @@
 		58B4D179357288ECC2F56568 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				3A1F064E5E5DC70CDB124A35 /* Deck.swift */,
 				018C1D15AA55BB5D4D6BE768 /* Card.swift */,
 				D575E8D045B88D74859E055C /* CardSet.swift */,
 				26EFC41A8578239FCEB46DB3 /* CardCondition.swift */,
@@ -95,6 +123,7 @@
 		5CC7E8197A0D04EFC58ACB89 /* Persistence */ = {
 			isa = PBXGroup;
 			children = (
+				1409F9C943855FCDF366E9F1 /* DeckRepository.swift */,
 				11F3896785CE3DB1177CD4D1 /* PersistenceController.swift */,
 				F3BD5E5B427B573D66E9C32E /* CardRepository.swift */,
 			);
@@ -105,7 +134,6 @@
 			isa = PBXGroup;
 			children = (
 				ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */,
-				4D7CA59F3A884FC8A6331C0E /* OP01.json */,
 			);
 			path = Catalog;
 			sourceTree = "<group>";
@@ -122,12 +150,15 @@
 		961D6AA6D08AB6A4A5E2E9B5 /* OnePieceTCG */ = {
 			isa = PBXGroup;
 			children = (
+				9137686C30794ABA6B9799DF /* CatalogData */,
 				CAB64DE3894D428F9EEEE60D /* Assets.xcassets */,
 				105EE2CA5D3673F8A3FBA494 /* App */,
 				7D255C807E2EED808270ABC9 /* Views */,
 				58B4D179357288ECC2F56568 /* Models */,
 				5CC7E8197A0D04EFC58ACB89 /* Persistence */,
 				E0D944D5C0434E34A18B4AA5 /* Catalog */,
+				702CCC846DF203DE56DE228F /* PlayRates */,
+				20EFE1E67C6E13811B8312B5 /* DeckBuilding */,
 			);
 			path = OnePieceTCG;
 			sourceTree = "<group>";
@@ -135,6 +166,9 @@
 		BA207FD318B73AEA6844C1CD /* OnePieceTCGTests */ = {
 			isa = PBXGroup;
 			children = (
+				DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */,
+				BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */,
+				ECB644D010524953B5782DE1 /* DeckRulesTests.swift */,
 				052369A9DE63186ECC4C3156 /* OnePieceTCGTests.swift */,
 				9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */,
 				67C67300142D464D86EC004F /* CatalogLoaderTests.swift */,
@@ -149,6 +183,24 @@
 				D4DB5A54888D4094B82D63DC /* OnePieceTCGTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		20EFE1E67C6E13811B8312B5 /* DeckBuilding */ = {
+			isa = PBXGroup;
+			children = (
+				DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */,
+				D7EF25865B6BA91820036021 /* PlayRates.swift */,
+				EFE22E9A6324B6D1AAB95DBE /* DeckRules.swift */,
+			);
+			path = DeckBuilding;
+			sourceTree = "<group>";
+		};
+		702CCC846DF203DE56DE228F /* PlayRates */ = {
+			isa = PBXGroup;
+			children = (
+				3314C2F9F49953AE17A35F57 /* playrates.json */,
+			);
+			path = PlayRates;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -229,8 +281,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				64BCB4B14F0B5F3F3FDFC3D8 /* CatalogData in Resources */,
+				D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */,
 				4226F4E4044AEC2E24679A5E /* Assets.xcassets in Resources */,
-				506F73FB8A914276A1FB88B7 /* OP01.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -241,6 +294,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9B0D90BD1EE48E388D7030C /* DeckRepositoryTests.swift in Sources */,
+				FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */,
+				91A5DCF827E81E7738918000 /* DeckRulesTests.swift in Sources */,
 				957D2DD56D2ABE90BB652B9B /* OnePieceTCGTests.swift in Sources */,
 				33489B3BABD0B039D4536FBB /* CardRepositoryTests.swift in Sources */,
 				41567F52D9B94B3A9BE6FFB0 /* CatalogLoaderTests.swift in Sources */,
@@ -251,6 +307,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */,
+				58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */,
+				4862340B60F7A57025C869F9 /* DecksView.swift in Sources */,
+				FB1278E0416BB5844D49D609 /* DeckBuilderViewModel.swift in Sources */,
+				899AD0282333331B4D530902 /* PlayRates.swift in Sources */,
+				1D0A4C6964801B2C24009E5E /* DeckRules.swift in Sources */,
+				2CA98F2D41136D8F5AC59F28 /* DeckRepository.swift in Sources */,
+				703DFFCBA0B0F62015C7419A /* Deck.swift in Sources */,
 				34B157334892ED86E6B3BD77 /* BrowseView.swift in Sources */,
 				F64F9B0E243534D2684A1262 /* CollectionView.swift in Sources */,
 				9CF5A749AA0E82A4FE176CE8 /* OnePieceTCGApp.swift in Sources */,

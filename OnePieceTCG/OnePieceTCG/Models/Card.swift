@@ -9,11 +9,25 @@ final class Card {
     var setCode: String
     var cardNumber: String
     var rarity: String
+    /// Play cost. `nil` for Leaders (they have `life` instead).
     var cost: Int?
     var power: Int?
     var attribute: String?
+    /// Card category: "Leader", "Character", "Event" or "Stage".
+    /// (Named `type` for backwards compatibility with the original schema.)
     var type: String?
     var imageURL: String?
+
+    /// Colors joined with "/", e.g. "Red" or "Red/Green". Stored as one
+    /// string so SwiftData predicates can filter on it; use `colors`.
+    var colorsRaw: String = ""
+    /// Leader life. `nil` for every other category.
+    var life: Int?
+    var counter: Int?
+    /// Card traits ("Straw Hat Crew", "Supernovas", ...) joined with "/".
+    var traitsRaw: String = ""
+    var effect: String?
+    var trigger: String?
 
     init(
         id: String,
@@ -25,7 +39,13 @@ final class Card {
         power: Int? = nil,
         attribute: String? = nil,
         type: String? = nil,
-        imageURL: String? = nil
+        imageURL: String? = nil,
+        colors: [String] = [],
+        life: Int? = nil,
+        counter: Int? = nil,
+        traits: [String] = [],
+        effect: String? = nil,
+        trigger: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -37,5 +57,30 @@ final class Card {
         self.attribute = attribute
         self.type = type
         self.imageURL = imageURL
+        self.colorsRaw = colors.joined(separator: "/")
+        self.life = life
+        self.counter = counter
+        self.traitsRaw = traits.joined(separator: "/")
+        self.effect = effect
+        self.trigger = trigger
+    }
+
+    var colors: [String] {
+        colorsRaw.split(separator: "/").map(String.init)
+    }
+
+    var traits: [String] {
+        traitsRaw.split(separator: "/").map(String.init)
+    }
+
+    var category: CardCategory? {
+        type.flatMap(CardCategory.init(rawValue:))
+    }
+
+    var isLeader: Bool { category == .leader }
+
+    /// Value-type snapshot used by the (SwiftData-free) deck rules.
+    var deckCard: DeckCard {
+        DeckCard(id: id, category: category, colors: colors)
     }
 }

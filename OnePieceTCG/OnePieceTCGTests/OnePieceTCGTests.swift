@@ -8,6 +8,7 @@ final class OnePieceTCGTests: XCTestCase {
 
     func testPlaceholderScreensInstantiate() throws {
         _ = BrowseView()
+        _ = DecksView()
         _ = CollectionView()
         _ = StatsView()
         _ = SettingsView()
