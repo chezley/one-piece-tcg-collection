@@ -60,7 +60,11 @@ xcodebuild -project OnePieceTCG.xcodeproj -scheme OnePieceTCG \
 ## What's here
 
 A tab-based app with Browse, Decks, Collection, Stats and Settings tabs.
-In the deck builder, tapping a card's image or name opens `CardDetailView`
+**Browse** (`BrowseView`) shows the whole catalog as a grid with search
+(name, number, trait, effect) and filters (set, rarity, cost/life, color,
+category, owned only); `Catalog/CardSearch.swift` is a port of
+`web/src/lib/search.ts`. Tapping a card there, or a card's image or name in
+the deck builder, opens `CardDetailView`
 (port of the website's card page): art with every alternate-art printing,
 copies owned per condition, stats, effect, play rates, and release products.
 
