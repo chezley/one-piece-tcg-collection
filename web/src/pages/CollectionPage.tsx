@@ -1,28 +1,15 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CardImage, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
-import { matchesQuery } from '../lib/search';
-import type { Card, OwnedCard } from '../lib/types';
+import { collectionRows, type CollectionSort } from '../lib/collection';
 import { useStore } from '../state/Store';
-
-type Sort = 'recent' | 'number' | 'name';
 
 export function CollectionPage() {
   const { owned, cardsById, addOwned, setOwnedQuantity } = useStore();
   const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<Sort>('recent');
+  const [sort, setSort] = useState<CollectionSort>('recent');
 
-  const rows = useMemo(() => {
-    const list = owned
-      .map((o) => ({ entry: o, card: cardsById.get(o.cardId) }))
-      .filter((r): r is { entry: OwnedCard; card: Card } => !!r.card && matchesQuery(r.card, query));
-    list.sort((a, b) => {
-      if (sort === 'recent') return b.entry.dateAdded.localeCompare(a.entry.dateAdded);
-      if (sort === 'name') return a.card.name.localeCompare(b.card.name) || a.card.id.localeCompare(b.card.id);
-      return a.card.id.localeCompare(b.card.id) || a.entry.condition.localeCompare(b.entry.condition);
-    });
-    return list;
-  }, [owned, cardsById, query, sort]);
+  const rows = useMemo(() => collectionRows(owned, cardsById, query, sort), [owned, cardsById, query, sort]);
 
   const copies = owned.reduce((s, o) => s + o.quantity, 0);
   const unique = new Set(owned.map((o) => o.cardId)).size;
@@ -43,7 +30,7 @@ export function CollectionPage() {
             <input className="search" type="search" placeholder="Search your collection" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search your collection" />
             <label className="select inline">
               <span>Sort</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              <select value={sort} onChange={(e) => setSort(e.target.value as CollectionSort)}>
                 <option value="recent">Recently added</option>
                 <option value="number">Card number</option>
                 <option value="name">Name</option>
