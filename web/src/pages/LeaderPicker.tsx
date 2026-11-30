@@ -35,6 +35,7 @@ export function LeaderPicker({ onPick, onClose }: { onPick: (leader: Card) => vo
       <ul className="list">
         {filtered.map((leader) => {
           const lists = sampleSize(playRates, leader.id);
+          const stats = playRates.leaders[leader.id];
           return (
             <li key={leader.id}>
               <button type="button" className="list-row list-button" onClick={() => onPick(leader)}>
@@ -47,7 +48,12 @@ export function LeaderPicker({ onPick, onClose }: { onPick: (leader: Card) => vo
                     </span>
                   </span>
                 </span>
-                {lists > 0 && <span className="muted small nowrap">{lists} lists</span>}
+                {lists > 0 && stats && (
+                  <span className="muted small leader-lists" title={`${stats.tournamentDecks} tournament, ${stats.simDecks} OPTCGSim`}>
+                    <span>{lists} lists</span>
+                    <span>{stats.tournamentDecks} tourn. · {stats.simDecks} sim</span>
+                  </span>
+                )}
               </button>
             </li>
           );
