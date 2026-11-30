@@ -5,18 +5,29 @@
 <!-- Describe your repo, stack, build/test commands here. Example: -->
 <!-- Run tests with `npm test`. Lint with `npm run lint`. Build with `npm run build`. -->
 
-## Web changes always ship to iOS too
+## Web changes always ship to iOS and Android too
 
 Standing instruction from the repo owner: **every change made to the web app
-(`web/`) must also be made to the iOS app (`OnePieceTCG/`) in the same PR**:
-features, behavior changes, fixes and UI changes. Do this without asking
-first. Port the logic as well as the UI: shared logic lives in matching files,
-e.g. `web/src/lib/deckRules.ts` ↔ `DeckBuilding/DeckRules.swift` and
-`web/src/lib/quickBuy.ts` ↔ `DeckBuilding/QuickBuy.swift`. Mirror the web unit
-tests as XCTests. New Swift files must also be added to
-`OnePieceTCG/OnePieceTCG.xcodeproj/project.pbxproj` (the generated project is
-committed). If something genuinely can't be ported, say so in the PR and the
-ticket rather than skipping it silently.
+(`web/`) must also be made to the iOS app (`OnePieceTCG/`) and the Android app
+(`android/`) in the same PR**: features, behavior changes, fixes and UI
+changes. Do this without asking first. The three apps always have the same
+features (see the root README).
+
+- Port the logic as well as the UI. Shared logic lives in matching files, each
+  naming the others in its header comment, e.g. `web/src/lib/quickBuy.ts` ↔
+  `OnePieceTCG/OnePieceTCG/DeckBuilding/QuickBuy.swift` ↔
+  `android/app/src/main/java/com/chezley/onepiecetcg/domain/QuickBuy.kt`.
+- Mirror the web unit tests as XCTests and as Android JVM tests with the same
+  cases, so the three platforms provably behave the same.
+- iOS: new Swift files must also be added to
+  `OnePieceTCG/OnePieceTCG.xcodeproj/project.pbxproj` (the generated project
+  is committed).
+- Android: a Room schema change needs a version bump and a migration in
+  `data/db/Migrations.kt` (with a test), so existing collections survive.
+- CI builds and tests all three (`.github/workflows/web.yml`, `ios.yml`,
+  `android.yml`). A change isn't done until all of them are green.
+- If something genuinely can't be ported, say so in the PR and the ticket
+  rather than skipping it silently.
 
 ## You work tickets through `pm` (GitHub Issues)
 

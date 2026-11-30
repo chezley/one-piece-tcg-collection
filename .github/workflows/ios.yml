@@ -1,0 +1,54 @@
+name: iOS
+
+# Builds the iOS app and runs its XCTests on an iPhone simulator. Signing is
+# off: CI only needs to compile and test, not produce an installable build.
+on:
+  push:
+    paths:
+      - OnePieceTCG/**
+      - VERSION
+      - .github/workflows/ios.yml
+  pull_request:
+    paths:
+      - OnePieceTCG/**
+      - VERSION
+      - .github/workflows/ios.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Pick an iPhone simulator (newest iOS runtime)
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[]
+              | select(.key | test("iOS"))
+              | .key as $runtime | .value[]
+              | select(.name | startswith("iPhone"))
+              | {udid, name, runtime: $runtime}]
+            | sort_by(.runtime) | last | .udid')
+          echo "Using simulator $udid"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project OnePieceTCG/OnePieceTCG.xcodeproj \
+            -scheme OnePieceTCG \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-test-results
+          path: TestResults.xcresult
