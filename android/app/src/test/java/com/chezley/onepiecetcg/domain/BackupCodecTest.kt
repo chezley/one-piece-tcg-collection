@@ -21,6 +21,26 @@ class BackupCodecTest {
         assertEquals(backup, BackupCodec.decode(BackupCodec.encode(backup)))
     }
 
+    /** Same case as "keeps the printing of alternate-art copies" in web/src/lib/backup.test.ts and BackupTests.swift. */
+    @Test fun `keeps the printing of alternate-art copies`() {
+        fun withCollection(entries: String) = website.replace(
+            Regex(""""collection":\[.*?\],""", RegexOption.DOT_MATCHES_ALL), "\"collection\":[$entries],")
+        val backup = BackupCodec.decode(withCollection("""
+            {"cardId":"OP01-016","condition":"Near Mint","printing":"OP01-016_p1","quantity":1,"dateAdded":"2026-11-02T10:00:00.000Z"},
+            {"cardId":"OP01-016","condition":"Damaged","printing":"OP01-016","quantity":1,"dateAdded":"2026-11-02T10:00:00.000Z"},
+            {"cardId":"OP01-016","condition":"Lightly Played","printing":"OP01-025_p1","quantity":1,"dateAdded":"2026-11-02T10:00:00.000Z"},
+            {"cardId":"OP01-016","condition":"Heavily Played","printing":null,"quantity":1,"dateAdded":"2026-11-02T10:00:00.000Z"}
+        """))
+        // Standard art spelled out, a printing of another card, and null: all standard art.
+        assertEquals(listOf("OP01-016_p1", "-", "-", "-"), backup.collection.map { it.printing ?: "-" })
+        val encoded = BackupCodec.encode(backup)
+        assertEquals(backup, BackupCodec.decode(encoded))
+        assertEquals(1, Regex("\"printing\"").findAll(encoded).count()) // left out for the standard art, like the website
+        assertThrows(NotABackupException::class.java) {
+            BackupCodec.decode(withCollection("""{"cardId":"OP01-016","condition":"Near Mint","printing":1,"quantity":1,"dateAdded":"2026-11-02T10:00:00.000Z"}"""))
+        }
+    }
+
     @Test fun `rejects other files`() {
         assertThrows(NotABackupException::class.java) { BackupCodec.decode("""{"app":"other","version":"1","exportedAt":"","collection":[],"decks":[]}""") }
         assertThrows(NotABackupException::class.java) { BackupCodec.decode("not json") }

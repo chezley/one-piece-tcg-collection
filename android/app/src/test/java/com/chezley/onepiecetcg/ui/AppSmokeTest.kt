@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -92,16 +93,26 @@ class AppSmokeTest {
         waitForText("1 cards")
         compose.onNodeWithText("Shanks").performClick()
         waitForText("In your collection · 0".uppercase())
-        compose.onNodeWithContentDescription("Add one Near Mint copy").performClick()
+        compose.onNodeWithContentDescription("Add one Standard Near Mint copy").performClick()
         waitForText("In your collection · 1".uppercase())
         compose.onNode(verticalScroll).performScrollToNode(hasText("Alternate arts · 5".uppercase()))
         compose.onNodeWithContentDescription("Parallel 2, OP01-120_p2").performClick()
         compose.onNode(verticalScroll).performScrollToNode(hasText("Parallel 2 · OP01-120_p2"))
+        // The steppers now edit the Parallel 2 copies; the tile shows how many you own.
+        compose.onNode(verticalScroll).performScrollToNode(hasText("Parallel 2 copies · 0"))
+        compose.onNodeWithContentDescription("Add one Parallel 2 Near Mint copy").performClick()
+        waitForText("In your collection · 2".uppercase())
+        waitForText("Parallel 2 copies · 1")
+        compose.onNode(verticalScroll).performScrollToNode(hasText("Alternate arts · 5".uppercase()))
+        compose.onNodeWithContentDescription("Parallel 2, OP01-120_p2, 1 owned").assertExists()
         compose.onNodeWithContentDescription("Back").performClick()
 
         tab("Collection")
-        waitForText("1 unique cards · 1 copies")
-        compose.onNodeWithText("Shanks").assertExists()
+        waitForText("1 unique cards · 2 copies · 1 alternate art")
+        waitForText("Parallel 2 · Near Mint", substring = true)
+        compose.onNodeWithText("Alternate art").performClick()
+        waitForText("Parallel 2 · Near Mint", substring = true)
+        compose.onAllNodesWithText("Shanks").assertCountEquals(1)
         tab("Stats")
         waitForText("Catalog completion")
         tab("Settings")

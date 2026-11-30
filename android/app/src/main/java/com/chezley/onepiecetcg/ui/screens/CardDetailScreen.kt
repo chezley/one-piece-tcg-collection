@@ -54,6 +54,7 @@ import com.chezley.onepiecetcg.domain.PlayRateStore
 import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.domain.percent
 import com.chezley.onepiecetcg.ui.components.CardImage
+import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.QuantityStepper
 
@@ -63,9 +64,19 @@ import com.chezley.onepiecetcg.ui.components.QuantityStepper
  * and the iOS CardDetailView.
  */
 @Composable
-fun CardDetailScreen(cardId: String, onBack: () -> Unit, onOpenCard: (String) -> Unit = {}, modifier: Modifier = Modifier) {
+fun CardDetailScreen(
+    cardId: String,
+    onBack: () -> Unit,
+    onOpenCard: (String) -> Unit = {},
+    modifier: Modifier = Modifier,
+    /** Printing shown first (the Collection tab opens the row's printing). */
+    initialPrinting: String? = null,
+) {
     val context = LocalContext.current
-    val viewModel: CardDetailViewModel = viewModel(key = cardId, factory = CardDetailViewModel.factory(cardId, context))
+    val viewModel: CardDetailViewModel = viewModel(
+        key = "$cardId|${initialPrinting.orEmpty()}",
+        factory = CardDetailViewModel.factory(cardId, context, initialPrinting),
+    )
     val state by viewModel.uiState.collectAsState()
     val graph = AppGraph.get(context)
 
@@ -99,7 +110,9 @@ private fun CardDetailContent(
     modifier: Modifier,
 ) {
     val graph = AppGraph.get(LocalContext.current)
-    val shown = state.shownPrinting ?: card.id
+    val shown = state.printing
+    val byPrinting = state.byPrinting
+    val hasPrintings = card.printings.size > 1
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -120,12 +133,24 @@ private fun CardDetailContent(
         }
         item {
             Section("In your collection · ${state.total}") {
+                if (hasPrintings) {
+                    // Which printing the steppers edit (also changes the big image).
+                    ChipRow(
+                        options = card.printings,
+                        selected = shown,
+                        label = { p -> byPrinting[p]?.let { "${Printings.label(p)} · $it" } ?: Printings.label(p) },
+                        onSelect = { p -> if (p != null) viewModel.showPrinting(p) },
+                        modifier = Modifier.semantics { contentDescription = "Printing to edit" },
+                    )
+                    Text("${Printings.label(shown)} copies · ${byPrinting[shown] ?: 0}", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
+                }
                 CardCondition.entries.forEach { condition ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(condition.label, modifier = Modifier.weight(1f))
                         QuantityStepper(
                             value = state.quantity(condition),
-                            label = "${condition.label} copy",
+                            label = if (hasPrintings) "${Printings.label(shown)} ${condition.label} copy" else "${condition.label} copy",
                             onDecrement = { viewModel.decrement(condition) },
                             onIncrement = { viewModel.increment(condition) },
                         )
@@ -152,13 +177,15 @@ private fun CardDetailContent(
                 PlayedWith(card, playRates, nameOf = { id -> graph.cardName(id) }, onOpenCard = onOpenCard)
             }
         }
-        if (card.printings.size > 1) {
+        if (hasPrintings) {
             item {
                 Section("Alternate arts · ${card.printings.size - 1}") {
-                    Text("Tap one to see it bigger. Pick the art a deck uses in the deck builder.",
+                    Text("Tap one to see it bigger and edit how many copies of it you own. Pick the art a deck uses in the deck builder.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-                        items(card.printings) { p -> PrintingOption(card, p, selected = p == shown) { viewModel.showPrinting(p) } }
+                        items(card.printings) { p ->
+                            PrintingOption(card, p, selected = p == shown, owned = byPrinting[p] ?: 0) { viewModel.showPrinting(p) }
+                        }
                     }
                 }
             }
@@ -172,9 +199,19 @@ private fun CardDetailContent(
     }
 }
 
-/** A selectable printing thumbnail, shared with the deck builder's art picker. */
+/**
+ * A selectable printing thumbnail, shared with the deck builder's art picker.
+ * [owned] > 0 adds "Owned N" (the card screen's copies of that printing).
+ */
 @Composable
-fun PrintingOption(card: Card, printing: String, selected: Boolean, width: androidx.compose.ui.unit.Dp = 80.dp, onClick: () -> Unit) {
+fun PrintingOption(
+    card: Card,
+    printing: String,
+    selected: Boolean,
+    width: androidx.compose.ui.unit.Dp = 80.dp,
+    owned: Int = 0,
+    onClick: () -> Unit,
+) {
     OutlinedCard(
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
@@ -182,13 +219,16 @@ fun PrintingOption(card: Card, printing: String, selected: Boolean, width: andro
             .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 this.selected = selected
-                contentDescription = "${Printings.label(printing)}, $printing"
+                contentDescription = "${Printings.label(printing)}, $printing" + if (owned > 0) ", $owned owned" else ""
             },
     ) {
         Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             CardImage(card, width = width, printing = printing, contentDescription = null)
             Text(Printings.label(printing), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             Text(printing, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (owned > 0) {
+                Text("Owned $owned", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = OwnedGreen)
+            }
         }
     }
 }
@@ -203,6 +243,9 @@ private fun stats(card: Card, setName: String?): List<Pair<String, String>> = li
     "Rarity" to card.rarityLabel,
     "Set" to (setName?.let { "${card.setCode} · $it" } ?: card.setCode),
 ).mapNotNull { (k, v) -> v?.takeIf { it.isNotBlank() }?.let { k to it } }
+
+/** "Owned N" on printing thumbnails (the website's --ok green). */
+private val OwnedGreen = androidx.compose.ui.graphics.Color(0xFF2E9E5B)
 
 @Composable
 fun Section(title: String?, content: @Composable () -> Unit) {

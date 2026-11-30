@@ -6,7 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.data.model.CardCondition
+import com.chezley.onepiecetcg.data.db.OwnedCardEntity
 import com.chezley.onepiecetcg.data.db.toEntity
+import com.chezley.onepiecetcg.domain.CollectionList
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -195,5 +197,63 @@ class RoomCardRepositoryTest {
         repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 0)
         repository.setOwnedQuantity(luffy, CardCondition.HEAVILY_PLAYED, 0) // nothing to remove
         assertEquals(mapOf(CardCondition.NEAR_MINT to 1), repository.fetchOwnedCards().associate { it.condition to it.quantity })
+    }
+
+    // Same cases as "printings in the collection" in web/src/lib/collection.test.ts
+    // and CardRepositoryTests.swift.
+    private suspend fun entries() =
+        repository.fetchOwnedCards().map { "${it.printingId}|${it.condition.label}|${it.quantity}" }.toSet()
+
+    @Test
+    fun standardAndAlternateArtCopiesAreSeparateEntries() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+
+        repository.addOwnedCard(luffy, quantity = 2)
+        repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001_p1")
+        repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001_p1")
+        repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001") // the base ID means standard art
+
+        assertEquals(setOf("OP01-001|Near Mint|3", "OP01-001_p1|Near Mint|2"), entries())
+        val owned = repository.fetchOwnedCards()
+        assertEquals(listOf(null, "OP01-001_p1"), owned.sortedBy { it.printingId }.map { it.printing })
+        assertEquals(5, CollectionList.quantityOf(owned, luffy.id))
+        assertEquals(3, CollectionList.quantityOf(owned, luffy.id, CardCondition.NEAR_MINT, "OP01-001"))
+        assertEquals(2, CollectionList.quantityOf(owned, luffy.id, printing = "OP01-001_p1"))
+        assertEquals(5, CollectionList.totalsByCard(owned)[luffy.id])
+        assertEquals(mapOf("OP01-001" to 3, "OP01-001_p1" to 2), CollectionList.quantitiesByPrinting(owned, luffy.id))
+    }
+
+    @Test
+    fun setsAndRemovesOnePrintingWithoutTouchingTheOther() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+
+        repository.addOwnedCard(luffy, quantity = 2)
+        repository.setOwnedQuantity(luffy, CardCondition.NEAR_MINT, 4, printing = "OP01-001_p2")
+        assertEquals(setOf("OP01-001|Near Mint|2", "OP01-001_p2|Near Mint|4"), entries())
+        repository.adjustOwnedQuantity(luffy, CardCondition.NEAR_MINT, -1, printing = "OP01-001_p2")
+        assertEquals(setOf("OP01-001|Near Mint|2", "OP01-001_p2|Near Mint|3"), entries())
+        repository.setOwnedQuantity(luffy, CardCondition.NEAR_MINT, 0, printing = "OP01-001_p2")
+        assertEquals(setOf("OP01-001|Near Mint|2"), entries())
+    }
+
+    @Test
+    fun updatingAnAlternateArtEntryKeepsItsPrinting() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+
+        val owned = repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001_r1")
+        repository.updateOwnedCard(owned, quantity = 3)
+        assertEquals(setOf("OP01-001_r1|Near Mint|3"), entries())
+        repository.removeOwnedCard(repository.fetchOwnedCards().single())
+        assertTrue(repository.fetchOwnedCards().isEmpty())
+    }
+
+    @Test
+    fun treatsEntriesSavedBeforePrintingsAsStandardArt() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+        db.ownedCardDao().insert(OwnedCardEntity(cardId = luffy.id, quantity = 1, condition = CardCondition.DAMAGED, dateAdded = 1))
+
+        assertEquals("OP01-001", repository.fetchOwnedCards().single().printingId)
+        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 3)
+        assertEquals(setOf("OP01-001|Damaged|3"), entries())
     }
 }

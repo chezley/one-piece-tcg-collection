@@ -57,4 +57,49 @@ class CollectionTest {
         assertEquals(50, s.completion)
         assertEquals(0, CollectionStats.of(emptyList(), emptyMap()).completion)
     }
+
+    // Same cases as "printings in the collection" in web/src/lib/collection.test.ts and CollectionListTests.swift.
+    private val printed = listOf(
+        OwnedCard(1, nami, 1, CardCondition.NEAR_MINT, day(1), printing = "OP01-016_r1"),
+        OwnedCard(2, nami, 2, CardCondition.NEAR_MINT, day(2)),
+        OwnedCard(3, nami, 1, CardCondition.DAMAGED, day(3), printing = "OP01-016_p1"),
+        OwnedCard(4, zoro, 1, CardCondition.NEAR_MINT, day(4), printing = "OP01-001_p2"),
+    )
+
+    private fun printedKeys(sort: CollectionSort, filter: PrintingFilter = PrintingFilter.ALL) =
+        CollectionList.rows(printed, "", sort, filter).map { "${it.printingId}/${it.condition.label}" }
+
+    @Test fun `treats entries saved before printings as standard art`() {
+        val legacy = OwnedCard(1, nami, 1, CardCondition.DAMAGED, day(1))
+        assertEquals("OP01-016", legacy.printingId)
+        assertEquals(false, legacy.isAlternateArt)
+    }
+
+    @Test fun `labels entries`() {
+        assertEquals("Near Mint", CollectionList.label(OwnedCard(1, nami, 1, CardCondition.NEAR_MINT, 0)))
+        assertEquals("Parallel 1 · Near Mint", CollectionList.label(OwnedCard(1, nami, 1, CardCondition.NEAR_MINT, 0, "OP01-016_p1")))
+        assertEquals("Reprint 1 · Damaged", CollectionList.label(OwnedCard(1, nami, 1, CardCondition.DAMAGED, 0, "OP01-016_r1")))
+    }
+
+    @Test fun `counts copies per printing`() {
+        assertEquals(mapOf("OP01-016_r1" to 1, "OP01-016" to 2, "OP01-016_p1" to 1), CollectionList.quantitiesByPrinting(printed, nami.id))
+        assertEquals(2, CollectionList.quantityOf(printed, nami.id, CardCondition.NEAR_MINT, "OP01-016"))
+        assertEquals(3, CollectionList.quantityOf(printed, nami.id, CardCondition.NEAR_MINT))
+        assertEquals(3, CollectionList.alternateArtCopies(printed))
+        assertEquals(mapOf("OP01-016" to 4, "OP01-001" to 1), CollectionList.totalsByCard(printed))
+    }
+
+    @Test fun `sorts by number, then printing (standard, parallels, reprints), then condition`() =
+        assertEquals(listOf("OP01-001_p2/Near Mint", "OP01-016/Near Mint", "OP01-016_p1/Damaged", "OP01-016_r1/Near Mint"),
+            printedKeys(CollectionSort.NUMBER))
+
+    @Test fun `sorts by name, then number, then printing`() =
+        assertEquals(listOf("OP01-016/Near Mint", "OP01-016_p1/Damaged", "OP01-016_r1/Near Mint", "OP01-001_p2/Near Mint"),
+            printedKeys(CollectionSort.NAME))
+
+    @Test fun `filters standard or alternate art`() {
+        assertEquals(listOf("OP01-016/Near Mint"), printedKeys(CollectionSort.NUMBER, PrintingFilter.STANDARD))
+        assertEquals(listOf("OP01-001_p2/Near Mint", "OP01-016_p1/Damaged", "OP01-016_r1/Near Mint"),
+            printedKeys(CollectionSort.NUMBER, PrintingFilter.ALTERNATE))
+    }
 }

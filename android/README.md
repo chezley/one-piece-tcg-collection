@@ -58,7 +58,7 @@ cd android
 
 - `domain/` tests are plain JVM tests mirroring the website's and iOS tests.
 - Repository, catalog, view-model and migration tests use Robolectric with
-  Room (in-memory, or a real v1 database for `MigrationTest`).
+  Room (in-memory, or real v1 / v2 databases for `MigrationTest`).
 - `AppSmokeTest` runs the whole app under Robolectric and walks every tab:
   Browse → a card page (per-condition copies, alternate arts), building a
   deck (Leader picker, adding cards, choosing an alternate art, Quick buy),
@@ -67,11 +67,13 @@ cd android
 ## What's here
 
 The same features as the website and the iOS app: **Browse** (catalog grid,
-search and filters), **card detail** (alternate arts, copies per condition,
+search and filters), **card detail** (alternate arts, copies per printing
+(standard or alternate art) and condition,
 stats, effect, play rates), **Decks** (Leader picker sorted by play rate,
 50-card deck builder with tournament / OPTCGSim play rates and rule
 validation, alternate art per card, Quick buy to Cardmarket / TCGplayer,
-copy list), **Collection** (search, sort, steppers), **Stats** (completion
+copy list), **Collection** (one row per card, printing and condition; search,
+sort, standard / alternate-art filter, steppers), **Stats** (completion
 by color, category, rarity and set) and **Settings** (theme, backup export /
 import in the format shared with the website and iOS, delete all data,
 catalog info, version).

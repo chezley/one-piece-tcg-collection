@@ -22,24 +22,46 @@ data class CardDetailUiState(
     val isLoading: Boolean = true,
     val card: Card? = null,
     val setName: String? = null,
-    /** Copies owned per condition (conditions with none are left out). */
-    val owned: Map<CardCondition, Int> = emptyMap(),
-    /** Which printing the big image shows (null: the standard art). */
+    /** Copies owned per (printing ID, condition); entries with none are left out. */
+    val copies: Map<Pair<String, CardCondition>, Int> = emptyMap(),
+    /**
+     * Which printing the big image shows and the condition steppers edit
+     * (null: the standard art).
+     */
     val shownPrinting: String? = null,
 ) {
-    val total: Int get() = owned.values.sum()
-    fun quantity(condition: CardCondition): Int = owned[condition] ?: 0
+    /** The printing ID being shown and edited. */
+    val printing: String get() = shownPrinting ?: card?.id.orEmpty()
+
+    /** Copies across every condition and printing. */
+    val total: Int get() = copies.values.sum()
+
+    /** Copies of the shown printing per condition (conditions with none are left out). */
+    val owned: Map<CardCondition, Int>
+        get() = copies.filterKeys { it.first == printing }.mapKeys { it.key.second }
+
+    /** Printing ID -> copies across conditions, for printings that have any. */
+    val byPrinting: Map<String, Int>
+        get() = copies.entries.groupingBy { it.key.first }.fold(0) { sum, e -> sum + e.value }
+
+    /** Copies of the shown printing in [condition]. */
+    fun quantity(condition: CardCondition): Int = copies[printing to condition] ?: 0
 }
 
 /**
- * Loads a card plus the copies owned in each condition and lets the detail
- * screen change them, persisting every change through [CardRepository]
- * immediately. Owned counts follow the database, so changes made elsewhere
- * (Collection tab, a restored backup) show up here too.
+ * Loads a card plus the copies owned in each condition and printing and lets
+ * the detail screen change those of the shown printing, persisting every
+ * change through [CardRepository] immediately. Owned counts follow the
+ * database, so changes made elsewhere (Collection tab, a restored backup)
+ * show up here too.
+ *
+ * [initialPrinting] is the printing shown first (the Collection tab opens a
+ * row's printing); it is ignored unless it is a printing of the card.
  */
 class CardDetailViewModel(
     private val cardId: String,
     private val repository: CardRepository,
+    private val initialPrinting: String? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CardDetailUiState())
@@ -51,19 +73,25 @@ class CardDetailViewModel(
         viewModelScope.launch {
             val card = repository.fetchCard(cardId)
             val setName = card?.let { c -> repository.fetchSets().firstOrNull { it.code == c.setCode }?.name }
+            val linked = initialPrinting?.takeIf { card != null && it != card.id && it in card.printings }
+            _uiState.update { it.copy(shownPrinting = it.shownPrinting ?: linked) }
             repository.observeOwnedCards().collect { all ->
-                val owned = all.filter { it.card.id == cardId }
-                    .groupingBy { it.condition }.fold(0) { sum, entry -> sum + entry.quantity }
-                _uiState.update { it.copy(isLoading = false, card = card, setName = setName, owned = owned) }
+                val copies = all.filter { it.card.id == cardId }
+                    .groupingBy { it.printingId to it.condition }.fold(0) { sum, entry -> sum + entry.quantity }
+                _uiState.update { it.copy(isLoading = false, card = card, setName = setName, copies = copies) }
             }
         }
     }
 
-    /** Sets the copies in one condition; zero or less removes that entry. */
+    /** Sets the copies of the shown printing in one condition; zero or less removes that entry. */
     fun setQuantity(condition: CardCondition, quantity: Int) {
-        val card = _uiState.value.card ?: return
-        _uiState.update { it.copy(owned = (it.owned + (condition to quantity)).filterValues { q -> q > 0 }) }
-        viewModelScope.launch { writes.withLock { repository.setOwnedQuantity(card, condition, quantity.coerceAtLeast(0)) } }
+        val state = _uiState.value
+        val card = state.card ?: return
+        val printing = state.printing
+        _uiState.update { it.copy(copies = (it.copies + ((printing to condition) to quantity)).filterValues { q -> q > 0 }) }
+        viewModelScope.launch {
+            writes.withLock { repository.setOwnedQuantity(card, condition, quantity.coerceAtLeast(0), printing) }
+        }
     }
 
     fun increment(condition: CardCondition) = setQuantity(condition, _uiState.value.quantity(condition) + 1)
@@ -73,8 +101,8 @@ class CardDetailViewModel(
     fun showPrinting(printingId: String) = _uiState.update { it.copy(shownPrinting = printingId) }
 
     companion object {
-        fun factory(cardId: String, context: Context) = viewModelFactory {
-            initializer { CardDetailViewModel(cardId, AppGraph.get(context).cards) }
+        fun factory(cardId: String, context: Context, initialPrinting: String? = null) = viewModelFactory {
+            initializer { CardDetailViewModel(cardId, AppGraph.get(context).cards, initialPrinting) }
         }
     }
 }

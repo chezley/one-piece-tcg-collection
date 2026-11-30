@@ -67,15 +67,29 @@ fun RootScaffold() {
             val openCard: (String) -> Unit = { navController.navigate(CardDetailRoute.path(it)) }
             composable(OnePieceDestination.Browse.route) { BrowseScreen(onOpenCard = openCard) }
             composable(OnePieceDestination.Decks.route) { DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }) }
-            composable(OnePieceDestination.Collection.route) { CollectionScreen(onOpenCard = openCard) }
+            composable(OnePieceDestination.Collection.route) {
+                CollectionScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
+            }
             composable(OnePieceDestination.Stats.route) { StatsScreen() }
             composable(OnePieceDestination.Settings.route) { SettingsScreen() }
             composable(
                 route = CardDetailRoute.ROUTE,
-                arguments = listOf(navArgument(CardDetailRoute.ARG_CARD_ID) { type = NavType.StringType }),
+                arguments = listOf(
+                    navArgument(CardDetailRoute.ARG_CARD_ID) { type = NavType.StringType },
+                    navArgument(CardDetailRoute.ARG_PRINTING) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                ),
             ) { backStackEntry ->
                 val cardId = backStackEntry.arguments?.getString(CardDetailRoute.ARG_CARD_ID) ?: return@composable
-                CardDetailScreen(cardId = cardId, onBack = { navController.popBackStack() }, onOpenCard = openCard)
+                CardDetailScreen(
+                    cardId = cardId,
+                    onBack = { navController.popBackStack() },
+                    onOpenCard = openCard,
+                    initialPrinting = backStackEntry.arguments?.getString(CardDetailRoute.ARG_PRINTING),
+                )
             }
             composable(
                 route = DeckRoute.ROUTE,
