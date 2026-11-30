@@ -2,7 +2,8 @@
 
 The web version of the app, with the same features as the iOS and Android
 apps: **Browse** the full catalog, **card detail** with owned copies per
-condition, **Collection**, **Stats**, **Decks** (Leader picker, 50-card deck
+printing (standard or alternate art) and condition, **Collection** (with a
+standard / alternate-art filter), **Stats**, **Decks** (Leader picker, 50-card deck
 builder with tournament / OPTCGSim play rates and deck-rule validation,
 alternate-art choice per card and **Quick buy**) and **Settings**. One responsive layout serves both phone (bottom tab bar,
 full-screen sheets) and desktop (sidebar, side-by-side card pool and deck).
@@ -45,6 +46,16 @@ the catalog lists under `variants`. The choice is saved per deck in
 `Deck.art` (base card ID → printing ID); deck rules still count copies by
 base card ID.
 
+The collection tracks printings too: each owned entry is one card, condition
+and printing (`OwnedCard.printing`, a printing ID such as `OP01-001_p1`, absent
+for the standard art; `cardId` stays the base card ID, so totals, stats, deck
+rules and Quick buy count every printing). On a card's page, the printing
+chips in **In your collection** (or tapping an alternate-art tile) choose which
+printing the condition steppers edit, and each tile shows how many copies of
+it you own. **Collection** shows each entry's art and label ("Parallel 1 · Near
+Mint"), sorts printings standard → parallels → reprints within a card, and
+filters All / Standard / Alternate art (`src/lib/collection.ts`).
+
 **⋯ → Quick buy** turns the deck (optionally only the copies missing from
 your collection) into a wants list on the marketplace you pick, asking for
 the chosen art of every card. Neither site lets a static website write to a
@@ -62,7 +73,8 @@ The last marketplace used is remembered in the browser.
 ## Storage
 
 The collection and decks are saved in the browser (`localStorage`).
-Settings → Export / Import backup moves them between browsers. There is no
+Settings → Export / Import backup moves them between browsers and the iOS /
+Android apps (same JSON, printings included; `src/lib/backup.ts`). There is no
 account sync with the phone apps yet: that needs the backend that is still
 TBD in the root README.
 
