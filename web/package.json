@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "sync-data": "node scripts/sync-data.mjs",
+    "fetch-art": "python3 ../tools/fetch_card_art.py --out public/art",
     "predev": "npm run sync-data",
     "dev": "vite",
     "prebuild": "npm run sync-data",

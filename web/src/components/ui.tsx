@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Card } from '../lib/types';
+import { useStore } from '../state/Store';
 
 export const COLOR_SWATCH: Record<string, string> = {
   Red: '#d64545',
@@ -20,16 +21,13 @@ export function ColorDots({ colors }: { colors: string[] }) {
   );
 }
 
-// Bandai's image host sends `Cross-Origin-Resource-Policy: same-site`, so
-// browsers block its card art on any other site. Set VITE_CARD_IMAGE_BASE to
-// a same-origin mirror or proxy (serving `<base>/<CARD-ID>.png`) to show art;
-// otherwise cards render as colored tiles with their key stats.
-const IMAGE_BASE: string | undefined = import.meta.env.VITE_CARD_IMAGE_BASE;
-
 export function CardImage({ card, size = 'md' }: { card: Card; size?: 'sm' | 'md' | 'lg' }) {
   // Remember which card failed (not a boolean) so a fast error isn't reset by an effect.
   const [failedId, setFailedId] = useState<string | null>(null);
-  const src = IMAGE_BASE ? `${IMAGE_BASE.replace(/\/$/, '')}/${card.id}.png` : null;
+  const { artIds } = useStore();
+  // Art is mirrored onto our own host at deploy time: Bandai's server blocks
+  // its images on other sites. Cards without art fall back to a colored tile.
+  const src = artIds.has(card.id) ? `art/${card.id}.webp` : null;
   const colors = card.colors.map((c) => COLOR_SWATCH[c] ?? '#888');
   const bg = colors.length > 1 ? `linear-gradient(135deg, ${colors.join(', ')})` : colors[0] ?? '#888';
   return (
