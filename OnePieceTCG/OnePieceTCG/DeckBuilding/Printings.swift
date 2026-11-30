@@ -12,7 +12,7 @@ import Foundation
 /// the base card and record their printing in `OwnedCard.printingID`.
 ///
 /// Alt arts are named by their rarity (`Card.variantRarities`, from
-/// tools/fetch_catalog.py): "SP", "TR", "STP", "UP"… or "SR Alt Art" for a
+/// tools/fetch_catalog.py): "SP", "TR", "STP", "UP", "Manga Rare"… or "SR Alt Art" for a
 /// plain parallel of the card's own rarity.
 enum Printings {
     private static func suffix(of printingID: String) -> (kind: Character, number: Int)? {
@@ -48,16 +48,21 @@ enum Printings {
         "PRE": "Pre-Release Promo",
         "CS": "Championship Promo",
         "UP": "Unnumbered Promo",
+        "MR": "Manga Rare",
     ]
 
-    /// "SP", "UP" or "SR Alt Art"; nil when the catalog has no rarity for it.
+    /// Rarities shown by their full name rather than their code.
+    private static let spelledOut: Set<String> = ["MR"]
+
+    /// "SP", "Manga Rare" or "SR Alt Art"; nil when the catalog has no rarity for it.
     private static func rarityName(_ printingID: String, rarities: [String: String]) -> String? {
         guard let code = rarities[printingID], !code.isEmpty else { return nil }
+        if spelledOut.contains(code), let name = altArtRarities[code] { return name }
         return altArtRarities[code] != nil ? code : "\(code) Alt Art"
     }
 
-    /// "Standard", "SP", "STP 2", "SR Alt Art", "Reprint 1". Alt arts are
-    /// named by their rarity, numbered when a card has several of one rarity
+    /// "Standard", "SP", "STP 2", "Manga Rare", "SR Alt Art", "Reprint 1".
+    /// Alt arts (and manga reprints) are named by their rarity, numbered when a card has several of one rarity
     /// ("UP", "UP 2"…, in printing order). Without a known rarity: "Parallel 2".
     static func label(_ printingID: String, id: String? = nil, variants: [String] = [],
                       rarities: [String: String] = [:]) -> String {
@@ -74,7 +79,8 @@ enum Printings {
     static func title(_ printingID: String, id: String? = nil, variants: [String] = [],
                       rarities: [String: String] = [:]) -> String {
         let short = Self.label(printingID, id: id, variants: variants, rarities: rarities)
-        guard let code = rarities[printingID], let name = altArtRarities[code] else { return short }
+        guard let code = rarities[printingID], !spelledOut.contains(code),
+              let name = altArtRarities[code] else { return short }
         return "\(name) (\(short))"
     }
 

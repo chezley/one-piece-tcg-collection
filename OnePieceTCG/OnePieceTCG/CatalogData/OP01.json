@@ -537,7 +537,7 @@
     "OTHER"
    ],
    "variantRarities": {
-    "OP01-016_p8": "R",
+    "OP01-016_p8": "MR",
     "OP01-016_p10": "SP",
     "OP01-016_p4": "SP",
     "OP01-016_p1": "R",
@@ -3731,7 +3731,8 @@
    "variantRarities": {
     "OP01-120_p5": "SEC",
     "OP01-120_p1": "SEC",
-    "OP01-120_p2": "SEC"
+    "OP01-120_p2": "MR",
+    "OP01-120_r2": "MR"
    }
   },
   {

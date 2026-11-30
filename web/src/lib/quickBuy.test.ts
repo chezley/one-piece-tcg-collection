@@ -20,10 +20,10 @@ describe('printings', () => {
   it('names alt arts by their rarity, numbering repeats in printing order', () => {
     const shanks = {
       id: 'OP01-120',
-      variants: ['OP01-120_p1', 'OP01-120_p2', 'OP01-120_p3', 'OP01-120_p4', 'OP01-120_p5', 'OP01-120_p6', 'OP01-120_p7', 'OP01-120_r1'],
+      variants: ['OP01-120_p1', 'OP01-120_p2', 'OP01-120_p3', 'OP01-120_p4', 'OP01-120_p5', 'OP01-120_p6', 'OP01-120_p7', 'OP01-120_p8', 'OP01-120_r1', 'OP01-120_r2'],
       variantRarities: {
         'OP01-120_p1': 'SEC', 'OP01-120_p2': 'SP', 'OP01-120_p3': 'UP', 'OP01-120_p4': 'STP',
-        'OP01-120_p5': 'UP', 'OP01-120_p6': 'JDG', 'OP01-120_p7': 'TR',
+        'OP01-120_p5': 'UP', 'OP01-120_p6': 'JDG', 'OP01-120_p7': 'TR', 'OP01-120_p8': 'MR', 'OP01-120_r2': 'MR',
       },
     };
     expect(printingLabel('OP01-120', shanks)).toBe('Standard');
@@ -34,7 +34,10 @@ describe('printings', () => {
     expect(printingLabel('OP01-120_p5', shanks)).toBe('UP 2');
     expect(printingLabel('OP01-120_p6', shanks)).toBe('JDG');
     expect(printingLabel('OP01-120_p7', shanks)).toBe('TR');
+    expect(printingLabel('OP01-120_p8', shanks)).toBe('Manga Rare');
     expect(printingLabel('OP01-120_r1', shanks)).toBe('Reprint 1');
+    expect(printingLabel('OP01-120_r2', shanks)).toBe('Manga Rare 2');
+    expect(printingTitle('OP01-120_p8', shanks)).toBe('Manga Rare');
     expect(printingTitle('OP01-120_p2', shanks)).toBe('Special Rare (SP)');
     expect(printingTitle('OP01-120_p5', shanks)).toBe('Unnumbered Promo (UP 2)');
     expect(printingTitle('OP01-120_p1', shanks)).toBe('SEC Alt Art');

@@ -91,7 +91,8 @@ final class Card {
     }
 
     /// Rarity code of each alt art (`OP01-016_p4` → "SP"): SP, TR, JDG, STP,
-    /// PRE, CS, UP, or the card's own rarity for a plain parallel.
+    /// PRE, CS, UP, MR (manga rare, also on manga reprints `_rN`), or the
+    /// card's own rarity for a plain parallel.
     var variantRarities: [String: String] {
         Printings.decodeRarities(variantRaritiesRaw)
     }

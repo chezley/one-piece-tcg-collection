@@ -37,10 +37,11 @@ final class QuickBuyTests: XCTestCase {
 
     func testAltArtsAreNamedByRarityNumberingRepeatsInPrintingOrder() {
         let id = "OP01-120"
-        let variants = ["OP01-120_p1", "OP01-120_p2", "OP01-120_p3", "OP01-120_p4", "OP01-120_p5", "OP01-120_p6", "OP01-120_p7", "OP01-120_r1"]
+        let variants = ["OP01-120_p1", "OP01-120_p2", "OP01-120_p3", "OP01-120_p4", "OP01-120_p5", "OP01-120_p6", "OP01-120_p7",
+                        "OP01-120_p8", "OP01-120_r1", "OP01-120_r2"]
         let rarities = [
             "OP01-120_p1": "SEC", "OP01-120_p2": "SP", "OP01-120_p3": "UP", "OP01-120_p4": "STP",
-            "OP01-120_p5": "UP", "OP01-120_p6": "JDG", "OP01-120_p7": "TR",
+            "OP01-120_p5": "UP", "OP01-120_p6": "JDG", "OP01-120_p7": "TR", "OP01-120_p8": "MR", "OP01-120_r2": "MR",
         ]
         let shanks = Card(id: id, name: "Shanks", setCode: "OP01", cardNumber: id, rarity: "SEC",
                           type: "Character", variants: variants, variantRarities: rarities)
@@ -53,7 +54,10 @@ final class QuickBuyTests: XCTestCase {
         XCTAssertEqual(shanks.printingLabel("OP01-120_p5"), "UP 2")
         XCTAssertEqual(shanks.printingLabel("OP01-120_p6"), "JDG")
         XCTAssertEqual(shanks.printingLabel("OP01-120_p7"), "TR")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p8"), "Manga Rare")
         XCTAssertEqual(shanks.printingLabel("OP01-120_r1"), "Reprint 1")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_r2"), "Manga Rare 2")
+        XCTAssertEqual(shanks.printingTitle("OP01-120_p8"), "Manga Rare")
         XCTAssertEqual(shanks.printingTitle("OP01-120_p2"), "Special Rare (SP)")
         XCTAssertEqual(shanks.printingTitle("OP01-120_p5"), "Unnumbered Promo (UP 2)")
         XCTAssertEqual(shanks.printingTitle("OP01-120_p1"), "SEC Alt Art")

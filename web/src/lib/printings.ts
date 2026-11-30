@@ -9,7 +9,7 @@
 // the base card ID and record their printing in `OwnedCard.printing`.
 //
 // Alt arts are named by their rarity (`Card.variantRarities`, from
-// tools/fetch_catalog.py): "SP", "TR", "STP", "UP"… or "SR Alt Art" for a
+// tools/fetch_catalog.py): "SP", "TR", "STP", "UP", "Manga Rare"… or "SR Alt Art" for a
 // plain parallel of the card's own rarity. Port: OnePieceTCG/OnePieceTCG/
 // DeckBuilding/Printings.swift — change them together.
 
@@ -41,19 +41,25 @@ export const ALT_ART_RARITIES: Record<string, string> = {
   PRE: 'Pre-Release Promo',
   CS: 'Championship Promo',
   UP: 'Unnumbered Promo',
+  MR: 'Manga Rare',
 };
+
+/** Rarities shown by their full name rather than their code. */
+const SPELLED_OUT = new Set(['MR']);
 
 type Printable = Pick<Card, 'id' | 'variants'> & Partial<Pick<Card, 'variantRarities'>>;
 
-/** "SP", "UP" or "SR Alt Art"; null when the catalog has no rarity for it. */
+/** "SP", "Manga Rare" or "SR Alt Art"; null when the catalog has no rarity for it. */
 function rarityName(card: Printable | undefined, printingId: string): string | null {
   const code = card?.variantRarities?.[printingId];
   if (!code) return null;
+  if (SPELLED_OUT.has(code)) return ALT_ART_RARITIES[code];
   return code in ALT_ART_RARITIES ? code : `${code} Alt Art`;
 }
 
 /**
- * "Standard", "SP", "STP 2", "SR Alt Art", "Reprint 1". Alt arts are named by
+ * "Standard", "SP", "STP 2", "Manga Rare", "SR Alt Art", "Reprint 1". Alt arts
+ * (and manga reprints) are named by
  * their rarity, numbered when a card has several of one rarity ("UP",
  * "UP 2"…, in printing order). Without a known rarity: "Parallel 2".
  */
@@ -71,7 +77,7 @@ export function printingLabel(printingId: string, card?: Printable): string {
 export function printingTitle(printingId: string, card?: Printable): string {
   const code = card?.variantRarities?.[printingId];
   const label = printingLabel(printingId, card);
-  if (!code || !(code in ALT_ART_RARITIES)) return label;
+  if (!code || !(code in ALT_ART_RARITIES) || SPELLED_OUT.has(code)) return label;
   return `${ALT_ART_RARITIES[code]} (${label})`;
 }
 

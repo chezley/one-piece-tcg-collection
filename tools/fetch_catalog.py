@@ -11,6 +11,8 @@ Cards are de-duplicated on their base card ID: parallel/alt-art printings
 (`OP01-001_p1`) and reprints that appear in later products (e.g. PRB-01) are
 folded into the original card, and listed under `variants` / `products`.
 Each alt art's rarity goes in `variantRarities` (see `printing_rarity`).
+Bandai's list doesn't mark manga rares, so those come from the community
+OPTCG API (optcgapi.com), which names them "… (Manga)" (see `manga_printings`).
 
 Stdlib only. Usage:
     python3 tools/fetch_catalog.py [--out OnePieceTCG/OnePieceTCG/CatalogData] [--cache DIR]
@@ -29,6 +31,8 @@ from collections import OrderedDict
 
 BASE = "https://en.onepiece-cardgame.com/cardlist/"
 IMAGE_BASE = "https://en.onepiece-cardgame.com/images/cardlist/card/"
+OPTCG_API = "https://optcgapi.com/api/"
+OPTCG_API_LISTS = ["allSetCards", "allSTCards", "allPromos"]
 UA = "Mozilla/5.0 (compatible; OnePieceTCG-catalog-builder/1.0)"
 
 CATEGORIES = {"LEADER": "Leader", "CHARACTER": "Character", "EVENT": "Event", "STAGE": "Stage", "DON!!": "DON"}
@@ -148,10 +152,28 @@ PROMO_RULES = [
 ]
 
 
+def manga_printings(cache_dir: str | None) -> set[str]:
+    """Print IDs of manga rares (`OP05-119_p2`, `OP05-119_r2`), from the OPTCG
+    API's card lists. Returns what it could get; a list that fails to load is
+    skipped with a warning so the catalog still builds from Bandai's data."""
+    out: set[str] = set()
+    for name in OPTCG_API_LISTS:
+        try:
+            cards = json.loads(fetch(OPTCG_API + name + "/", cache_dir))
+        except Exception as exc:
+            print(f"  warning: no manga rares from {name}: {exc}", file=sys.stderr)
+            continue
+        for c in cards:
+            if re.search(r"\(manga\)", c.get("card_name") or "", re.I) and c.get("card_image_id"):
+                out.add(c["card_image_id"])
+    return out
+
+
 def printing_rarity(rarity: str, obtained: str | None, product_code: str) -> str:
     """Rarity code for an alt-art printing (`_pN`).
 
-    `SP CARD` → SP and `TR` stay as Bandai prints them. Alt arts handed out as
+    `SP CARD` → SP and `TR` stay as Bandai prints them. (Manga rares, MR, are
+    added afterwards from `manga_printings`, over everything but SP and TR.) Alt arts handed out as
     promos (the Promotion / Other Product lists) are named for how they were
     distributed: JDG (judge), PRE (pre-release), CS (championship / regionals),
     STP (store tournament: tournament & winner packs, Treasure Cups, store
@@ -225,6 +247,13 @@ def main() -> int:
                 existing["products"].append(code)
         print(f"  {code:<10} {n:4d} printings  {label}", file=sys.stderr)
         time.sleep(0.3)
+
+    manga = manga_printings(args.cache)
+    print(f"{len(manga)} manga rares from the OPTCG API", file=sys.stderr)
+    for c in cards.values():
+        for v in c["variants"]:
+            if v in manga and c["variantRarities"].get(v) not in ("SP", "TR"):
+                c["variantRarities"][v] = "MR"
 
     by_set: dict[str, list[dict]] = {}
     for c in cards.values():
