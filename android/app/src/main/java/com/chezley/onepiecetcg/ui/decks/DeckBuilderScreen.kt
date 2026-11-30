@@ -1,0 +1,328 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.chezley.onepiecetcg.ui.decks
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.domain.CardCategory
+import com.chezley.onepiecetcg.domain.CardPlayRate
+import com.chezley.onepiecetcg.domain.DeckRules
+import com.chezley.onepiecetcg.domain.Printings
+import com.chezley.onepiecetcg.domain.percent
+import com.chezley.onepiecetcg.ui.components.Badge
+import com.chezley.onepiecetcg.ui.components.CardImage
+import com.chezley.onepiecetcg.ui.components.ChipRow
+import com.chezley.onepiecetcg.ui.components.ColorDots
+import com.chezley.onepiecetcg.ui.components.QuantityStepper
+
+private val OK_GREEN = Color(0xFF1F8A4C)
+
+/**
+ * Builds a deck for one Leader. The card pool only contains Characters, Events
+ * and Stages sharing a color with the Leader, sorted by how often tournament /
+ * OPTCGSim decklists with this Leader play each card. Port of the website's
+ * DeckBuilderPage and the iOS DeckBuilderView.
+ */
+@Composable
+fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val vm: DeckBuilderViewModel = viewModel(key = deckId, factory = DeckBuilderViewModel.factory(deckId, context))
+    val s by vm.state.collectAsState()
+    var tab by remember { mutableIntStateOf(0) }
+    var menu by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf(false) }
+    var changingLeader by remember { mutableStateOf(false) }
+    var buying by remember { mutableStateOf(false) }
+    var artFor by remember { mutableStateOf<Card?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val clipboard = LocalClipboardManager.current
+
+    LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.showMessage(null) } }
+
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = {
+            TopAppBar(
+                title = { Text(s.deck?.name ?: "Deck", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+                actions = {
+                    Box {
+                        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Deck actions") }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; renaming = true })
+                            DropdownMenuItem(text = { Text("Change Leader") }, onClick = { menu = false; changingLeader = true })
+                            DropdownMenuItem(text = { Text("Quick buy") }, enabled = s.leader != null || s.deck?.cards?.isNotEmpty() == true,
+                                onClick = { menu = false; buying = true })
+                            DropdownMenuItem(text = { Text("Copy list") }, enabled = s.deck?.cards?.isNotEmpty() == true, onClick = {
+                                menu = false
+                                clipboard.setText(AnnotatedString(vm.deckListText()))
+                                vm.showMessage("Deck list copied to the clipboard.")
+                            })
+                        }
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        if (s.isLoading) {
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Scaffold
+        }
+        if (s.deck == null) {
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { Text("Deck not found. It may have been deleted.") }
+            return@Scaffold
+        }
+        val count = s.deck?.mainDeckCount ?: 0
+        val lines = vm.deckLines(s)
+        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            item { Header(vm, s, count, onOpenCard, onPickArt = { artFor = it }) }
+            item {
+                TabRow(selectedTabIndex = tab) {
+                    Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Card pool") })
+                    Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Deck ($count)") })
+                }
+            }
+            if (tab == 0) poolSection(vm, s, onOpenCard) else deckSection(vm, s, lines, onOpenCard, onPickArt = { artFor = it })
+        }
+    }
+
+    if (renaming) RenameDialog(s.deck?.name.orEmpty(), onDismiss = { renaming = false }) { vm.rename(it); renaming = false }
+    if (changingLeader) LeaderPickerDialog(onDismiss = { changingLeader = false }) { changingLeader = false; vm.changeLeader(it) }
+    if (buying) QuickBuyDialog(vm, onDismiss = { buying = false })
+    artFor?.let { card ->
+        ArtPickerDialog(card, vm.printing(card, s), onDismiss = { artFor = null }) { vm.setArt(card, it); artFor = null }
+    }
+}
+
+@Composable
+private fun Header(vm: DeckBuilderViewModel, s: DeckBuilderUiState, count: Int, onOpenCard: (String) -> Unit, onPickArt: (Card) -> Unit) {
+    val leader = s.leader
+    if (leader == null) {
+        Text("This deck has no Leader yet.", modifier = Modifier.padding(16.dp))
+        return
+    }
+    val complete = count == DeckRules.MAIN_DECK_SIZE
+    val stats = vm.leaderStats
+    Row(Modifier.padding(16.dp)) {
+        Box(Modifier.clickable { onOpenCard(leader.id) }) { CardImage(leader, width = 64.dp, printing = vm.printing(leader, s)) }
+        Spacer(Modifier.width(12.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(leader.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
+                if (leader.variants.isNotEmpty()) ArtButton(vm.printing(leader, s), leader) { onPickArt(leader) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ColorDots(leader.colors)
+                Spacer(Modifier.width(4.dp))
+                Text("${leader.colors.joinToString("/")} · ${leader.id}", style = MaterialTheme.typography.bodySmall)
+            }
+            Text("$count/${DeckRules.MAIN_DECK_SIZE} cards + Leader = ${count + 1}/${DeckRules.MAIN_DECK_SIZE + 1}",
+                color = if (complete) OK_GREEN else MaterialTheme.colorScheme.onSurface)
+            LinearProgressIndicator(progress = { count.toFloat() / DeckRules.MAIN_DECK_SIZE },
+                color = if (complete) OK_GREEN else MaterialTheme.colorScheme.primary, modifier = Modifier.fillMaxWidth())
+            val ds = vm.playRates.dataset
+            Text(
+                if (stats != null) "Play rates from ${stats.decks} decklists (${stats.simDecks} OPTCGSim, ${stats.tournamentDecks} tournament) · ${ds.from} – ${ds.to}"
+                else "No tournament or OPTCGSim decklists for this Leader yet — cards are sorted by number.",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private fun LazyListScope.poolSection(vm: DeckBuilderViewModel, s: DeckBuilderUiState, onOpenCard: (String) -> Unit) {
+    val pool = vm.filteredPool(s)
+    item {
+        Column(Modifier.padding(16.dp, 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = s.query, onValueChange = vm::setQuery, singleLine = true,
+                placeholder = { Text("Name, number or type") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            ChipRow(CategoryFilter.entries, s.category, { it.title }, { vm.setCategory(it ?: CategoryFilter.ALL) })
+            if (vm.leaderStats != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Show ${vm.unplayedCount(s)} cards without play rate", modifier = Modifier.weight(1f))
+                    Switch(checked = s.showUnplayed, onCheckedChange = vm::setShowUnplayed)
+                }
+            }
+            Text("${pool.size} ${if (vm.hidesUnplayed(s)) "played cards" else "cards"} · sorted by play rate",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    items(pool, key = { "pool-${it.id}" }) { card ->
+        CardRow(card, vm.playRate(card), s.deck?.cards?.get(card.id) ?: 0, vm.canAdd(card, s),
+            onAdd = { vm.add(card) }, onRemove = { vm.remove(card) }, onOpen = { onOpenCard(card.id) })
+        HorizontalDivider()
+    }
+}
+
+private fun LazyListScope.deckSection(
+    vm: DeckBuilderViewModel,
+    s: DeckBuilderUiState,
+    lines: List<Pair<Card, Int>>,
+    onOpenCard: (String) -> Unit,
+    onPickArt: (Card) -> Unit,
+) {
+    val issues = vm.issues(s)
+    if (issues.isNotEmpty()) {
+        item {
+            ElevatedCard(Modifier.fillMaxWidth().padding(16.dp, 8.dp)) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("To finish this deck", fontWeight = FontWeight.SemiBold)
+                    issues.forEach { v ->
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                            Icon(Icons.Filled.Warning, contentDescription = null, tint = Color(0xFFB86E00))
+                            Spacer(Modifier.width(6.dp))
+                            Text(v.description, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    item {
+        val breakdown = CardCategory.MAIN_DECK.mapNotNull { c ->
+            lines.filter { it.first.type == c.label }.sumOf { it.second }.takeIf { it > 0 }?.let { "$it ${c.label}s" }
+        }.joinToString(" · ")
+        Text(if (lines.isEmpty()) "No cards yet — add some from the card pool." else breakdown,
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 8.dp))
+    }
+    items(lines, key = { "deck-${it.first.id}" }) { (card, copies) ->
+        CardRow(card, vm.playRate(card), copies, vm.canAdd(card, s), onAdd = { vm.add(card) }, onRemove = { vm.remove(card) },
+            onOpen = { onOpenCard(card.id) }, printing = vm.printing(card, s), onPickArt = { onPickArt(card) })
+        HorizontalDivider()
+    }
+}
+
+/** One card with its play-rate badge and +/− controls (plus the art choice in the deck list). */
+@Composable
+private fun CardRow(
+    card: Card,
+    rate: CardPlayRate?,
+    copies: Int,
+    canAdd: Boolean,
+    onAdd: () -> Unit,
+    onRemove: () -> Unit,
+    onOpen: () -> Unit,
+    printing: String? = null,
+    onPickArt: (() -> Unit)? = null,
+) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
+            CardImage(card, width = 40.dp, printing = printing, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(card.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ColorDots(card.colors)
+                    Spacer(Modifier.width(4.dp))
+                    Text(details(card), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (rate != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val tone = when {
+                            rate.rate >= 0.75 -> OK_GREEN
+                            rate.rate >= 0.35 -> Color(0xFFB86E00)
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        Badge(percent(rate.rate), color = tone)
+                        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                        Text("×${"%.1f".format(rate.avgCopies)}", style = MaterialTheme.typography.labelSmall, color = muted)
+                        rate.simRate?.let { Text("Sim ${percent(it)}", style = MaterialTheme.typography.labelSmall, color = muted) }
+                        rate.tournamentRate?.let { Text("Tourn. ${percent(it)}", style = MaterialTheme.typography.labelSmall, color = muted) }
+                    }
+                } else {
+                    Text("Not played", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                }
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            QuantityStepper(copies, card.name, onDecrement = onRemove, onIncrement = onAdd, canIncrement = canAdd)
+            if (onPickArt != null && card.variants.isNotEmpty()) ArtButton(printing ?: card.id, card, onPickArt)
+        }
+    }
+}
+
+/** "Choose art" / "Parallel 2": opens the art picker. */
+@Composable
+private fun ArtButton(printing: String, card: Card, onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
+        Text(if (printing == card.id) "Choose art" else Printings.label(printing), style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+private fun details(card: Card): String =
+    listOfNotNull(card.id, card.type, card.cost?.let { "Cost $it" }, card.power?.toString(), card.counter?.let { "+$it" }).joinToString(" · ")
+
+@Composable
+private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (String) -> Unit) {
+    var name by remember { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Deck name") },
+        text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true) },
+        confirmButton = { TextButton(onClick = { onRename(name) }, enabled = name.isNotBlank()) { Text("Rename") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}

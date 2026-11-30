@@ -1,202 +1,292 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.chezley.onepiecetcg.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Card
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.chezley.onepiecetcg.data.model.Card as CardModel
-import com.chezley.onepiecetcg.ui.theme.OnePieceTCGTheme
+import com.chezley.onepiecetcg.AppGraph
+import com.chezley.onepiecetcg.cardName
+import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.data.model.CardCondition
+import com.chezley.onepiecetcg.domain.CardPlayRate
+import com.chezley.onepiecetcg.domain.PlayRateStore
+import com.chezley.onepiecetcg.domain.Printings
+import com.chezley.onepiecetcg.domain.percent
+import com.chezley.onepiecetcg.ui.components.CardImage
+import com.chezley.onepiecetcg.ui.components.ColorDots
+import com.chezley.onepiecetcg.ui.components.QuantityStepper
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * One card: its art (with every alternate-art printing), the copies you own
+ * per condition, stats, effect and play rates. Port of the website's CardPage
+ * and the iOS CardDetailView.
+ */
 @Composable
-fun CardDetailScreen(
-    cardId: String,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: CardDetailViewModel = viewModel(
-        factory = CardDetailViewModel.factory(cardId, LocalContext.current),
-    ),
-) {
-    val uiState by viewModel.uiState.collectAsState()
+fun CardDetailScreen(cardId: String, onBack: () -> Unit, onOpenCard: (String) -> Unit = {}, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val viewModel: CardDetailViewModel = viewModel(key = cardId, factory = CardDetailViewModel.factory(cardId, context))
+    val state by viewModel.uiState.collectAsState()
+    val graph = AppGraph.get(context)
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(uiState.card?.name ?: "Card") },
+                title = { Text(state.card?.name ?: "Card") },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Back")
-                    }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
             )
         },
-    ) { innerPadding ->
+    ) { padding ->
+        val card = state.card
         when {
-            uiState.isLoading -> Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
-            }
-            uiState.card == null -> Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("Card not found")
-            }
-            else -> CardDetailContent(
-                card = uiState.card!!,
-                quantity = uiState.quantity,
-                isOwned = uiState.isOwned,
-                onToggleOwned = viewModel::toggleOwned,
-                onIncrement = viewModel::incrementQuantity,
-                onDecrement = viewModel::decrementQuantity,
-                modifier = Modifier.padding(innerPadding),
-            )
+            state.isLoading -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            card == null -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { Text("$cardId isn't in the catalog.") }
+            else -> CardDetailContent(card, state, graph.playRates, viewModel, onOpenCard, Modifier.padding(padding))
         }
     }
 }
 
 @Composable
 private fun CardDetailContent(
-    card: CardModel,
-    quantity: Int,
-    isOwned: Boolean,
-    onToggleOwned: () -> Unit,
-    onIncrement: () -> Unit,
-    onDecrement: () -> Unit,
-    modifier: Modifier = Modifier,
+    card: Card,
+    state: CardDetailUiState,
+    playRates: PlayRateStore,
+    viewModel: CardDetailViewModel,
+    onOpenCard: (String) -> Unit,
+    modifier: Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        CardImagePlaceholder(cardNumber = card.cardNumber)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(card.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("${card.setCode} · ${card.cardNumber} · ${card.rarity}", style = MaterialTheme.typography.bodyMedium)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        CardStatRow(label = "Cost", value = card.cost?.toString() ?: "-")
-        CardStatRow(label = "Power", value = card.power?.toString() ?: "-")
-        CardStatRow(label = "Attribute", value = card.attribute ?: "-")
-        CardStatRow(label = "Type", value = card.type ?: "-")
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Card {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Owned", style = MaterialTheme.typography.titleMedium)
-                    Switch(checked = isOwned, onCheckedChange = { onToggleOwned() })
+    val graph = AppGraph.get(LocalContext.current)
+    val shown = state.shownPrinting ?: card.id
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                CardImage(card, width = 240.dp, printing = shown)
+                if (card.printings.size > 1) {
+                    Text("${Printings.label(shown)} · $shown", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 }
-
-                if (isOwned) {
-                    Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ColorDots(card.colors)
+                Spacer(Modifier.width(4.dp))
+                Text((listOf(card.id) + listOfNotNull(card.traits.joinToString(" / ").ifEmpty { null })).joinToString(" · "),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        item {
+            Section("In your collection · ${state.total}") {
+                CardCondition.entries.forEach { condition ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onDecrement) {
-                            Icon(Icons.Filled.Remove, contentDescription = "Decrease quantity")
-                        }
-                        Text(
-                            text = quantity.toString(),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.width(48.dp),
-                            textAlign = TextAlign.Center,
+                        Text(condition.label, modifier = Modifier.weight(1f))
+                        QuantityStepper(
+                            value = state.quantity(condition),
+                            label = "${condition.label} copy",
+                            onDecrement = { viewModel.decrement(condition) },
+                            onIncrement = { viewModel.increment(condition) },
                         )
-                        IconButton(onClick = onIncrement) {
-                            Icon(Icons.Filled.Add, contentDescription = "Increase quantity")
-                        }
                     }
                 }
+            }
+        }
+        item { Section(null) { stats(card, state.setName).forEach { (k, v) -> LabeledRow(k, v) } } }
+        card.effect?.takeIf { it.isNotBlank() }?.let { effect ->
+            item {
+                Section("Effect") {
+                    Text(effect, style = MaterialTheme.typography.bodyMedium)
+                    card.trigger?.takeIf { it.isNotBlank() }?.let {
+                        Text("Trigger", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+                        Text(it, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        }
+        item {
+            if (card.isLeader) {
+                LeaderPlayRates(card, playRates, nameOf = { id -> graph.cardName(id) }, onOpenCard = onOpenCard)
+            } else {
+                PlayedWith(card, playRates, nameOf = { id -> graph.cardName(id) }, onOpenCard = onOpenCard)
+            }
+        }
+        if (card.printings.size > 1) {
+            item {
+                Section("Alternate arts · ${card.printings.size - 1}") {
+                    Text("Tap one to see it bigger. Pick the art a deck uses in the deck builder.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
+                        items(card.printings) { p -> PrintingOption(card, p, selected = p == shown) { viewModel.showPrinting(p) } }
+                    }
+                }
+            }
+        }
+        if (card.products.isNotEmpty()) {
+            item {
+                Text("Released in: ${card.products.joinToString(", ")}", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
+/** A selectable printing thumbnail, shared with the deck builder's art picker. */
 @Composable
-private fun CardImagePlaceholder(cardNumber: String) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().aspectRatio(0.7f),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
+fun PrintingOption(card: Card, printing: String, selected: Boolean, width: androidx.compose.ui.unit.Dp = 80.dp, onClick: () -> Unit) {
+    OutlinedCard(
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                this.selected = selected
+                contentDescription = "${Printings.label(printing)}, $printing"
+            },
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(cardNumber, style = MaterialTheme.typography.labelLarge)
+        Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            CardImage(card, width = width, printing = printing, contentDescription = null)
+            Text(Printings.label(printing), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+            Text(printing, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun stats(card: Card, setName: String?): List<Pair<String, String>> = listOf(
+    "Category" to card.type,
+    "Colors" to card.colors.joinToString(" / ").ifEmpty { null },
+    (if (card.isLeader) "Life" else "Cost") to (if (card.isLeader) card.life else card.cost)?.toString(),
+    "Power" to card.power?.toString(),
+    "Counter" to card.counter?.let { "+$it" },
+    "Attribute" to card.attribute,
+    "Rarity" to card.rarityLabel,
+    "Set" to (setName?.let { "${card.setCode} · $it" } ?: card.setCode),
+).mapNotNull { (k, v) -> v?.takeIf { it.isNotBlank() }?.let { k to it } }
+
+@Composable
+fun Section(title: String?, content: @Composable () -> Unit) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (title != null) {
+                Text(title.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp))
+            }
+            content()
         }
     }
 }
 
 @Composable
-private fun CardStatRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+fun LabeledRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(value, fontWeight = FontWeight.Medium)
     }
 }
 
-@Preview(showBackground = true)
+/** "Name — 62% · Tourn. 70% · Sim 55%". */
 @Composable
-private fun CardDetailContentPreview() {
-    OnePieceTCGTheme {
-        CardDetailContent(
-            card = CardModel(
-                id = "OP01-001",
-                name = "Monkey D. Luffy",
-                setCode = "OP01",
-                cardNumber = "OP01-001",
-                rarity = "L",
-                cost = 0,
-                power = 5000,
-                attribute = "Strike",
-                type = "Straw Hat Crew",
-            ),
-            quantity = 2,
-            isOwned = true,
-            onToggleOwned = {},
-            onIncrement = {},
-            onDecrement = {},
-        )
+private fun RateRow(name: String, rate: CardPlayRate, suffix: String? = null, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp)) {
+        Text(name, color = MaterialTheme.colorScheme.primary, maxLines = 1, modifier = Modifier.weight(1f))
+        val parts = listOf(percent(rate.rate) + (suffix?.let { " $it" } ?: "")) +
+            listOfNotNull(rate.tournamentRate?.let { "Tourn. ${percent(it)}" }, rate.simRate?.let { "Sim ${percent(it)}" })
+        Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+@Composable
+private fun LeaderPlayRates(card: Card, playRates: PlayRateStore, nameOf: suspend (String) -> String, onOpenCard: (String) -> Unit) {
+    val all = playRates.leader(card.id)
+    val sample = playRates.cardPlayRates(card.id)
+    val ds = playRates.dataset
+    Section("Play rates") {
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        if (all != null && all.appearances > 0) {
+            val win = all.winRate?.let { " · ${percent(it)} game win rate" } ?: ""
+            Text("Played ${all.appearances} times: ${all.tournamentEntries ?: all.tournamentDecks} tournament · " +
+                "${all.simEntries ?: all.simDecks} OPTCGSim$win (${ds.from} – ${ds.to})", color = muted, style = MaterialTheme.typography.bodySmall)
+        }
+        if (sample != null) {
+            Text("Card play rates from ${sample.decks} full decklists: ${sample.tournamentDecks} tournament · ${sample.simDecks} OPTCGSim",
+                color = muted, style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+            Text("Most-played cards", style = MaterialTheme.typography.labelLarge)
+            playRates.sortedByPlayRate(sample.cards.keys.toList(), card.id).take(8).forEach { id ->
+                val name by produceName(id, nameOf)
+                RateRow(name, sample.cards.getValue(id)) { onOpenCard(id) }
+            }
+        } else {
+            Text(
+                when {
+                    ds.from.isEmpty() -> "Play-rate data is not available."
+                    all != null -> "No full decklists for this Leader yet (only events that publish Leaders), so there are no card play rates."
+                    else -> "No tournament or OPTCGSim decklists for this Leader between ${ds.from} and ${ds.to}."
+                },
+                color = muted, style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlayedWith(card: Card, playRates: PlayRateStore, nameOf: suspend (String) -> String, onOpenCard: (String) -> Unit) {
+    val leaders = remember(card.id) {
+        playRates.dataset.leaders.mapNotNull { (id, stats) ->
+            val rate = stats.cards[card.id]
+            if (stats.decks >= 5 && rate != null && rate.rate > 0) Triple(id, stats, rate) else null
+        }.sortedWith(compareByDescending<Triple<String, *, CardPlayRate>> { it.third.rate }.thenBy { it.first }).take(5)
+    }
+    if (leaders.isEmpty()) return
+    Section("Most played with") {
+        leaders.forEach { (id, stats, rate) ->
+            val name by produceName(id, nameOf)
+            RateRow(name, rate, suffix = "of ${stats.decks} lists") { onOpenCard(id) }
+        }
+    }
+}
+
+@Composable
+private fun produceName(id: String, nameOf: suspend (String) -> String) =
+    androidx.compose.runtime.produceState(initialValue = id, id) { value = nameOf(id) }

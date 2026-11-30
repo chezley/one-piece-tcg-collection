@@ -6,42 +6,40 @@ import androidx.test.core.app.ApplicationProvider
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.db.toEntity
 import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.data.model.CardCondition
 import com.chezley.onepiecetcg.data.repository.RoomCardRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class CardDetailViewModelTest {
 
     private lateinit var db: AppDatabase
+    private lateinit var repository: RoomCardRepository
 
-    private val luffy = Card(
-        id = "OP01-001",
-        name = "Monkey D. Luffy",
-        setCode = "OP01",
-        cardNumber = "OP01-001",
-        rarity = "L",
-    )
+    private val luffy = Card(id = "OP01-001", name = "Monkey D. Luffy", setCode = "OP01", cardNumber = "OP01-001", rarity = "L")
 
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val context = ApplicationProvider.getApplicationContext<Context>()
-        db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
+        db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+        repository = RoomCardRepository(db.cardDao(), db.ownedCardDao(), db.cardSetDao())
+        runBlocking { db.cardDao().insertAll(listOf(luffy.toEntity())) }
     }
 
     @After
@@ -50,88 +48,59 @@ class CardDetailViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(): CardDetailViewModel =
-        CardDetailViewModel(luffy.id, RoomCardRepository(db.cardDao(), db.ownedCardDao()))
+    /** Waits for the view model to reflect the database (Room runs queries on its own threads). */
+    private fun CardDetailViewModel.awaitState(predicate: (CardDetailUiState) -> Boolean) =
+        runBlocking { withTimeout(5_000) { uiState.first(predicate) } }
 
     @Test
-    fun loadsAnUnownedCardWithZeroQuantity() = runTest {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-
-        val state = viewModel().uiState.value
-
-        assertFalse(state.isLoading)
+    fun loadsAnUnownedCardWithNoCopies() {
+        val state = CardDetailViewModel(luffy.id, repository).awaitState { !it.isLoading }
         assertEquals(luffy.id, state.card?.id)
-        assertEquals(0, state.quantity)
-        assertFalse(state.isOwned)
+        assertEquals(0, state.total)
     }
 
     @Test
-    fun loadsAnAlreadyOwnedCardWithItsQuantity() = runTest {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-        RoomCardRepository(db.cardDao(), db.ownedCardDao()).addOwnedCard(luffy, quantity = 3)
-
-        val state = viewModel().uiState.value
-
-        assertEquals(3, state.quantity)
-        assertTrue(state.isOwned)
+    fun loadsCopiesPerCondition() {
+        runBlocking {
+            repository.addOwnedCard(luffy, 3, CardCondition.NEAR_MINT)
+            repository.addOwnedCard(luffy, 1, CardCondition.DAMAGED)
+        }
+        val state = CardDetailViewModel(luffy.id, repository).awaitState { !it.isLoading && it.total == 4 }
+        assertEquals(mapOf(CardCondition.NEAR_MINT to 3, CardCondition.DAMAGED to 1), state.owned)
     }
 
     @Test
-    fun togglingOwnedOnAnUnownedCardSetsQuantityToOneAndPersists() = runTest {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-        val vm = viewModel()
-
-        vm.toggleOwned()
-
-        assertEquals(1, vm.uiState.value.quantity)
-        assertEquals(1, RoomCardRepository(db.cardDao(), db.ownedCardDao()).fetchOwnedCard(luffy.id)?.quantity)
+    fun incrementingPersistsPerCondition() {
+        val vm = CardDetailViewModel(luffy.id, repository)
+        vm.awaitState { !it.isLoading }
+        vm.increment(CardCondition.LIGHTLY_PLAYED)
+        vm.awaitState { it.quantity(CardCondition.LIGHTLY_PLAYED) == 1 }
+        vm.increment(CardCondition.LIGHTLY_PLAYED)
+        vm.increment(CardCondition.NEAR_MINT)
+        vm.awaitState { it.quantity(CardCondition.LIGHTLY_PLAYED) == 2 && it.quantity(CardCondition.NEAR_MINT) == 1 }
+        runBlocking {
+            withTimeout(5_000) { repository.observeOwnedCards().first { owned -> owned.sumOf { it.quantity } == 3 } }
+            assertEquals(2, db.ownedCardDao().getByCardIdAndCondition(luffy.id, CardCondition.LIGHTLY_PLAYED.name)?.quantity)
+        }
     }
 
     @Test
-    fun incrementingQuantitySetsTheExactValueRatherThanAdding() = runTest {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-        val vm = viewModel()
-
-        vm.incrementQuantity()
-        vm.incrementQuantity()
-        vm.incrementQuantity()
-
-        assertEquals(3, vm.uiState.value.quantity)
-        assertEquals(3, RoomCardRepository(db.cardDao(), db.ownedCardDao()).fetchOwnedCard(luffy.id)?.quantity)
+    fun decrementingToZeroRemovesThatConditionsEntry() {
+        runBlocking { repository.addOwnedCard(luffy, 1, CardCondition.NEAR_MINT) }
+        val vm = CardDetailViewModel(luffy.id, repository)
+        vm.awaitState { it.total == 1 }
+        vm.decrement(CardCondition.NEAR_MINT)
+        vm.awaitState { it.total == 0 }
+        runBlocking {
+            withTimeout(5_000) { repository.observeOwnedCards().first { it.isEmpty() } }
+            assertNull(db.ownedCardDao().getByCardIdAndCondition(luffy.id, CardCondition.NEAR_MINT.name))
+        }
     }
 
     @Test
-    fun decrementingToZeroRemovesTheOwnedEntry() = runTest {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-        val vm = viewModel()
-        vm.setQuantity(1)
-
-        vm.decrementQuantity()
-
-        assertEquals(0, vm.uiState.value.quantity)
-        assertFalse(vm.uiState.value.isOwned)
-        assertNull(RoomCardRepository(db.cardDao(), db.ownedCardDao()).fetchOwnedCard(luffy.id))
-    }
-
-    @Test
-    fun decrementingBelowZeroNeverGoesNegative() = runTest {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-        val vm = viewModel()
-
-        vm.decrementQuantity()
-
-        assertEquals(0, vm.uiState.value.quantity)
-    }
-
-    @Test
-    fun toggleOwnedOffRemovesTheOwnedEntry() = runTest {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-        val vm = viewModel()
-        vm.setQuantity(5)
-
-        vm.toggleOwned()
-
-        assertFalse(vm.uiState.value.isOwned)
-        assertEquals(0, vm.uiState.value.quantity)
+    fun showsAnAlternateArt() {
+        val vm = CardDetailViewModel(luffy.id, repository)
+        vm.showPrinting("OP01-001_p1")
+        assertEquals("OP01-001_p1", vm.uiState.value.shownPrinting)
     }
 }

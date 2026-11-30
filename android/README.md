@@ -7,68 +7,37 @@ a One Piece TCG collection.
 
 - `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml` —
   Gradle project setup using a version catalog.
-- `app/` — the single application module.
-  - `src/main/java/com/chezley/onepiecetcg/` — app sources.
-    - `MainActivity.kt` — entry point, hosts the Compose content.
-    - `navigation/` — `OnePieceDestination` (tab definitions) and
-      `RootScaffold` (bottom navigation + `NavHost`).
-    - `ui/screens/` — one placeholder composable per bottom-nav tab (Browse,
-      Collection, Stats, Settings), plus the real `CardDetailScreen` +
-      `CardDetailViewModel` (#26): shows a card's image placeholder, name,
-      set, card number, rarity, cost, power, attribute and type, with an
-      "Owned" switch and a quantity stepper backed directly by
-      `CardRepository` so every change persists immediately (survives
-      navigating away and app relaunch, since it's writing through Room).
-      Reached via the `cardDetail/{cardId}` route (`navigation/
-      CardDetailRoute.kt`) — not a bottom-nav tab itself, so it isn't wired
-      into Browse/Collection yet; that lands with #28/#29 when those tabs
-      have real rows to tap.
-    - `ui/theme/` — Material 3 theme (color, type, dynamic color support).
-    - `data/model/` — plain Kotlin domain models: `Card`, `CardSet`,
-      `OwnedCard`, `CardCondition`. Mirror the iOS SwiftData models in
-      `../OnePieceTCG/OnePieceTCG/Models/` so both platforms share the same
-      shape.
-    - `data/db/` — Room persistence: `CardEntity`/`CardSetEntity`/
-      `OwnedCardEntity` (the latter has a FK to `CardEntity` with cascade
-      delete), `CardDao`/`CardSetDao`/`OwnedCardDao`, an enum
-      `Converters`, and `AppDatabase` (singleton `RoomDatabase`, database
-      file `one_piece_tcg.db` — data persists across relaunch since this is
-      not an in-memory store).
-    - `data/repository/` — `CardRepository` interface + `RoomCardRepository`
-      impl. UI code depends only on the interface, never on the DAOs
-      directly, mirroring `CardRepository` on iOS. `addOwnedCard` throws
-      `InvalidQuantityException` for quantity <= 0 instead of creating an
-      invalid entry, and `updateOwnedCard` removes the entry when quantity
-      drops to <= 0 — see #17 for the iOS bug this deliberately avoids
-      repeating. `fetchCard(id)` / `fetchOwnedCard(cardId)` (added for #26)
-      look up a single card and its owned-card entry for the detail screen.
-    - `data/catalog/` — `CatalogLoader`, which discovers every catalog-set
-      JSON file under `assets/catalog/` and seeds the `cards`/`card_sets`
-      tables from them. Idempotent per set (matches existing cards by `id`,
-      so relaunching never duplicates data); a set file that fails to load
-      or parse is logged and skipped rather than blocking the others or
-      crashing. Mirrors the iOS `CatalogLoader`
-      (`../OnePieceTCG/OnePieceTCG/Catalog/CatalogLoader.swift`). Wired up in
-      `MainActivity.onCreate` via `lifecycleScope`, so the catalog seeds once
-      on first launch.
-  - `src/main/assets/catalog/OP01.json` — the OP-01 "Romance Dawn" card
-    catalog (121 cards), reused byte-for-byte from the iOS dataset at
-    `../OnePieceTCG/OnePieceTCG/Catalog/OP01.json` (#4) rather than
-    re-sourced. Note: a handful of card names in this file have a known
-    formatting bug (periods instead of spaces, e.g. "Monkey.D.Luffy") —
-    tracked separately in #20 and intentionally left as-is here so both
-    platforms stay byte-for-byte identical until that ticket fixes it in one
-    place.
-  - `src/test/` — JVM unit tests, including `RoomCardRepositoryTest`
-    (Robolectric + in-memory/file-backed Room DB), `CatalogLoaderTest`
-    (Robolectric, so `assets/` and `org.json` behave as they would
-    on-device: dataset parsing, card count, known-card field spot-checks,
-    malformed/unknown-resource error paths, and idempotent seeding), and
-    `CardDetailViewModelTest` (Robolectric + in-memory Room DB +
-    `UnconfinedTestDispatcher` on `Dispatchers.Main`): loading an
-    owned/unowned card, toggling owned on/off, incrementing/decrementing
-    quantity (setting the exact value rather than accumulating), and
-    quantity never going negative.
+- `app/` — the single application module, `src/main/java/com/chezley/onepiecetcg/`:
+  - `MainActivity.kt` — entry point: seeds the catalog in the background and
+    hosts the Compose UI with the theme chosen in Settings.
+  - `AppGraph.kt` / `AppSettings.kt` — app-wide singletons (database,
+    repositories, bundled play rates) and small preferences (theme, Quick
+    buy marketplace, Collection sort).
+  - `navigation/` — the five bottom-nav tabs (`OnePieceDestination`: Browse,
+    Decks, Collection, Stats, Settings — same order as the website and iOS)
+    and the `cardDetail/{cardId}` and `deck/{deckId}` routes (`RootScaffold`).
+  - `domain/` — plain Kotlin ports of the shared logic, unit-tested on the
+    JVM with the same cases as the website and iOS: `DeckRules`, `PlayRates`,
+    `Printings` (alternate arts), `QuickBuy` (Cardmarket / TCGplayer lists),
+    `CardSearch` (Browse filters), `CollectionList`, `CollectionStats` and
+    `Backup` (the backup file shared with the website and iOS). Each names
+    the web / Swift file it mirrors: change them together.
+  - `data/` — Room persistence (`db/`, schema version 2 with
+    `Migrations.MIGRATION_1_2` keeping existing collections), domain models
+    (`model/`), repositories (`repository/`: `CardRepository`,
+    `DeckRepository`, `BackupRepository`) and the `CatalogLoader`.
+  - `ui/` — Compose screens: `screens/` (Browse, card detail, Collection,
+    Stats, Settings), `decks/` (deck list, Leader picker, deck builder with
+    play rates, art picker, Quick buy) and shared `components/`. Card art
+    loads from the official card list with Coil; while loading (or offline)
+    cards show as colored tiles.
+- Catalog data: there is no copy in this module. The `syncCatalogAssets`
+  task in `app/build.gradle.kts` copies the iOS app's bundled catalog
+  (`../OnePieceTCG/OnePieceTCG/CatalogData/*.json`) and play rates into the
+  APK's assets at build time, the same files the website syncs, so all three
+  platforms ship identical data. `CatalogLoader` upserts every set on launch
+  (new cards inserted, existing ones refreshed; owned cards and decks are
+  never touched).
 
 ## Build & run
 
@@ -87,23 +56,22 @@ cd android
 ./gradlew test
 ```
 
+- `domain/` tests are plain JVM tests mirroring the website's and iOS tests.
+- Repository, catalog, view-model and migration tests use Robolectric with
+  Room (in-memory, or a real v1 database for `MigrationTest`).
+- `AppSmokeTest` runs the whole app under Robolectric and walks every tab:
+  Browse → a card page (per-condition copies, alternate arts), building a
+  deck (Leader picker, adding cards, choosing an alternate art, Quick buy),
+  Collection, Stats and Settings.
+
 ## What's here
 
-A bottom-navigation shell with 4 tabs: Browse, Collection, Stats, Settings
-— mirroring the iOS shell in `../OnePieceTCG/`. App icon is a minimal
-placeholder to be refined later. A Room-backed local persistence layer
-(`data/`) exists underneath and seeds itself from the bundled OP-01 catalog
-on first launch. Browse/Collection/Stats/Settings are still placeholders
-(#23, #27–#29 remaining); the card detail screen (#26) is real and reachable via
-the `cardDetail/{cardId}` route, wired to persistence end-to-end — Browse
-and Collection just don't navigate to it yet.
-
-## Known sandbox limitation
-
-Some CI/agent sandboxes block outbound access to `dl.google.com` /
-`maven.google.com`, which the Android Gradle Plugin and AndroidX
-dependencies resolve through. In that environment `./gradlew` commands
-fail during dependency resolution (not from a code problem) and code
-changes can only be hand-verified, not compiled or run. GitHub Actions
-runners have normal internet access and are the real compile/test gate —
-see #24.
+The same features as the website and the iOS app: **Browse** (catalog grid,
+search and filters), **card detail** (alternate arts, copies per condition,
+stats, effect, play rates), **Decks** (Leader picker sorted by play rate,
+50-card deck builder with tournament / OPTCGSim play rates and rule
+validation, alternate art per card, Quick buy to Cardmarket / TCGplayer,
+copy list), **Collection** (search, sort, steppers), **Stats** (completion
+by color, category, rarity and set) and **Settings** (theme, backup export /
+import in the format shared with the website and iOS, delete all data,
+catalog info, version).

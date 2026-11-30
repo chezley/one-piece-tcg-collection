@@ -5,6 +5,7 @@ import android.content.res.AssetManager
 import android.util.Log
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.db.CardEntity
+import com.chezley.onepiecetcg.data.db.joinColumn
 import com.chezley.onepiecetcg.data.db.CardSetEntity
 import java.io.IOException
 import org.json.JSONException
@@ -24,6 +25,14 @@ data class CatalogCardDto(
     val attribute: String?,
     val type: String?,
     val imageUrl: String?,
+    val colors: List<String> = emptyList(),
+    val life: Int? = null,
+    val counter: Int? = null,
+    val traits: List<String> = emptyList(),
+    val effect: String? = null,
+    val trigger: String? = null,
+    val variants: List<String> = emptyList(),
+    val products: List<String> = emptyList(),
 )
 
 data class CatalogSetDto(val code: String, val name: String)
@@ -40,7 +49,7 @@ class CatalogLoaderException(message: String, cause: Throwable? = null) : Except
  * assets/catalog/ - no loader changes.
  *
  * Seeding is idempotent per set: cards already present (matched by `id`) are
- * left untouched, so relaunching, or adding a new set file in a future
+ * refreshed in place rather than duplicated, so relaunching, or adding a new set file in a future
  * build, only inserts what's missing and never duplicates existing data. A
  * set file that fails to load or parse is logged and skipped rather than
  * blocking the other sets or crashing.
@@ -90,6 +99,14 @@ object CatalogLoader {
                         attribute = c.optStringOrNull("attribute"),
                         type = c.optStringOrNull("type"),
                         imageUrl = c.optStringOrNull("imageURL"),
+                        colors = c.optStringList("colors"),
+                        life = c.optIntOrNull("life"),
+                        counter = c.optIntOrNull("counter"),
+                        traits = c.optStringList("traits"),
+                        effect = c.optStringOrNull("effect"),
+                        trigger = c.optStringOrNull("trigger"),
+                        variants = c.optStringList("variants"),
+                        products = c.optStringList("products"),
                     ),
                 )
             }
@@ -102,6 +119,11 @@ object CatalogLoader {
 
     private fun JSONObject.optIntOrNull(name: String): Int? =
         if (has(name) && !isNull(name)) getInt(name) else null
+
+    private fun JSONObject.optStringList(name: String): List<String> {
+        val array = optJSONArray(name) ?: return emptyList()
+        return List(array.length()) { array.getString(it) }
+    }
 
     /**
      * Seeds the catalog from every set file discovered under
@@ -136,26 +158,35 @@ object CatalogLoader {
             )
         }
 
+        // Upsert: new cards are inserted and existing ones (matched by `id`) get their
+        // catalog fields refreshed, so data fixes and new fields reach existing installs
+        // (like the iOS loader). Owned cards and decks reference cards and are untouched.
         val existingCardIds = database.cardDao().getAll().map { it.id }.toSet()
         val newCards = dataset.cards.filter { it.id !in existingCardIds }
-        if (newCards.isNotEmpty()) {
-            database.cardDao().insertAll(
-                newCards.map {
-                    CardEntity(
-                        id = it.id,
-                        name = it.name,
-                        setCode = dataset.set.code,
-                        cardNumber = it.cardNumber,
-                        rarity = it.rarity,
-                        cost = it.cost,
-                        power = it.power,
-                        attribute = it.attribute,
-                        type = it.type,
-                        imageUrl = it.imageUrl,
-                    )
-                },
-            )
-        }
+        database.cardDao().upsertAll(
+            dataset.cards.map {
+                CardEntity(
+                    id = it.id,
+                    name = it.name,
+                    setCode = dataset.set.code,
+                    cardNumber = it.cardNumber,
+                    rarity = it.rarity,
+                    cost = it.cost,
+                    power = it.power,
+                    attribute = it.attribute,
+                    type = it.type,
+                    imageUrl = it.imageUrl,
+                    colors = it.colors.joinColumn(),
+                    life = it.life,
+                    counter = it.counter,
+                    traits = it.traits.joinColumn(),
+                    effect = it.effect,
+                    trigger = it.trigger,
+                    variants = it.variants.joinColumn(),
+                    products = it.products.joinColumn(),
+                )
+            },
+        )
         return newCards.size
     }
 }

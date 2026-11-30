@@ -1,0 +1,103 @@
+package com.chezley.onepiecetcg.data.repository
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.chezley.onepiecetcg.data.db.AppDatabase
+import com.chezley.onepiecetcg.data.db.toEntity
+import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.domain.BackupCodec
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** The backup must stay compatible with the website and iOS (same cases as BackupTests.swift). */
+@RunWith(RobolectricTestRunner::class)
+class BackupRepositoryTest {
+    private lateinit var db: AppDatabase
+    private lateinit var backups: BackupRepository
+
+    /** A backup as the website writes it (JavaScript toISOString dates, a non-UUID deck ID). */
+    private val websiteBackup = """
+        {
+          "app": "one-piece-tcg", "version": "1.0.0", "exportedAt": "2026-11-30T17:31:36.123Z",
+          "collection": [
+            { "cardId": "OP01-016", "condition": "Near Mint", "quantity": 2, "dateAdded": "2026-11-01T10:00:00.000Z" },
+            { "cardId": "OP01-016", "condition": "Damaged", "quantity": 1, "dateAdded": "2026-11-02T10:00:00.000Z" },
+            { "cardId": "NOT-A-CARD", "condition": "Near Mint", "quantity": 1, "dateAdded": "2026-11-02T10:00:00.000Z" }
+          ],
+          "decks": [
+            { "id": "lq2x9k-abc123", "name": "Zoro", "leaderId": "OP01-001",
+              "cards": { "OP01-016": 4, "OP01-025": 2, "NOT-A-CARD": 1 },
+              "art": { "OP01-001": "OP01-001_p1", "OP01-025": "OP01-025_p1" },
+              "createdAt": "2026-11-03T10:00:00.000Z", "updatedAt": "2026-11-04T10:00:00Z" }
+          ]
+        }
+    """.trimIndent()
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+        backups = BackupRepository(db)
+        runBlocking {
+            db.cardDao().insertAll(listOf("OP01-001" to "Leader", "OP01-016" to "Character", "OP01-025" to "Character").map { (id, type) ->
+                Card(id = id, name = id, setCode = "OP01", cardNumber = id, rarity = "C", type = type, colors = listOf("Red"),
+                    variants = listOf("${id}_p1")).toEntity()
+            })
+        }
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    @Test
+    fun restoresAWebsiteBackup() = runBlocking {
+        val result = backups.restore(BackupCodec.decode(websiteBackup))
+        assertEquals(BackupRepository.RestoreResult(collectionEntries = 2, decks = 1, skippedCards = 2), result)
+
+        val owned = db.ownedCardDao().getAll().map { "${it.card.id}|${it.ownedCard.condition.label}|${it.ownedCard.quantity}" }.toSet()
+        assertEquals(setOf("OP01-016|Near Mint|2", "OP01-016|Damaged|1"), owned)
+
+        val deck = DeckRepository(db).observeDecksOnce().single()
+        assertEquals("Zoro", deck.name)
+        assertEquals("OP01-001", deck.leaderId)
+        assertNotEquals("lq2x9k-abc123", deck.id) // not a UUID: replaced
+        assertEquals(mapOf("OP01-016" to 4, "OP01-025" to 2), deck.cards)
+        assertEquals(mapOf("OP01-001" to "OP01-001_p1", "OP01-025" to "OP01-025_p1"), deck.art)
+        assertEquals(BackupCodec.parseDate("2026-11-04T10:00:00Z"), deck.updatedAt)
+    }
+
+    @Test
+    fun exportRoundTripsAndReplacesExistingData() = runBlocking {
+        backups.restore(BackupCodec.decode(websiteBackup))
+        val exported = backups.makeBackup("1.0.0")
+        assertEquals("one-piece-tcg", exported.app)
+        assertEquals(2, exported.collection.size)
+        assertEquals(mapOf("OP01-016" to 4, "OP01-025" to 2), exported.decks.single().cards)
+
+        // Restoring our own backup (same deck IDs) replaces rather than duplicates.
+        val decoded = BackupCodec.decode(BackupCodec.encode(exported))
+        assertEquals(exported, decoded)
+        backups.restore(decoded)
+        assertEquals(1, db.deckDao().getAll().size)
+        assertEquals(exported.decks.single().id, db.deckDao().getAll().single().deck.id)
+        assertEquals(2, db.ownedCardDao().getAll().size)
+    }
+
+    @Test
+    fun deleteAllKeepsTheCatalog() = runBlocking {
+        backups.restore(BackupCodec.decode(websiteBackup))
+        backups.deleteAll()
+        assertEquals(0, db.ownedCardDao().getAll().size)
+        assertEquals(0, db.deckDao().getAll().size)
+        assertEquals(3, db.cardDao().getAll().size)
+    }
+
+    private suspend fun DeckRepository.observeDecksOnce() = db.deckDao().getAll().map { it.deck.id }.mapNotNull { deck(it) }
+}

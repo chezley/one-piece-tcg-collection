@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // Single version for iOS, Android and web: read from the repo-root VERSION
@@ -72,6 +73,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.coil.compose)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
@@ -79,6 +82,42 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
 
     debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+// The card catalog and play rates are the iOS app's bundled data (same files
+// the website syncs in web/scripts/sync-data.mjs): copy them into the APK's
+// assets at build time so all three platforms always ship identical data.
+abstract class SyncCatalogAssets : DefaultTask() {
+    @get:InputDirectory abstract val catalogDir: DirectoryProperty
+    @get:InputFile abstract val playRatesFile: RegularFileProperty
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun sync() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        val catalogOut = File(out, "catalog").apply { mkdirs() }
+        catalogDir.get().asFile.listFiles { f -> f.extension == "json" }!!.forEach {
+            it.copyTo(File(catalogOut, it.name), overwrite = true)
+        }
+        playRatesFile.get().asFile.copyTo(File(out, "playrates.json"), overwrite = true)
+    }
+}
+
+val syncCatalogAssets = tasks.register<SyncCatalogAssets>("syncCatalogAssets") {
+    val appData = rootProject.layout.projectDirectory.dir("../OnePieceTCG/OnePieceTCG")
+    catalogDir.set(appData.dir("CatalogData"))
+    playRatesFile.set(appData.file("PlayRates/playrates.json"))
+    outputDir.set(layout.buildDirectory.dir("generated/catalogAssets"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(syncCatalogAssets, SyncCatalogAssets::outputDir)
+    }
 }
