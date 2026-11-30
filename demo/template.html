@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck Builder Demo</title>
+<style>
+:root{--bg:#e9e9ee;--phone:#f2f2f7;--card:#fff;--text:#111;--sub:#6b6b72;--line:#e2e2e8;--accent:#007aff;--green:#2fa84f;--orange:#e8890c;--chip:#e5e5ea}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--phone:#000;--card:#1c1c1e;--text:#f2f2f2;--sub:#9a9aa1;--line:#2c2c2e;--accent:#0a84ff;--green:#32d74b;--orange:#ff9f0a;--chip:#2c2c2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;color:var(--text);display:flex;flex-direction:column;align-items:center;padding:16px}
+.note{max-width:420px;font-size:12px;color:var(--sub);text-align:center;margin:0 0 10px}
+.phone{width:min(400px,100%);height:min(820px,calc(100vh - 70px));background:var(--phone);border-radius:42px;border:10px solid #1b1b1d;overflow:hidden;display:flex;flex-direction:column;position:relative}
+header{padding:14px 16px 8px;display:flex;align-items:center;gap:8px;min-height:52px}
+header h1{font-size:17px;margin:0;flex:1;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1.large{font-size:30px;text-align:left;font-weight:700}
+.navbtn{color:var(--accent);background:none;border:0;font-size:16px;cursor:pointer;min-width:60px;text-align:left;padding:4px}
+.navbtn.r{text-align:right;font-size:24px}
+main{flex:1;overflow-y:auto;padding:0 14px 14px}
+.group{background:var(--card);border-radius:12px;margin:8px 0;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.tap{cursor:pointer}
+.thumb{width:40px;height:56px;border-radius:4px;flex:none;object-fit:cover;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;text-align:center;overflow:hidden}
+.thumb.big{width:64px;height:90px}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.badge{font-weight:700;font-size:12px;padding:1px 6px;border-radius:10px}
+.pr{font-size:11px;color:var(--sub);display:flex;gap:6px;align-items:center;margin-top:2px;white-space:nowrap}
+.ctl{display:flex;align-items:center;gap:6px;font-size:22px}
+.ctl button{background:none;border:0;color:var(--accent);font-size:24px;cursor:pointer;padding:0 2px;line-height:1}
+.ctl button:disabled{color:var(--sub);opacity:.35;cursor:default}
+.ctl span{font-size:15px;min-width:14px;text-align:center;font-variant-numeric:tabular-nums}
+.seg{display:flex;background:var(--chip);border-radius:9px;padding:2px;margin:8px 0}
+.seg button{flex:1;border:0;background:none;padding:6px;border-radius:7px;color:var(--text);font-size:13px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0003;font-weight:600}
+.search{width:100%;padding:8px 10px;border-radius:10px;border:0;background:var(--chip);color:var(--text);font-size:15px;margin:4px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.chip{border:1px solid transparent;background:var(--chip);color:var(--text);border-radius:14px;padding:4px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.sect{font-size:12px;color:var(--sub);text-transform:uppercase;margin:14px 4px 2px}
+.bar{height:5px;border-radius:3px;background:var(--chip);overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--accent)}
+.toggle{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:4px 2px}
+.empty{text-align:center;color:var(--sub);padding:40px 20px}
+.toast{position:absolute;left:14px;right:14px;bottom:70px;background:var(--orange);color:#fff;border-radius:10px;padding:10px;font-size:13px;text-align:center;display:none}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 0 14px}
+nav div{flex:1;text-align:center;font-size:10px;color:var(--sub)}
+nav div.on{color:var(--accent)}
+nav b{display:block;font-size:20px;font-weight:400}
+.issue{font-size:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<p class="note">Web mock-up of the iOS Decks tab, using the app's bundled card catalog and play-rate data (card art embedded for Leaders and every card with play-rate data) and the same deck rules. Not the real SwiftUI build.</p>
+<div class="phone">
+  <header id="hdr"></header>
+  <main id="main"></main>
+  <div class="toast" id="toast"></div>
+  <nav><div><b>▦</b>Browse</div><div class="on"><b>▤</b>Decks</div><div><b>❒</b>Collection</div><div><b>▥</b>Stats</div><div><b>⚙</b>Settings</div></nav>
+</div>
+<script>
+/*DATA*/
+window.ART=window.ART||{};
+const IMG=id=>`https://en.onepiece-cardgame.com/images/cardlist/card/${id}.png`;
+const COLOR={Red:'#e0393e',Green:'#2fa84f',Blue:'#2b6fd6',Purple:'#8e44ad',Black:'#444',Yellow:'#e6c200'};
+const CAT={L:'Leader',C:'Character',E:'Event',S:'Stage'};
+const cards=CARDS.map(([id,name,t,colors,cost,power,counter])=>({id,name,type:CAT[t],colors:colors?colors.split('/'):[],cost,power,counter}));
+const byId=Object.fromEntries(cards.map(c=>[c.id,c]));
+const leaders=cards.filter(c=>c.type==='Leader');
+const lstats=id=>PR.leaders[id];
+const rate=(cid,lid)=>PR.leaders[lid]?.cards[cid];
+// Same rules as DeckRules.swift
+const MAIN=50,MAXC=4;
+const eligible=(c,l)=>c.type!=='Leader'&&['Character','Event','Stage'].includes(c.type)&&c.colors.some(x=>l.colors.includes(x));
+function violation(c,deck){const l=byId[deck.leader];if(!l)return'Choose a Leader first.';if(!eligible(c,l))return`${c.id} doesn't share a color with your Leader.`;if((deck.cards[c.id]||0)>=MAXC)return`You can run at most ${MAXC} copies of ${c.id}.`;if(total(deck)>=MAIN)return`Your deck already has ${MAIN} cards.`;return null}
+const total=d=>Object.values(d.cards).reduce((a,b)=>a+b,0);
+function sortByRate(ids,lid){const m=PR.leaders[lid]?.cards||{};return ids.sort((a,b)=>{const x=m[a],y=m[b];const xr=x?x.rate:-1,yr=y?y.rate:-1;if(xr!==yr)return yr-xr;const xc=x?x.avgCopies:0,yc=y?y.avgCopies:0;if(xc!==yc)return yc-xc;return a<b?-1:1})}
+
+let decks=[],screen={name:'list'},st={tab:'pool',cat:'All',q:'',showUnplayed:false,lq:'',lcolor:null};
+try{decks=JSON.parse(localStorage.getItem('demoDecks')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('demoDecks',JSON.stringify(decks))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dots=cs=>cs.map(c=>`<span class="dot" style="background:${COLOR[c]||'#999'}"></span>`).join('');
+const thumb=(c,big)=>window.ART[c.id]?`<img class="thumb${big?' big':''}" loading="lazy" src="data:image/jpeg;base64,${window.ART[c.id]}" alt="${esc(c.name)}">`
+  :`<div class="thumb${big?' big':''}" style="background:${COLOR[c.colors[0]]||'#888'}">${esc(c.id)}</div>`;
+const pct=v=>Math.round(v*100)+'%';
+const bcol=r=>r>=.75?'var(--green)':r>=.35?'var(--orange)':'var(--sub)';
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display=m?'block':'none';clearTimeout(toast.h);if(m)toast.h=setTimeout(()=>t.style.display='none',2600)}
+const $=id=>document.getElementById(id);
+
+function render(){({list:renderList,leader:renderLeader,deck:renderDeck})[screen.name]();}
+
+function renderList(){
+  $('hdr').innerHTML=`<h1 class="large">Decks</h1><button class="navbtn r" onclick="goLeader()">＋</button>`;
+  $('main').innerHTML=decks.length?`<div class="group">${decks.map((d,i)=>{const l=byId[d.leader];const n=total(d);return`<div class="row tap" onclick="openDeck(${i})">${thumb(l)}<div class="grow"><div class="name">${esc(d.name)}</div><div class="meta">${l.id} · ${l.colors.join('/')}</div></div><span style="font-variant-numeric:tabular-nums;color:${n===MAIN?'var(--green)':'var(--sub)'}">${n}/${MAIN}</span><button class="navbtn" style="min-width:0;color:#e0393e" onclick="event.stopPropagation();delDeck(${i})">✕</button></div>`}).join('')}</div>`
+  :`<div class="empty"><div style="font-size:40px">▤</div><b>No decks yet</b><br>Pick a Leader to start a 50-card deck.<br><br><button class="chip on" onclick="goLeader()">New deck</button></div>`;
+}
+function goLeader(change){screen={name:'leader',change};st.lq='';st.lcolor=null;render()}
+function delDeck(i){decks.splice(i,1);save();render()}
+function openDeck(i){screen={name:'deck',i};st.tab='pool';st.q='';st.cat='All';st.showUnplayed=false;render();$('main').scrollTop=0}
+
+function renderLeader(){
+  $('hdr').innerHTML=`<button class="navbtn" onclick="screen=${screen.change!=null?`{name:'deck',i:${screen.change}}`:"{name:'list'}"};render()">Cancel</button><h1>Choose a Leader</h1><span style="min-width:60px"></span>`;
+  const q=st.lq.toLowerCase();
+  const list=leaders.filter(l=>(!st.lcolor||l.colors.includes(st.lcolor))&&(!q||l.name.toLowerCase().includes(q)||l.id.toLowerCase().includes(q)))
+    .sort((a,b)=>((lstats(b.id)?.decks||0)-(lstats(a.id)?.decks||0))||(a.id<b.id?-1:1));
+  $('main').innerHTML=`<input class="search" id="lq" placeholder="Leader name or number" value="${esc(st.lq)}">
+  <div class="chips"><button class="chip ${!st.lcolor?'on':''}" onclick="st.lcolor=null;render()">All colors</button>${Object.keys(COLOR).map(c=>`<button class="chip ${st.lcolor===c?'on':''}" onclick="st.lcolor=st.lcolor==='${c}'?null:'${c}';render()"><span class="dot" style="background:${COLOR[c]}"></span> ${c}</button>`).join('')}</div>
+  <div class="sect">${list.length} leaders · most-played first</div>
+  <div class="group">${list.map(l=>{const n=lstats(l.id)?.decks;return`<div class="row tap" onclick="pickLeader('${l.id}')">${thumb(l)}<div class="grow"><div class="name">${esc(l.name)}</div><div class="meta">${dots(l.colors)} ${l.id} · Life ${l.cost??'-'} · ${l.power??'-'}</div></div>${n?`<span class="meta">${n} lists</span>`:''}</div>`}).join('')}</div>`;
+  const inp=$('lq');inp.oninput=e=>{st.lq=e.target.value;const p=e.target.selectionStart;render();const n=$('lq');n.focus();n.setSelectionRange(p,p)};
+}
+function pickLeader(id){
+  if(screen.change!=null){const d=decks[screen.change];d.leader=id;const l=byId[id];for(const k of Object.keys(d.cards))if(!eligible(byId[k],l))delete d.cards[k];save();openDeck(screen.change);return}
+  decks.unshift({name:byId[id].name,leader:id,cards:{}});save();openDeck(0)}
+
+function renderDeck(){
+  const d=decks[screen.i],l=byId[d.leader],s=lstats(l.id),n=total(d);
+  $('hdr').innerHTML=`<button class="navbtn" onclick="screen={name:'list'};render()">‹ Decks</button><h1>${esc(d.name)}</h1><button class="navbtn r" style="font-size:15px" onclick="goLeader(${screen.i})">Leader</button>`;
+  const pool=sortByRate(cards.filter(c=>eligible(c,l)).map(c=>c.id),l.id).map(id=>byId[id]);
+  const q=st.q.toLowerCase();
+  const hide=!!s&&!st.showUnplayed;
+  const unplayed=pool.filter(c=>(st.cat==='All'||c.type===st.cat)&&!rate(c.id,l.id)).length;
+  const shown=pool.filter(c=>(st.cat==='All'||c.type===st.cat)&&(!hide||rate(c.id,l.id))&&(!q||c.name.toLowerCase().includes(q)||c.id.toLowerCase().includes(q)));
+  let html=`<div class="group"><div class="row" style="align-items:flex-start">${thumb(l,true)}<div class="grow"><div class="name" style="font-size:16px">${esc(l.name)}</div><div class="meta">${dots(l.colors)} ${l.colors.join('/')} · ${l.id}</div>
+  <div style="font-variant-numeric:tabular-nums;margin-top:4px;color:${n===MAIN?'var(--green)':'inherit'}">${n}/${MAIN} cards + Leader = ${n+1}/${MAIN+1}</div><div class="bar"><i style="width:${n/MAIN*100}%;background:${n===MAIN?'var(--green)':'var(--accent)'}"></i></div>
+  <div style="font-size:11px;color:var(--sub)">${s?`Play rates from ${s.decks} decklists (${s.simDecks} OPTCGSim, ${s.tournamentDecks} tournament) · ${PR.from} – ${PR.to}`:'No tournament or OPTCGSim decklists for this Leader yet. Cards are sorted by number.'}</div></div></div></div>
+  <div class="seg"><button class="${st.tab==='pool'?'on':''}" onclick="st.tab='pool';render()">Card pool</button><button class="${st.tab==='deck'?'on':''}" onclick="st.tab='deck';render()">Deck (${n})</button></div>`;
+  if(st.tab==='pool'){
+    html+=`<input class="search" id="q" placeholder="Name or number" value="${esc(st.q)}"><div class="seg">${['All','Character','Event','Stage'].map(c=>`<button class="${st.cat===c?'on':''}" onclick="st.cat='${c}';render()">${c}</button>`).join('')}</div>
+    ${s?`<label class="toggle">Show ${unplayed} cards without play rate <input type="checkbox" ${st.showUnplayed?'checked':''} onchange="st.showUnplayed=this.checked;render()"></label>`:''}
+    <div class="sect">${shown.length} ${hide?'played ':''}cards · sorted by play rate</div><div class="group">${shown.slice(0,200).map(c=>row(c,d,l)).join('')}</div>${shown.length>200?`<div class="meta" style="justify-content:center">Showing the first 200 (the app shows all)</div>`:''}`;
+  }else{
+    const ids=sortByRate(Object.keys(d.cards),l.id),issues=[];
+    if(n!==MAIN)issues.push(`A deck needs exactly ${MAIN} cards (plus the Leader); it has ${n}.`);
+    const t={};ids.forEach(id=>t[byId[id].type]=(t[byId[id].type]||0)+d.cards[id]);
+    if(issues.length)html+=`<div class="sect">To finish this deck</div><div class="group">${issues.map(i=>`<div class="issue">⚠︎ ${i}</div>`).join('')}</div>`;
+    html+=`<div class="sect">${['Character','Event','Stage'].filter(k=>t[k]).map(k=>`${t[k]} ${k}s`).join(' · ')}</div><div class="group">${ids.length?ids.map(id=>row(byId[id],d,l)).join(''):'<div class="empty">Add cards from the Card pool.</div>'}</div>`;
+  }
+  $('main').innerHTML=html;
+  const inp=$('q');if(inp)inp.oninput=e=>{st.q=e.target.value;const p=e.target.selectionStart;render();const x=$('q');x.focus();x.setSelectionRange(p,p)};
+}
+function row(c,d,l){
+  const r=rate(c.id,l.id),k=d.cards[c.id]||0,can=!violation(c,d);
+  const det=[c.id,c.type,c.cost!=null?`Cost ${c.cost}`:'',c.power??'',c.counter?`+${c.counter}`:''].filter(x=>x!=='').join(' · ');
+  return`<div class="row">${thumb(c)}<div class="grow"><div class="name">${esc(c.name)}</div><div class="meta">${dots(c.colors)} ${det}</div>
+  ${r?`<div class="pr"><span class="badge" style="color:${bcol(r.rate)};background:color-mix(in srgb,${bcol(r.rate)} 20%,transparent)">${pct(r.rate)}</span>×${r.avgCopies.toFixed(1)}${r.simRate!=null?` <span>Sim ${pct(r.simRate)}</span>`:''}${r.tournamentRate!=null?` <span>Tourn. ${pct(r.tournamentRate)}</span>`:''}</div>`:`<div class="pr" style="opacity:.6">Not played</div>`}</div>
+  <div class="ctl"><button ${k?'':'disabled'} onclick="chg('${c.id}',-1)">⊖</button><span>${k}</span><button ${can?'':'disabled'} onclick="chg('${c.id}',1)" title="${esc(violation(c,d)||'')}">⊕</button></div></div>`;
+}
+function chg(id,delta){const d=decks[screen.i],c=byId[id];
+  if(delta>0){const v=violation(c,d);if(v){toast(v);return}d.cards[id]=(d.cards[id]||0)+1}
+  else{if(!d.cards[id])return;if(--d.cards[id]===0)delete d.cards[id]}
+  save();const sc=$('main').scrollTop;render();$('main').scrollTop=sc;if(total(d)===MAIN&&delta>0)toast('Deck complete: 50 cards + Leader ✓')}
+render();
+</script>
+<script>/*ART*/
+try{const sc=document.getElementById("main").scrollTop;render();document.getElementById("main").scrollTop=sc}catch(e){}
+</script>
+</body>
+</html>
