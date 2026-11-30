@@ -5,27 +5,35 @@
 <!-- Describe your repo, stack, build/test commands here. Example: -->
 <!-- Run tests with `npm test`. Lint with `npm run lint`. Build with `npm run build`. -->
 
-## Web changes always ship to iOS and Android too
+## Android is paused: focus on web and iOS
+
+Standing instruction from the repo owner (2026-11-30): **Android work is on
+hold.** Do not do any Android tasks until the owner says otherwise.
+
+- Do not claim, work, or create Android tickets. If `pm claim` hands you one,
+  `pm release <N> "Android paused by repo owner"` and claim another.
+- Do not edit anything under `android/`, and do not port web changes to
+  Android. You do not need Android JVM tests for new work.
+- Leave existing Android code, tickets and `.github/workflows/android.yml`
+  as they are. Don't delete them, because Android work will resume later.
+
+## Web changes always ship to iOS too
 
 Standing instruction from the repo owner: **every change made to the web app
-(`web/`) must also be made to the iOS app (`OnePieceTCG/`) and the Android app
-(`android/`) in the same PR**: features, behavior changes, fixes and UI
-changes. Do this without asking first. The three apps always have the same
-features (see the root README).
+(`web/`) must also be made to the iOS app (`OnePieceTCG/`) in the same PR**:
+features, behavior changes, fixes and UI changes. Do this without asking
+first. Web and iOS always have the same features.
 
 - Port the logic as well as the UI. Shared logic lives in matching files, each
   naming the others in its header comment, e.g. `web/src/lib/quickBuy.ts` ↔
-  `OnePieceTCG/OnePieceTCG/DeckBuilding/QuickBuy.swift` ↔
-  `android/app/src/main/java/com/chezley/onepiecetcg/domain/QuickBuy.kt`.
-- Mirror the web unit tests as XCTests and as Android JVM tests with the same
-  cases, so the three platforms provably behave the same.
+  `OnePieceTCG/OnePieceTCG/DeckBuilding/QuickBuy.swift`.
+- Mirror the web unit tests as XCTests with the same cases, so both platforms
+  provably behave the same.
 - iOS: new Swift files must also be added to
   `OnePieceTCG/OnePieceTCG.xcodeproj/project.pbxproj` (the generated project
   is committed).
-- Android: a Room schema change needs a version bump and a migration in
-  `data/db/Migrations.kt` (with a test), so existing collections survive.
-- CI builds and tests all three (`.github/workflows/web.yml`, `ios.yml`,
-  `android.yml`). A change isn't done until all of them are green.
+- CI builds and tests web and iOS (`.github/workflows/web.yml`, `ios.yml`).
+  A change isn't done until both are green.
 - If something genuinely can't be ported, say so in the PR and the ticket
   rather than skipping it silently.
 
