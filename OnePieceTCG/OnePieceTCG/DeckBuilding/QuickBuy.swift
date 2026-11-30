@@ -93,8 +93,8 @@ enum QuickBuy {
 
     /// The lines to buy for a deck: the Leader plus every main-deck card in
     /// the printing the player chose. With `owned` (card ID → copies), copies
-    /// already in the collection are subtracted (the collection doesn't track
-    /// printings, so any owned copy counts) and cards that need nothing are dropped.
+    /// already in the collection are subtracted (any printing counts: the art
+    /// doesn't change what a deck can play) and cards that need nothing are dropped.
     static func lines(
         leader: (card: Card, printingID: String)?,
         cards: [(card: Card, count: Int, printingID: String)],

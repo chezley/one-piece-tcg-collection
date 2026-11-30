@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addOwned, collectionRows, quantityOf, setOwnedQuantity } from './collection';
+import {
+  addOwned,
+  collectionRows,
+  entryLabel,
+  printingOfEntry,
+  quantitiesByPrinting,
+  quantityOf,
+  setOwnedQuantity,
+  totalsByCard,
+} from './collection';
 import type { Card, OwnedCard } from './types';
 
 describe('collection', () => {
@@ -55,5 +64,66 @@ describe('collectionRows', () => {
   });
   it('searches like Browse', () => {
     expect(keys(collectionRows(owned, cardsById, 'straw hat', 'number'))).toEqual(['OP01-016/Damaged', 'OP01-016/Near Mint']);
+  });
+});
+
+// Same cases as OnePieceTCGTests/CardRepositoryTests.swift (printings) and CollectionListTests.swift.
+describe('printings in the collection', () => {
+  it('keeps standard and alternate art copies separate', () => {
+    let owned = addOwned([], 'A', 'Near Mint', 2, 't');
+    owned = addOwned(owned, 'A', 'Near Mint', 1, 't', 'A_p1');
+    owned = addOwned(owned, 'A', 'Near Mint', 1, 't', 'A_p1');
+    owned = addOwned(owned, 'A', 'Near Mint', 1, 't', 'A'); // the base ID means standard art
+    expect(owned).toEqual([
+      { cardId: 'A', condition: 'Near Mint', quantity: 3, dateAdded: 't' },
+      { cardId: 'A', condition: 'Near Mint', printing: 'A_p1', quantity: 2, dateAdded: 't' },
+    ]);
+    expect(quantityOf(owned, 'A')).toBe(5);
+    expect(quantityOf(owned, 'A', 'Near Mint', 'A')).toBe(3);
+    expect(quantityOf(owned, 'A', undefined, 'A_p1')).toBe(2);
+    expect(totalsByCard(owned).get('A')).toBe(5);
+    expect([...quantitiesByPrinting(owned, 'A')]).toEqual([['A', 3], ['A_p1', 2]]);
+  });
+  it('sets and removes one printing without touching the other', () => {
+    let owned = addOwned([], 'A', 'Near Mint', 2, 't');
+    owned = setOwnedQuantity(owned, 'A', 'Near Mint', 4, 't', 'A_p2');
+    expect(quantityOf(owned, 'A', 'Near Mint', 'A_p2')).toBe(4);
+    owned = setOwnedQuantity(owned, 'A', 'Near Mint', 0, 't', 'A_p2');
+    expect(owned).toEqual([{ cardId: 'A', condition: 'Near Mint', quantity: 2, dateAdded: 't' }]);
+  });
+  it('treats entries saved before printings as standard art', () => {
+    const legacy: OwnedCard[] = [{ cardId: 'A', condition: 'Damaged', quantity: 1, dateAdded: 't' }];
+    expect(printingOfEntry(legacy[0])).toBe('A');
+    expect(setOwnedQuantity(legacy, 'A', 'Damaged', 3, 't')).toEqual([{ cardId: 'A', condition: 'Damaged', quantity: 3, dateAdded: 't' }]);
+  });
+  it('labels entries', () => {
+    expect(entryLabel({ cardId: 'A', condition: 'Near Mint' })).toBe('Near Mint');
+    expect(entryLabel({ cardId: 'A', condition: 'Near Mint', printing: 'A_p1' })).toBe('Parallel 1 · Near Mint');
+    expect(entryLabel({ cardId: 'A', condition: 'Damaged', printing: 'A_r1' })).toBe('Reprint 1 · Damaged');
+  });
+
+  const card = (id: string, name: string): Card => ({
+    id, name, set: id.slice(0, 4), rarity: 'C', category: 'Character', colors: ['Red'], cost: 1, life: null,
+    power: null, counter: null, attribute: null, traits: [], effect: null, trigger: null, image: null, variants: [], products: [],
+  });
+  const cardsById = new Map([card('OP01-016', 'Nami'), card('OP01-001', 'Zoro')].map((c) => [c.id, c]));
+  const owned: OwnedCard[] = [
+    { cardId: 'OP01-016', condition: 'Near Mint', printing: 'OP01-016_r1', quantity: 1, dateAdded: '2026-01-01T00:00:00Z' },
+    { cardId: 'OP01-016', condition: 'Near Mint', quantity: 2, dateAdded: '2026-01-02T00:00:00Z' },
+    { cardId: 'OP01-016', condition: 'Damaged', printing: 'OP01-016_p1', quantity: 1, dateAdded: '2026-01-03T00:00:00Z' },
+    { cardId: 'OP01-001', condition: 'Near Mint', printing: 'OP01-001_p2', quantity: 1, dateAdded: '2026-01-04T00:00:00Z' },
+  ];
+  const keys = (rows: ReturnType<typeof collectionRows>) => rows.map((r) => `${printingOfEntry(r.entry)}/${r.entry.condition}`);
+
+  it('sorts by number, then printing (standard, parallels, reprints), then condition', () => {
+    expect(keys(collectionRows(owned, cardsById, '', 'number'))).toEqual([
+      'OP01-001_p2/Near Mint', 'OP01-016/Near Mint', 'OP01-016_p1/Damaged', 'OP01-016_r1/Near Mint',
+    ]);
+  });
+  it('filters standard or alternate art', () => {
+    expect(keys(collectionRows(owned, cardsById, '', 'number', 'standard'))).toEqual(['OP01-016/Near Mint']);
+    expect(keys(collectionRows(owned, cardsById, '', 'number', 'alternate'))).toEqual([
+      'OP01-001_p2/Near Mint', 'OP01-016_p1/Damaged', 'OP01-016_r1/Near Mint',
+    ]);
   });
 });

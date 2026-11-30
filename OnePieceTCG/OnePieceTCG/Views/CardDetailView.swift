@@ -7,16 +7,25 @@ import SwiftData
 struct CardDetailView: View {
     let card: Card
     var playRates: PlayRateStore = .shared
+    /// Printing shown first (the Collection tab opens the row's printing).
+    var initialPrinting: String? = nil
 
     @Environment(\.modelContext) private var modelContext
+    /// Copies of the shown printing per condition.
     @State private var owned: [CardCondition: Int] = [:]
+    /// Printing ID -> copies across conditions.
+    @State private var ownedByPrinting: [String: Int] = [:]
     @State private var setName: String?
     /// Which printing the big image shows.
     @State private var shownPrinting: String?
     @State private var errorMessage: String?
 
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
-    private var printing: String { shownPrinting ?? card.id }
+    private var printing: String {
+        if let shownPrinting { return shownPrinting }
+        if let initialPrinting, card.printings.contains(initialPrinting) { return initialPrinting }
+        return card.id
+    }
 
     var body: some View {
         List {
@@ -73,7 +82,8 @@ struct CardDetailView: View {
     }
 
     private func reload() {
-        owned = (try? repository.ownedQuantities(of: card)) ?? [:]
+        owned = (try? repository.ownedQuantities(of: card, printingID: printing)) ?? [:]
+        ownedByPrinting = (try? repository.ownedQuantitiesByPrinting(of: card)) ?? [:]
         setName = (try? repository.cardSet(code: card.setCode))?.name
     }
 
@@ -96,9 +106,20 @@ struct CardDetailView: View {
 
     // MARK: - Collection
 
+    /// The copies you own. With alternate arts, a picker chooses which
+    /// printing the condition steppers edit (it also changes the big image).
     private var collectionSection: some View {
-        let total = owned.values.reduce(0, +)
-        return Section("In your collection · \(total)") {
+        let total = ownedByPrinting.values.reduce(0, +)
+        let hasPrintings = card.printings.count > 1
+        return Section {
+            if hasPrintings {
+                Picker("Printing", selection: Binding(get: { printing }, set: { showPrinting($0) })) {
+                    ForEach(card.printings, id: \.self) { p in
+                        let count = ownedByPrinting[p, default: 0]
+                        Text(count > 0 ? "\(Printings.label(p)) · \(count)" : Printings.label(p)).tag(p)
+                    }
+                }
+            }
             ForEach(CardCondition.allCases) { condition in
                 let quantity = owned[condition, default: 0]
                 Stepper(value: Binding(
@@ -111,13 +132,25 @@ struct CardDetailView: View {
                         Text("\(quantity)").monospacedDigit().foregroundStyle(.secondary)
                     }
                 }
+                .accessibilityLabel(hasPrintings ? "\(Printings.label(printing)) \(condition.rawValue)" : condition.rawValue)
+            }
+        } header: {
+            Text("In your collection · \(total)")
+        } footer: {
+            if hasPrintings {
+                Text("\(Printings.label(printing)) copies · \(ownedByPrinting[printing, default: 0])")
             }
         }
     }
 
+    private func showPrinting(_ p: String) {
+        withAnimation { shownPrinting = p }
+        reload()
+    }
+
     private func setQuantity(_ quantity: Int, condition: CardCondition) {
         do {
-            try repository.setOwnedQuantity(quantity, of: card, condition: condition)
+            try repository.setOwnedQuantity(quantity, of: card, condition: condition, printingID: printing)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -213,13 +246,17 @@ struct CardDetailView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(card.printings, id: \.self) { p in
+                        let count = ownedByPrinting[p, default: 0]
                         Button {
-                            withAnimation { shownPrinting = p }
+                            showPrinting(p)
                         } label: {
                             VStack(spacing: 4) {
                                 CardThumbnail(urlString: card.printingImageURL(p), width: 80)
                                 Text(Printings.label(p)).font(.caption2.weight(.semibold))
                                 Text(p).font(.caption2).foregroundStyle(.secondary)
+                                if count > 0 {
+                                    Text("Owned \(count)").font(.caption2.weight(.semibold)).foregroundStyle(.green)
+                                }
                             }
                             .padding(6)
                             .background(
@@ -229,7 +266,7 @@ struct CardDetailView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(Printings.label(p)), \(p)")
+                        .accessibilityLabel("\(Printings.label(p)), \(p)\(count > 0 ? ", \(count) owned" : "")")
                         .accessibilityAddTraits(p == printing ? .isSelected : [])
                     }
                 }
@@ -238,7 +275,7 @@ struct CardDetailView: View {
         } header: {
             Text("Alternate arts · \(card.printings.count - 1)")
         } footer: {
-            Text("Tap one to see it bigger. Pick the art a deck uses in the deck builder.")
+            Text("Tap one to see it bigger and edit how many copies of it you own. Pick the art a deck uses in the deck builder.")
         }
     }
 }

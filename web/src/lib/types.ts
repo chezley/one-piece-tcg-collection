@@ -52,10 +52,19 @@ export const CONDITIONS = [
 ] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
-/** Copies of one card in one condition. Different conditions are separate entries. */
+/**
+ * Copies of one card in one condition and printing. Different conditions and
+ * different printings (standard vs. alternate art) are separate entries.
+ */
 export interface OwnedCard {
+  /** Base card ID (`OP01-001`), whatever the printing. */
   cardId: string;
   condition: Condition;
+  /**
+   * Printing ID of an alternate art or reprint (`OP01-001_p1`). Absent for
+   * the standard art, and in collections saved before printings were tracked.
+   */
+  printing?: string;
   quantity: number;
   dateAdded: string;
 }

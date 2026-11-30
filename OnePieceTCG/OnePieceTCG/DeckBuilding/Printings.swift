@@ -8,7 +8,8 @@ import Foundation
 /// `OP01-001_p1`, `_p2`… are parallel / alternate arts, `_r1`, `_r2`… are
 /// reprints of the card in a later product (e.g. PRB-01). Decks reference the
 /// base card ID (deck rules count copies across all printings); the art a
-/// player picked is stored separately in `Deck.art`.
+/// player picked is stored separately in `Deck.art`. Owned copies likewise keep
+/// the base card and record their printing in `OwnedCard.printingID`.
 enum Printings {
     private static func suffix(of printingID: String) -> (kind: Character, number: Int)? {
         guard let underscore = printingID.lastIndex(of: "_") else { return nil }
@@ -21,7 +22,7 @@ enum Printings {
     }
 
     /// Sort key: standard art first, then parallels p1, p2…, then reprints r1, r2….
-    private static func rank(_ printingID: String) -> Int {
+    static func rank(_ printingID: String) -> Int {
         guard let s = suffix(of: printingID) else { return 0 }
         return (s.kind == "p" ? 1000 : 2000) + s.number
     }

@@ -28,8 +28,9 @@ interface DataState {
 interface StoreValue extends DataState {
   owned: OwnedCard[];
   ownedTotals: Map<string, number>;
-  addOwned: (cardId: string, condition: Condition, quantity?: number) => void;
-  setOwnedQuantity: (cardId: string, condition: Condition, quantity: number) => void;
+  /** `printing`: printing ID of the copies; omit for the standard art. */
+  addOwned: (cardId: string, condition: Condition, quantity?: number, printing?: string) => void;
+  setOwnedQuantity: (cardId: string, condition: Condition, quantity: number, printing?: string) => void;
   replaceCollection: (owned: OwnedCard[]) => void;
 
   decks: Deck[];
@@ -178,8 +179,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...data,
       owned,
       ownedTotals: totalsByCard(owned),
-      addOwned: (cardId, condition, quantity = 1) => setOwned((o) => addOwned(o, cardId, condition, quantity)),
-      setOwnedQuantity: (cardId, condition, quantity) => setOwned((o) => setOwnedQuantity(o, cardId, condition, quantity)),
+      addOwned: (cardId, condition, quantity = 1, printing) =>
+        setOwned((o) => addOwned(o, cardId, condition, quantity, undefined, printing)),
+      setOwnedQuantity: (cardId, condition, quantity, printing) =>
+        setOwned((o) => setOwnedQuantity(o, cardId, condition, quantity, undefined, printing)),
       replaceCollection: setOwned,
       decks,
       createDeck,

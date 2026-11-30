@@ -67,8 +67,9 @@ backup export / import, delete all data, catalog info and the version. The
 backup file (`Persistence/Backup.swift`) is the same JSON the website
 exports, so data moves between the app and the website.
 
-**Collection** (`CollectionView`) lists every owned entry (one per card and
-condition) with search, sort (recently added / card number / name), +/−
+**Collection** (`CollectionView`) lists every owned entry (one per card, printing and
+condition) with search, sort (recently added / card number / name), a
+standard / alternate-art filter, +/−
 steppers and swipe to delete; `Catalog/CollectionList.swift` is a port of
 `collectionRows` in `web/src/lib/collection.ts`.
 
@@ -78,7 +79,7 @@ category, owned only); `Catalog/CardSearch.swift` is a port of
 `web/src/lib/search.ts`. Tapping a card there, or a card's image or name in
 the deck builder, opens `CardDetailView`
 (port of the website's card page): art with every alternate-art printing,
-copies owned per condition, stats, effect, play rates, and release products.
+copies owned per printing (standard or alternate art) and condition, stats, effect, play rates, and release products.
 
 **Decks** — create a deck by choosing a Leader (most-played Leaders first).
 The card pool then only shows Characters, Events and Stages that share a

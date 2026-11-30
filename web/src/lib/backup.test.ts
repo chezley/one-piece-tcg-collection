@@ -93,6 +93,24 @@ describe('parseBackup', () => {
     ]);
   });
 
+  it('keeps the printing of alternate-art copies', () => {
+    const backup = parseBackup(
+      text({
+        ...websiteBackup,
+        collection: [
+          { cardId: 'OP01-016', condition: 'Near Mint', printing: 'OP01-016_p1', quantity: 1, dateAdded: '2026-11-02T10:00:00.000Z' },
+          // Standard art spelled out, a printing of another card, and null: all standard art.
+          { cardId: 'OP01-016', condition: 'Damaged', printing: 'OP01-016', quantity: 1, dateAdded: '2026-11-02T10:00:00.000Z' },
+          { cardId: 'OP01-016', condition: 'Lightly Played', printing: 'OP01-025_p1', quantity: 1, dateAdded: '2026-11-02T10:00:00.000Z' },
+          { cardId: 'OP01-016', condition: 'Heavily Played', printing: null, quantity: 1, dateAdded: '2026-11-02T10:00:00.000Z' },
+        ],
+      }),
+    );
+    expect(backup.collection.map((o) => o.printing ?? '-')).toEqual(['OP01-016_p1', '-', '-', '-']);
+    expect(parseBackup(text(backup))).toEqual(backup);
+    expect(() => parseBackup(text(withEntry({ printing: 1 })))).toThrow(NotABackupError);
+  });
+
   it('drops fields that are not part of the format', () => {
     const backup = parseBackup(text(withDeck({ extra: '<script>' })));
     expect(Object.keys(backup.decks[0])).not.toContain('extra');

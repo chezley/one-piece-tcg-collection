@@ -5,14 +5,15 @@
 // `OP01-001_p1`, `_p2`… are parallel / alternate arts, `_r1`, `_r2`… are
 // reprints of the card in a later product (e.g. PRB-01). Decks reference the
 // base card ID (deck rules count copies across all printings); the art a
-// player picked is stored separately in `Deck.art`.
+// player picked is stored separately in `Deck.art`. Owned copies likewise keep
+// the base card ID and record their printing in `OwnedCard.printing`.
 
 import type { Card, Deck } from './types';
 
 const SUFFIX = /_(p|r)(\d+)$/;
 
 /** Sort key: standard art first, then parallels p1, p2…, then reprints r1, r2…. */
-function rank(printingId: string): number {
+export function printingRank(printingId: string): number {
   const m = SUFFIX.exec(printingId);
   if (!m) return 0;
   return (m[1] === 'p' ? 1000 : 2000) + Number(m[2]);
@@ -20,7 +21,7 @@ function rank(printingId: string): number {
 
 /** Every printing of a card, standard art first, in Bandai's numbering order. */
 export function printingsOf(card: Pick<Card, 'id' | 'variants'>): string[] {
-  return [card.id, ...[...new Set(card.variants)].filter((v) => v !== card.id).sort((a, b) => rank(a) - rank(b))];
+  return [card.id, ...[...new Set(card.variants)].filter((v) => v !== card.id).sort((a, b) => printingRank(a) - printingRank(b))];
 }
 
 /** "Standard", "Parallel 2", "Reprint 1". */

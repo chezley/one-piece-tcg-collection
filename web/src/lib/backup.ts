@@ -8,6 +8,7 @@
 // parseBackup rejects the whole file when any entry has the wrong shape, and
 // skips collection entries the apps skip (no copies, unknown condition).
 
+import { baseIdOf } from './printings';
 import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
 
 export const BACKUP_APP_ID = 'one-piece-tcg';
@@ -38,8 +39,28 @@ function isRecordOf<T>(v: unknown, isValue: (x: unknown) => x is T): v is Record
   return isObject(v) && Object.values(v).every(isValue);
 }
 
-function isOwnedEntry(v: unknown): v is Json & { cardId: string; condition: string; quantity: number; dateAdded: string } {
-  return isObject(v) && isString(v.cardId) && isString(v.condition) && isInt(v.quantity) && isString(v.dateAdded);
+function isOwnedEntry(
+  v: unknown,
+): v is Json & { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null } {
+  return (
+    isObject(v) &&
+    isString(v.cardId) &&
+    isString(v.condition) &&
+    isInt(v.quantity) &&
+    isString(v.dateAdded) &&
+    (v.printing === undefined || v.printing === null || isString(v.printing))
+  );
+}
+
+/**
+ * Copies only the known fields. `printing` is kept only when it is an
+ * alternate printing of the entry's card (`OP01-001_p1` for `OP01-001`);
+ * anything else means the standard art, as in the apps.
+ */
+function toOwned(o: { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null }): OwnedCard {
+  const entry: OwnedCard = { cardId: o.cardId, condition: o.condition as Condition, quantity: o.quantity, dateAdded: o.dateAdded };
+  if (o.printing && o.printing !== o.cardId && baseIdOf(o.printing) === o.cardId) entry.printing = o.printing;
+  return entry;
 }
 
 function isDeck(v: unknown): v is Json {
@@ -91,7 +112,7 @@ export function parseBackup(text: string): Backup {
   }
   const collection: OwnedCard[] = data.collection
     .filter((o) => o.quantity > 0 && (CONDITIONS as readonly string[]).includes(o.condition))
-    .map((o) => ({ cardId: o.cardId, condition: o.condition as Condition, quantity: o.quantity, dateAdded: o.dateAdded }));
+    .map(toOwned);
   return {
     app: BACKUP_APP_ID,
     version: data.version,

@@ -75,6 +75,30 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<OwnedCard>()), 2)
     }
 
+    /// Mirrors 'keeps the printing of alternate-art copies' in web/src/lib/backup.test.ts.
+    func testKeepsThePrintingOfAlternateArtCopies() throws {
+        let json = """
+        {
+          "app": "one-piece-tcg", "version": "1.0.0", "exportedAt": "2026-11-30T17:31:36.123Z", "decks": [],
+          "collection": [
+            { "cardId": "OP01-016", "condition": "Near Mint", "printing": "OP01-016_p1", "quantity": 1, "dateAdded": "2026-11-02T10:00:00.000Z" },
+            { "cardId": "OP01-016", "condition": "Damaged", "printing": "OP01-016", "quantity": 1, "dateAdded": "2026-11-02T10:00:00.000Z" },
+            { "cardId": "OP01-016", "condition": "Lightly Played", "printing": "OP01-025_p1", "quantity": 1, "dateAdded": "2026-11-02T10:00:00.000Z" },
+            { "cardId": "OP01-016", "condition": "Heavily Played", "printing": null, "quantity": 1, "dateAdded": "2026-11-02T10:00:00.000Z" }
+          ]
+        }
+        """
+        try BackupService.restore(try BackupService.decode(Data(json.utf8)), into: context)
+        let owned = try context.fetch(FetchDescriptor<OwnedCard>())
+        XCTAssertEqual(Set(owned.map { "\($0.condition.rawValue)|\($0.printingID ?? "-")" }),
+                       ["Near Mint|OP01-016_p1", "Damaged|-", "Lightly Played|-", "Heavily Played|-"])
+
+        // Exported again, only the alternate art carries a printing.
+        let exported = try BackupService.makeBackup(from: context, version: "1.0.0")
+        XCTAssertEqual(exported.collection.compactMap(\.printing), ["OP01-016_p1"])
+        XCTAssertEqual(try BackupService.decode(try BackupService.encode(exported)), exported)
+    }
+
     func testRejectsOtherFiles() {
         XCTAssertThrowsError(try BackupService.decode(Data(#"{"app":"something-else","version":"1","exportedAt":"","collection":[],"decks":[]}"#.utf8)))
         XCTAssertThrowsError(try BackupService.decode(Data("not json".utf8)))
