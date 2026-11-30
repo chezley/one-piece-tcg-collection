@@ -37,6 +37,7 @@
 		FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */; };
 		D9B0D90BD1EE48E388D7030C /* DeckRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */; };
 		64BCB4B14F0B5F3F3FDFC3D8 /* CatalogData in Resources */ = {isa = PBXBuildFile; fileRef = 9137686C30794ABA6B9799DF /* CatalogData */; };
+		209F2078A1CBFD61E2D425F9 /* DeckBuilderViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71DF08BE6AFACD2963FDCC3 /* DeckBuilderViewModelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -82,6 +83,7 @@
 		BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayRateStoreTests.swift; sourceTree = "<group>"; };
 		DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRepositoryTests.swift; sourceTree = "<group>"; };
 		9137686C30794ABA6B9799DF /* CatalogData */ = {isa = PBXFileReference; lastKnownFileType = folder; path = CatalogData; sourceTree = "<group>"; };
+		A71DF08BE6AFACD2963FDCC3 /* DeckBuilderViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderViewModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -172,6 +174,7 @@
 				052369A9DE63186ECC4C3156 /* OnePieceTCGTests.swift */,
 				9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */,
 				67C67300142D464D86EC004F /* CatalogLoaderTests.swift */,
+				A71DF08BE6AFACD2963FDCC3 /* DeckBuilderViewModelTests.swift */,
 			);
 			path = OnePieceTCGTests;
 			sourceTree = "<group>";
@@ -300,6 +303,7 @@
 				957D2DD56D2ABE90BB652B9B /* OnePieceTCGTests.swift in Sources */,
 				33489B3BABD0B039D4536FBB /* CardRepositoryTests.swift in Sources */,
 				41567F52D9B94B3A9BE6FFB0 /* CatalogLoaderTests.swift in Sources */,
+				209F2078A1CBFD61E2D425F9 /* DeckBuilderViewModelTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

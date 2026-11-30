@@ -111,14 +111,19 @@ struct DeckBuilderView: View {
                 ForEach(DeckBuilderViewModel.CategoryFilter.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
-            Toggle("Only cards played with this Leader", isOn: $model.onlyPlayedCards)
-                .font(.subheadline)
+            if model.hasPlayRateData {
+                Toggle("Show \(model.unplayedCardCount) cards without play rate", isOn: $model.showUnplayedCards)
+                    .font(.subheadline)
+            }
         }
     }
 
     private var poolSection: some View {
         let cards = model.filteredPool
-        return Section("\(cards.count) cards · sorted by play rate") {
+        let title = model.hidesUnplayedCards
+            ? "\(cards.count) played cards · sorted by play rate"
+            : "\(cards.count) cards · sorted by play rate"
+        return Section(title) {
             ForEach(cards) { card in
                 CardRow(
                     card: card,

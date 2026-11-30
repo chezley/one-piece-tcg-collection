@@ -61,7 +61,9 @@ A tab-based app with Browse, Decks, Collection, Stats and Settings tabs.
 **Decks** — create a deck by choosing a Leader (most-played Leaders first).
 The card pool then only shows Characters, Events and Stages that share a
 color with the Leader, sorted by play rate with that Leader (highest first),
-with the OPTCGSim / tournament split and average copies. The builder enforces
+with the OPTCGSim / tournament split and average copies. Cards without a
+play rate for the Leader are hidden by default ("Show N cards without play
+rate" reveals them); Leaders with no decklist data show every eligible card. The builder enforces
 the 50-card main deck (51 with the Leader) and the 4-copy limit, and lists
 what's still needed to finish the deck. See [`../tools/README.md`](../tools/README.md)
 to refresh the card catalog or the play rates. App icon and launch screen are minimal placeholders to be

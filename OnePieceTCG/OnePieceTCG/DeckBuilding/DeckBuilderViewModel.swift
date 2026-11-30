@@ -21,7 +21,10 @@ final class DeckBuilderViewModel {
     private(set) var cardsByID: [String: Card] = [:]
     var searchText = ""
     var categoryFilter: CategoryFilter = .all
-    var onlyPlayedCards = false
+    /// Cards with no play rate for this Leader are hidden by default;
+    /// this reveals them. Ignored when the Leader has no play-rate data at
+    /// all (then every eligible card is shown).
+    var showUnplayedCards = false
     var errorMessage: String?
 
     init(deck: Deck, repository: DeckRepository, playRates: PlayRateStore) {
@@ -52,12 +55,23 @@ final class DeckBuilderViewModel {
         let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
         return pool.filter { card in
             if categoryFilter != .all, card.type != categoryFilter.rawValue { return false }
-            if onlyPlayedCards, playRate(of: card) == nil { return false }
+            if hidesUnplayedCards, playRate(of: card) == nil { return false }
             if query.isEmpty { return true }
             return card.name.lowercased().contains(query)
                 || card.id.lowercased().contains(query)
                 || card.traitsRaw.lowercased().contains(query)
         }
+    }
+
+    /// Whether the Leader has any play-rate data to filter on.
+    var hasPlayRateData: Bool { leaderStats != nil }
+
+    var hidesUnplayedCards: Bool { hasPlayRateData && !showUnplayedCards }
+
+    /// Eligible cards with no play rate for this Leader (respecting the
+    /// category filter), i.e. what the toggle reveals.
+    var unplayedCardCount: Int {
+        pool.filter { (categoryFilter == .all || $0.type == categoryFilter.rawValue) && playRate(of: $0) == nil }.count
     }
 
     func playRate(of card: Card) -> CardPlayRate? {
