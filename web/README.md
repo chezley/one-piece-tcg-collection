@@ -43,11 +43,19 @@ Settings → Export / Import backup moves them between browsers. There is no
 account sync with the phone apps yet: that needs the backend that is still
 TBD in the root README.
 
-## Known gap: card art
+## Card art
 
 Bandai's image server sends `Cross-Origin-Resource-Policy: same-site`, so
-browsers refuse to show its card images on any other site. The website falls
-shows a colored tile with the cost, name and power instead. To show real art,
-serve the images from our own domain (an image proxy or a mirrored thumbnail
-set) and build with `VITE_CARD_IMAGE_BASE=<url>`; images load from
-`<url>/<CARD-ID>.png`.
+browsers won't show its card images on our site. Instead, the Pages deploy
+runs `tools/fetch_card_art.py`, which mirrors every card as a 360 px WebP
+(~40 KB) into `art/` on our own site, plus `art/index.json` listing the cards
+that have art. Cards missing from the index show a colored tile with cost,
+name and power. CI caches the mirrored images, so a deploy only downloads new
+cards.
+
+Local dev shows tiles by default. To see art locally (~130 MB, a few minutes,
+needs `pip install pillow`):
+
+```bash
+npm run fetch-art   # writes public/art/ (gitignored)
+```

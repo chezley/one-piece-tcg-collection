@@ -12,6 +12,7 @@ on:
       - VERSION
       - OnePieceTCG/OnePieceTCG/CatalogData/**
       - OnePieceTCG/OnePieceTCG/PlayRates/**
+      - tools/fetch_card_art.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -43,6 +44,21 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      # Card art: Bandai's image server blocks its images on other sites, so
+      # we mirror small WebP copies onto our own Pages site. The cache keeps
+      # already-converted images between deploys (a new set only fetches its
+      # new cards); changing the script's size/quality starts a fresh cache.
+      - uses: actions/cache@v4
+        with:
+          path: card-art
+          key: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-${{ hashFiles('OnePieceTCG/OnePieceTCG/CatalogData/**') }}
+          restore-keys: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.0.0
+      - run: python3 tools/fetch_card_art.py --out card-art --workers 4
+      - run: cp -r card-art web/dist/art && du -sh web/dist/art
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

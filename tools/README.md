@@ -68,3 +68,18 @@ deck builder without Xcode. It is a mock-up, not the SwiftUI app. Card art is
 embedded only for the IDs passed with `--art` (default: the top 3 Rocks.D.Xebec
 cards) to keep the file small; other cards show a colored tile. Re-run it after
 refreshing the catalog or play rates.
+
+## `fetch_card_art.py` — card art for the website
+
+```bash
+python3 tools/fetch_card_art.py --out web/public/art   # or: cd web && npm run fetch-art
+```
+
+Bandai's image server sends `Cross-Origin-Resource-Policy: same-site`, so
+browsers won't show its images on other sites. This mirrors every card in
+`CatalogData/` as a 360 px WebP (~40 KB, ~130 MB total) plus an `index.json`
+of the IDs that have art, which the website serves from its own host. Existing
+files are skipped, so re-runs only fetch new cards. The GitHub Pages deploy
+runs it automatically (with a cache), and fails rather than publishing if more
+than 5% of cards have no art. Needs Pillow. The native apps load art directly
+from Bandai and don't need this.

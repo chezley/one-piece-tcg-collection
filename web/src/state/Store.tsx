@@ -19,6 +19,8 @@ interface DataState {
   catalog: Catalog;
   cardsById: Map<string, Card>;
   playRates: PlayRateDataset;
+  /** Card IDs with mirrored art in `art/<ID>.webp` (see tools/fetch_card_art.py). */
+  artIds: Set<string>;
 }
 
 interface StoreValue extends DataState {
@@ -57,6 +59,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     catalog: EMPTY_CATALOG,
     cardsById: new Map(),
     playRates: EMPTY_PLAY_RATES,
+    artIds: new Set(),
   });
   const [owned, setOwned] = useState<OwnedCard[]>(() => load(KEYS.collection, []));
   const [decks, setDecks] = useState<Deck[]>(() => load(KEYS.decks, []));
@@ -70,14 +73,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       fetch('data/playrates.json')
         .then((r) => (r.ok ? (r.json() as Promise<PlayRateDataset>) : EMPTY_PLAY_RATES))
         .catch(() => EMPTY_PLAY_RATES),
+      // Card art is optional: without it (e.g. local dev) cards show as colored tiles.
+      fetch('art/index.json')
+        .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
+        .catch(() => [] as string[]),
     ])
-      .then(([catalog, playRates]) => {
+      .then(([catalog, playRates, art]) => {
         if (cancelled) return;
         setData({
           status: 'ready',
           catalog,
           cardsById: new Map(catalog.cards.map((c) => [c.id, c])),
           playRates,
+          artIds: new Set(Array.isArray(art) ? art : []),
         });
       })
       .catch(() => !cancelled && setData((d) => ({ ...d, status: 'error' })));
