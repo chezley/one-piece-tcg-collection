@@ -66,7 +66,7 @@ function Content() {
 export function App() {
   return (
     <StoreProvider>
-      <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <HashRouter>
         <ScrollToTop />
         <div className="shell">
           <Nav />

@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { NotABackupError, parseBackup } from './backup';
+
+// Same fixture as OnePieceTCGTests/BackupTests.swift (websiteBackup).
+const websiteBackup = {
+  app: 'one-piece-tcg',
+  version: '1.0.0',
+  exportedAt: '2026-11-30T17:31:36.123Z',
+  collection: [
+    { cardId: 'OP01-016', condition: 'Near Mint', quantity: 2, dateAdded: '2026-11-01T10:00:00.000Z' },
+    { cardId: 'OP01-016', condition: 'Damaged', quantity: 1, dateAdded: '2026-11-02T10:00:00.000Z' },
+    { cardId: 'NOT-A-CARD', condition: 'Near Mint', quantity: 1, dateAdded: '2026-11-02T10:00:00.000Z' },
+  ],
+  decks: [
+    {
+      id: 'lq2x9k-abc123',
+      name: 'Zoro',
+      leaderId: 'OP01-001',
+      cards: { 'OP01-016': 4, 'OP01-025': 2, 'NOT-A-CARD': 1 },
+      art: { 'OP01-001': 'OP01-001_p1', 'OP01-025': 'OP01-025_p1' },
+      createdAt: '2026-11-03T10:00:00.000Z',
+      updatedAt: '2026-11-04T10:00:00Z',
+    },
+  ],
+};
+
+const text = (v: unknown) => JSON.stringify(v);
+const withDeck = (patch: Record<string, unknown>) => ({ ...websiteBackup, decks: [{ ...websiteBackup.decks[0], ...patch }] });
+const withEntry = (patch: Record<string, unknown>) => ({ ...websiteBackup, collection: [{ ...websiteBackup.collection[0], ...patch }] });
+
+describe('parseBackup', () => {
+  it('reads a backup the website or the apps exported', () => {
+    const backup = parseBackup(text(websiteBackup));
+    expect(backup.collection).toHaveLength(3);
+    expect(backup.decks).toEqual(websiteBackup.decks);
+  });
+
+  it('round-trips an export', () => {
+    const backup = parseBackup(text(websiteBackup));
+    expect(parseBackup(text(backup))).toEqual(backup);
+  });
+
+  it('accepts decks without a leader or alternate art', () => {
+    const { art: _art, ...noArt } = websiteBackup.decks[0];
+    const backup = parseBackup(text({ ...websiteBackup, decks: [{ ...noArt, leaderId: null }] }));
+    expect(backup.decks[0].leaderId).toBeNull();
+    expect(backup.decks[0].art).toBeUndefined();
+  });
+
+  it('rejects files that are not backups', () => {
+    for (const bad of ['not json', 'null', '[]', text({ ...websiteBackup, app: 'something-else' }), text({ ...websiteBackup, decks: {} })]) {
+      expect(() => parseBackup(bad)).toThrow(NotABackupError);
+    }
+  });
+
+  it('rejects the whole file when a deck has the wrong shape', () => {
+    for (const patch of [
+      { cards: null },
+      { cards: { 'OP01-016': '4' } },
+      { cards: { 'OP01-016': 2.5 } },
+      { name: 42 },
+      { id: undefined },
+      { leaderId: 7 },
+      { art: { 'OP01-001': 1 } },
+      { updatedAt: null },
+    ]) {
+      expect(() => parseBackup(text(withDeck(patch))), JSON.stringify(patch)).toThrow(NotABackupError);
+    }
+    expect(() => parseBackup(text({ ...websiteBackup, decks: [null] }))).toThrow(NotABackupError);
+  });
+
+  it('rejects the whole file when a collection entry has the wrong shape', () => {
+    for (const patch of [{ cardId: 1 }, { quantity: '2' }, { quantity: 1.5 }, { condition: null }, { dateAdded: undefined }]) {
+      expect(() => parseBackup(text(withEntry(patch))), JSON.stringify(patch)).toThrow(NotABackupError);
+    }
+  });
+
+  it('skips collection entries the apps skip', () => {
+    const backup = parseBackup(
+      text({
+        ...websiteBackup,
+        collection: [
+          ...websiteBackup.collection,
+          { cardId: 'OP01-025', condition: 'Near Mint', quantity: 0, dateAdded: '2026-11-02T10:00:00.000Z' },
+          { cardId: 'OP01-025', condition: 'Mint-ish', quantity: 1, dateAdded: '2026-11-02T10:00:00.000Z' },
+        ],
+      }),
+    );
+    expect(backup.collection.map((o) => `${o.cardId}|${o.condition}`)).toEqual([
+      'OP01-016|Near Mint',
+      'OP01-016|Damaged',
+      'NOT-A-CARD|Near Mint',
+    ]);
+  });
+
+  it('drops fields that are not part of the format', () => {
+    const backup = parseBackup(text(withDeck({ extra: '<script>' })));
+    expect(Object.keys(backup.decks[0])).not.toContain('extra');
+  });
+});

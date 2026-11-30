@@ -1,16 +1,7 @@
 import { useRef, useState } from 'react';
 import { PageHeader } from '../components/ui';
-import type { Deck, OwnedCard } from '../lib/types';
+import { BACKUP_APP_ID, parseBackup, type Backup } from '../lib/backup';
 import { useStore, type Theme } from '../state/Store';
-
-/** Backup file. The iOS app reads and writes the same JSON (OnePieceTCG/.../Persistence/Backup.swift): change them together. */
-interface Backup {
-  app: 'one-piece-tcg';
-  version: string;
-  exportedAt: string;
-  collection: OwnedCard[];
-  decks: Deck[];
-}
 
 export function SettingsPage() {
   const { catalog, playRates, owned, decks, replaceCollection, replaceDecks, theme, setTheme } = useStore();
@@ -18,7 +9,7 @@ export function SettingsPage() {
   const [message, setMessage] = useState<string | null>(null);
 
   const exportData = () => {
-    const backup: Backup = { app: 'one-piece-tcg', version: __APP_VERSION__, exportedAt: new Date().toISOString(), collection: owned, decks };
+    const backup: Backup = { app: BACKUP_APP_ID, version: __APP_VERSION__, exportedAt: new Date().toISOString(), collection: owned, decks };
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -29,12 +20,9 @@ export function SettingsPage() {
 
   const importData = async (file: File) => {
     try {
-      const backup = JSON.parse(await file.text()) as Partial<Backup>;
-      if (backup.app !== 'one-piece-tcg' || !Array.isArray(backup.collection) || !Array.isArray(backup.decks)) {
-        throw new Error('not a backup file');
-      }
+      const backup = parseBackup(await file.text());
       if (!window.confirm(`Replace your collection and decks with this backup (${backup.collection.length} entries, ${backup.decks.length} decks)?`)) return;
-      replaceCollection(backup.collection.filter((o) => o && typeof o.cardId === 'string' && o.quantity > 0));
+      replaceCollection(backup.collection);
       replaceDecks(backup.decks);
       setMessage('Backup restored.');
     } catch {
