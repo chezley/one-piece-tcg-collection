@@ -5,8 +5,10 @@ Bandai's image host sends `Cross-Origin-Resource-Policy: same-site`, so
 browsers refuse to show its card images on our site. This script downloads
 each card's image once and writes a small WebP copy we can serve ourselves:
 
-    <out>/<CARD-ID>.webp   360 px wide, ~35 KB each
-    <out>/index.json       sorted list of card IDs that have art
+    <out>/<CARD-ID>.webp   360 px wide, ~35 KB each, for every printing:
+                           the standard art (OP01-001) and each alternate
+                           art / reprint in `variants` (OP01-001_p1)
+    <out>/index.json       sorted list of card and printing IDs that have art
 
 Images already in <out> are kept, so re-runs only fetch new cards (CI caches
 <out> between deploys). Needs Pillow (`pip install pillow`).
@@ -41,8 +43,15 @@ def catalog_images() -> dict[str, str]:
     for path in sorted(glob.glob(os.path.join(CATALOG, "*.json"))):
         with open(path, encoding="utf-8") as f:
             for card in json.load(f)["cards"]:
-                if card.get("imageURL"):
-                    images[card["id"]] = card["imageURL"]
+                url = card.get("imageURL")
+                if not url:
+                    continue
+                images[card["id"]] = url
+                # Alternate arts live next to the standard art, named by print ID
+                # (see tools/fetch_catalog.py). The deck builder lets players pick them.
+                base = url.rsplit("/", 1)[0]
+                for printing in card.get("variants", []):
+                    images[printing] = f"{base}/{printing}.png"
     return images
 
 

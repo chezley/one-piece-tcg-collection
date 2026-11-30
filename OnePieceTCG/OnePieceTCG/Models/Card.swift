@@ -28,6 +28,9 @@ final class Card {
     var traitsRaw: String = ""
     var effect: String?
     var trigger: String?
+    /// Alternate-art / reprint print IDs (`OP01-001_p1`, `OP01-001_r1`)
+    /// joined with "/". See `Printings`; use `variants`.
+    var variantsRaw: String = ""
 
     init(
         id: String,
@@ -45,7 +48,8 @@ final class Card {
         counter: Int? = nil,
         traits: [String] = [],
         effect: String? = nil,
-        trigger: String? = nil
+        trigger: String? = nil,
+        variants: [String] = []
     ) {
         self.id = id
         self.name = name
@@ -63,6 +67,7 @@ final class Card {
         self.traitsRaw = traits.joined(separator: "/")
         self.effect = effect
         self.trigger = trigger
+        self.variantsRaw = variants.joined(separator: "/")
     }
 
     var colors: [String] {
@@ -71,6 +76,20 @@ final class Card {
 
     var traits: [String] {
         traitsRaw.split(separator: "/").map(String.init)
+    }
+
+    var variants: [String] {
+        variantsRaw.split(separator: "/").map(String.init)
+    }
+
+    /// Standard art first, then the alternate arts and reprints.
+    var printings: [String] {
+        Printings.printings(id: id, variants: variants)
+    }
+
+    /// Image of one printing (`id` for the standard art).
+    func printingImageURL(_ printingID: String) -> String? {
+        Printings.imageURL(standard: imageURL, cardID: id, printingID: printingID)
     }
 
     var category: CardCategory? {

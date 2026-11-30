@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { addOwned, setOwnedQuantity, totalsByCard } from '../lib/collection';
 import { additionViolation, describeViolation } from '../lib/deckRules';
+import { withArt } from '../lib/printings';
+import type { Marketplace } from '../lib/quickBuy';
 import {
   EMPTY_PLAY_RATES,
   type Card,
@@ -32,7 +34,9 @@ interface StoreValue extends DataState {
 
   decks: Deck[];
   createDeck: (leader: Card) => Deck;
-  updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards'>>) => void;
+  updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards' | 'art'>>) => void;
+  /** Picks the art (printing) the deck uses for one of its cards. */
+  setDeckArt: (deckId: string, cardId: string, printingId: string) => void;
   deleteDeck: (id: string) => void;
   /** Adds one copy; returns an error message if a deck rule forbids it. */
   addToDeck: (deckId: string, card: Card) => string | null;
@@ -41,6 +45,10 @@ interface StoreValue extends DataState {
 
   theme: Theme;
   setTheme: (theme: Theme) => void;
+
+  /** Marketplace Quick buy last used (null until the user picks one). */
+  marketplace: Marketplace | null;
+  setMarketplace: (market: Marketplace) => void;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
@@ -64,6 +72,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [owned, setOwned] = useState<OwnedCard[]>(() => load(KEYS.collection, []));
   const [decks, setDecks] = useState<Deck[]>(() => load(KEYS.decks, []));
   const [theme, setTheme] = useState<Theme>(() => load(KEYS.theme, 'system'));
+  const [marketplace, setMarketplace] = useState<Marketplace | null>(() => load(KEYS.marketplace, null));
 
   useEffect(() => {
     let cancelled = false;
@@ -101,6 +110,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     save(KEYS.decks, decks);
   }, [decks]);
   useEffect(() => {
+    if (marketplace) save(KEYS.marketplace, marketplace);
+  }, [marketplace]);
+  useEffect(() => {
     save(KEYS.theme, theme);
     if (theme === 'system') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', theme);
@@ -127,6 +139,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const updateDeck = useCallback<StoreValue['updateDeck']>((id, change) => {
     setDecks((ds) => ds.map((d) => (d.id === id ? touch(d, change) : d)));
+  }, []);
+
+  const setDeckArt = useCallback<StoreValue['setDeckArt']>((deckId, cardId, printingId) => {
+    setDecks((ds) => ds.map((d) => (d.id === deckId ? touch(d, { art: withArt(d.art, cardId, printingId) }) : d)));
   }, []);
 
   const deleteDeck = useCallback((id: string) => setDecks((ds) => ds.filter((d) => d.id !== id)), []);
@@ -168,14 +184,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       decks,
       createDeck,
       updateDeck,
+      setDeckArt,
       deleteDeck,
       addToDeck,
       removeFromDeck,
       replaceDecks: setDecks,
       theme,
       setTheme,
+      marketplace,
+      setMarketplace,
     }),
-    [data, owned, decks, theme, createDeck, updateDeck, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, decks, theme, marketplace, createDeck, updateDeck, setDeckArt, deleteDeck, addToDeck, removeFromDeck],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
