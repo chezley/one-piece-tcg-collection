@@ -119,6 +119,45 @@ export function PageHeader({ title, children, back }: { title: string; children?
   );
 }
 
+/**
+ * Page actions: inline buttons on desktop, collapsed into a "⋯" menu on
+ * phones so a long page title keeps its width (like the iOS ellipsis menu).
+ */
+export function ActionMenu({ label = 'More actions', children }: { label?: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [open]);
+  return (
+    <div className="action-menu" ref={root}>
+      <button
+        type="button"
+        className="btn ghost action-toggle"
+        aria-label={label}
+        aria-haspopup="true"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        ⋯
+      </button>
+      {/* Any click on an item runs it and closes the menu. */}
+      <div className={`action-items${open ? ' open' : ''}`} onClick={() => setOpen(false)}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
