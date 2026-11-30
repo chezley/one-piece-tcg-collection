@@ -11,7 +11,7 @@ export interface CollectionStats {
   byColor: Map<string, Completion>;
   byCategory: Map<string, Completion>;
   byRarity: Map<string, Completion>;
-  /** Distinct cards owned (any condition). */
+  /** Distinct cards owned (any printing). */
   unique: number;
   /** Total copies owned. */
   copies: number;
@@ -19,7 +19,7 @@ export interface CollectionStats {
   completion: number;
 }
 
-/** `ownedTotals`: card ID -> copies owned across conditions. */
+/** `ownedTotals`: card ID -> copies owned across printings. */
 export function collectionStats(cards: Card[], ownedTotals: Map<string, number>): CollectionStats {
   const has = (id: string) => (ownedTotals.get(id) ?? 0) > 0;
   const group = (key: (c: Card) => string[]) => {

@@ -3,16 +3,15 @@ import { Link } from 'react-router-dom';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
 import {
   collectionRows,
-  entryLabel,
   matchesPrintingFilter,
-  printingOfEntry,
   type CollectionSort,
   type PrintingFilter,
 } from '../lib/collection';
+import { printingLabel } from '../lib/printings';
 import { useStore } from '../state/Store';
 
 export function CollectionPage() {
-  const { owned, cardsById, addOwned, setOwnedQuantity } = useStore();
+  const { owned, ownedTotals, cardsById, setOwnedQuantity } = useStore();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<CollectionSort>('recent');
   const [printingFilter, setPrintingFilter] = useState<PrintingFilter>('all');
@@ -63,25 +62,29 @@ export function CollectionPage() {
             ))}
           </div>
           <ul className="list">
-            {rows.map(({ entry, card }) => {
-              const printing = printingOfEntry(entry);
-              const label = entryLabel(entry);
+            {rows.map(({ card, printing, quantity }) => {
+              const alternate = printing !== card.id;
+              // The card's copies across all its printings, shown as "(3)" in the stepper.
+              const total = ownedTotals.get(card.id) ?? quantity;
               return (
-                <li key={`${card.id}|${printing}|${entry.condition}`} className="list-row">
+                <li key={`${card.id}|${printing}`} className="list-row">
                   <Link to={`/card/${card.id}`} state={{ printing }} className="list-main">
                     <CardImage card={card} size="sm" printing={printing} />
                     <span className="list-text">
                       <strong>{card.name}</strong>
                       <span className="muted small">
-                        <ColorDots colors={card.colors} /> {printing} · {card.rarity} · {label}
+                        <ColorDots colors={card.colors} /> {printing} · {card.rarity}
+                        {alternate && <> · {printingLabel(printing)}</>}
                       </span>
                     </span>
                   </Link>
                   <Stepper
-                    label={`${card.name} (${label})`}
-                    value={entry.quantity}
-                    onDecrement={() => setOwnedQuantity(card.id, entry.condition, entry.quantity - 1, printing)}
-                    onIncrement={() => addOwned(card.id, entry.condition, 1, printing)}
+                    label={alternate ? `${card.name} (${printingLabel(printing)})` : card.name}
+                    value={quantity}
+                    // Only when the card is owned in other printings too: otherwise it would repeat the value.
+                    total={total !== quantity ? total : undefined}
+                    onDecrement={() => setOwnedQuantity(card.id, quantity - 1, printing)}
+                    onIncrement={() => setOwnedQuantity(card.id, quantity + 1, printing)}
                   />
                 </li>
               );

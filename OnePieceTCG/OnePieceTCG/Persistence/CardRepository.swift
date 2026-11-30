@@ -18,17 +18,18 @@ protocol CardRepository {
     func cardSet(code: String) throws -> CardSet?
     func fetchSets() throws -> [CardSet]
     func fetchOwnedCards() throws -> [OwnedCard]
-    /// Copies of `card` owned in each condition, across every printing
-    /// (conditions with none are left out).
-    func ownedQuantities(of card: Card) throws -> [CardCondition: Int]
-    /// Copies of one printing of `card` (`card.id` for the standard art) in each condition.
-    func ownedQuantities(of card: Card, printingID: String) throws -> [CardCondition: Int]
-    /// Printing ID -> copies of `card` across conditions, for printings that have any.
+    /// Copies of one printing of `card` (nil or `card.id` for the standard art).
+    /// Card condition isn't tracked: copies saved in different conditions are added together.
+    func ownedQuantity(of card: Card, printingID: String?) throws -> Int
+    /// Printing ID -> copies of `card`, for printings that have any.
     func ownedQuantitiesByPrinting(of card: Card) throws -> [String: Int]
-    /// Sets the copies of `card` in one condition and printing (nil or
-    /// `card.id` for the standard art); 0 or less removes that entry.
-    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition, printingID: String?) throws
+    /// Sets the copies of one printing of `card` (nil or `card.id` for the
+    /// standard art); 0 or less removes it. Its entries become a single one.
+    func setOwnedQuantity(_ quantity: Int, of card: Card, printingID: String?) throws
 
+    /// Adds copies in one condition and printing, merging with an existing
+    /// entry for both. The app no longer asks for a condition (new copies are
+    /// Near Mint); backups restore the conditions they hold.
     @discardableResult
     func addOwnedCard(_ card: Card, quantity: Int, condition: CardCondition, printingID: String?) throws -> OwnedCard
 
@@ -76,27 +77,35 @@ final class SwiftDataCardRepository: CardRepository {
         try modelContext.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.dateAdded)]))
     }
 
-    func ownedQuantities(of card: Card) throws -> [CardCondition: Int] {
-        try ownedEntries(for: card).reduce(into: [:]) { $0[$1.condition, default: 0] += $1.quantity }
-    }
-
-    func ownedQuantities(of card: Card, printingID: String) throws -> [CardCondition: Int] {
+    func ownedQuantity(of card: Card, printingID: String?) throws -> Int {
         let printing = Self.normalized(printingID, card: card)
-        return try ownedEntries(for: card)
-            .filter { $0.printingID == printing }
-            .reduce(into: [:]) { $0[$1.condition, default: 0] += $1.quantity }
+        return try ownedEntries(for: card).filter { $0.printingID == printing }.reduce(0) { $0 + $1.quantity }
     }
 
     func ownedQuantitiesByPrinting(of card: Card) throws -> [String: Int] {
         try ownedEntries(for: card).reduce(into: [:]) { $0[$1.printingID ?? card.id, default: 0] += $1.quantity }
     }
 
-    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition, printingID: String? = nil) throws {
-        if let existing = try existingOwnedCard(for: card, condition: condition, printingID: printingID) {
-            try updateOwnedCard(existing, quantity: quantity)
-        } else if quantity > 0 {
-            try addOwnedCard(card, quantity: quantity, condition: condition, printingID: printingID)
+    /// Like the website's `setOwnedQuantity`: the printing's entries (one per
+    /// condition saved before conditions were dropped) merge into one Near Mint
+    /// entry that keeps the most recent `dateAdded`, so the card doesn't jump
+    /// around in "Recently added".
+    func setOwnedQuantity(_ quantity: Int, of card: Card, printingID: String? = nil) throws {
+        let printing = Self.normalized(printingID, card: card)
+        let entries = try ownedEntries(for: card).filter { $0.printingID == printing }
+        guard quantity > 0 else {
+            for entry in entries { modelContext.delete(entry) }
+            try modelContext.save()
+            return
         }
+        if let keep = entries.max(by: { $0.dateAdded < $1.dateAdded }) {
+            keep.quantity = quantity
+            keep.condition = .nearMint
+            for entry in entries where entry !== keep { modelContext.delete(entry) }
+        } else {
+            modelContext.insert(OwnedCard(card: card, quantity: quantity, condition: .nearMint, printingID: printing))
+        }
+        try modelContext.save()
     }
 
     @discardableResult

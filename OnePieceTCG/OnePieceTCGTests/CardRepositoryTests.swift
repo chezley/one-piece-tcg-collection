@@ -105,65 +105,56 @@ final class CardRepositoryTests: XCTestCase {
         XCTAssertEqual(owned.first?.condition, .lightlyPlayed)
     }
 
-    func testDifferentConditionsAreSeparateEntries() throws {
+    /// Mirrors 'counts copies per printing, standard art by default' in web/src/lib/collection.test.ts.
+    func testCountsCopiesPerPrinting() throws {
         let card = makeCard()
         context.insert(card)
 
-        try repository.addOwnedCard(card, quantity: 2, condition: .nearMint)
-        try repository.addOwnedCard(card, quantity: 1, condition: .lightlyPlayed)
-
-        XCTAssertEqual(try repository.fetchOwnedCards().count, 2)
-        XCTAssertEqual(try repository.ownedQuantities(of: card), [.nearMint: 2, .lightlyPlayed: 1])
-    }
-
-    func testSetOwnedQuantityPerCondition() throws {
-        let card = makeCard()
-        context.insert(card)
-
-        try repository.setOwnedQuantity(3, of: card, condition: .damaged)
-        try repository.setOwnedQuantity(1, of: card, condition: .nearMint)
-        try repository.setOwnedQuantity(2, of: card, condition: .damaged)
-        XCTAssertEqual(try repository.ownedQuantities(of: card), [.damaged: 2, .nearMint: 1])
-
-        try repository.setOwnedQuantity(0, of: card, condition: .damaged)
-        XCTAssertEqual(try repository.ownedQuantities(of: card), [.nearMint: 1])
-        try repository.setOwnedQuantity(0, of: card, condition: .heavilyPlayed) // nothing to remove
-        XCTAssertEqual(try repository.fetchOwnedCards().count, 1)
-    }
-
-    /// Mirrors 'printings in the collection' in web/src/lib/collection.test.ts.
-    func testStandardAndAlternateArtCopiesAreSeparateEntries() throws {
-        let card = makeCard()
-        context.insert(card)
-
-        try repository.addOwnedCard(card, quantity: 2, condition: .nearMint)
-        try repository.addOwnedCard(card, quantity: 1, condition: .nearMint, printingID: "OP01-001_p1")
-        try repository.addOwnedCard(card, quantity: 1, condition: .nearMint, printingID: "OP01-001_p1")
-        try repository.addOwnedCard(card, quantity: 1, condition: .nearMint, printingID: "OP01-001") // the base ID means standard art
+        try repository.setOwnedQuantity(2, of: card, printingID: nil)
+        try repository.setOwnedQuantity(3, of: card, printingID: "OP01-001_p1")
+        try repository.setOwnedQuantity(1, of: card, printingID: "OP01-001") // the base ID means standard art
 
         let owned = try repository.fetchOwnedCards()
-        XCTAssertEqual(owned.count, 2)
-        XCTAssertEqual(Set(owned.map { "\($0.printing)|\($0.quantity)" }), ["OP01-001|3", "OP01-001_p1|2"])
+        XCTAssertEqual(Set(owned.map { "\($0.printing)|\($0.quantity)" }), ["OP01-001|1", "OP01-001_p1|3"])
         XCTAssertEqual(owned.filter(\.isAlternateArt).map(\.printingID), ["OP01-001_p1"])
-        XCTAssertEqual(try repository.ownedQuantities(of: card), [.nearMint: 5])
-        XCTAssertEqual(try repository.ownedQuantities(of: card, printingID: "OP01-001"), [.nearMint: 3])
-        XCTAssertEqual(try repository.ownedQuantities(of: card, printingID: "OP01-001_p1"), [.nearMint: 2])
-        XCTAssertEqual(try repository.ownedQuantitiesByPrinting(of: card), ["OP01-001": 3, "OP01-001_p1": 2])
+        XCTAssertEqual(try repository.ownedQuantity(of: card, printingID: nil), 1)
+        XCTAssertEqual(try repository.ownedQuantity(of: card, printingID: "OP01-001_p1"), 3)
+        XCTAssertEqual(try repository.ownedQuantitiesByPrinting(of: card), ["OP01-001": 1, "OP01-001_p1": 3])
     }
 
-    func testSetOwnedQuantityPerPrinting() throws {
+    func testRemovesAPrintingWhenSetToZero() throws {
         let card = makeCard()
         context.insert(card)
 
-        try repository.addOwnedCard(card, quantity: 2, condition: .nearMint)
-        try repository.setOwnedQuantity(4, of: card, condition: .nearMint, printingID: "OP01-001_p2")
-        XCTAssertEqual(try repository.ownedQuantities(of: card, printingID: "OP01-001_p2"), [.nearMint: 4])
+        try repository.setOwnedQuantity(2, of: card, printingID: nil)
+        try repository.setOwnedQuantity(4, of: card, printingID: "OP01-001_p2")
+        try repository.setOwnedQuantity(0, of: card, printingID: "OP01-001_p2")
+        try repository.setOwnedQuantity(0, of: card, printingID: "OP01-001_p3") // nothing to remove
 
-        try repository.setOwnedQuantity(0, of: card, condition: .nearMint, printingID: "OP01-001_p2")
         let owned = try repository.fetchOwnedCards()
         XCTAssertEqual(owned.count, 1)
         XCTAssertEqual(owned.first?.quantity, 2)
         XCTAssertNil(owned.first?.printingID)
+    }
+
+    /// Mirrors 'adds together and merges copies saved in different conditions' in web/src/lib/collection.test.ts.
+    func testAddsTogetherAndMergesCopiesInDifferentConditions() throws {
+        let card = makeCard()
+        context.insert(card)
+        let older = Date(timeIntervalSince1970: 1_767_225_600)
+        let newer = older.addingTimeInterval(86_400)
+        context.insert(OwnedCard(card: card, quantity: 2, condition: .nearMint, dateAdded: older))
+        context.insert(OwnedCard(card: card, quantity: 1, condition: .damaged, dateAdded: newer))
+        try context.save()
+
+        XCTAssertEqual(try repository.ownedQuantity(of: card, printingID: nil), 3)
+
+        try repository.setOwnedQuantity(4, of: card, printingID: nil)
+        let owned = try repository.fetchOwnedCards()
+        XCTAssertEqual(owned.count, 1)
+        XCTAssertEqual(owned.first?.quantity, 4)
+        XCTAssertEqual(owned.first?.condition, .nearMint)
+        XCTAssertEqual(owned.first?.dateAdded, newer)
     }
 
     func testLooksUpCardsAndSets() throws {

@@ -207,6 +207,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 }
 .stepper button:last-child { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper-total { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .stepper-value { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* ---------- Card detail ---------- */
@@ -312,6 +313,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   border: 2px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer;
 }
 .art-option .card-img { width: 100%; height: auto; }
+.split-total { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
 .art-option .owned-note { color: var(--ok); font-weight: 600; }
 .art-option.selected { border-color: var(--accent); background: var(--surface-2); }
 .art-option:focus-visible, .market-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

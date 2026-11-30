@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
-import { quantitiesByPrinting, quantityOf } from '../lib/collection';
+import { printingSplits, quantitiesByPrinting, quantityOf, splitSummary } from '../lib/collection';
 import { printingLabel, printingsOf } from '../lib/printings';
 import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
 import { RARITY_LABELS } from '../lib/search';
-import { CONDITIONS } from '../lib/types';
 import { useStore } from '../state/Store';
 
 export function BackButton() {
@@ -32,7 +31,7 @@ function RateSplit({ rate, tournament, sim, suffix }: { rate: number; tournament
 
 export function CardPage() {
   const { id = '' } = useParams();
-  const { cardsById, catalog, owned, addOwned, setOwnedQuantity, playRates } = useStore();
+  const { cardsById, catalog, owned, setOwnedQuantity, playRates } = useStore();
   const card = cardsById.get(id);
   // The Collection page opens a card on the printing of the row that was tapped.
   const linkedPrinting = (useLocation().state as { printing?: string } | null)?.printing;
@@ -53,6 +52,8 @@ export function CardPage() {
   const total = quantityOf(owned, card.id);
   // Copies per printing: the collection panel edits the printing being shown.
   const byPrinting = quantitiesByPrinting(owned, card.id);
+  const split = printingSplits(owned).get(card.id);
+  const shownCopies = quantityOf(owned, card.id, shownPrinting);
   const showPrinting = (printing: string) => setShown({ cardId: card.id, printing });
   // Leaders: show how many sampled decklists use it; others: the Leaders that play it most.
   // All appearances (incl. leader-only events) vs. full decklists (card play rates only).
@@ -104,6 +105,7 @@ export function CardPage() {
             <h2>In your collection · {total}</h2>
             {printings.length > 1 && (
               <>
+                {split && <p className="split-total">{splitSummary(split)}</p>}
                 <div className="chips" role="group" aria-label="Printing to edit">
                   {printings.map((printing) => (
                     <Chip key={printing} active={printing === shownPrinting} onClick={() => showPrinting(printing)}>
@@ -112,26 +114,17 @@ export function CardPage() {
                     </Chip>
                   ))}
                 </div>
-                <p className="muted small">
-                  {printingLabel(shownPrinting)} copies · {byPrinting.get(shownPrinting) ?? 0}
-                </p>
               </>
             )}
-            {CONDITIONS.map((condition) => {
-              const q = quantityOf(owned, card.id, condition, shownPrinting);
-              const what = printings.length > 1 ? `${printingLabel(shownPrinting)} ${condition}` : condition;
-              return (
-                <div className="row" key={condition}>
-                  <span>{condition}</span>
-                  <Stepper
-                    label={`${what} copy`}
-                    value={q}
-                    onDecrement={() => setOwnedQuantity(card.id, condition, q - 1, shownPrinting)}
-                    onIncrement={() => addOwned(card.id, condition, 1, shownPrinting)}
-                  />
-                </div>
-              );
-            })}
+            <div className="row">
+              <span>{printings.length > 1 ? `Owned · ${printingLabel(shownPrinting)}` : 'Owned'}</span>
+              <Stepper
+                label={printings.length > 1 ? `${printingLabel(shownPrinting)} copy` : 'copy'}
+                value={shownCopies}
+                onDecrement={() => setOwnedQuantity(card.id, shownCopies - 1, shownPrinting)}
+                onIncrement={() => setOwnedQuantity(card.id, shownCopies + 1, shownPrinting)}
+              />
+            </div>
           </section>
 
           <section className="panel">
