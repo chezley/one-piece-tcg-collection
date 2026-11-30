@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
+import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
 import { additionViolation, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
 import { matchesQuery } from '../lib/search';
@@ -138,12 +138,14 @@ export function DeckBuilderPage() {
   return (
     <div className="page builder">
       <PageHeader title={deck.name} back={<BackButton />}>
-        <button type="button" className="btn ghost small" onClick={() => {
-          const name = window.prompt('Deck name', deck.name);
-          if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
-        }}>Rename</button>
-        <button type="button" className="btn ghost small" onClick={() => setChangingLeader(true)}>Change Leader</button>
-        <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
+        <ActionMenu label="Deck actions">
+          <button type="button" className="btn ghost small" onClick={() => {
+            const name = window.prompt('Deck name', deck.name);
+            if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
+          }}>Rename</button>
+          <button type="button" className="btn ghost small" onClick={() => setChangingLeader(true)}>Change Leader</button>
+          <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
+        </ActionMenu>
       </PageHeader>
 
       {leader ? (
