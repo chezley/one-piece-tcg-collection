@@ -39,14 +39,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.chezley.onepiecetcg.AppGraph
-import com.chezley.onepiecetcg.data.model.OwnedCard
 import com.chezley.onepiecetcg.domain.CollectionList
+import com.chezley.onepiecetcg.domain.CollectionRow
 import com.chezley.onepiecetcg.domain.CollectionSort
+import com.chezley.onepiecetcg.domain.PrintingFilter
+import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.ui.components.CardImage
+import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.EmptyState
 import com.chezley.onepiecetcg.ui.components.QuantityStepper
@@ -55,23 +60,31 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * "Collection" tab: every owned entry (one per card and condition), with
- * search, sorting and +/− steppers. Port of the website's CollectionPage and
+ * "Collection" tab: one row per owned card and printing (standard or
+ * alternate art; card condition isn't tracked), with search, sorting, an
+ * All / Standard / Alternate art filter and +/− steppers that show the card's
+ * total across printings as "(N)". Port of the website's CollectionPage and
  * the iOS CollectionView.
+ *
+ * [onOpenCard] gets the card ID and the row's printing ID (null: standard art).
  */
 @Composable
-fun CollectionScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier) {
+fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, modifier: Modifier = Modifier) {
     val graph = AppGraph.get(LocalContext.current)
     val owned by remember { graph.cards.observeOwnedCards() }.collectAsState(initial = null)
     val sort by graph.settings.collectionSort.collectAsState()
     var query by remember { mutableStateOf("") }
+    var printingFilter by remember { mutableStateOf(PrintingFilter.ALL) }
     var sortMenu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // Applies +/− taps one at a time from the current count, so quick taps are never lost.
     val writes = remember { Mutex() }
     val all = owned.orEmpty()
-    val rows = remember(all, query, sort) { CollectionList.rows(all, query, sort) }
+    val rows = remember(all, query, sort, printingFilter) { CollectionList.rows(all, query, sort, printingFilter) }
     val (unique, copies) = remember(all) { CollectionList.totals(all) }
+    val altCopies = remember(all) { CollectionList.alternateArtCopies(all) }
+    // Each card's copies across all its printings, shown as "(3)" on its rows.
+    val cardTotals = remember(all) { CollectionList.totalsByCard(all) }
 
     Scaffold(
         modifier = modifier,
@@ -108,15 +121,29 @@ fun CollectionScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
-            Text("$unique unique cards · $copies copies", style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 8.dp))
+            ChipRow(
+                options = PrintingFilter.entries,
+                selected = printingFilter,
+                label = { it.title },
+                onSelect = { printingFilter = it ?: PrintingFilter.ALL },
+                modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)
+                    .semantics { contentDescription = "Show printings" },
+            )
+            val alt = if (altCopies > 0) " · $altCopies alternate art" else ""
+            Text("$unique unique cards · $copies copies$alt", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp))
             if (rows.isEmpty()) EmptyState("No owned cards match")
             LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-                items(rows, key = { it.id }) { entry ->
-                    CollectionRow(
-                        entry,
-                        onOpen = { onOpenCard(entry.card.id) },
-                        onAdjust = { delta -> scope.launch { writes.withLock { graph.cards.adjustOwnedQuantity(entry.card, entry.condition, delta) } } },
+                items(rows, key = { "${it.card.id}|${it.printing}" }) { row ->
+                    val total = cardTotals[row.card.id]
+                    CollectionRowItem(
+                        row,
+                        // Only when the card is owned in other printings too: otherwise it would repeat the quantity.
+                        total = total?.takeIf { it != row.quantity },
+                        onOpen = { onOpenCard(row.card.id, row.printing.takeIf { row.isAlternateArt }) },
+                        onAdjust = { delta ->
+                            scope.launch { writes.withLock { graph.cards.adjustOwnedQuantity(row.card, delta, row.printing) } }
+                        },
                     )
                     HorizontalDivider()
                 }
@@ -126,26 +153,29 @@ fun CollectionScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun CollectionRow(entry: OwnedCard, onOpen: () -> Unit, onAdjust: (Int) -> Unit) {
+private fun CollectionRowItem(row: CollectionRow, total: Int?, onOpen: () -> Unit, onAdjust: (Int) -> Unit) {
+    val card = row.card
+    val printingLabel = if (row.isAlternateArt) Printings.label(row.printing) else null
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
-            CardImage(entry.card, width = 40.dp, contentDescription = null)
+            CardImage(card, width = 40.dp, printing = row.printing, contentDescription = null)
             Spacer(Modifier.width(10.dp))
             Column {
-                Text(entry.card.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(card.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ColorDots(entry.card.colors)
+                    ColorDots(card.colors)
                     Spacer(Modifier.width(4.dp))
-                    Text("${entry.card.id} · ${entry.card.rarity} · ${entry.condition.label}", style = MaterialTheme.typography.bodySmall,
+                    Text(listOfNotNull(row.printing, card.rarity, printingLabel).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         QuantityStepper(
-            value = entry.quantity,
-            label = "${entry.card.name} (${entry.condition.label})",
+            value = row.quantity,
+            label = printingLabel?.let { "${card.name} ($it)" } ?: card.name,
             onDecrement = { onAdjust(-1) },
             onIncrement = { onAdjust(1) },
+            total = total,
         )
     }
 }

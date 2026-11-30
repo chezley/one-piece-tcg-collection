@@ -27,6 +27,11 @@ data class OwnedCardEntity(
     val quantity: Int,
     val condition: CardCondition,
     val dateAdded: Long,
+    /**
+     * Printing ID of an alternate art or reprint (`OP01-001_p1`); null for the
+     * standard art and for copies added before printings were tracked.
+     */
+    val printing: String? = null,
 )
 
 /** Result of joining an [OwnedCardEntity] with its referenced [CardEntity]. */
@@ -41,4 +46,5 @@ fun OwnedCardWithCard.toDomain(): OwnedCard = OwnedCard(
     quantity = ownedCard.quantity,
     condition = ownedCard.condition,
     dateAdded = ownedCard.dateAdded,
+    printing = ownedCard.printing,
 )

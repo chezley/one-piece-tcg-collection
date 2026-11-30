@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -92,16 +93,29 @@ class AppSmokeTest {
         waitForText("1 cards")
         compose.onNodeWithText("Shanks").performClick()
         waitForText("In your collection · 0".uppercase())
-        compose.onNodeWithContentDescription("Add one Near Mint copy").performClick()
+        compose.onNodeWithContentDescription("Add one Standard copy").performClick()
         waitForText("In your collection · 1".uppercase())
+        waitForText("Total 1 · 1 standard · 0 alt art")
         compose.onNode(verticalScroll).performScrollToNode(hasText("Alternate arts · 5".uppercase()))
         compose.onNodeWithContentDescription("Parallel 2, OP01-120_p2").performClick()
         compose.onNode(verticalScroll).performScrollToNode(hasText("Parallel 2 · OP01-120_p2"))
+        // The stepper now edits the Parallel 2 copies; the tile shows how many you own.
+        compose.onNode(verticalScroll).performScrollToNode(hasText("Owned · Parallel 2"))
+        compose.onNodeWithContentDescription("Add one Parallel 2 copy").performClick()
+        waitForText("In your collection · 2".uppercase())
+        waitForText("Total 2 · 1 standard · 1 alt art")
+        compose.onNode(verticalScroll).performScrollToNode(hasText("Alternate arts · 5".uppercase()))
+        compose.onNodeWithContentDescription("Parallel 2, OP01-120_p2, 1 owned").assertExists()
         compose.onNodeWithContentDescription("Back").performClick()
 
         tab("Collection")
-        waitForText("1 unique cards · 1 copies")
-        compose.onNodeWithText("Shanks").assertExists()
+        waitForText("1 unique cards · 2 copies · 1 alternate art")
+        waitForText("OP01-120_p2 · ", substring = true)
+        // One row per printing; each shows the card's total across printings as "(2)".
+        compose.onAllNodesWithContentDescription("2 in total").assertCountEquals(2)
+        compose.onNodeWithText("Alternate art").performClick()
+        waitForText("Parallel 2", substring = true)
+        compose.onAllNodesWithText("Shanks").assertCountEquals(1)
         tab("Stats")
         waitForText("Catalog completion")
         tab("Settings")

@@ -1,5 +1,7 @@
 package com.chezley.onepiecetcg.domain
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Instant
@@ -20,7 +22,20 @@ data class Backup(
     val decks: List<DeckEntry>,
 ) {
     @Serializable
-    data class OwnedEntry(val cardId: String, val condition: String, val quantity: Int, val dateAdded: String)
+    data class OwnedEntry(
+        val cardId: String,
+        val condition: String,
+        val quantity: Int,
+        val dateAdded: String,
+        /**
+         * Printing ID of alternate-art copies (`OP01-001_p1`); absent for the
+         * standard art and in backups made before printings were tracked.
+         * Left out of the file when null, like the website.
+         */
+        @OptIn(ExperimentalSerializationApi::class)
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val printing: String? = null,
+    )
 
     @Serializable
     data class DeckEntry(
@@ -51,12 +66,22 @@ object BackupCodec {
 
     fun encode(backup: Backup): String = json.encodeToString(Backup.serializer(), backup)
 
-    /** @throws NotABackupException for anything that isn't a backup from one of the apps. */
+    /**
+     * Decodes a backup. A collection entry's `printing` is kept only when it
+     * is an alternate printing of that entry's card (`OP01-001_p1` for
+     * `OP01-001`); anything else means the standard art, as on the website.
+     *
+     * @throws NotABackupException for anything that isn't a backup from one of the apps.
+     */
     fun decode(text: String): Backup {
         val backup = runCatching { json.decodeFromString(Backup.serializer(), text) }.getOrNull()
         if (backup == null || backup.app != Backup.APP_ID) throw NotABackupException()
-        return backup
+        return backup.copy(collection = backup.collection.map { it.copy(printing = alternatePrinting(it.cardId, it.printing)) })
     }
+
+    /** [printing] if it is an alternate printing of [cardId], else null (the standard art). */
+    fun alternatePrinting(cardId: String, printing: String?): String? =
+        printing?.takeIf { it != cardId && Printings.baseId(it) == cardId }
 
     /** Same format as JavaScript's toISOString / the iOS app. */
     fun formatDate(epochMillis: Long): String = Instant.ofEpochMilli(epochMillis).toString()

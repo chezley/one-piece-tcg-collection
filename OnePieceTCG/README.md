@@ -64,8 +64,9 @@ A tab-based app with Browse, Decks, Collection, Stats and Settings tabs.
 category, rarity and set (`Catalog/CollectionStats.swift`, port of
 `web/src/lib/stats.ts`). **Settings** (`SettingsView`) has the theme,
 backup export / import, delete all data, catalog info and the version. The
-backup file (`Persistence/Backup.swift`) is the same JSON the website
-exports, so data moves between the app and the website.
+backup file (`Persistence/Backup.swift`) is the same JSON the website and
+the Android app export, so data (including which printing each owned copy
+is) moves between all three.
 
 **Collection** (`CollectionView`) lists one row per owned card and printing
 (card condition isn't tracked) with search, sort (recently added / card

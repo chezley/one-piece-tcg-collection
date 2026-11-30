@@ -90,6 +90,30 @@ class BackupRepositoryTest {
         assertEquals(2, db.ownedCardDao().getAll().size)
     }
 
+    /** A web/iOS backup with alternate-art copies must keep them apart from the standard ones. */
+    @Test
+    fun restoresAndExportsAlternateArtCopies() = runBlocking {
+        val withPrintings = websiteBackup.replace(
+            """{ "cardId": "NOT-A-CARD",""",
+            """{ "cardId": "OP01-016", "condition": "Near Mint", "printing": "OP01-016_p1", "quantity": 1, "dateAdded": "2026-11-05T10:00:00.000Z" },
+            { "cardId": "OP01-016", "condition": "Near Mint", "printing": "OP01-016_p1", "quantity": 2, "dateAdded": "2026-11-06T10:00:00.000Z" },
+            { "cardId": "OP01-016", "condition": "Near Mint", "printing": "OP01-016", "quantity": 1, "dateAdded": "2026-11-06T10:00:00.000Z" },
+            { "cardId": "NOT-A-CARD",""",
+        )
+        val result = backups.restore(BackupCodec.decode(withPrintings))
+        assertEquals(3, result.collectionEntries)
+
+        val owned = db.ownedCardDao().getAll()
+            .map { "${it.card.id}|${it.ownedCard.printing ?: "-"}|${it.ownedCard.condition.label}|${it.ownedCard.quantity}" }.toSet()
+        assertEquals(setOf("OP01-016|-|Near Mint|3", "OP01-016|-|Damaged|1", "OP01-016|OP01-016_p1|Near Mint|3"), owned)
+
+        val exported = backups.makeBackup("1.0.0")
+        assertEquals(listOf("OP01-016_p1"), exported.collection.mapNotNull { it.printing })
+        backups.restore(BackupCodec.decode(BackupCodec.encode(exported)))
+        assertEquals(owned, db.ownedCardDao().getAll()
+            .map { "${it.card.id}|${it.ownedCard.printing ?: "-"}|${it.ownedCard.condition.label}|${it.ownedCard.quantity}" }.toSet())
+    }
+
     @Test
     fun deleteAllKeepsTheCatalog() = runBlocking {
         backups.restore(BackupCodec.decode(websiteBackup))
