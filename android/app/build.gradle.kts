@@ -5,6 +5,13 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Single version for iOS, Android and web: read from the repo-root VERSION
+// file (see tools/version.py). versionCode = major*10000 + minor*100 + patch.
+val appVersion: String = rootProject.file("../VERSION").readText().trim()
+val appVersionCode: Int = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+    major * 10000 + minor * 100 + patch
+}
+
 android {
     namespace = "com.chezley.onepiecetcg"
     compileSdk = 35
@@ -13,8 +20,8 @@ android {
         applicationId = "com.chezley.onepiecetcg"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

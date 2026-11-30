@@ -1,0 +1,180 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { addOwned, setOwnedQuantity, totalsByCard } from '../lib/collection';
+import { additionViolation, describeViolation } from '../lib/deckRules';
+import {
+  EMPTY_PLAY_RATES,
+  type Card,
+  type Catalog,
+  type Condition,
+  type Deck,
+  type OwnedCard,
+  type PlayRateDataset,
+} from '../lib/types';
+import { KEYS, load, save } from './storage';
+
+export type Theme = 'system' | 'light' | 'dark';
+
+interface DataState {
+  status: 'loading' | 'ready' | 'error';
+  catalog: Catalog;
+  cardsById: Map<string, Card>;
+  playRates: PlayRateDataset;
+}
+
+interface StoreValue extends DataState {
+  owned: OwnedCard[];
+  ownedTotals: Map<string, number>;
+  addOwned: (cardId: string, condition: Condition, quantity?: number) => void;
+  setOwnedQuantity: (cardId: string, condition: Condition, quantity: number) => void;
+  replaceCollection: (owned: OwnedCard[]) => void;
+
+  decks: Deck[];
+  createDeck: (leader: Card) => Deck;
+  updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards'>>) => void;
+  deleteDeck: (id: string) => void;
+  /** Adds one copy; returns an error message if a deck rule forbids it. */
+  addToDeck: (deckId: string, card: Card) => string | null;
+  removeFromDeck: (deckId: string, cardId: string) => void;
+  replaceDecks: (decks: Deck[]) => void;
+
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+}
+
+const StoreContext = createContext<StoreValue | null>(null);
+
+const EMPTY_CATALOG: Catalog = { sets: [], cards: [] };
+
+function newId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<DataState>({
+    status: 'loading',
+    catalog: EMPTY_CATALOG,
+    cardsById: new Map(),
+    playRates: EMPTY_PLAY_RATES,
+  });
+  const [owned, setOwned] = useState<OwnedCard[]>(() => load(KEYS.collection, []));
+  const [decks, setDecks] = useState<Deck[]>(() => load(KEYS.decks, []));
+  const [theme, setTheme] = useState<Theme>(() => load(KEYS.theme, 'system'));
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetch('data/catalog.json').then((r) => (r.ok ? (r.json() as Promise<Catalog>) : Promise.reject(r.status))),
+      // The deck builder still works without play rates.
+      fetch('data/playrates.json')
+        .then((r) => (r.ok ? (r.json() as Promise<PlayRateDataset>) : EMPTY_PLAY_RATES))
+        .catch(() => EMPTY_PLAY_RATES),
+    ])
+      .then(([catalog, playRates]) => {
+        if (cancelled) return;
+        setData({
+          status: 'ready',
+          catalog,
+          cardsById: new Map(catalog.cards.map((c) => [c.id, c])),
+          playRates,
+        });
+      })
+      .catch(() => !cancelled && setData((d) => ({ ...d, status: 'error' })));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    save(KEYS.collection, owned);
+  }, [owned]);
+  useEffect(() => {
+    save(KEYS.decks, decks);
+  }, [decks]);
+  useEffect(() => {
+    save(KEYS.theme, theme);
+    if (theme === 'system') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  // Keep tabs in sync when the collection changes in another window.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEYS.collection) setOwned(load(KEYS.collection, []));
+      if (e.key === KEYS.decks) setDecks(load(KEYS.decks, []));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const touch = (deck: Deck, change: Partial<Deck>): Deck => ({ ...deck, ...change, updatedAt: new Date().toISOString() });
+
+  const createDeck = useCallback((leader: Card) => {
+    const now = new Date().toISOString();
+    const deck: Deck = { id: newId(), name: leader.name, leaderId: leader.id, cards: {}, createdAt: now, updatedAt: now };
+    setDecks((ds) => [deck, ...ds]);
+    return deck;
+  }, []);
+
+  const updateDeck = useCallback<StoreValue['updateDeck']>((id, change) => {
+    setDecks((ds) => ds.map((d) => (d.id === id ? touch(d, change) : d)));
+  }, []);
+
+  const deleteDeck = useCallback((id: string) => setDecks((ds) => ds.filter((d) => d.id !== id)), []);
+
+  const addToDeck = useCallback<StoreValue['addToDeck']>(
+    (deckId, card) => {
+      const deck = decks.find((d) => d.id === deckId);
+      if (!deck) return 'Deck not found.';
+      const leader = deck.leaderId ? data.cardsById.get(deck.leaderId) ?? null : null;
+      const violation = additionViolation(card, deck.cards, leader);
+      if (violation) return describeViolation(violation);
+      setDecks((ds) =>
+        ds.map((d) => (d.id === deckId ? touch(d, { cards: { ...d.cards, [card.id]: (d.cards[card.id] ?? 0) + 1 } }) : d)),
+      );
+      return null;
+    },
+    [decks, data.cardsById],
+  );
+
+  const removeFromDeck = useCallback((deckId: string, cardId: string) => {
+    setDecks((ds) =>
+      ds.map((d) => {
+        if (d.id !== deckId || !d.cards[cardId]) return d;
+        const cards = { ...d.cards, [cardId]: d.cards[cardId] - 1 };
+        if (cards[cardId] <= 0) delete cards[cardId];
+        return touch(d, { cards });
+      }),
+    );
+  }, []);
+
+  const value = useMemo<StoreValue>(
+    () => ({
+      ...data,
+      owned,
+      ownedTotals: totalsByCard(owned),
+      addOwned: (cardId, condition, quantity = 1) => setOwned((o) => addOwned(o, cardId, condition, quantity)),
+      setOwnedQuantity: (cardId, condition, quantity) => setOwned((o) => setOwnedQuantity(o, cardId, condition, quantity)),
+      replaceCollection: setOwned,
+      decks,
+      createDeck,
+      updateDeck,
+      deleteDeck,
+      addToDeck,
+      removeFromDeck,
+      replaceDecks: setDecks,
+      theme,
+      setTheme,
+    }),
+    [data, owned, decks, theme, createDeck, updateDeck, deleteDeck, addToDeck, removeFromDeck],
+  );
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): StoreValue {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error('useStore must be used inside StoreProvider');
+  return store;
+}

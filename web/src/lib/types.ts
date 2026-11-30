@@ -1,0 +1,103 @@
+// Data shapes shared by the whole site. They mirror the native apps' models
+// (OnePieceTCG/OnePieceTCG/Models, android/.../data/model).
+
+export type Category = 'Leader' | 'Character' | 'Event' | 'Stage';
+
+export const CATEGORIES: Category[] = ['Leader', 'Character', 'Event', 'Stage'];
+export const MAIN_DECK_CATEGORIES: Category[] = ['Character', 'Event', 'Stage'];
+
+/** The six card colors, in the order the official card list uses. */
+export const COLORS = ['Red', 'Green', 'Blue', 'Purple', 'Black', 'Yellow'] as const;
+export type CardColor = (typeof COLORS)[number];
+
+export interface Card {
+  id: string;
+  name: string;
+  set: string;
+  rarity: string;
+  category: Category | string;
+  colors: string[];
+  /** Play cost; null for Leaders (they have `life`). */
+  cost: number | null;
+  life: number | null;
+  power: number | null;
+  counter: number | null;
+  attribute: string | null;
+  traits: string[];
+  effect: string | null;
+  trigger: string | null;
+  image: string | null;
+  variants: string[];
+  products: string[];
+}
+
+export interface CardSet {
+  code: string;
+  name: string;
+  cardCount: number;
+}
+
+export interface Catalog {
+  sets: CardSet[];
+  cards: Card[];
+}
+
+/** Physical condition of an owned copy. Same values as `CardCondition` on iOS/Android. */
+export const CONDITIONS = [
+  'Near Mint',
+  'Lightly Played',
+  'Moderately Played',
+  'Heavily Played',
+  'Damaged',
+] as const;
+export type Condition = (typeof CONDITIONS)[number];
+
+/** Copies of one card in one condition. Different conditions are separate entries. */
+export interface OwnedCard {
+  cardId: string;
+  condition: Condition;
+  quantity: number;
+  dateAdded: string;
+}
+
+export interface Deck {
+  id: string;
+  name: string;
+  leaderId: string | null;
+  /** Card ID -> copies in the 50-card main deck. */
+  cards: Record<string, number>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CardPlayRate {
+  rate: number;
+  avgCopies: number;
+  tournamentRate: number | null;
+  simRate: number | null;
+}
+
+export interface LeaderPlayRates {
+  decks: number;
+  tournamentDecks: number;
+  simDecks: number;
+  cards: Record<string, CardPlayRate>;
+}
+
+export interface PlayRateDataset {
+  generatedAt: string;
+  windowDays: number;
+  from: string;
+  to: string;
+  sources: Record<string, { events: number; decks: number }>;
+  leaders: Record<string, LeaderPlayRates>;
+}
+
+export const EMPTY_PLAY_RATES: PlayRateDataset = {
+  generatedAt: '',
+  windowDays: 0,
+  from: '',
+  to: '',
+  sources: {},
+  leaders: {},
+};

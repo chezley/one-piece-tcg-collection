@@ -1,0 +1,97 @@
+// Official One Piece Card Game construction rules. Port of
+// OnePieceTCG/DeckBuilding/DeckRules.swift — keep the two in step.
+//  - exactly 1 Leader, plus a main deck of exactly 50 cards;
+//  - the main deck holds Characters, Events and Stages only;
+//  - every main-deck card shares at least one color with the Leader;
+//  - at most 4 copies of any card number.
+import { MAIN_DECK_CATEGORIES } from './types';
+
+export const MAIN_DECK_SIZE = 50;
+export const MAX_COPIES = 4;
+
+export interface DeckCard {
+  id: string;
+  category: string | null;
+  colors: string[];
+}
+
+export type DeckRuleViolation =
+  | { kind: 'noLeader' }
+  | { kind: 'notALeader'; id: string }
+  | { kind: 'leaderInMainDeck'; id: string }
+  | { kind: 'notAMainDeckCard'; id: string }
+  | { kind: 'colorMismatch'; id: string }
+  | { kind: 'tooManyCopies'; id: string; max: number }
+  | { kind: 'deckFull' }
+  | { kind: 'wrongDeckSize'; count: number };
+
+export function describeViolation(v: DeckRuleViolation): string {
+  switch (v.kind) {
+    case 'noLeader':
+      return 'Choose a Leader first.';
+    case 'notALeader':
+      return `${v.id} is not a Leader card.`;
+    case 'leaderInMainDeck':
+      return `${v.id} is a Leader and can't go in the main deck.`;
+    case 'notAMainDeckCard':
+      return `${v.id} can't be put in a deck.`;
+    case 'colorMismatch':
+      return `${v.id} doesn't share a color with your Leader.`;
+    case 'tooManyCopies':
+      return `You can run at most ${v.max} copies of ${v.id}.`;
+    case 'deckFull':
+      return `Your deck already has ${MAIN_DECK_SIZE} cards.`;
+    case 'wrongDeckSize':
+      return `A deck needs exactly ${MAIN_DECK_SIZE} cards (plus the Leader); it has ${v.count}.`;
+  }
+}
+
+export function eligibilityViolation(card: DeckCard, leader: DeckCard): DeckRuleViolation | null {
+  if (card.category === 'Leader') return { kind: 'leaderInMainDeck', id: card.id };
+  if (!card.category || !(MAIN_DECK_CATEGORIES as string[]).includes(card.category)) {
+    return { kind: 'notAMainDeckCard', id: card.id };
+  }
+  if (!card.colors.some((c) => leader.colors.includes(c))) return { kind: 'colorMismatch', id: card.id };
+  return null;
+}
+
+export function isEligible(card: DeckCard, leader: DeckCard): boolean {
+  return eligibilityViolation(card, leader) === null;
+}
+
+export function totalCards(counts: Record<string, number>): number {
+  return Object.values(counts).reduce((sum, n) => sum + n, 0);
+}
+
+/** Why one more copy of `card` can't be added, or null if it can. */
+export function additionViolation(
+  card: DeckCard,
+  counts: Record<string, number>,
+  leader: DeckCard | null,
+): DeckRuleViolation | null {
+  if (!leader) return { kind: 'noLeader' };
+  const eligibility = eligibilityViolation(card, leader);
+  if (eligibility) return eligibility;
+  if ((counts[card.id] ?? 0) >= MAX_COPIES) return { kind: 'tooManyCopies', id: card.id, max: MAX_COPIES };
+  if (totalCards(counts) >= MAIN_DECK_SIZE) return { kind: 'deckFull' };
+  return null;
+}
+
+/** Every rule a finished deck breaks; empty means tournament-legal (ban list aside). */
+export function validateDeck(
+  leader: DeckCard | null,
+  cards: Array<{ card: DeckCard; count: number }>,
+): DeckRuleViolation[] {
+  if (!leader) return [{ kind: 'noLeader' }];
+  const violations: DeckRuleViolation[] = [];
+  if (leader.category !== 'Leader') violations.push({ kind: 'notALeader', id: leader.id });
+  for (const { card, count } of [...cards].sort((a, b) => a.card.id.localeCompare(b.card.id))) {
+    if (count <= 0) continue;
+    const v = eligibilityViolation(card, leader);
+    if (v) violations.push(v);
+    if (count > MAX_COPIES) violations.push({ kind: 'tooManyCopies', id: card.id, max: MAX_COPIES });
+  }
+  const total = cards.reduce((sum, c) => sum + c.count, 0);
+  if (total !== MAIN_DECK_SIZE) violations.push({ kind: 'wrongDeckSize', count: total });
+  return violations;
+}

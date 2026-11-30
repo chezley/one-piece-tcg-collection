@@ -1,6 +1,6 @@
 # One Piece TCG Collection
 
-A mobile app for One Piece Card Game collectors: track what you own, build
+An app for One Piece Card Game collectors, on iOS, Android and the web: track what you own, build
 and validate decks, browse the full card catalog, and keep an eye on the
 market value of your collection.
 
@@ -11,10 +11,26 @@ market value of your collection.
 
 ## Platform
 
-Native mobile:
-
 - **iOS** — Swift
 - **Android** — Kotlin
+- **Web** — React + TypeScript, responsive for phone and desktop (`web/`)
+
+All three ship with the same features and are **always on the same version**.
+
+### Versioning
+
+The repo-root [`VERSION`](VERSION) file is the single source of truth for
+every platform. Android (`versionName`/`versionCode`) and the website read it
+at build time; the iOS project's `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION`
+are written by the version tool. Never change a version by hand:
+
+```bash
+python3 tools/version.py bump minor   # or: patch | major | set 1.2.0
+python3 tools/version.py check        # CI runs this on every PR
+```
+
+The build number is `major*10000 + minor*100 + patch` on both iOS and Android.
+A feature counts as shipped only once it exists on all three platforms.
 
 ## Planned features
 
@@ -35,6 +51,7 @@ Native mobile:
 |----------------|--------------------------------|
 | iOS            | Swift, SwiftUI                |
 | Android        | Kotlin, Jetpack Compose        |
+| Web            | React, TypeScript, Vite (static site) |
 | Card data      | TBD — evaluating card-database and pricing APIs |
 | Backend/sync   | TBD                            |
 
@@ -43,6 +60,9 @@ Native mobile:
 The iOS shell lives in `OnePieceTCG/` — see [`OnePieceTCG/README.md`](OnePieceTCG/README.md)
 for build/run/test instructions. The Android shell lives in `android/` — see
 [`android/README.md`](android/README.md) for build/run/test instructions.
+
+The website lives in `web/` — see [`web/README.md`](web/README.md)
+(`cd web && npm install && npm run dev`).
 
 To try the UI on a physical phone without Xcode or Android Studio, there is an
 Expo Go preview in `expo-preview/` — `cd expo-preview && npm install && npm start`,
