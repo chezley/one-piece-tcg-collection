@@ -6,6 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import com.chezley.onepiecetcg.data.db.CardEntity
+import com.chezley.onepiecetcg.data.db.OwnedCardEntity
+import com.chezley.onepiecetcg.data.model.CardCondition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -38,7 +41,10 @@ class CatalogLoaderTest {
     fun `discovery finds the bundled OP01 set file`() {
         val names = CatalogLoader.discoverDatasetResourceNames(context.assets)
 
-        assertEquals(listOf("OP01"), names)
+        // The catalog is synced from the iOS app's data at build time: every set, OP01 included.
+        assertTrue("OP01" in names)
+        assertTrue(names.size > 50)
+        assertEquals(names.sorted(), names)
     }
 
     @Test
@@ -65,8 +71,12 @@ class CatalogLoaderTest {
         assertEquals("Roronoa Zoro", zoro.name)
         assertEquals("L", zoro.rarity)
         assertEquals("Leader", zoro.type)
-        assertEquals(5, zoro.cost)
+        assertNull(zoro.cost)
+        assertEquals(5, zoro.life)
         assertEquals(5000, zoro.power)
+        assertEquals(listOf("Red"), zoro.colors)
+        assertEquals(listOf("Supernovas", "Straw Hat Crew"), zoro.traits)
+        assertTrue("OP01-001_p1" in zoro.variants)
 
         val usopp = requireNotNull(cardsById["OP01-004"])
         assertEquals("Usopp", usopp.name)
@@ -133,7 +143,22 @@ class CatalogLoaderTest {
     fun `seedCatalog discovers and seeds every bundled set`() = runTest {
         val insertedCount = CatalogLoader.seedCatalog(context, database)
 
-        assertEquals(121, insertedCount)
-        assertEquals(121, database.cardDao().getAll().size)
+        assertTrue(insertedCount > 2500)
+        assertEquals(insertedCount, database.cardDao().getAll().size)
+        assertEquals(CatalogLoader.discoverDatasetResourceNames(context.assets).size, database.cardSetDao().getAll().size)
+    }
+
+    @Test
+    fun `seeding refreshes existing cards without touching owned copies`() = runTest {
+        // A card seeded by an older build, before colors/variants were stored.
+        database.cardDao().insertAll(listOf(CardEntity("OP01-001", "Old name", "OP01", "OP01-001", "L", null, null, null, "Leader", null)))
+        database.ownedCardDao().insert(OwnedCardEntity(cardId = "OP01-001", quantity = 2, condition = CardCondition.NEAR_MINT, dateAdded = 0))
+
+        CatalogLoader.seedDataset("OP01", context.assets, database)
+
+        val zoro = requireNotNull(database.cardDao().getById("OP01-001"))
+        assertEquals("Roronoa Zoro", zoro.name)
+        assertEquals("Red", zoro.colors)
+        assertEquals(2, database.ownedCardDao().getAll().single().ownedCard.quantity)
     }
 }

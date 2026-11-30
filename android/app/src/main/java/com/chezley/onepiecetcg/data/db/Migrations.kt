@@ -1,0 +1,37 @@
+package com.chezley.onepiecetcg.data.db
+
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+object Migrations {
+    /**
+     * v2: full card fields (colors, life, counter, traits, effect, trigger,
+     * alternate-art variants, products) and decks. Owned cards are kept; the
+     * next catalog seed fills in the new card fields.
+     */
+    val MIGRATION_1_2 = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            for (column in listOf("colors", "traits", "variants", "products")) {
+                db.execSQL("ALTER TABLE `cards` ADD COLUMN `$column` TEXT NOT NULL DEFAULT ''")
+            }
+            for (column in listOf("life", "counter")) {
+                db.execSQL("ALTER TABLE `cards` ADD COLUMN `$column` INTEGER")
+            }
+            for (column in listOf("effect", "trigger")) {
+                db.execSQL("ALTER TABLE `cards` ADD COLUMN `$column` TEXT")
+            }
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `decks` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `leaderId` TEXT, " +
+                    "`art` TEXT NOT NULL DEFAULT '{}', `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `deck_entries` (`deckId` TEXT NOT NULL, `cardId` TEXT NOT NULL, " +
+                    "`quantity` INTEGER NOT NULL, PRIMARY KEY(`deckId`, `cardId`), FOREIGN KEY(`deckId`) " +
+                    "REFERENCES `decks`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_deck_entries_deckId` ON `deck_entries` (`deckId`)")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2)
+}

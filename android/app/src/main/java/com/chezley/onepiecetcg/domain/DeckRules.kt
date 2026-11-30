@@ -1,0 +1,77 @@
+package com.chezley.onepiecetcg.domain
+
+import com.chezley.onepiecetcg.data.model.Card
+
+enum class CardCategory(val label: String) {
+    LEADER("Leader"), CHARACTER("Character"), EVENT("Event"), STAGE("Stage");
+
+    companion object {
+        /** Categories that may go in the 50-card main deck. */
+        val MAIN_DECK = listOf(CHARACTER, EVENT, STAGE)
+    }
+}
+
+/** The six card colors, in the order the official card list uses. */
+enum class CardColor(val label: String) {
+    RED("Red"), GREEN("Green"), BLUE("Blue"), PURPLE("Purple"), BLACK("Black"), YELLOW("Yellow")
+}
+
+sealed class DeckRuleViolation(val description: String) {
+    data object NoLeader : DeckRuleViolation("Choose a Leader first.")
+    data class NotALeader(val id: String) : DeckRuleViolation("$id is not a Leader card.")
+    data class LeaderInMainDeck(val id: String) : DeckRuleViolation("$id is a Leader and can't go in the main deck.")
+    data class NotAMainDeckCard(val id: String) : DeckRuleViolation("$id can't be put in a deck.")
+    data class ColorMismatch(val id: String) : DeckRuleViolation("$id doesn't share a color with your Leader.")
+    data class TooManyCopies(val id: String, val max: Int) : DeckRuleViolation("You can run at most $max copies of $id.")
+    data object DeckFull : DeckRuleViolation("Your deck already has ${DeckRules.MAIN_DECK_SIZE} cards.")
+    data class WrongDeckSize(val count: Int) :
+        DeckRuleViolation("A deck needs exactly ${DeckRules.MAIN_DECK_SIZE} cards (plus the Leader); it has $count.")
+}
+
+/**
+ * Official One Piece Card Game construction rules. Port of `DeckRules` on iOS
+ * (DeckBuilding/DeckRules.swift) and web/src/lib/deckRules.ts — change them together.
+ * - exactly 1 Leader, plus a main deck of exactly 50 cards (51 with the Leader);
+ * - the main deck holds Characters, Events and Stages only;
+ * - every main-deck card must share at least one color with the Leader;
+ * - at most 4 copies of any card number.
+ */
+object DeckRules {
+    const val MAIN_DECK_SIZE = 50
+    const val MAX_COPIES = 4
+
+    fun isEligible(card: Card, leader: Card): Boolean = eligibilityViolation(card, leader) == null
+
+    fun eligibilityViolation(card: Card, leader: Card): DeckRuleViolation? {
+        if (card.category == CardCategory.LEADER) return DeckRuleViolation.LeaderInMainDeck(card.id)
+        if (card.category !in CardCategory.MAIN_DECK) return DeckRuleViolation.NotAMainDeckCard(card.id)
+        if (card.colors.none { it in leader.colors }) return DeckRuleViolation.ColorMismatch(card.id)
+        return null
+    }
+
+    /** Why one more copy of [card] can't be added, or null if it can. [counts]: card ID -> copies. */
+    fun additionViolation(card: Card, counts: Map<String, Int>, leader: Card?): DeckRuleViolation? {
+        leader ?: return DeckRuleViolation.NoLeader
+        eligibilityViolation(card, leader)?.let { return it }
+        if ((counts[card.id] ?: 0) >= MAX_COPIES) return DeckRuleViolation.TooManyCopies(card.id, MAX_COPIES)
+        if (totalCards(counts) >= MAIN_DECK_SIZE) return DeckRuleViolation.DeckFull
+        return null
+    }
+
+    fun totalCards(counts: Map<String, Int>): Int = counts.values.sum()
+
+    /** Every rule a finished deck breaks; empty means tournament-legal (ban list aside). */
+    fun validate(leader: Card?, cards: List<Pair<Card, Int>>): List<DeckRuleViolation> {
+        leader ?: return listOf(DeckRuleViolation.NoLeader)
+        val violations = mutableListOf<DeckRuleViolation>()
+        if (leader.category != CardCategory.LEADER) violations += DeckRuleViolation.NotALeader(leader.id)
+        for ((card, count) in cards.sortedBy { it.first.id }) {
+            if (count <= 0) continue
+            eligibilityViolation(card, leader)?.let { violations += it }
+            if (count > MAX_COPIES) violations += DeckRuleViolation.TooManyCopies(card.id, MAX_COPIES)
+        }
+        val total = cards.sumOf { it.second }
+        if (total != MAIN_DECK_SIZE) violations += DeckRuleViolation.WrongDeckSize(total)
+        return violations
+    }
+}

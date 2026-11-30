@@ -1,0 +1,83 @@
+package com.chezley.onepiecetcg.ui.components
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+
+/** − value + with the plus disabled when [canIncrement] is false. */
+@Composable
+fun QuantityStepper(
+    value: Int,
+    label: String,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    canIncrement: Boolean = true,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onDecrement, enabled = value > 0) {
+            Icon(Icons.Outlined.RemoveCircleOutline, contentDescription = "Remove one $label")
+        }
+        Text("$value", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 20.dp))
+        IconButton(onClick = onIncrement, enabled = canIncrement) {
+            Icon(Icons.Filled.AddCircle, contentDescription = "Add one $label", tint = if (canIncrement) MaterialTheme.colorScheme.primary else Color.Gray)
+        }
+    }
+}
+
+/** A horizontally scrolling row of single-select chips; tapping the selected chip clears it. */
+@Composable
+fun <T> ChipRow(
+    options: List<T>,
+    selected: T?,
+    label: (T) -> String,
+    onSelect: (T?) -> Unit,
+    modifier: Modifier = Modifier,
+    tint: ((T) -> Color)? = null,
+) {
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { option ->
+            val isSelected = option == selected
+            FilterChip(
+                selected = isSelected,
+                onClick = { onSelect(if (isSelected) null else option) },
+                label = { Text(label(option)) },
+                colors = tint?.let { FilterChipDefaults.filterChipColors(selectedContainerColor = it(option).copy(alpha = 0.3f)) }
+                    ?: FilterChipDefaults.filterChipColors(),
+            )
+        }
+    }
+}
+
+/** Centered title + message for empty screens. */
+@Composable
+fun EmptyState(title: String, message: String? = null, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        if (message != null) {
+            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}

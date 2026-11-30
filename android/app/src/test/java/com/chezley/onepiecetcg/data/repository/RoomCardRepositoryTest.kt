@@ -170,4 +170,30 @@ class RoomCardRepositoryTest {
             context.deleteDatabase("relaunch-test.db")
         }
     }
+
+    @Test
+    fun differentConditionsAreSeparateEntries() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+
+        repository.addOwnedCard(luffy, quantity = 2, condition = CardCondition.NEAR_MINT)
+        repository.addOwnedCard(luffy, quantity = 1, condition = CardCondition.LIGHTLY_PLAYED)
+
+        val owned = repository.fetchOwnedCards().associate { it.condition to it.quantity }
+        assertEquals(mapOf(CardCondition.NEAR_MINT to 2, CardCondition.LIGHTLY_PLAYED to 1), owned)
+    }
+
+    @Test
+    fun setOwnedQuantityPerCondition() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+
+        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 3)
+        repository.setOwnedQuantity(luffy, CardCondition.NEAR_MINT, 1)
+        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 2)
+        assertEquals(mapOf(CardCondition.DAMAGED to 2, CardCondition.NEAR_MINT to 1),
+            repository.fetchOwnedCards().associate { it.condition to it.quantity })
+
+        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 0)
+        repository.setOwnedQuantity(luffy, CardCondition.HEAVILY_PLAYED, 0) // nothing to remove
+        assertEquals(mapOf(CardCondition.NEAR_MINT to 1), repository.fetchOwnedCards().associate { it.condition to it.quantity })
+    }
 }

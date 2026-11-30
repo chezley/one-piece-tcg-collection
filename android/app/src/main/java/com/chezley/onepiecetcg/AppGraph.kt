@@ -1,0 +1,40 @@
+package com.chezley.onepiecetcg
+
+import android.content.Context
+import com.chezley.onepiecetcg.data.db.AppDatabase
+import com.chezley.onepiecetcg.data.repository.BackupRepository
+import com.chezley.onepiecetcg.data.repository.CardRepository
+import com.chezley.onepiecetcg.data.repository.DeckRepository
+import com.chezley.onepiecetcg.data.repository.RoomCardRepository
+import com.chezley.onepiecetcg.domain.PlayRateStore
+
+/** App-wide singletons: the database, repositories, bundled play rates and settings. */
+class AppGraph private constructor(context: Context) {
+    val database: AppDatabase = AppDatabase.getInstance(context)
+    val cards: CardRepository = RoomCardRepository(database.cardDao(), database.ownedCardDao(), database.cardSetDao())
+    val decks: DeckRepository = DeckRepository(database)
+    val backups: BackupRepository = BackupRepository(database)
+    val settings: AppSettings = AppSettings(context)
+
+    /** Bundled `playrates.json` (synced from the iOS app's data at build time), loaded once. */
+    val playRates: PlayRateStore by lazy {
+        PlayRateStore.parse(runCatching { context.assets.open("playrates.json").use { it.reader().readText() } }.getOrDefault(""))
+    }
+
+    companion object {
+        @Volatile private var instance: AppGraph? = null
+
+        /** Forgets the singletons so the next test gets a fresh database. */
+        @androidx.annotation.VisibleForTesting
+        fun resetForTests() = synchronized(this) {
+            instance = null
+            AppDatabase.resetForTests()
+        }
+
+        fun get(context: Context): AppGraph =
+            instance ?: synchronized(this) { instance ?: AppGraph(context.applicationContext).also { instance = it } }
+    }
+}
+
+/** A card's name for display, or its ID if it isn't in the catalog. */
+suspend fun AppGraph.cardName(id: String): String = cards.fetchCard(id)?.name ?: id

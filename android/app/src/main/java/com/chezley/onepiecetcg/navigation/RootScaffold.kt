@@ -17,6 +17,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.chezley.onepiecetcg.ui.decks.DeckBuilderScreen
+import com.chezley.onepiecetcg.ui.decks.DecksScreen
 import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
 import com.chezley.onepiecetcg.ui.screens.CollectionScreen
@@ -49,7 +51,8 @@ fun RootScaffold() {
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(destination.icon, contentDescription = destination.label) },
+                        // The label below names the tab; describing the icon too makes TalkBack say it twice.
+                        icon = { Icon(destination.icon, contentDescription = null) },
                         label = { Text(destination.label) }
                     )
                 }
@@ -61,8 +64,10 @@ fun RootScaffold() {
             startDestination = OnePieceDestination.Browse.route,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(OnePieceDestination.Browse.route) { BrowseScreen() }
-            composable(OnePieceDestination.Collection.route) { CollectionScreen() }
+            val openCard: (String) -> Unit = { navController.navigate(CardDetailRoute.path(it)) }
+            composable(OnePieceDestination.Browse.route) { BrowseScreen(onOpenCard = openCard) }
+            composable(OnePieceDestination.Decks.route) { DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }) }
+            composable(OnePieceDestination.Collection.route) { CollectionScreen(onOpenCard = openCard) }
             composable(OnePieceDestination.Stats.route) { StatsScreen() }
             composable(OnePieceDestination.Settings.route) { SettingsScreen() }
             composable(
@@ -70,7 +75,14 @@ fun RootScaffold() {
                 arguments = listOf(navArgument(CardDetailRoute.ARG_CARD_ID) { type = NavType.StringType }),
             ) { backStackEntry ->
                 val cardId = backStackEntry.arguments?.getString(CardDetailRoute.ARG_CARD_ID) ?: return@composable
-                CardDetailScreen(cardId = cardId, onBack = { navController.popBackStack() })
+                CardDetailScreen(cardId = cardId, onBack = { navController.popBackStack() }, onOpenCard = openCard)
+            }
+            composable(
+                route = DeckRoute.ROUTE,
+                arguments = listOf(navArgument(DeckRoute.ARG_DECK_ID) { type = NavType.StringType }),
+            ) { backStackEntry ->
+                val deckId = backStackEntry.arguments?.getString(DeckRoute.ARG_DECK_ID) ?: return@composable
+                DeckBuilderScreen(deckId = deckId, onBack = { navController.popBackStack() }, onOpenCard = openCard)
             }
         }
     }
