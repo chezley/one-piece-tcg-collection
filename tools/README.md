@@ -54,3 +54,17 @@ Limits of the data:
 - Leaders with few sampled lists have noisy rates; the app shows the sample size.
 
 Re-run both scripts after each set release / ban-list update and commit the output.
+
+## `build_demo.py` — web demo of the deck builder
+
+```bash
+python3 tools/build_demo.py
+```
+
+Builds `demo/deck-builder-demo.html`, a single-file web mock-up of the iOS
+Decks tab (Leader picker, color-filtered pool sorted by play rate, 50-card
+deck rules) from the bundled catalog and play-rate data, for previewing the
+deck builder without Xcode. It is a mock-up, not the SwiftUI app. Card art is
+embedded only for the IDs passed with `--art` (default: the top 3 Rocks.D.Xebec
+cards) to keep the file small; other cards show a colored tile. Re-run it after
+refreshing the catalog or play rates.
