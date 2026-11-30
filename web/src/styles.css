@@ -312,6 +312,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   border: 2px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer;
 }
 .art-option .card-img { width: 100%; height: auto; }
+.art-option .owned-note { color: var(--ok); font-weight: 600; }
 .art-option.selected { border-color: var(--accent); background: var(--surface-2); }
 .art-option:focus-visible, .market-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .market-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }

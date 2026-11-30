@@ -18,13 +18,19 @@ protocol CardRepository {
     func cardSet(code: String) throws -> CardSet?
     func fetchSets() throws -> [CardSet]
     func fetchOwnedCards() throws -> [OwnedCard]
-    /// Copies of `card` owned in each condition (conditions with none are left out).
+    /// Copies of `card` owned in each condition, across every printing
+    /// (conditions with none are left out).
     func ownedQuantities(of card: Card) throws -> [CardCondition: Int]
-    /// Sets the copies of `card` in one condition; 0 or less removes that entry.
-    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition) throws
+    /// Copies of one printing of `card` (`card.id` for the standard art) in each condition.
+    func ownedQuantities(of card: Card, printingID: String) throws -> [CardCondition: Int]
+    /// Printing ID -> copies of `card` across conditions, for printings that have any.
+    func ownedQuantitiesByPrinting(of card: Card) throws -> [String: Int]
+    /// Sets the copies of `card` in one condition and printing (nil or
+    /// `card.id` for the standard art); 0 or less removes that entry.
+    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition, printingID: String?) throws
 
     @discardableResult
-    func addOwnedCard(_ card: Card, quantity: Int, condition: CardCondition) throws -> OwnedCard
+    func addOwnedCard(_ card: Card, quantity: Int, condition: CardCondition, printingID: String?) throws -> OwnedCard
 
     func updateOwnedCard(_ ownedCard: OwnedCard, quantity: Int) throws
     func removeOwnedCard(_ ownedCard: OwnedCard) throws
@@ -74,23 +80,36 @@ final class SwiftDataCardRepository: CardRepository {
         try ownedEntries(for: card).reduce(into: [:]) { $0[$1.condition, default: 0] += $1.quantity }
     }
 
-    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition) throws {
-        if let existing = try existingOwnedCard(for: card, condition: condition) {
+    func ownedQuantities(of card: Card, printingID: String) throws -> [CardCondition: Int] {
+        let printing = Self.normalized(printingID, card: card)
+        return try ownedEntries(for: card)
+            .filter { $0.printingID == printing }
+            .reduce(into: [:]) { $0[$1.condition, default: 0] += $1.quantity }
+    }
+
+    func ownedQuantitiesByPrinting(of card: Card) throws -> [String: Int] {
+        try ownedEntries(for: card).reduce(into: [:]) { $0[$1.printingID ?? card.id, default: 0] += $1.quantity }
+    }
+
+    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition, printingID: String? = nil) throws {
+        if let existing = try existingOwnedCard(for: card, condition: condition, printingID: printingID) {
             try updateOwnedCard(existing, quantity: quantity)
         } else if quantity > 0 {
-            try addOwnedCard(card, quantity: quantity, condition: condition)
+            try addOwnedCard(card, quantity: quantity, condition: condition, printingID: printingID)
         }
     }
 
     @discardableResult
-    func addOwnedCard(_ card: Card, quantity: Int = 1, condition: CardCondition = .nearMint) throws -> OwnedCard {
-        if let existing = try existingOwnedCard(for: card, condition: condition) {
+    func addOwnedCard(_ card: Card, quantity: Int = 1, condition: CardCondition = .nearMint,
+                      printingID: String? = nil) throws -> OwnedCard {
+        if let existing = try existingOwnedCard(for: card, condition: condition, printingID: printingID) {
             existing.quantity += quantity
             try modelContext.save()
             return existing
         }
 
-        let ownedCard = OwnedCard(card: card, quantity: quantity, condition: condition)
+        let ownedCard = OwnedCard(card: card, quantity: quantity, condition: condition,
+                                  printingID: Self.normalized(printingID, card: card))
         modelContext.insert(ownedCard)
         try modelContext.save()
         return ownedCard
@@ -118,10 +137,17 @@ final class SwiftDataCardRepository: CardRepository {
         return try modelContext.fetch(descriptor)
     }
 
-    /// Copies are tracked per (card, condition), like the website: adding a
-    /// Lightly Played copy must not bump a Near Mint entry. Conditions are
-    /// compared in memory because SwiftData predicates can't filter on enums.
-    private func existingOwnedCard(for card: Card, condition: CardCondition) throws -> OwnedCard? {
-        try ownedEntries(for: card).first { $0.condition == condition }
+    /// Copies are tracked per (card, condition, printing), like the website:
+    /// adding a Lightly Played copy must not bump a Near Mint entry, and an
+    /// alternate art must not bump the standard art. Conditions are compared
+    /// in memory because SwiftData predicates can't filter on enums.
+    private func existingOwnedCard(for card: Card, condition: CardCondition, printingID: String?) throws -> OwnedCard? {
+        let printing = Self.normalized(printingID, card: card)
+        return try ownedEntries(for: card).first { $0.condition == condition && $0.printingID == printing }
+    }
+
+    /// The stored form of a printing: nil for the standard art.
+    private static func normalized(_ printingID: String?, card: Card) -> String? {
+        printingID == card.id ? nil : printingID
     }
 }

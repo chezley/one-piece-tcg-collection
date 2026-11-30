@@ -131,6 +131,41 @@ final class CardRepositoryTests: XCTestCase {
         XCTAssertEqual(try repository.fetchOwnedCards().count, 1)
     }
 
+    /// Mirrors 'printings in the collection' in web/src/lib/collection.test.ts.
+    func testStandardAndAlternateArtCopiesAreSeparateEntries() throws {
+        let card = makeCard()
+        context.insert(card)
+
+        try repository.addOwnedCard(card, quantity: 2, condition: .nearMint)
+        try repository.addOwnedCard(card, quantity: 1, condition: .nearMint, printingID: "OP01-001_p1")
+        try repository.addOwnedCard(card, quantity: 1, condition: .nearMint, printingID: "OP01-001_p1")
+        try repository.addOwnedCard(card, quantity: 1, condition: .nearMint, printingID: "OP01-001") // the base ID means standard art
+
+        let owned = try repository.fetchOwnedCards()
+        XCTAssertEqual(owned.count, 2)
+        XCTAssertEqual(Set(owned.map { "\($0.printing)|\($0.quantity)" }), ["OP01-001|3", "OP01-001_p1|2"])
+        XCTAssertEqual(owned.filter(\.isAlternateArt).map(\.printingID), ["OP01-001_p1"])
+        XCTAssertEqual(try repository.ownedQuantities(of: card), [.nearMint: 5])
+        XCTAssertEqual(try repository.ownedQuantities(of: card, printingID: "OP01-001"), [.nearMint: 3])
+        XCTAssertEqual(try repository.ownedQuantities(of: card, printingID: "OP01-001_p1"), [.nearMint: 2])
+        XCTAssertEqual(try repository.ownedQuantitiesByPrinting(of: card), ["OP01-001": 3, "OP01-001_p1": 2])
+    }
+
+    func testSetOwnedQuantityPerPrinting() throws {
+        let card = makeCard()
+        context.insert(card)
+
+        try repository.addOwnedCard(card, quantity: 2, condition: .nearMint)
+        try repository.setOwnedQuantity(4, of: card, condition: .nearMint, printingID: "OP01-001_p2")
+        XCTAssertEqual(try repository.ownedQuantities(of: card, printingID: "OP01-001_p2"), [.nearMint: 4])
+
+        try repository.setOwnedQuantity(0, of: card, condition: .nearMint, printingID: "OP01-001_p2")
+        let owned = try repository.fetchOwnedCards()
+        XCTAssertEqual(owned.count, 1)
+        XCTAssertEqual(owned.first?.quantity, 2)
+        XCTAssertNil(owned.first?.printingID)
+    }
+
     func testLooksUpCardsAndSets() throws {
         context.insert(makeCard(id: "OP01-001"))
         context.insert(CardSet(code: "OP01", name: "Romance Dawn"))

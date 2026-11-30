@@ -19,6 +19,9 @@ struct Backup: Codable, Equatable {
         var condition: String
         var quantity: Int
         var dateAdded: String
+        /// Printing ID of alternate-art copies (`OP01-001_p1`); absent for the
+        /// standard art and in backups made before printings were tracked.
+        var printing: String?
     }
 
     struct DeckEntryDTO: Codable, Equatable {
@@ -73,7 +76,8 @@ enum BackupService {
             collection: owned.compactMap { entry in
                 guard let card = entry.card else { return nil }
                 return Backup.OwnedEntry(cardId: card.id, condition: entry.condition.rawValue,
-                                         quantity: entry.quantity, dateAdded: string(from: entry.dateAdded))
+                                         quantity: entry.quantity, dateAdded: string(from: entry.dateAdded),
+                                         printing: entry.printingID)
             },
             decks: decks.map { deck in
                 Backup.DeckEntryDTO(id: deck.id.uuidString.lowercased(), name: deck.name, leaderId: deck.leaderID,
@@ -115,19 +119,21 @@ enum BackupService {
         try deleteAll(in: context)
 
         var skipped = 0
-        // One entry per (card, condition), like CardRepository.addOwnedCard.
+        // One entry per (card, condition, printing), like CardRepository.addOwnedCard.
         var merged: [String: OwnedCard] = [:]
         for item in backup.collection where item.quantity > 0 {
             guard let card = cards[item.cardId], let condition = CardCondition(rawValue: item.condition) else {
                 skipped += 1
                 continue
             }
-            let key = "\(card.id)|\(condition.rawValue)"
+            // Only an alternate printing of this card counts; anything else is the standard art.
+            let printing = item.printing.flatMap { $0 != card.id && Printings.baseID(of: $0) == card.id ? $0 : nil }
+            let key = "\(card.id)|\(condition.rawValue)|\(printing ?? "")"
             if let existing = merged[key] {
                 existing.quantity += item.quantity
             } else {
                 let owned = OwnedCard(card: card, quantity: item.quantity, condition: condition,
-                                      dateAdded: date(from: item.dateAdded) ?? Date())
+                                      dateAdded: date(from: item.dateAdded) ?? Date(), printingID: printing)
                 context.insert(owned)
                 merged[key] = owned
             }

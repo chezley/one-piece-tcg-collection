@@ -64,3 +64,63 @@ final class CollectionListTests: XCTestCase {
         XCTAssertEqual(totals.copies, 7)
     }
 }
+
+/// Mirrors the printing cases of 'printings in the collection' in `web/src/lib/collection.test.ts`.
+final class CollectionListPrintingTests: XCTestCase {
+    private var container: ModelContainer!
+    private var context: ModelContext!
+    private var owned: [OwnedCard] = []
+
+    override func setUp() {
+        container = PersistenceController.makeContainer(inMemory: true)
+        func card(_ id: String, _ name: String) -> Card {
+            Card(id: id, name: name, setCode: String(id.prefix(4)), cardNumber: id, rarity: "C", cost: 1,
+                 type: "Character", colors: ["Red"])
+        }
+        func day(_ d: Int) -> Date { Date(timeIntervalSince1970: 1_767_225_600 + Double(d) * 86_400) }
+        let nami = card("OP01-016", "Nami")
+        let zoro = card("OP01-001", "Zoro")
+        owned = [
+            OwnedCard(card: nami, quantity: 1, condition: .nearMint, dateAdded: day(1), printingID: "OP01-016_r1"),
+            OwnedCard(card: nami, quantity: 2, condition: .nearMint, dateAdded: day(2)),
+            OwnedCard(card: nami, quantity: 1, condition: .damaged, dateAdded: day(3), printingID: "OP01-016_p1"),
+            OwnedCard(card: zoro, quantity: 1, condition: .nearMint, dateAdded: day(4), printingID: "OP01-001_p2"),
+        ]
+        context = ModelContext(container)
+        owned.forEach { context.insert($0) }
+    }
+
+    override func tearDown() {
+        owned = []
+        context = nil
+        container = nil
+    }
+
+    private func keys(_ filter: PrintingFilter = .all) -> [String] {
+        CollectionList.rows(owned, query: "", sort: .number, filter: filter).map { "\($0.printing)/\($0.condition.rawValue)" }
+    }
+
+    func testByNumberThenPrintingThenCondition() {
+        XCTAssertEqual(keys(), ["OP01-001_p2/Near Mint", "OP01-016/Near Mint", "OP01-016_p1/Damaged", "OP01-016_r1/Near Mint"])
+    }
+
+    func testFiltersStandardOrAlternateArt() {
+        XCTAssertEqual(keys(.standard), ["OP01-016/Near Mint"])
+        XCTAssertEqual(keys(.alternate), ["OP01-001_p2/Near Mint", "OP01-016_p1/Damaged", "OP01-016_r1/Near Mint"])
+    }
+
+    func testLabels() {
+        XCTAssertEqual(owned.map(CollectionList.label), [
+            "Reprint 1 · Near Mint", "Near Mint", "Parallel 1 · Damaged", "Parallel 2 · Near Mint",
+        ])
+        XCTAssertEqual(CollectionList.alternateArtCopies(owned), 3)
+    }
+
+    func testStandardArtPrintingIDIsStoredAsNil() {
+        let card = Card(id: "OP01-002", name: "Law", setCode: "OP01", cardNumber: "OP01-002", rarity: "C")
+        let entry = OwnedCard(card: card, printingID: "OP01-002")
+        XCTAssertNil(entry.printingID)
+        XCTAssertEqual(entry.printing, "OP01-002")
+        XCTAssertFalse(entry.isAlternateArt)
+    }
+}
