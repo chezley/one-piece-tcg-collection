@@ -62,7 +62,8 @@ for build/run/test instructions. The Android shell lives in `android/` — see
 [`android/README.md`](android/README.md) for build/run/test instructions.
 
 The website lives in `web/` — see [`web/README.md`](web/README.md)
-(`cd web && npm install && npm run dev`).
+(`cd web && npm install && npm run dev`). It is published to
+**https://chezley.github.io/one-piece-tcg-collection/** on every merge to `main`.
 
 To try the UI on a physical phone without Xcode or Android Studio, there is an
 Expo Go preview in `expo-preview/` — `cd expo-preview && npm install && npm start`,

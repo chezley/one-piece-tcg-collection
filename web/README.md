@@ -17,6 +17,15 @@ npm test         # deck rules, play-rate sorting, collection logic
 npm run build    # -> web/dist
 ```
 
+## Deployment
+
+Live at **https://chezley.github.io/one-piece-tcg-collection/**.
+`.github/workflows/pages.yml` rebuilds and publishes it whenever `main`
+changes `web/`, `VERSION`, the catalog or the play rates; you can also run it
+by hand from the Actions tab. The deploy refuses to publish if
+`tools/version.py check` fails, so the live site never drifts from the apps'
+version. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
+
 ## Same data, same version as the apps
 
 - `scripts/sync-data.mjs` (runs before `dev`/`build`) copies the catalog and
