@@ -3,7 +3,7 @@ import SwiftData
 
 /// The backup file shared with the website (Settings → Export / Import
 /// backup): the same JSON, so a backup made on one platform restores on the
-/// other. Matches `Backup` in `web/src/pages/SettingsPage.tsx` — change them
+/// other. Matches `Backup` in `web/src/lib/backup.ts` — change them
 /// together. Dates are ISO 8601 strings, card conditions their display names.
 struct Backup: Codable, Equatable {
     static let appID = "one-piece-tcg"

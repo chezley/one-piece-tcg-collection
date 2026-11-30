@@ -16,10 +16,10 @@ on:
       - .github/workflows/pages.yml
   workflow_dispatch:
 
+# Least privilege: only the deploy job can publish. The build job runs npm,
+# pip and the card-art downloader, so it gets read-only access.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # Never cancel a deploy halfway; queue the next one instead.
 concurrency:
@@ -29,8 +29,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       # Don't publish a website whose version disagrees with the apps.
       - run: python3 tools/version.py check
       - uses: actions/setup-node@v4
@@ -67,6 +71,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

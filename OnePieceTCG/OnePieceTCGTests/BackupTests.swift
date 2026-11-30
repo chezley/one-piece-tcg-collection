@@ -2,7 +2,7 @@ import XCTest
 import SwiftData
 @testable import OnePieceTCG
 
-/// The backup file must stay compatible with the website's (SettingsPage.tsx).
+/// The backup file must stay compatible with the website's (web/src/lib/backup.ts).
 @MainActor
 final class BackupTests: XCTestCase {
     private var container: ModelContainer!
@@ -78,6 +78,50 @@ final class BackupTests: XCTestCase {
     func testRejectsOtherFiles() {
         XCTAssertThrowsError(try BackupService.decode(Data(#"{"app":"something-else","version":"1","exportedAt":"","collection":[],"decks":[]}"#.utf8)))
         XCTAssertThrowsError(try BackupService.decode(Data("not json".utf8)))
+    }
+
+    // Mirrors web/src/lib/backup.test.ts: an entry with the wrong shape rejects the whole file.
+
+    /// `websiteBackup` with its first deck or collection entry patched; a nil value removes the key.
+    private func patched(deck: [String: Any?] = [:], entry: [String: Any?] = [:]) throws -> Data {
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(websiteBackup.utf8)) as? [String: Any])
+        func apply(_ patch: [String: Any?], to list: String) {
+            guard !patch.isEmpty, var items = root[list] as? [[String: Any]] else { return }
+            for (key, value) in patch { items[0][key] = value }
+            root[list] = items
+        }
+        apply(deck, to: "decks")
+        apply(entry, to: "collection")
+        return try JSONSerialization.data(withJSONObject: root)
+    }
+
+    func testRejectsDecksWithTheWrongShape() throws {
+        let patches: [[String: Any?]] = [
+            ["cards": NSNull()],
+            ["cards": ["OP01-016": "4"]],
+            ["cards": ["OP01-016": 2.5]],
+            ["name": 42],
+            ["id": nil],
+            ["leaderId": 7],
+            ["art": ["OP01-001": 1]],
+            ["updatedAt": NSNull()],
+        ]
+        for patch in patches {
+            XCTAssertThrowsError(try BackupService.decode(try patched(deck: patch)), "\(patch)")
+        }
+    }
+
+    func testRejectsCollectionEntriesWithTheWrongShape() throws {
+        let patches: [[String: Any?]] = [["cardId": 1], ["quantity": "2"], ["quantity": 1.5], ["condition": NSNull()], ["dateAdded": nil]]
+        for patch in patches {
+            XCTAssertThrowsError(try BackupService.decode(try patched(entry: patch)), "\(patch)")
+        }
+    }
+
+    func testAcceptsDecksWithoutALeaderOrAlternateArt() throws {
+        let backup = try BackupService.decode(try patched(deck: ["leaderId": NSNull(), "art": nil]))
+        XCTAssertNil(backup.decks.first?.leaderId)
+        XCTAssertNil(backup.decks.first?.art)
     }
 
     func testDeleteAllKeepsTheCatalog() throws {

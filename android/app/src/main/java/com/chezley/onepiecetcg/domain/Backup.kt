@@ -7,7 +7,7 @@ import java.time.Instant
 /**
  * The backup file shared with the website and the iOS app (Settings → Export /
  * Import backup): the same JSON, so a backup made on one platform restores on
- * the others. Matches `Backup` in web/src/pages/SettingsPage.tsx and
+ * the others. Matches `Backup` in web/src/lib/backup.ts and
  * Persistence/Backup.swift — change them together. Dates are ISO 8601
  * strings, card conditions their display names ("Near Mint").
  */
