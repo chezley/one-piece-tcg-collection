@@ -32,12 +32,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       # Don't publish a website whose version disagrees with the apps.
       - run: python3 tools/version.py check
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -52,19 +52,19 @@ jobs:
       # we mirror small WebP copies onto our own Pages site. The cache keeps
       # already-converted images between deploys (a new set only fetches its
       # new cards); changing the script's size/quality starts a fresh cache.
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: card-art
           key: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-${{ hashFiles('OnePieceTCG/OnePieceTCG/CatalogData/**') }}
           restore-keys: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
       - run: pip install pillow==11.0.0
       - run: python3 tools/fetch_card_art.py --out card-art --workers 4
       - run: cp -r card-art web/dist/art && du -sh web/dist/art
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: web/dist
 
@@ -79,4 +79,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
