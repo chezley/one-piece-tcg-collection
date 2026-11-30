@@ -38,7 +38,7 @@ final class CollectionListTests: XCTestCase {
         container = nil
     }
 
-    private func keys(_ query: String = "", _ sort: CollectionSort) -> [String] {
+    private func keys(_ sort: CollectionSort, query: String = "") -> [String] {
         CollectionList.rows(owned, query: query, sort: sort).map { "\($0.card?.id ?? "?")/\($0.condition.rawValue)" }
     }
 
@@ -55,7 +55,7 @@ final class CollectionListTests: XCTestCase {
     }
 
     func testSearchesLikeBrowse() {
-        XCTAssertEqual(keys("straw hat", .number), ["OP01-016/Damaged", "OP01-016/Near Mint"])
+        XCTAssertEqual(keys(.number, query: "straw hat"), ["OP01-016/Damaged", "OP01-016/Near Mint"])
     }
 
     func testTotals() {
