@@ -1,0 +1,102 @@
+// Backup file (Settings → Export / Import backup). The iOS and Android apps
+// read and write the same JSON (OnePieceTCG/.../Persistence/Backup.swift,
+// android/.../domain/Backup.kt): change them together.
+//
+// An imported file is untrusted: it is saved to localStorage and every page
+// reads it, so a deck with the wrong shape (e.g. `"cards": null`) would break
+// the site until the user deleted their data. Like the apps' typed decoders,
+// parseBackup rejects the whole file when any entry has the wrong shape, and
+// skips collection entries the apps skip (no copies, unknown condition).
+
+import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
+
+export const BACKUP_APP_ID = 'one-piece-tcg';
+
+export interface Backup {
+  app: typeof BACKUP_APP_ID;
+  version: string;
+  exportedAt: string;
+  collection: OwnedCard[];
+  decks: Deck[];
+}
+
+export class NotABackupError extends Error {
+  constructor() {
+    super("That file isn't a One Piece TCG backup.");
+    this.name = 'NotABackupError';
+  }
+}
+
+type Json = Record<string, unknown>;
+
+const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isString = (v: unknown): v is string => typeof v === 'string';
+/** A whole number, as the apps' `Int` fields require (2.5 or "2" doesn't decode there). */
+const isInt = (v: unknown): v is number => Number.isSafeInteger(v);
+
+function isRecordOf<T>(v: unknown, isValue: (x: unknown) => x is T): v is Record<string, T> {
+  return isObject(v) && Object.values(v).every(isValue);
+}
+
+function isOwnedEntry(v: unknown): v is Json & { cardId: string; condition: string; quantity: number; dateAdded: string } {
+  return isObject(v) && isString(v.cardId) && isString(v.condition) && isInt(v.quantity) && isString(v.dateAdded);
+}
+
+function isDeck(v: unknown): v is Json {
+  return (
+    isObject(v) &&
+    isString(v.id) &&
+    isString(v.name) &&
+    (v.leaderId === undefined || v.leaderId === null || isString(v.leaderId)) &&
+    isRecordOf(v.cards, isInt) &&
+    (v.art === undefined || v.art === null || isRecordOf(v.art, isString)) &&
+    isString(v.createdAt) &&
+    isString(v.updatedAt)
+  );
+}
+
+/** Copies only the known fields, so nothing unexpected reaches storage. */
+function toDeck(v: Json): Deck {
+  const deck: Deck = {
+    id: v.id as string,
+    name: v.name as string,
+    leaderId: (v.leaderId as string | null | undefined) ?? null,
+    cards: { ...(v.cards as Record<string, number>) },
+    createdAt: v.createdAt as string,
+    updatedAt: v.updatedAt as string,
+  };
+  if (isObject(v.art)) deck.art = { ...(v.art as Record<string, string>) };
+  return deck;
+}
+
+/** Parses and validates a backup file's text. Throws NotABackupError if it isn't one. */
+export function parseBackup(text: string): Backup {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new NotABackupError();
+  }
+  if (
+    !isObject(data) ||
+    data.app !== BACKUP_APP_ID ||
+    !isString(data.version) ||
+    !isString(data.exportedAt) ||
+    !Array.isArray(data.collection) ||
+    !Array.isArray(data.decks) ||
+    !data.collection.every(isOwnedEntry) ||
+    !data.decks.every(isDeck)
+  ) {
+    throw new NotABackupError();
+  }
+  const collection: OwnedCard[] = data.collection
+    .filter((o) => o.quantity > 0 && (CONDITIONS as readonly string[]).includes(o.condition))
+    .map((o) => ({ cardId: o.cardId, condition: o.condition as Condition, quantity: o.quantity, dateAdded: o.dateAdded }));
+  return {
+    app: BACKUP_APP_ID,
+    version: data.version,
+    exportedAt: data.exportedAt,
+    collection,
+    decks: (data.decks as Json[]).map(toDeck),
+  };
+}
