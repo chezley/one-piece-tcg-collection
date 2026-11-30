@@ -36,6 +36,10 @@ interface OwnedCardDao {
     @Query("SELECT * FROM owned_cards WHERE cardId = :cardId AND condition = :condition AND printing IS :printing LIMIT 1")
     suspend fun getEntry(cardId: String, condition: String, printing: String?): OwnedCardEntity?
 
+    /** Every entry of one printing of a card (one per condition saved before conditions were dropped). */
+    @Query("SELECT * FROM owned_cards WHERE cardId = :cardId AND printing IS :printing ORDER BY id ASC")
+    suspend fun getPrintingEntries(cardId: String, printing: String?): List<OwnedCardEntity>
+
     @Query("SELECT * FROM owned_cards WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): OwnedCardEntity?
 

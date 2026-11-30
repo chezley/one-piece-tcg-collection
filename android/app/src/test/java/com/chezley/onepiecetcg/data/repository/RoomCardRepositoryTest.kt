@@ -184,56 +184,66 @@ class RoomCardRepositoryTest {
         assertEquals(mapOf(CardCondition.NEAR_MINT to 2, CardCondition.LIGHTLY_PLAYED to 1), owned)
     }
 
-    @Test
-    fun setOwnedQuantityPerCondition() = runBlocking {
-        db.cardDao().insertAll(listOf(luffy.toEntity()))
-
-        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 3)
-        repository.setOwnedQuantity(luffy, CardCondition.NEAR_MINT, 1)
-        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 2)
-        assertEquals(mapOf(CardCondition.DAMAGED to 2, CardCondition.NEAR_MINT to 1),
-            repository.fetchOwnedCards().associate { it.condition to it.quantity })
-
-        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 0)
-        repository.setOwnedQuantity(luffy, CardCondition.HEAVILY_PLAYED, 0) // nothing to remove
-        assertEquals(mapOf(CardCondition.NEAR_MINT to 1), repository.fetchOwnedCards().associate { it.condition to it.quantity })
-    }
-
-    // Same cases as "printings in the collection" in web/src/lib/collection.test.ts
-    // and CardRepositoryTests.swift.
+    // Same cases as "collection" in web/src/lib/collection.test.ts and CardRepositoryTests.swift.
     private suspend fun entries() =
         repository.fetchOwnedCards().map { "${it.printingId}|${it.condition.label}|${it.quantity}" }.toSet()
 
     @Test
-    fun standardAndAlternateArtCopiesAreSeparateEntries() = runBlocking {
+    fun countsCopiesPerPrintingStandardArtByDefault() = runBlocking {
         db.cardDao().insertAll(listOf(luffy.toEntity()))
 
-        repository.addOwnedCard(luffy, quantity = 2)
-        repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001_p1")
-        repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001_p1")
-        repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001") // the base ID means standard art
+        repository.setOwnedQuantity(luffy, 2)
+        repository.setOwnedQuantity(luffy, 3, printing = "OP01-001_p1")
+        repository.setOwnedQuantity(luffy, 1, printing = "OP01-001") // the base ID means standard art
 
-        assertEquals(setOf("OP01-001|Near Mint|3", "OP01-001_p1|Near Mint|2"), entries())
+        assertEquals(setOf("OP01-001|Near Mint|1", "OP01-001_p1|Near Mint|3"), entries())
         val owned = repository.fetchOwnedCards()
         assertEquals(listOf(null, "OP01-001_p1"), owned.sortedBy { it.printingId }.map { it.printing })
-        assertEquals(5, CollectionList.quantityOf(owned, luffy.id))
-        assertEquals(3, CollectionList.quantityOf(owned, luffy.id, CardCondition.NEAR_MINT, "OP01-001"))
-        assertEquals(2, CollectionList.quantityOf(owned, luffy.id, printing = "OP01-001_p1"))
-        assertEquals(5, CollectionList.totalsByCard(owned)[luffy.id])
-        assertEquals(mapOf("OP01-001" to 3, "OP01-001_p1" to 2), CollectionList.quantitiesByPrinting(owned, luffy.id))
+        assertEquals(4, CollectionList.quantityOf(owned, luffy.id))
+        assertEquals(1, CollectionList.quantityOf(owned, luffy.id, "OP01-001"))
+        assertEquals(3, CollectionList.quantityOf(owned, luffy.id, "OP01-001_p1"))
+        assertEquals(4, CollectionList.totalsByCard(owned)[luffy.id])
+        assertEquals(mapOf("OP01-001" to 1, "OP01-001_p1" to 3), CollectionList.quantitiesByPrinting(owned, luffy.id))
     }
 
     @Test
-    fun setsAndRemovesOnePrintingWithoutTouchingTheOther() = runBlocking {
+    fun removesAPrintingWhenSetToZeroLeavingTheOthers() = runBlocking {
         db.cardDao().insertAll(listOf(luffy.toEntity()))
 
-        repository.addOwnedCard(luffy, quantity = 2)
-        repository.setOwnedQuantity(luffy, CardCondition.NEAR_MINT, 4, printing = "OP01-001_p2")
-        assertEquals(setOf("OP01-001|Near Mint|2", "OP01-001_p2|Near Mint|4"), entries())
-        repository.adjustOwnedQuantity(luffy, CardCondition.NEAR_MINT, -1, printing = "OP01-001_p2")
+        repository.setOwnedQuantity(luffy, 2)
+        repository.setOwnedQuantity(luffy, 4, printing = "OP01-001_p2")
+        repository.adjustOwnedQuantity(luffy, -1, printing = "OP01-001_p2")
         assertEquals(setOf("OP01-001|Near Mint|2", "OP01-001_p2|Near Mint|3"), entries())
-        repository.setOwnedQuantity(luffy, CardCondition.NEAR_MINT, 0, printing = "OP01-001_p2")
+        repository.setOwnedQuantity(luffy, 0, printing = "OP01-001_p2")
         assertEquals(setOf("OP01-001|Near Mint|2"), entries())
+        repository.setOwnedQuantity(luffy, -1)
+        assertTrue(repository.fetchOwnedCards().isEmpty())
+    }
+
+    @Test
+    fun addsTogetherAndMergesCopiesSavedInDifferentConditions() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity(), zoro.toEntity()))
+        val dao = db.ownedCardDao()
+        dao.insert(OwnedCardEntity(cardId = luffy.id, quantity = 2, condition = CardCondition.NEAR_MINT, dateAdded = 1))
+        dao.insert(OwnedCardEntity(cardId = zoro.id, quantity = 1, condition = CardCondition.NEAR_MINT, dateAdded = 2))
+        dao.insert(OwnedCardEntity(cardId = luffy.id, quantity = 1, condition = CardCondition.DAMAGED, dateAdded = 3))
+        assertEquals(3, CollectionList.quantityOf(repository.fetchOwnedCards(), luffy.id, luffy.id))
+
+        // Editing merges them into one Near Mint entry, keeping the latest date.
+        repository.setOwnedQuantity(luffy, 4)
+        val luffyEntries = repository.fetchOwnedCards().filter { it.card.id == luffy.id }
+        assertEquals(listOf(Triple(CardCondition.NEAR_MINT, 4, 3L)), luffyEntries.map { Triple(it.condition, it.quantity, it.dateAdded) })
+        assertEquals(1, repository.fetchOwnedCards().single { it.card.id == zoro.id }.quantity)
+    }
+
+    @Test
+    fun addOwnedCardStillKeepsConditionsAndPrintingsApartForBackups() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+
+        repository.addOwnedCard(luffy, quantity = 1, condition = CardCondition.DAMAGED, printing = "OP01-001_p1")
+        repository.addOwnedCard(luffy, quantity = 1, condition = CardCondition.DAMAGED, printing = "OP01-001_p1")
+        repository.addOwnedCard(luffy, quantity = 1, printing = "OP01-001_p1")
+        assertEquals(setOf("OP01-001_p1|Damaged|2", "OP01-001_p1|Near Mint|1"), entries())
     }
 
     @Test
@@ -253,7 +263,7 @@ class RoomCardRepositoryTest {
         db.ownedCardDao().insert(OwnedCardEntity(cardId = luffy.id, quantity = 1, condition = CardCondition.DAMAGED, dateAdded = 1))
 
         assertEquals("OP01-001", repository.fetchOwnedCards().single().printingId)
-        repository.setOwnedQuantity(luffy, CardCondition.DAMAGED, 3)
-        assertEquals(setOf("OP01-001|Damaged|3"), entries())
+        repository.setOwnedQuantity(luffy, 3)
+        assertEquals(setOf("OP01-001|Near Mint|3"), entries())
     }
 }

@@ -77,18 +77,26 @@ class RoomCardRepository(
         ownedCardDao.delete(ownedCard.toEntity())
     }
 
-    override suspend fun setOwnedQuantity(card: Card, condition: CardCondition, quantity: Int, printing: String?) {
-        val existing = ownedCardDao.getEntry(card.id, condition.name, storedPrinting(card, printing))
-        when {
-            existing != null && quantity <= 0 -> ownedCardDao.delete(existing)
-            existing != null -> ownedCardDao.update(existing.copy(quantity = quantity))
-            quantity > 0 -> addOwnedCard(card, quantity, condition, printing)
+    override suspend fun setOwnedQuantity(card: Card, quantity: Int, printing: String?) {
+        val stored = storedPrinting(card, printing)
+        val entries = ownedCardDao.getPrintingEntries(card.id, stored)
+        if (quantity <= 0) {
+            entries.forEach { ownedCardDao.delete(it) }
+            return
         }
+        val keep = entries.maxByOrNull { it.dateAdded }
+        if (keep == null) {
+            addOwnedCard(card, quantity, CardCondition.NEAR_MINT, printing)
+            return
+        }
+        // Update first: if the app dies in between, copies are counted twice rather than lost.
+        ownedCardDao.update(keep.copy(quantity = quantity, condition = CardCondition.NEAR_MINT))
+        entries.filter { it.id != keep.id }.forEach { ownedCardDao.delete(it) }
     }
 
-    override suspend fun adjustOwnedQuantity(card: Card, condition: CardCondition, delta: Int, printing: String?) {
-        val current = ownedCardDao.getEntry(card.id, condition.name, storedPrinting(card, printing))?.quantity ?: 0
-        setOwnedQuantity(card, condition, current + delta, printing)
+    override suspend fun adjustOwnedQuantity(card: Card, delta: Int, printing: String?) {
+        val current = ownedCardDao.getPrintingEntries(card.id, storedPrinting(card, printing)).sumOf { it.quantity }
+        setOwnedQuantity(card, current + delta, printing)
     }
 
     /** How a printing is stored: null for the standard art (the card's own ID or no printing). */

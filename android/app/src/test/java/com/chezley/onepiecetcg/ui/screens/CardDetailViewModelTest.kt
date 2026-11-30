@@ -18,7 +18,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -61,40 +61,40 @@ class CardDetailViewModelTest {
     }
 
     @Test
-    fun loadsCopiesPerCondition() {
+    fun addsConditionsTogether() {
         runBlocking {
             repository.addOwnedCard(luffy, 3, CardCondition.NEAR_MINT)
             repository.addOwnedCard(luffy, 1, CardCondition.DAMAGED)
         }
         val state = CardDetailViewModel(luffy.id, repository).awaitState { !it.isLoading && it.total == 4 }
-        assertEquals(mapOf(CardCondition.NEAR_MINT to 3, CardCondition.DAMAGED to 1), state.owned)
+        assertEquals(4, state.quantity)
+        assertEquals(mapOf("OP01-001" to 4), state.byPrinting)
     }
 
     @Test
-    fun incrementingPersistsPerCondition() {
+    fun incrementingPersistsAsNearMint() {
         val vm = CardDetailViewModel(luffy.id, repository)
         vm.awaitState { !it.isLoading }
-        vm.increment(CardCondition.LIGHTLY_PLAYED)
-        vm.awaitState { it.quantity(CardCondition.LIGHTLY_PLAYED) == 1 }
-        vm.increment(CardCondition.LIGHTLY_PLAYED)
-        vm.increment(CardCondition.NEAR_MINT)
-        vm.awaitState { it.quantity(CardCondition.LIGHTLY_PLAYED) == 2 && it.quantity(CardCondition.NEAR_MINT) == 1 }
+        vm.increment()
+        vm.awaitState { it.quantity == 1 }
+        vm.increment()
+        vm.awaitState { it.quantity == 2 }
         runBlocking {
-            withTimeout(5_000) { repository.observeOwnedCards().first { owned -> owned.sumOf { it.quantity } == 3 } }
-            assertEquals(2, db.ownedCardDao().getEntry(luffy.id, CardCondition.LIGHTLY_PLAYED.name, null)?.quantity)
+            withTimeout(5_000) { repository.observeOwnedCards().first { owned -> owned.sumOf { it.quantity } == 2 } }
+            assertEquals(2, db.ownedCardDao().getEntry(luffy.id, CardCondition.NEAR_MINT.name, null)?.quantity)
         }
     }
 
     @Test
-    fun decrementingToZeroRemovesThatConditionsEntry() {
-        runBlocking { repository.addOwnedCard(luffy, 1, CardCondition.NEAR_MINT) }
+    fun decrementingToZeroRemovesThePrinting() {
+        runBlocking { repository.addOwnedCard(luffy, 1, CardCondition.DAMAGED) }
         val vm = CardDetailViewModel(luffy.id, repository)
         vm.awaitState { it.total == 1 }
-        vm.decrement(CardCondition.NEAR_MINT)
+        vm.decrement()
         vm.awaitState { it.total == 0 }
         runBlocking {
             withTimeout(5_000) { repository.observeOwnedCards().first { it.isEmpty() } }
-            assertNull(db.ownedCardDao().getEntry(luffy.id, CardCondition.NEAR_MINT.name, null))
+            assertTrue(db.ownedCardDao().getPrintingEntries(luffy.id, null).isEmpty())
         }
     }
 
@@ -111,11 +111,12 @@ class CardDetailViewModelTest {
         val vm = CardDetailViewModel(luffyWithArts.id, repository)
         vm.awaitState { it.total == 2 }
         vm.showPrinting("OP01-001_p1")
-        assertEquals(0, vm.uiState.value.quantity(CardCondition.NEAR_MINT))
-        vm.increment(CardCondition.NEAR_MINT)
+        assertEquals(0, vm.uiState.value.quantity)
+        vm.increment()
         val state = vm.awaitState { it.total == 3 }
         assertEquals(mapOf("OP01-001" to 2, "OP01-001_p1" to 1), state.byPrinting)
-        assertEquals(mapOf(CardCondition.NEAR_MINT to 1), state.owned)
+        assertEquals(1, state.quantity)
+        assertEquals("Total 3 · 2 standard · 1 alt art", state.split.summary)
         runBlocking {
             withTimeout(5_000) { repository.observeOwnedCards().first { owned -> owned.sumOf { it.quantity } == 3 } }
             assertEquals(1, db.ownedCardDao().getEntry(luffy.id, CardCondition.NEAR_MINT.name, "OP01-001_p1")?.quantity)

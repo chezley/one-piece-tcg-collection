@@ -21,10 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** − value + with the plus disabled when [canIncrement] is false. */
+/**
+ * − value + with the plus disabled when [canIncrement] is false. [total] is
+ * shown in brackets after the value, e.g. a card's copies across all its
+ * printings.
+ */
 @Composable
 fun QuantityStepper(
     value: Int,
@@ -32,12 +38,17 @@ fun QuantityStepper(
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
     canIncrement: Boolean = true,
+    total: Int? = null,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onDecrement, enabled = value > 0) {
             Icon(Icons.Outlined.RemoveCircleOutline, contentDescription = "Remove one $label")
         }
         Text("$value", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 20.dp))
+        if (total != null) {
+            Text("($total)", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { contentDescription = "$total in total" })
+        }
         IconButton(onClick = onIncrement, enabled = canIncrement) {
             Icon(Icons.Filled.AddCircle, contentDescription = "Add one $label", tint = if (canIncrement) MaterialTheme.colorScheme.primary else Color.Gray)
         }

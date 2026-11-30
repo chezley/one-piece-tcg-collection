@@ -48,7 +48,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.cardName
 import com.chezley.onepiecetcg.data.model.Card
-import com.chezley.onepiecetcg.data.model.CardCondition
 import com.chezley.onepiecetcg.domain.CardPlayRate
 import com.chezley.onepiecetcg.domain.PlayRateStore
 import com.chezley.onepiecetcg.domain.Printings
@@ -134,7 +133,11 @@ private fun CardDetailContent(
         item {
             Section("In your collection · ${state.total}") {
                 if (hasPrintings) {
-                    // Which printing the steppers edit (also changes the big image).
+                    if (state.total > 0) {
+                        Text(state.split.summary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(bottom = 4.dp))
+                    }
+                    // Which printing the stepper edits (also changes the big image).
                     ChipRow(
                         options = card.printings,
                         selected = shown,
@@ -142,19 +145,15 @@ private fun CardDetailContent(
                         onSelect = { p -> if (p != null) viewModel.showPrinting(p) },
                         modifier = Modifier.semantics { contentDescription = "Printing to edit" },
                     )
-                    Text("${Printings.label(shown)} copies · ${byPrinting[shown] ?: 0}", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 4.dp))
                 }
-                CardCondition.entries.forEach { condition ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(condition.label, modifier = Modifier.weight(1f))
-                        QuantityStepper(
-                            value = state.quantity(condition),
-                            label = if (hasPrintings) "${Printings.label(shown)} ${condition.label} copy" else "${condition.label} copy",
-                            onDecrement = { viewModel.decrement(condition) },
-                            onIncrement = { viewModel.increment(condition) },
-                        )
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (hasPrintings) "Owned · ${Printings.label(shown)}" else "Owned", modifier = Modifier.weight(1f))
+                    QuantityStepper(
+                        value = state.quantity,
+                        label = if (hasPrintings) "${Printings.label(shown)} copy" else "copy",
+                        onDecrement = { viewModel.decrement() },
+                        onIncrement = { viewModel.increment() },
+                    )
                 }
             }
         }
