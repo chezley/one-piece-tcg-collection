@@ -1,9 +1,9 @@
 import SwiftUI
 import SwiftData
 
-/// "Collection" tab: every owned entry (one per card, condition and
-/// printing), with search, sorting, a standard / alternate-art filter and
-/// +/− steppers. Port of the website's
+/// "Collection" tab: one row per owned card and printing (standard or
+/// alternate art; card condition isn't tracked), with search, sorting, a
+/// standard / alternate-art filter and +/− steppers. Port of the website's
 /// `web/src/pages/CollectionPage.tsx`.
 struct CollectionView: View {
     @Environment(\.modelContext) private var modelContext
@@ -23,6 +23,8 @@ struct CollectionView: View {
         let rows = CollectionList.rows(owned, query: query, sort: sort, filter: printingFilter)
         let totals = CollectionList.totals(owned)
         let alternateCopies = CollectionList.alternateArtCopies(owned)
+        // Each card's copies across all its printings, shown as "(3)" on its rows.
+        let cardTotals = CollectionList.totalsByCard(owned)
         NavigationStack {
             List {
                 if totals.unique == 0 {
@@ -39,16 +41,15 @@ struct CollectionView: View {
                         .pickerStyle(.segmented)
                     }
                     Section {
-                        ForEach(rows) { entry in
-                            if let card = entry.card {
-                                CollectionRow(
-                                    card: card,
-                                    entry: entry,
-                                    onOpen: { detailPrinting = entry.printing; detailCard = card },
-                                    onIncrement: { setQuantity(entry, entry.quantity + 1) },
-                                    onDecrement: { setQuantity(entry, entry.quantity - 1) }
-                                )
-                            }
+                        ForEach(rows) { row in
+                            CollectionRowView(
+                                row: row,
+                                // Only when the card is owned in other printings too: otherwise it would repeat the quantity.
+                                total: cardTotals[row.card.id].flatMap { $0 != row.quantity ? $0 : nil },
+                                onOpen: { detailPrinting = row.printing; detailCard = row.card },
+                                onIncrement: { setQuantity(row, row.quantity + 1) },
+                                onDecrement: { setQuantity(row, row.quantity - 1) }
+                            )
                         }
                         .onDelete { offsets in
                             for index in offsets { setQuantity(rows[index], 0) }
@@ -89,10 +90,10 @@ struct CollectionView: View {
         owned = (try? repository.fetchOwnedCards()) ?? []
     }
 
-    /// 0 or less removes the entry.
-    private func setQuantity(_ entry: OwnedCard, _ quantity: Int) {
+    /// 0 or less removes the row's copies.
+    private func setQuantity(_ row: CollectionRow, _ quantity: Int) {
         do {
-            try repository.updateOwnedCard(entry, quantity: quantity)
+            try repository.setOwnedQuantity(quantity, of: row.card, printingID: row.printingID)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -100,25 +101,31 @@ struct CollectionView: View {
     }
 }
 
-/// One owned entry: card art of its printing, number · rarity · printing ·
-/// condition, and a +/− stepper.
-private struct CollectionRow: View {
-    let card: Card
-    let entry: OwnedCard
+/// One row: card art of its printing, number · rarity (· printing for
+/// alternate arts), and a +/− stepper.
+private struct CollectionRowView: View {
+    let row: CollectionRow
+    /// The card's copies across all its printings, shown in brackets after the quantity.
+    let total: Int?
     let onOpen: () -> Void
     let onIncrement: () -> Void
     let onDecrement: () -> Void
+
+    private var card: Card { row.card }
+    private var label: String {
+        row.isAlternateArt ? "\(card.name), \(Printings.label(row.printing))" : card.name
+    }
 
     var body: some View {
         HStack(spacing: 10) {
             Button(action: onOpen) {
                 HStack(spacing: 10) {
-                    CardThumbnail(urlString: card.printingImageURL(entry.printing), width: 40)
+                    CardThumbnail(urlString: card.printingImageURL(row.printing), width: 40)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         HStack(spacing: 4) {
                             ColorDots(colors: card.colors)
-                            Text("\(entry.printing) · \(card.rarity) · \(CollectionList.label(entry))")
+                            Text("\(row.printing) · \(card.rarity)" + (row.isAlternateArt ? " · \(Printings.label(row.printing))" : ""))
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
@@ -129,14 +136,18 @@ private struct CollectionRow: View {
             .buttonStyle(.plain)
             HStack(spacing: 6) {
                 Button(action: onDecrement) { Image(systemName: "minus.circle") }
-                Text("\(entry.quantity)").font(.body.monospacedDigit()).frame(minWidth: 14)
+                Text("\(row.quantity)").font(.body.monospacedDigit()).frame(minWidth: 14)
+                if let total {
+                    Text("(\(total))").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                }
                 Button(action: onIncrement) { Image(systemName: "plus.circle.fill") }
             }
             .buttonStyle(.borderless)
             .font(.title3)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(card.name), \(CollectionList.label(entry)), \(entry.quantity) copies")
+        .accessibilityLabel("\(label), \(row.quantity) copies"
+                            + (total.map { ", \($0) in total" } ?? ""))
         .accessibilityAction(named: "Show card details", onOpen)
         .accessibilityAdjustableAction { direction in
             switch direction {
