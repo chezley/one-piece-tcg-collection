@@ -12,13 +12,21 @@ For every leader, a card's play rate is the share of that leader's decklists
 that run at least one copy of the card. We also keep the average number of
 copies in the lists that run it, and the rate split per source.
 
+Some events publish only each player's Leader and record, not the list (most
+ChinoizeCups do this). Those count towards a Leader's appearances ("entries")
+and win/loss record, which order the Leader picker, but never towards card
+play rates: "decks" / "cards" come from full decklists only.
+
 Output (default OnePieceTCG/OnePieceTCG/PlayRates/playrates.json):
 {
   "generatedAt": "...", "windowDays": 90, "from": "...", "to": "...",
-  "sources": {"tournament": {"events": n, "decks": n}, "optcgsim": {...}},
+  "sources": {"tournament": {"events": n, "decks": n, "leaderOnlyEvents": n, "entries": n},
+              "optcgsim": {...}},
   "leaders": {
     "OP18-060": {
-      "decks": 120, "tournamentDecks": 40, "simDecks": 80,
+      "decks": 120, "tournamentDecks": 40, "simDecks": 80,      # full decklists
+      "entries": 410, "tournamentEntries": 52, "simEntries": 358,  # + leader-only events
+      "wins": 900, "losses": 700, "ties": 10,
       "cards": {"OP18-084": {"rate": 0.98, "avgCopies": 3.9,
                              "tournamentRate": 1.0, "simRate": 0.97}}
     }
@@ -91,6 +99,17 @@ def card_id(entry: dict) -> str | None:
     return f"P-{n}" if s in ("P", "PROMO") else f"{s}-{n}"
 
 
+LEADER_ID = __import__("re").compile(r"^(?:OP|ST|EB|PRB)\d{2}-\d{3}$|^P-\d{3}$")
+
+
+def leader_of(player: dict) -> str | None:
+    """The player's Leader card ID, from the full list or the leader-only `deck` field."""
+    leader = card_id((player.get("decklist") or {}).get("leader") or {})
+    if not leader:
+        leader = ((player.get("deck") or {}).get("id") or "").upper() or None
+    return leader if leader and LEADER_ID.match(leader) else None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=90, help="look-back window in days")
@@ -121,21 +140,30 @@ def main() -> int:
     events = events[: args.max_events]
     print(f"{len(events)} events in the last {args.days} days with >= {args.min_players} players", file=sys.stderr)
 
-    # 2. Per event: details (platform, decklists flag) and standings (decklists).
+    # 2. Per event: details (platform, decklists flag) and standings.
     per_leader = defaultdict(lambda: {"tournament": [], "optcgsim": []})
-    source_stats = {"tournament": {"events": 0, "decks": 0}, "optcgsim": {"events": 0, "decks": 0}}
+    meta = defaultdict(lambda: {"tournament": 0, "optcgsim": 0, "wins": 0, "losses": 0, "ties": 0})
+    source_stats = {s: {"events": 0, "decks": 0, "leaderOnlyEvents": 0, "entries": 0} for s in ("tournament", "optcgsim")}
     for i, t in enumerate(events, 1):
         details = get_json(f"/tournaments/{t['id']}/details", args.cache)
         if not details.get("decklists") or details.get("multideck"):
             continue
         source = "optcgsim" if (details.get("platform") or "").upper() == "SIM" else "tournament"
         standings = get_json(f"/tournaments/{t['id']}/standings", args.cache)
-        decks = 0
+        decks = entries = 0
         for player in standings:
-            deck = player.get("decklist") or {}
-            leader = card_id(deck.get("leader") or {})
+            leader = leader_of(player)
             if not leader:
                 continue
+            # Every appearance counts for the Leader's popularity and record...
+            entries += 1
+            m = meta[leader]
+            m[source] += 1
+            record = player.get("record") or {}
+            for key in ("wins", "losses", "ties"):
+                m[key] += int(record.get(key) or 0)
+            # ...but only full decklists count for card play rates.
+            deck = player.get("decklist") or {}
             counts = defaultdict(int)
             for section in ("character", "event", "stage"):
                 for entry in deck.get(section) or []:
@@ -149,11 +177,16 @@ def main() -> int:
         if decks:
             source_stats[source]["events"] += 1
             source_stats[source]["decks"] += decks
-        print(f"  [{i}/{len(events)}] {source:<10} {decks:4d} decks  {t['name']}", file=sys.stderr)
+        elif entries:
+            source_stats[source]["leaderOnlyEvents"] += 1
+        source_stats[source]["entries"] += entries
+        kind = f"{decks:4d} decks" if decks else f"{entries:4d} leaders (no lists)"
+        print(f"  [{i}/{len(events)}] {source:<10} {kind}  {t['name']}", file=sys.stderr)
 
     # 3. Aggregate.
     leaders = {}
-    for leader, by_source in per_leader.items():
+    for leader in meta:
+        by_source = per_leader[leader]
         all_decks = by_source["tournament"] + by_source["optcgsim"]
         cards = {}
         for cid in sorted({c for d in all_decks for c in d}):
@@ -170,6 +203,12 @@ def main() -> int:
             "decks": len(all_decks),
             "tournamentDecks": len(by_source["tournament"]),
             "simDecks": len(by_source["optcgsim"]),
+            "entries": meta[leader]["tournament"] + meta[leader]["optcgsim"],
+            "tournamentEntries": meta[leader]["tournament"],
+            "simEntries": meta[leader]["optcgsim"],
+            "wins": meta[leader]["wins"],
+            "losses": meta[leader]["losses"],
+            "ties": meta[leader]["ties"],
             "cards": cards,
         }
 
@@ -179,7 +218,7 @@ def main() -> int:
         "from": since.date().isoformat(),
         "to": now.date().isoformat(),
         "sources": source_stats,
-        "leaders": dict(sorted(leaders.items(), key=lambda kv: -kv[1]["decks"])),
+        "leaders": dict(sorted(leaders.items(), key=lambda kv: (-kv[1]["entries"], -kv[1]["decks"], kv[0]))),
     }
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

@@ -240,6 +240,9 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .bar > .ok-bg { background: var(--ok); }
 
 /* ---------- Decks ---------- */
+.rate-split { text-align: right; }
+.rate-split strong { color: var(--text); }
+.leader-lists { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; flex: none; }
 .deck-count { font-variant-numeric: tabular-nums; color: var(--muted); }
 .deck-count.complete { color: var(--ok); font-weight: 700; }
 .builder-head { display: flex; gap: 14px; align-items: flex-start; }

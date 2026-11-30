@@ -32,6 +32,27 @@ final class PlayRateStoreTests: XCTestCase {
         XCTAssertEqual(store.sortedByPlayRate(["B", "A", "C"], leaderID: "nope"), ["A", "B", "C"])
     }
 
+    func testLeaderOnlyAppearancesOrderLeadersButNotCardRates() throws {
+        let json = """
+        {"generatedAt":"","windowDays":90,"from":"","to":"","sources":{},
+         "leaders":{
+          "A":{"decks":2,"tournamentDecks":2,"simDecks":0,"entries":50,"tournamentEntries":2,"simEntries":48,
+               "wins":30,"losses":10,"ties":0,"cards":{"X":{"rate":1.0,"avgCopies":4.0,"tournamentRate":1.0,"simRate":null}}},
+          "B":{"decks":0,"tournamentDecks":0,"simDecks":0,"entries":20,"tournamentEntries":0,"simEntries":20,
+               "wins":5,"losses":5,"ties":0,"cards":{}},
+          "C":{"decks":10,"tournamentDecks":5,"simDecks":5,"cards":{}}}}
+        """
+        let store = try PlayRateStore(data: Data(json.utf8))
+        // Most-played first, counting leader-only appearances; old data falls back to decks.
+        XCTAssertEqual(store.sortedLeaders(["C", "B", "D", "A"]), ["A", "B", "C", "D"])
+        XCTAssertEqual(store.appearances(for: "C"), 10)
+        // Leader-only data never yields card play rates.
+        XCTAssertNil(store.cardPlayRates(for: "B"))
+        XCTAssertEqual(store.cardPlayRates(for: "A")?.decks, 2)
+        XCTAssertEqual(store.leader("A")?.winRate, 0.75)
+        XCTAssertNil(store.leader("C")?.winRate)
+    }
+
     func testBundledPlayRatesLoad() {
         let store = PlayRateStore.bundled(.main)
         XCTAssertFalse(store.dataset.leaders.isEmpty, "playrates.json should be bundled with the app")

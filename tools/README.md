@@ -40,15 +40,21 @@ Pulls One Piece tournaments from the public [Limitless TCG API](https://docs.lim
 Limitless event records its platform: events played on **OPTCGSim**
 (`platform: SIM`) count as OPTCGSim data, all others as tournament data.
 
-For each Leader, a card's **play rate** = share of that Leader's decklists that
-run ≥ 1 copy. We also store the average copies when played and the rate split
-by source. Output: `OnePieceTCG/OnePieceTCG/PlayRates/playrates.json`.
+For each Leader, a card's **play rate** = share of that Leader's decklists
+that run ≥ 1 copy. We also store the average copies when played and the rate split by source.
+
+Events that publish only each player's Leader and record, not the list (most
+ChinoizeCups), are still used: they count towards each Leader's appearances
+(`entries`, split into `tournamentEntries` / `simEntries`) and its
+`wins` / `losses` / `ties`. The apps order the Leader picker by appearances.
+They never count towards card play rates, which use full decklists only
+(`decks` / `cards`). Output: `OnePieceTCG/OnePieceTCG/PlayRates/playrates.json`.
 
 Limits of the data:
 - OPTCGSim itself publishes no match, deck or ladder statistics, so only
   OPTCGSim *tournaments* hosted on Limitless are covered, not casual or ranked SIM games.
 - Some events (e.g. most ChinoizeCups) publish only each player's Leader, not
-  the list; those are skipped.
+  the list; those inform Leader popularity and win rate but not card play rates.
 - Events with non-standard rules (`EXTRA`, `CUSTOM` formats) and events with fewer
   than `--min-players` (default 8) players are excluded.
 - Leaders with few sampled lists have noisy rates; the app shows the sample size.
