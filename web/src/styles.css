@@ -333,3 +333,24 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .detail-art-label { text-align: center; margin: 6px 0 0; }
 .detail-info .art-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .detail-info .art-option { padding: 6px; }
+
+/* Matchups: top-20 Leaders, each expanding to its head-to-head table. */
+.mu-list .list-button { gap: 10px; }
+.mu-rank { width: 1.4em; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+.mu-wr { color: var(--text); }
+.mu-chevron { flex: none; color: var(--faint); font-size: 1.3rem; transition: transform 0.15s; }
+.mu-chevron.open { transform: rotate(90deg); }
+.mu-detail { padding: 4px 12px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.mu-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.mu-table th, .mu-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
+.mu-table thead th { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-align: center; }
+.mu-table thead th:first-child { text-align: left; width: 46%; }
+.mu-opp { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; font-weight: normal; }
+.mu-opp .card-img { width: 28px; flex: none; }
+.mu-opp-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-cell { text-align: center; }
+.mu-cell strong, .mu-cell span { display: block; }
+.mu-cell.good strong { color: var(--ok); }
+.mu-cell.bad strong { color: var(--danger); }
+.mu-cell.low { opacity: 0.5; }
+.mu-note { margin: 8px 0 0; }

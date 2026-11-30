@@ -71,7 +71,7 @@ export function SettingsPage() {
         <div className="row"><span>Sets</span><span className="muted">{catalog.sets.length}</span></div>
         <div className="row">
           <span>Play-rate window</span>
-          <span className="muted">{playRates.from ? `${playRates.from} – ${playRates.to}` : 'Not available'}</span>
+          <span className="muted">{playRates.from ? `${playRates.set ? `${playRates.set} · ` : ''}${playRates.from} – ${playRates.to}` : 'Not available'}</span>
         </div>
       </section>
       <section className="panel">

@@ -34,8 +34,8 @@ version. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
   `PlayRates/playrates.json`) into `public/data/`. Don't edit `public/data`.
 - The version shown in Settings comes from the repo-root `VERSION` file, the
   same file the iOS and Android builds use. See the root README.
-- `src/lib/deckRules.ts` and `src/lib/playRates.ts` are ports of the Swift
-  `DeckRules` / `PlayRateStore`. Change them together.
+- `src/lib/deckRules.ts`, `src/lib/playRates.ts` and `src/lib/matchups.ts` are
+  ports of the Swift `DeckRules` / `PlayRateStore` / `Matchups`. Change them together.
 
 ## Alternate art and Quick buy
 

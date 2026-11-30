@@ -1,0 +1,72 @@
+name: Refresh play rates & matchups
+
+# Daily: pulls the current set's tournament and OPTCGSim results from
+# Limitless (and decklists posted on X, when the X_BEARER_TOKEN secret is
+# set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json, commits it
+# to main and redeploys the website. The iOS app downloads the same file from
+# the website, so it picks up the new data without an app update.
+#
+# Optional secret X_BEARER_TOKEN: an X API v2 app bearer token on a plan that
+# includes recent search (Settings → Secrets and variables → Actions).
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # 05:17 UTC daily, after the European/US evening events finish
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playrates
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write # commit the refreshed data
+      actions: write # start the website deploy
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: python3 -m doctest tools/fetch_x_decklists.py
+      # Limitless allows 50 requests / 5 minutes; finished events never
+      # change, so their responses are cached between runs.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: limitless-cache
+          key: limitless-${{ github.run_id }}
+          restore-keys: limitless-
+      - name: Decklists posted on X
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: python3 tools/fetch_x_decklists.py
+      - name: Limitless tournaments and OPTCGSim events (current set)
+        run: python3 tools/fetch_playrates.py --cache limitless-cache
+      - name: Commit if changed
+        id: commit
+        run: |
+          git add OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data
+          if git diff --cached --quiet; then
+            echo "No new data."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh play rates and matchups ($(date -u +%Y-%m-%d))"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      # Pushes made with GITHUB_TOKEN don't start other workflows, so start
+      # the website deploy explicitly.
+      - name: Redeploy website
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main

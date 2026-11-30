@@ -1,8 +1,9 @@
 import Foundation
 
-// Per-leader card play rates computed by `tools/fetch_playrates.py` from
-// tournament decklists on Limitless TCG, split into OPTCGSim-hosted events
-// ("optcgsim") and all other events ("tournament"). Foundation-only.
+// Per-leader card play rates and matchups for the current set, computed daily
+// by `tools/fetch_playrates.py` from tournament results on Limitless TCG,
+// split into OPTCGSim-hosted events ("optcgsim"), all other events
+// ("tournament") and decklists posted on X ("x"). Foundation-only.
 
 struct CardPlayRate: Codable, Equatable {
     /// Share (0...1) of this leader's decklists running at least one copy.
@@ -13,6 +14,8 @@ struct CardPlayRate: Codable, Equatable {
     let tournamentRate: Double?
     /// Rate among OPTCGSim tournament lists (`nil` if none for this leader).
     let simRate: Double?
+    /// Rate among decklists posted on X (`nil` if none for this leader).
+    var xRate: Double? = nil
 }
 
 struct LeaderPlayRates: Codable, Equatable {
@@ -20,11 +23,14 @@ struct LeaderPlayRates: Codable, Equatable {
     let decks: Int
     let tournamentDecks: Int
     let simDecks: Int
+    /// Full decklists posted on X.
+    var xDecks: Int? = nil
     /// Every appearance, including events that publish only each player's
     /// Leader (most ChinoizeCups). Optional: older datasets don't have them.
     var entries: Int? = nil
     var tournamentEntries: Int? = nil
     var simEntries: Int? = nil
+    var xEntries: Int? = nil
     var wins: Int? = nil
     var losses: Int? = nil
     var ties: Int? = nil
@@ -47,13 +53,28 @@ struct PlayRateSourceStats: Codable, Equatable {
     var entries: Int? = nil
 }
 
+/// One Leader's games against one opponent. The turn-order split is only
+/// present when a source records who went first.
+struct MatchupRecord: Codable, Equatable {
+    let games: Int
+    let wins: Int
+    var firstGames: Int? = nil
+    var firstWins: Int? = nil
+    var secondGames: Int? = nil
+    var secondWins: Int? = nil
+}
+
 struct PlayRateDataset: Codable, Equatable {
     let generatedAt: String
+    /// The set the data covers (e.g. "OP18"); `nil` in older datasets.
+    var set: String? = nil
     let windowDays: Int
     let from: String
     let to: String
     let sources: [String: PlayRateSourceStats]
     let leaders: [String: LeaderPlayRates]
+    /// Leader -> opponent -> that Leader's games against it.
+    var matchups: [String: [String: MatchupRecord]]? = nil
 
     static let empty = PlayRateDataset(generatedAt: "", windowDays: 0, from: "", to: "", sources: [:], leaders: [:])
 }
@@ -81,6 +102,43 @@ struct PlayRateStore {
             return PlayRateStore(dataset: .empty)
         }
         return store
+    }
+
+    // MARK: Daily refresh
+    //
+    // The daily pipeline republishes the dataset on the website. The app
+    // downloads it in the background and uses it from the next launch on,
+    // so new results arrive without an app update. The bundled copy stays
+    // the fallback and wins whenever it is newer (e.g. right after an update).
+
+    static let remoteURL = URL(string: "https://chezley.github.io/one-piece-tcg-collection/data/playrates.json")!
+
+    static var cacheURL: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("playrates.json")
+    }
+
+    /// The newer of the downloaded and the bundled dataset (by `generatedAt`).
+    static func preferred(cached: PlayRateDataset?, bundled: PlayRateDataset) -> PlayRateDataset {
+        guard let cached, cached.generatedAt > bundled.generatedAt else { return bundled }
+        return cached
+    }
+
+    /// The downloaded dataset if it is newer than the bundled one.
+    static func cachedOrBundled(_ bundle: Bundle = .main) -> PlayRateStore {
+        let cached = cacheURL.flatMap { try? Data(contentsOf: $0) }.flatMap { try? PlayRateStore(data: $0).dataset }
+        return PlayRateStore(dataset: preferred(cached: cached, bundled: bundled(bundle).dataset))
+    }
+
+    /// Downloads the latest dataset for the next launch. Failures are ignored:
+    /// the app keeps the data it has.
+    static func refreshCache(session: URLSession = .shared) async {
+        guard let cacheURL, let result = try? await session.data(from: remoteURL) else { return }
+        let (data, response) = result
+        guard (response as? HTTPURLResponse)?.statusCode == 200,
+              (try? PlayRateStore(data: data)) != nil else { return }
+        try? FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: cacheURL, options: .atomic)
     }
 
     /// Everything known about a Leader, including leader-only appearances.

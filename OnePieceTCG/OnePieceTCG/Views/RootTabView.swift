@@ -22,6 +22,8 @@ struct RootTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .preferredColorScheme(theme.colorScheme)
+        // Fetch the daily play-rate / matchup refresh for the next launch.
+        .task { await PlayRateStore.refreshCache() }
     }
 }
 

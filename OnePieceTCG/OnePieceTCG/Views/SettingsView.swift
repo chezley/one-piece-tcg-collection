@@ -74,7 +74,7 @@ struct SettingsView: View {
                     LabeledContent("Cards", value: counts.cards.formatted())
                     LabeledContent("Sets", value: "\(counts.sets)")
                     LabeledContent("Play-rate window",
-                                   value: playRates.dataset.from.isEmpty ? "Not available" : "\(playRates.dataset.from) – \(playRates.dataset.to)")
+                                   value: playRates.dataset.from.isEmpty ? "Not available" : "\(playRates.dataset.set.map { "\($0) · " } ?? "")\(playRates.dataset.from) – \(playRates.dataset.to)")
                 }
 
                 Section {
