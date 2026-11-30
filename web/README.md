@@ -38,7 +38,8 @@ version. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
 
 ## Alternate art and Quick buy
 
-In a deck, **Choose art** under a card (or next to the Leader) picks which
+A card's page shows all its printings under **Alternate arts**; tapping one
+shows it in the big image. In a deck, **Choose art** under a card (or next to the Leader) picks which
 printing the deck uses: the standard art or one of the parallels / reprints
 the catalog lists under `variants`. The choice is saved per deck in
 `Deck.art` (base card ID → printing ID); deck rules still count copies by
