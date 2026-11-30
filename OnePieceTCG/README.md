@@ -60,6 +60,11 @@ xcodebuild -project OnePieceTCG.xcodeproj -scheme OnePieceTCG \
 ## What's here
 
 A tab-based app with Browse, Decks, Collection, Stats and Settings tabs.
+**Collection** (`CollectionView`) lists every owned entry (one per card and
+condition) with search, sort (recently added / card number / name), +/−
+steppers and swipe to delete; `Catalog/CollectionList.swift` is a port of
+`collectionRows` in `web/src/lib/collection.ts`.
+
 **Browse** (`BrowseView`) shows the whole catalog as a grid with search
 (name, number, trait, effect) and filters (set, rarity, cost/life, color,
 category, owned only); `Catalog/CardSearch.swift` is a port of

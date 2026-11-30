@@ -1,6 +1,7 @@
 // Pure collection operations. Same semantics as CardRepository on iOS/Android:
 // copies are tracked per (card, condition); quantities must be positive.
-import type { Condition, OwnedCard } from './types';
+import { matchesQuery } from './search';
+import type { Card, Condition, OwnedCard } from './types';
 
 export function quantityOf(owned: OwnedCard[], cardId: string, condition?: Condition): number {
   return owned
@@ -42,4 +43,27 @@ export function totalsByCard(owned: OwnedCard[]): Map<string, number> {
   const totals = new Map<string, number>();
   for (const o of owned) totals.set(o.cardId, (totals.get(o.cardId) ?? 0) + o.quantity);
   return totals;
+}
+
+export type CollectionSort = 'recent' | 'number' | 'name';
+
+/**
+ * The Collection page's rows: owned entries whose card matches `query`,
+ * sorted by most recently added, card number (then condition) or name (then
+ * number). Same as `CollectionList` on iOS.
+ */
+export function collectionRows(
+  owned: OwnedCard[],
+  cardsById: Map<string, Card>,
+  query: string,
+  sort: CollectionSort,
+): Array<{ entry: OwnedCard; card: Card }> {
+  const rows = owned
+    .map((entry) => ({ entry, card: cardsById.get(entry.cardId) }))
+    .filter((r): r is { entry: OwnedCard; card: Card } => !!r.card && matchesQuery(r.card, query));
+  return rows.sort((a, b) => {
+    if (sort === 'recent') return b.entry.dateAdded.localeCompare(a.entry.dateAdded);
+    if (sort === 'name') return a.card.name.localeCompare(b.card.name) || a.card.id.localeCompare(b.card.id);
+    return a.card.id.localeCompare(b.card.id) || a.entry.condition.localeCompare(b.entry.condition);
+  });
 }
