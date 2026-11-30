@@ -3,8 +3,8 @@
 The web version of the app, with the same features as the iOS and Android
 apps: **Browse** the full catalog, **card detail** with owned copies per
 condition, **Collection**, **Stats**, **Decks** (Leader picker, 50-card deck
-builder with tournament / OPTCGSim play rates and deck-rule validation) and
-**Settings**. One responsive layout serves both phone (bottom tab bar,
+builder with tournament / OPTCGSim play rates and deck-rule validation,
+alternate-art choice per card and **Quick buy**) and **Settings**. One responsive layout serves both phone (bottom tab bar,
 full-screen sheets) and desktop (sidebar, side-by-side card pool and deck).
 
 React + TypeScript + Vite. Static output that can be hosted anywhere.
@@ -36,6 +36,28 @@ version. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
 - `src/lib/deckRules.ts` and `src/lib/playRates.ts` are ports of the Swift
   `DeckRules` / `PlayRateStore`. Change them together.
 
+## Alternate art and Quick buy
+
+In a deck, **Choose art** under a card (or next to the Leader) picks which
+printing the deck uses: the standard art or one of the parallels / reprints
+the catalog lists under `variants`. The choice is saved per deck in
+`Deck.art` (base card ID → printing ID); deck rules still count copies by
+base card ID.
+
+**⋯ → Quick buy** turns the deck (optionally only the copies missing from
+your collection) into a wants list on the marketplace you pick, asking for
+the chosen art of every card. Neither site lets a static website write to a
+user's account, so we use each site's own import (`src/lib/quickBuy.ts`):
+
+- **Cardmarket**: copies an "Add deck list" list (`4x Roronoa Zoro OP01-025 (V.2)`)
+  and opens Wants; the user creates a wants list and pastes it. V.1 is the
+  standard art, V.N+1 is parallel `_pN`; reprints (`_rN`) are "any version".
+- **TCGplayer**: opens Mass Entry pre-filled from the URL
+  (`4 Roronoa Zoro (Parallel) [OP01]`, lines joined by `||`), where the user
+  adds the matches to their cart or a saved list.
+
+The last marketplace used is remembered in the browser.
+
 ## Storage
 
 The collection and decks are saved in the browser (`localStorage`).
@@ -53,7 +75,11 @@ that have art. Cards missing from the index show a colored tile with cost,
 name and power. CI caches the mirrored images, so a deploy only downloads new
 cards.
 
-Local dev shows tiles by default. To see art locally (~130 MB, a few minutes,
+Alternate arts are mirrored too (`art/OP01-001_p1.webp`), so the art picker
+shows each printing; an alternate art that isn't mirrored falls back to the
+standard art.
+
+Local dev shows tiles by default. To see art locally (~210 MB, a few minutes,
 needs `pip install pillow`):
 
 ```bash

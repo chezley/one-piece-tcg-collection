@@ -20,4 +20,5 @@ export const KEYS = {
   collection: 'optcg.collection.v1',
   decks: 'optcg.decks.v1',
   theme: 'optcg.theme.v1',
+  marketplace: 'optcg.marketplace.v1',
 } as const;

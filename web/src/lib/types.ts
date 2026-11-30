@@ -66,6 +66,12 @@ export interface Deck {
   leaderId: string | null;
   /** Card ID -> copies in the 50-card main deck. */
   cards: Record<string, number>;
+  /**
+   * Alternate art chosen per card: base card ID (Leader or main deck) ->
+   * printing ID (`OP01-001_p1`). Cards not listed use the standard art.
+   * Optional: decks saved before alternate arts existed don't have it.
+   */
+  art?: Record<string, string>;
   createdAt: string;
   updatedAt: string;
 }

@@ -2,12 +2,15 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
 import { additionViolation, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
+import { chosenPrinting, printingLabel } from '../lib/printings';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
 import { matchesQuery } from '../lib/search';
 import { MAIN_DECK_CATEGORIES, type Card, type CardPlayRate } from '../lib/types';
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
+import { ArtPicker } from './ArtPicker';
 import { LeaderPicker } from './LeaderPicker';
+import { QuickBuy } from './QuickBuy';
 
 type CategoryFilter = 'All' | 'Character' | 'Event' | 'Stage';
 
@@ -18,8 +21,13 @@ function CardRow({
   canAdd,
   onAdd,
   onRemove,
+  printing,
+  onPickArt,
 }: {
   card: Card;
+  /** The deck's chosen art; shown, with a picker, only in the deck list. */
+  printing?: string;
+  onPickArt?: () => void;
   rate: CardPlayRate | null;
   copies: number;
   canAdd: boolean;
@@ -33,7 +41,7 @@ function CardRow({
   return (
     <li className="list-row">
       <Link to={`/card/${card.id}`} className="list-main">
-        <CardImage card={card} size="sm" />
+        <CardImage card={card} size="sm" printing={printing} />
         <span className="list-text">
           <strong>{card.name}</strong>
           <span className="muted small">
@@ -51,14 +59,21 @@ function CardRow({
           )}
         </span>
       </Link>
-      <Stepper label={card.name} value={copies} canIncrement={canAdd} onDecrement={onRemove} onIncrement={onAdd} />
+      <div className="row-controls">
+        <Stepper label={card.name} value={copies} canIncrement={canAdd} onDecrement={onRemove} onIncrement={onAdd} />
+        {onPickArt && card.variants.length > 0 && (
+          <button type="button" className="btn ghost small art-btn" onClick={onPickArt} aria-label={`Choose art for ${card.name}`}>
+            {printing && printing !== card.id ? printingLabel(printing) : 'Choose art'}
+          </button>
+        )}
+      </div>
     </li>
   );
 }
 
 export function DeckBuilderPage() {
   const { id = '' } = useParams();
-  const { decks, catalog, cardsById, playRates, addToDeck, removeFromDeck, updateDeck } = useStore();
+  const { decks, catalog, cardsById, playRates, addToDeck, removeFromDeck, updateDeck, setDeckArt } = useStore();
   const deck = decks.find((d) => d.id === id);
   const leader = deck?.leaderId ? cardsById.get(deck.leaderId) ?? null : null;
 
@@ -68,6 +83,8 @@ export function DeckBuilderPage() {
   const [showUnplayed, setShowUnplayed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [changingLeader, setChangingLeader] = useState(false);
+  const [artFor, setArtFor] = useState<Card | null>(null);
+  const [buying, setBuying] = useState(false);
 
   const stats = leader ? leaderStats(playRates, leader.id) : null;
   const pool = useMemo(() => {
@@ -115,7 +132,7 @@ export function DeckBuilderPage() {
     removeFromDeck(deck.id, card.id);
     setError(null);
   };
-  const row = (card: Card, copies: number) => (
+  const row = (card: Card, copies: number, inDeck = false) => (
     <CardRow
       key={card.id}
       card={card}
@@ -124,6 +141,8 @@ export function DeckBuilderPage() {
       canAdd={additionViolation(card, deck.cards, leader) === null}
       onAdd={() => add(card)}
       onRemove={() => remove(card)}
+      printing={inDeck ? chosenPrinting(deck, card) : undefined}
+      onPickArt={inDeck ? () => setArtFor(card) : undefined}
     />
   );
 
@@ -144,15 +163,23 @@ export function DeckBuilderPage() {
             if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
           }}>Rename</button>
           <button type="button" className="btn ghost small" onClick={() => setChangingLeader(true)}>Change Leader</button>
+          <button type="button" className="btn ghost small" onClick={() => setBuying(true)} disabled={!leader && !deckLines.length}>Quick buy</button>
           <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
         </ActionMenu>
       </PageHeader>
 
       {leader ? (
         <section className="panel builder-head">
-          <Link to={`/card/${leader.id}`}><CardImage card={leader} size="sm" /></Link>
+          <Link to={`/card/${leader.id}`}><CardImage card={leader} size="sm" printing={chosenPrinting(deck, leader)} /></Link>
           <div className="builder-head-text">
-            <strong>{leader.name}</strong>
+            <strong>
+              {leader.name}
+              {leader.variants.length > 0 && (
+                <button type="button" className="btn ghost small art-btn" onClick={() => setArtFor(leader)} aria-label={`Choose art for ${leader.name}`}>
+                  {chosenPrinting(deck, leader) !== leader.id ? printingLabel(chosenPrinting(deck, leader)) : 'Choose art'}
+                </button>
+              )}
+            </strong>
             <span className="muted small"><ColorDots colors={leader.colors} /> {leader.colors.join('/')} · {leader.id}</span>
             <span className={complete ? 'ok' : ''}>
               {count}/{MAIN_DECK_SIZE} cards + Leader = {count + 1}/{MAIN_DECK_SIZE + 1}
@@ -208,7 +235,7 @@ export function DeckBuilderPage() {
           {deckLines.length === 0 ? (
             <p className="muted">No cards yet — add some from the card pool.</p>
           ) : (
-            <ul className="list">{deckLines.map((l) => row(l.card, l.count))}</ul>
+            <ul className="list">{deckLines.map((l) => row(l.card, l.count, true))}</ul>
           )}
         </section>
       </div>
@@ -218,6 +245,20 @@ export function DeckBuilderPage() {
           {error}
         </button>
       )}
+
+      {artFor && (
+        <ArtPicker
+          card={artFor}
+          selected={chosenPrinting(deck, artFor)}
+          onClose={() => setArtFor(null)}
+          onPick={(printing) => {
+            setDeckArt(deck.id, artFor.id, printing);
+            setArtFor(null);
+          }}
+        />
+      )}
+
+      {buying && <QuickBuy deck={deck} leader={leader} lines={deckLines} onClose={() => setBuying(false)} />}
 
       {changingLeader && (
         <LeaderPicker
@@ -229,7 +270,8 @@ export function DeckBuilderPage() {
               const c = cardsById.get(cid);
               return c && isEligible(c, l);
             }));
-            updateDeck(deck.id, { leaderId: l.id, cards });
+            const art = Object.fromEntries(Object.entries(deck.art ?? {}).filter(([cid]) => cid in cards));
+            updateDeck(deck.id, { leaderId: l.id, cards, art });
           }}
         />
       )}

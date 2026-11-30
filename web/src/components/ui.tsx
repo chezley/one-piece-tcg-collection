@@ -21,19 +21,30 @@ export function ColorDots({ colors }: { colors: string[] }) {
   );
 }
 
-export function CardImage({ card, size = 'md' }: { card: Card; size?: 'sm' | 'md' | 'lg' }) {
-  // Remember which card failed (not a boolean) so a fast error isn't reset by an effect.
+export function CardImage({
+  card,
+  size = 'md',
+  printing,
+}: {
+  card: Card;
+  size?: 'sm' | 'md' | 'lg';
+  /** Alternate-art printing to show (`OP01-001_p1`); defaults to the standard art. */
+  printing?: string;
+}) {
+  // Remember which image failed (not a boolean) so a fast error isn't reset by an effect.
   const [failedId, setFailedId] = useState<string | null>(null);
   const { artIds } = useStore();
   // Art is mirrored onto our own host at deploy time: Bandai's server blocks
-  // its images on other sites. Cards without art fall back to a colored tile.
-  const src = artIds.has(card.id) ? `art/${card.id}.webp` : null;
+  // its images on other sites. Cards without art fall back to a colored tile;
+  // an alternate art that wasn't mirrored falls back to the standard art.
+  const imageId = printing && artIds.has(printing) ? printing : card.id;
+  const src = artIds.has(imageId) ? `art/${imageId}.webp` : null;
   const colors = card.colors.map((c) => COLOR_SWATCH[c] ?? '#888');
   const bg = colors.length > 1 ? `linear-gradient(135deg, ${colors.join(', ')})` : colors[0] ?? '#888';
   return (
     <div className={`card-img card-img-${size}`} style={{ background: bg }}>
-      {src && failedId !== card.id ? (
-        <img src={src} alt={card.name} loading="lazy" onError={() => setFailedId(card.id)} />
+      {src && failedId !== imageId ? (
+        <img src={src} alt={card.name} loading="lazy" onError={() => setFailedId(imageId)} />
       ) : (
         <div className="card-tile" role="img" aria-label={card.name}>
           <span className="tile-cost">{card.cost ?? card.life ?? ''}</span>
