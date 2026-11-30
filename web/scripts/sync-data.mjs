@@ -1,0 +1,43 @@
+// Copies the card catalog and play-rate data the native apps bundle into
+// web/public/data, so the website always serves the exact same data as the
+// iOS and Android apps. Runs automatically before `npm run dev` / `npm run build`.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const app = join(here, '..', '..', 'OnePieceTCG', 'OnePieceTCG');
+const out = join(here, '..', 'public', 'data');
+mkdirSync(out, { recursive: true });
+
+const sets = [];
+const cards = [];
+for (const file of readdirSync(join(app, 'CatalogData')).filter((f) => f.endsWith('.json')).sort()) {
+  const raw = JSON.parse(readFileSync(join(app, 'CatalogData', file), 'utf8'));
+  sets.push({ code: raw.set.code, name: raw.set.name, cardCount: raw.cards.length });
+  for (const c of raw.cards) {
+    cards.push({
+      id: c.id,
+      name: c.name,
+      set: raw.set.code,
+      rarity: c.rarity,
+      category: c.category ?? c.type,
+      colors: c.colors ?? [],
+      cost: c.cost ?? null,
+      life: c.life ?? null,
+      power: c.power ?? null,
+      counter: c.counter ?? null,
+      attribute: c.attribute ?? null,
+      traits: c.traits ?? [],
+      effect: c.effect ?? null,
+      trigger: c.trigger ?? null,
+      image: c.imageURL ?? null,
+      variants: c.variants ?? [],
+      products: c.products ?? [],
+    });
+  }
+}
+
+writeFileSync(join(out, 'catalog.json'), JSON.stringify({ sets, cards }));
+writeFileSync(join(out, 'playrates.json'), readFileSync(join(app, 'PlayRates', 'playrates.json')));
+console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates -> public/data`);

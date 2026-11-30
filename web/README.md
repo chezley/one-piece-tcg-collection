@@ -1,0 +1,53 @@
+# One Piece TCG — website
+
+The web version of the app, with the same features as the iOS and Android
+apps: **Browse** the full catalog, **card detail** with owned copies per
+condition, **Collection**, **Stats**, **Decks** (Leader picker, 50-card deck
+builder with tournament / OPTCGSim play rates and deck-rule validation) and
+**Settings**. One responsive layout serves both phone (bottom tab bar,
+full-screen sheets) and desktop (sidebar, side-by-side card pool and deck).
+
+React + TypeScript + Vite. Static output that can be hosted anywhere.
+
+```bash
+cd web
+npm install
+npm run dev      # http://localhost:5173
+npm test         # deck rules, play-rate sorting, collection logic
+npm run build    # -> web/dist
+```
+
+## Deployment
+
+Live at **https://chezley.github.io/one-piece-tcg-collection/**.
+`.github/workflows/pages.yml` rebuilds and publishes it whenever `main`
+changes `web/`, `VERSION`, the catalog or the play rates; you can also run it
+by hand from the Actions tab. The deploy refuses to publish if
+`tools/version.py check` fails, so the live site never drifts from the apps'
+version. One-time setup: repo **Settings → Pages → Source: GitHub Actions**.
+
+## Same data, same version as the apps
+
+- `scripts/sync-data.mjs` (runs before `dev`/`build`) copies the catalog and
+  play rates the native apps bundle (`OnePieceTCG/OnePieceTCG/CatalogData`,
+  `PlayRates/playrates.json`) into `public/data/`. Don't edit `public/data`.
+- The version shown in Settings comes from the repo-root `VERSION` file, the
+  same file the iOS and Android builds use. See the root README.
+- `src/lib/deckRules.ts` and `src/lib/playRates.ts` are ports of the Swift
+  `DeckRules` / `PlayRateStore`. Change them together.
+
+## Storage
+
+The collection and decks are saved in the browser (`localStorage`).
+Settings → Export / Import backup moves them between browsers. There is no
+account sync with the phone apps yet: that needs the backend that is still
+TBD in the root README.
+
+## Known gap: card art
+
+Bandai's image server sends `Cross-Origin-Resource-Policy: same-site`, so
+browsers refuse to show its card images on any other site. The website falls
+shows a colored tile with the cost, name and power instead. To show real art,
+serve the images from our own domain (an image proxy or a mirrored thumbnail
+set) and build with `VITE_CARD_IMAGE_BASE=<url>`; images load from
+`<url>/<CARD-ID>.png`.
