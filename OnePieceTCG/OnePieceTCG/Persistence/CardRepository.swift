@@ -16,6 +16,7 @@ protocol CardRepository {
     func fetchCards(inSet setCode: String) throws -> [Card]
     func card(withID id: String) throws -> Card?
     func cardSet(code: String) throws -> CardSet?
+    func fetchSets() throws -> [CardSet]
     func fetchOwnedCards() throws -> [OwnedCard]
     /// Copies of `card` owned in each condition (conditions with none are left out).
     func ownedQuantities(of card: Card) throws -> [CardCondition: Int]
@@ -59,6 +60,10 @@ final class SwiftDataCardRepository: CardRepository {
         var descriptor = FetchDescriptor<CardSet>(predicate: #Predicate { $0.code == code })
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first
+    }
+
+    func fetchSets() throws -> [CardSet] {
+        try modelContext.fetch(FetchDescriptor<CardSet>(sortBy: [SortDescriptor(\.code)]))
     }
 
     func fetchOwnedCards() throws -> [OwnedCard] {
