@@ -1,0 +1,502 @@
+{
+ "set": {
+  "code": "ST22",
+  "name": "Ace & Newgate"
+ },
+ "cards": [
+  {
+   "id": "ST22-001",
+   "name": "Ace & Newgate",
+   "cardNumber": "ST22-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Blue"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Four Emperors",
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may reveal 1 card with a type including \"Whitebeard Pirates\" from your hand: Draw 1 card and place the revealed card at the top of your deck.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-001.png",
+   "variants": [
+    "ST22-001_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-002",
+   "name": "Izo",
+   "cardNumber": "ST22-002",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Land of Wano",
+    "Whitebeard Pirates"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 card with a type including \"Whitebeard Pirates\" other than [Izo] and add it to your hand. Then, place the rest at the bottom of your deck in any order.\n[On Your Opponent's Attack] You may trash this Character: Draw 1 card and place 1 card from your hand at the bottom of your deck.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-002.png",
+   "variants": [
+    "ST22-002_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-003",
+   "name": "Edward.Newgate",
+   "cardNumber": "ST22-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 10000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Four Emperors",
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Double Attack] (This card deals 2 damage.)\n[On Play] Reveal 1 card from the top of your deck. If that card's type includes \"Whitebeard Pirates\", draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-003.png",
+   "variants": [
+    "ST22-003_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-004",
+   "name": "Elmy",
+   "cardNumber": "ST22-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Whitebeard Pirates Allies"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-004.png",
+   "variants": [
+    "ST22-004_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-005",
+   "name": "Kouzuki Oden",
+   "cardNumber": "ST22-005",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan",
+    "Whitebeard Pirates"
+   ],
+   "effect": "If this Character would be removed from the field by your opponent's effect, you may trash 2 cards from your hand instead.\n[Activate: Main] [Once Per Turn] You may rest 3 of your DON!! cards and return 1 of your Characters other than this Character to the owner's hand: Set this Character as active.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-005.png",
+   "variants": [
+    "ST22-005_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-006",
+   "name": "Jozu",
+   "cardNumber": "ST22-006",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 8000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[On Play] Reveal 1 card from the top of your deck. If that card's type includes \"Whitebeard Pirates\", draw 2 cards and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-006.png",
+   "variants": [
+    "ST22-006_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-007",
+   "name": "Squard",
+   "cardNumber": "ST22-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates Allies"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Reveal 1 card from the top of your deck. If that card's type includes \"Whitebeard Pirates\", give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-007.png",
+   "variants": [
+    "ST22-007_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-008",
+   "name": "Decalvan Brothers",
+   "cardNumber": "ST22-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Whitebeard Pirates Allies"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-008.png",
+   "variants": [
+    "ST22-008_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-009",
+   "name": "Vista",
+   "cardNumber": "ST22-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-009.png",
+   "variants": [
+    "ST22-009_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-010",
+   "name": "Portgas.D.Ace",
+   "cardNumber": "ST22-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-010.png",
+   "variants": [
+    "ST22-010_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-011",
+   "name": "Whitey Bay",
+   "cardNumber": "ST22-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Your Turn] [On Play] You may reveal 2 cards with a type including \"Whitebeard Pirates\" from your hand: Up to 1 of your Leader with a type including \"Whitebeard Pirates\" gains +2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-011.png",
+   "variants": [
+    "ST22-011_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-012",
+   "name": "Marco",
+   "cardNumber": "ST22-012",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Once Per Turn] If this Character would be K.O.'d by your opponent's effect, you may trash 1 card from your hand instead.\n[When Attacking] Reveal 1 card from the top of your deck. If that card's type includes \"Whitebeard Pirates\", this Character gains +1000 power until the end of your opponent's next turn.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-012.png",
+   "variants": [
+    "ST22-012_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-013",
+   "name": "LittleOars Jr.",
+   "cardNumber": "ST22-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Giant",
+    "Whitebeard Pirates Allies"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-013.png",
+   "variants": [
+    "ST22-013_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-014",
+   "name": "A.O.",
+   "cardNumber": "ST22-014",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Whitebeard Pirates Allies"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-014.png",
+   "variants": [
+    "ST22-014_p1"
+   ],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-015",
+   "name": "I Am Whitebeard!!",
+   "cardNumber": "ST22-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Four Emperors",
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Main] If your Leader's type includes \"Whitebeard Pirates\", play up to 1 [Edward.Newgate] from your hand. Then, you may add 1 card from the top or bottom of your Life cards to your hand. If you do, up to 1 of your Leader gains +2000 power until the end of your opponent's next turn.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-015.png",
+   "variants": [],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-016",
+   "name": "Take That Back!! Take Back What You Said!!",
+   "cardNumber": "ST22-016",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Counter] Reveal 1 card from the top of your deck. If that card's type includes \"Whitebeard Pirates\", up to 1 of your Leader or Character cards gains +4000 power during this battle.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-016.png",
+   "variants": [],
+   "products": [
+    "ST-22"
+   ]
+  },
+  {
+   "id": "ST22-017",
+   "name": "Fire Fist",
+   "cardNumber": "ST22-017",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Main] You may reveal 2 cards with a type including \"Whitebeard Pirates\" from your hand: Draw 1 card. Then, place up to 1 Character with a cost of 5 or less at the bottom of the owner's deck.",
+   "trigger": "Return up to 1 Character with a cost of 3 or less to the owner's hand.",
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST22-017.png",
+   "variants": [],
+   "products": [
+    "ST-22"
+   ]
+  }
+ ]
+}

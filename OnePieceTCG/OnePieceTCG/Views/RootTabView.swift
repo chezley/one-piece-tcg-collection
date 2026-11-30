@@ -6,6 +6,9 @@ struct RootTabView: View {
             BrowseView()
                 .tabItem { Label("Browse", systemImage: "square.grid.2x2") }
 
+            DecksView()
+                .tabItem { Label("Decks", systemImage: "rectangle.stack.badge.plus") }
+
             CollectionView()
                 .tabItem { Label("Collection", systemImage: "rectangle.stack") }
 

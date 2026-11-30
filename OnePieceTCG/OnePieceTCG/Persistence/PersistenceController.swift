@@ -6,7 +6,7 @@ import SwiftData
 /// schema stays in one place.
 enum PersistenceController {
     static var schema: Schema {
-        Schema([Card.self, CardSet.self, OwnedCard.self])
+        Schema([Card.self, CardSet.self, OwnedCard.self, Deck.self, DeckEntry.self])
     }
 
     /// - Parameters:

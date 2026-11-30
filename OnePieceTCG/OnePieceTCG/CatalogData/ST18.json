@@ -1,0 +1,170 @@
+{
+ "set": {
+  "code": "ST18",
+  "name": "Purple Monkey.D.Luffy"
+ },
+ "cards": [
+  {
+   "id": "ST18-001",
+   "name": "Uso-Hachi",
+   "cardNumber": "ST18-001",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Ranged",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] If you have 8 or more DON!! cards on your field, rest up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST18-001.png",
+   "variants": [
+    "ST18-001_p2",
+    "ST18-001_p3",
+    "ST18-001_r1",
+    "ST18-001_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-10",
+    "ST-18"
+   ]
+  },
+  {
+   "id": "ST18-002",
+   "name": "O-Nami",
+   "cardNumber": "ST18-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you have 8 or more DON!! cards on your field, trash 1 card from your hand and draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST18-002.png",
+   "variants": [
+    "ST18-002_p1",
+    "ST18-002_r1",
+    "ST18-002_p2"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-18",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST18-003",
+   "name": "San-Gorou",
+   "cardNumber": "ST18-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[When Attacking] [Once Per Turn] If you have 8 or more DON!! cards on your field, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST18-003.png",
+   "variants": [
+    "ST18-003_p2",
+    "ST18-003_r1",
+    "ST18-003_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-18",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST18-004",
+   "name": "Zoro-Juurou",
+   "cardNumber": "ST18-004",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 purple {Straw Hat Crew} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST18-004.png",
+   "variants": [
+    "ST18-004_p2",
+    "ST18-004_p1"
+   ],
+   "products": [
+    "OP-12",
+    "OP-09",
+    "ST-18"
+   ]
+  },
+  {
+   "id": "ST18-005",
+   "name": "Luffy-Tarou",
+   "cardNumber": "ST18-005",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Play up to 1 purple {Straw Hat Crew} type Character card with a cost of 5 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST18-005.png",
+   "variants": [
+    "ST18-005_p1"
+   ],
+   "products": [
+    "OP-11",
+    "ST-18"
+   ]
+  }
+ ]
+}

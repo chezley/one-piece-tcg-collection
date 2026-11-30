@@ -1,0 +1,142 @@
+import Foundation
+import Observation
+
+/// Drives `DeckBuilderView`: the card pool for the deck's Leader (only
+/// Characters/Events/Stages sharing a Leader color), sorted by play rate
+/// with that Leader, highest first, plus add/remove with rule enforcement.
+@Observable
+final class DeckBuilderViewModel {
+    enum CategoryFilter: String, CaseIterable, Identifiable {
+        case all = "All", character = "Character", event = "Event", stage = "Stage"
+        var id: String { rawValue }
+    }
+
+    let deck: Deck
+    let playRates: PlayRateStore
+    private let repository: DeckRepository
+
+    private(set) var leader: Card?
+    /// Eligible cards for the Leader, already sorted by play rate.
+    private(set) var pool: [Card] = []
+    private(set) var cardsByID: [String: Card] = [:]
+    var searchText = ""
+    var categoryFilter: CategoryFilter = .all
+    /// Cards with no play rate for this Leader are hidden by default;
+    /// this reveals them. Ignored when the Leader has no play-rate data at
+    /// all (then every eligible card is shown).
+    var showUnplayedCards = false
+    var errorMessage: String?
+
+    init(deck: Deck, repository: DeckRepository, playRates: PlayRateStore) {
+        self.deck = deck
+        self.repository = repository
+        self.playRates = playRates
+        reload()
+    }
+
+    func reload() {
+        do {
+            leader = try deck.leaderID.flatMap { try repository.card(withID: $0) }
+            guard let leader else {
+                pool = []
+                return
+            }
+            let eligible = try repository.eligibleCards(for: leader)
+            cardsByID = Dictionary(eligible.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            pool = playRates.sortedByPlayRate(eligible.map(\.id), leaderID: leader.id).compactMap { cardsByID[$0] }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - Pool
+
+    var filteredPool: [Card] {
+        let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        return pool.filter { card in
+            if categoryFilter != .all, card.type != categoryFilter.rawValue { return false }
+            if hidesUnplayedCards, playRate(of: card) == nil { return false }
+            if query.isEmpty { return true }
+            return card.name.lowercased().contains(query)
+                || card.id.lowercased().contains(query)
+                || card.traitsRaw.lowercased().contains(query)
+        }
+    }
+
+    /// Whether the Leader has any play-rate data to filter on.
+    var hasPlayRateData: Bool { leaderStats != nil }
+
+    var hidesUnplayedCards: Bool { hasPlayRateData && !showUnplayedCards }
+
+    /// Eligible cards with no play rate for this Leader (respecting the
+    /// category filter), i.e. what the toggle reveals.
+    var unplayedCardCount: Int {
+        pool.filter { (categoryFilter == .all || $0.type == categoryFilter.rawValue) && playRate(of: $0) == nil }.count
+    }
+
+    func playRate(of card: Card) -> CardPlayRate? {
+        guard let leaderID = leader?.id else { return nil }
+        return playRates.playRate(of: card.id, with: leaderID)
+    }
+
+    var leaderStats: LeaderPlayRates? {
+        leader.flatMap { playRates.leader($0.id) }
+    }
+
+    // MARK: - Deck contents
+
+    var counts: [String: Int] { deck.counts }
+    var mainDeckCount: Int { deck.mainDeckCount }
+    var isComplete: Bool { mainDeckCount == DeckRules.mainDeckSize }
+
+    func copies(of card: Card) -> Int { counts[card.id, default: 0] }
+
+    func canAdd(_ card: Card) -> Bool {
+        DeckRules.additionViolation(adding: card.deckCard, to: counts, leader: leader?.deckCard) == nil
+    }
+
+    struct DeckLine: Identifiable {
+        let card: Card
+        let count: Int
+        var id: String { card.id }
+    }
+
+    /// Deck cards, sorted the same way as the pool (by play rate).
+    var deckCards: [DeckLine] {
+        let counts = self.counts
+        let ids = leader.map { playRates.sortedByPlayRate(Array(counts.keys), leaderID: $0.id) } ?? counts.keys.sorted()
+        return ids.compactMap { id in
+            guard let card = cardsByID[id] ?? (try? repository.card(withID: id)) else { return nil }
+            return DeckLine(card: card, count: counts[id, default: 0])
+        }
+    }
+
+    var validationIssues: [DeckRuleViolation] {
+        let cards = Dictionary(deckCards.map { ($0.card.deckCard, $0.count) }, uniquingKeysWith: +)
+        return DeckRules.validate(leader: leader?.deckCard, cards: cards)
+    }
+
+    func add(_ card: Card) {
+        perform { try repository.addCopy(of: card, to: deck) }
+    }
+
+    func remove(_ card: Card) {
+        perform { try repository.removeCopy(of: card, from: deck) }
+    }
+
+    func changeLeader(to newLeader: Card) {
+        perform { try repository.setLeader(newLeader, for: deck) }
+        reload()
+    }
+
+    private func perform(_ action: () throws -> Void) {
+        do {
+            try action()
+            errorMessage = nil
+        } catch DeckRepositoryError.rule(let violation) {
+            errorMessage = violation.description
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}

@@ -1,0 +1,413 @@
+{
+ "set": {
+  "code": "ST08",
+  "name": "Monkey D. Luffy"
+ },
+ "cards": [
+  {
+   "id": "ST08-001",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST08-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Black"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Your Turn] When a Character is K.O.'d, give up to 1 rested DON!! card to this Leader.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-001.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-002",
+   "name": "Uta",
+   "cardNumber": "ST08-002",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "This Character cannot be K.O.'d in battle by Leaders.\n[Activate: Main] You may rest this Character: Give up to 1 of your opponent's Characters −2 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-002.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-003",
+   "name": "Gaimon",
+   "cardNumber": "ST08-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "East Blue"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-003.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-004",
+   "name": "Koby",
+   "cardNumber": "ST08-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-004.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-005",
+   "name": "Shanks",
+   "cardNumber": "ST08-005",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 10000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Red-Haired Pirates"
+   ],
+   "effect": "[On Play] You may trash 1 card from your hand: K.O. all Characters with a cost of 1 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-005.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-006",
+   "name": "Shirahoshi",
+   "cardNumber": "ST08-006",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Give up to 1 of your opponent's Characters −4 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-006.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-007",
+   "name": "Nefeltari Vivi",
+   "cardNumber": "ST08-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Alabasta"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-007.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-008",
+   "name": "Higuma",
+   "cardNumber": "ST08-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Mountain Bandits"
+   ],
+   "effect": "[On Play] Give up to 1 of your opponent's Characters −2 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-008.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-009",
+   "name": "Makino",
+   "cardNumber": "ST08-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Windmill Village"
+   ],
+   "effect": "[On Play] If there is a Character with a cost of 0, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-009.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-010",
+   "name": "Monkey.D.Garp",
+   "cardNumber": "ST08-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-010.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-011",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST08-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-011.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-012",
+   "name": "Laboon",
+   "cardNumber": "ST08-012",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-012.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-013",
+   "name": "Mr.2.Bon.Kurei(Bentham)",
+   "cardNumber": "ST08-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Former Baroque Works"
+   ],
+   "effect": "[DON!! x1] At the end of a battle in which this Character battles your opponent's Character, you may K.O. the opponent’s Character you battled with. If you do, K.O. this Character.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-013.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-014",
+   "name": "Gum-Gum Bell",
+   "cardNumber": "ST08-014",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] You may add 1 card from the top of your Life cards to your hand: Give up to 1 of your opponent's Characters −7 cost during this turn.",
+   "trigger": "Add up to 1 black Character card with a cost of 2 or less from your trash to your hand.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-014.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  },
+  {
+   "id": "ST08-015",
+   "name": "Gum-Gum Pistol",
+   "cardNumber": "ST08-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST08-015.png",
+   "variants": [],
+   "products": [
+    "ST-08"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "set": {
+  "code": "ST11",
+  "name": "Uta"
+ },
+ "cards": [
+  {
+   "id": "ST11-001",
+   "name": "Uta",
+   "cardNumber": "ST11-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Green"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[DON!! x1] [When Attacking] [Once Per Turn] Reveal 1 card from the top of your deck and add up to 1 {FILM} type card to your hand. Then, place the rest at the bottom of your deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST11-001.png",
+   "variants": [
+    "ST11-001_p1"
+   ],
+   "products": [
+    "ST-16",
+    "ST-11"
+   ]
+  },
+  {
+   "id": "ST11-002",
+   "name": "Uta",
+   "cardNumber": "ST11-002",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Music",
+    "FILM"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[End of Your Turn] You may trash 1 Event from your hand: Set up to 1 of your {FILM} type Characters as active.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST11-002.png",
+   "variants": [],
+   "products": [
+    "ST-11"
+   ]
+  },
+  {
+   "id": "ST11-003",
+   "name": "Backlight",
+   "cardNumber": "ST11-003",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Music",
+    "FILM"
+   ],
+   "effect": "[Main] If your Leader is [Uta], choose one:\n• Rest up to 1 of your opponent's Characters with a cost of 5 or less.\n• K.O. up to 1 of your opponent's rested Characters with a cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST11-003.png",
+   "variants": [
+    "ST11-003_p2",
+    "ST11-003_p1"
+   ],
+   "products": [
+    "ST-16",
+    "ST-11",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST11-004",
+   "name": "New Genesis",
+   "cardNumber": "ST11-004",
+   "rarity": "SR",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Music",
+    "FILM"
+   ],
+   "effect": "[Main] If your Leader is [Uta], look at 3 cards from the top of your deck; reveal up to 1 {FILM} type card other than [New Genesis] and add it to your hand. Then, place the rest at the bottom of your deck in any order and set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST11-004.png",
+   "variants": [
+    "ST11-004_p2",
+    "ST11-004_p1"
+   ],
+   "products": [
+    "ST-16",
+    "ST-11",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST11-005",
+   "name": "I'm invincible",
+   "cardNumber": "ST11-005",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Music",
+    "FILM"
+   ],
+   "effect": "[Main] Set up to 1 of your [Uta] Leader as active.",
+   "trigger": "Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST11-005.png",
+   "variants": [
+    "ST11-005_p2",
+    "ST11-005_p1"
+   ],
+   "products": [
+    "ST-16",
+    "ST-11",
+    "PROMO"
+   ]
+  }
+ ]
+}

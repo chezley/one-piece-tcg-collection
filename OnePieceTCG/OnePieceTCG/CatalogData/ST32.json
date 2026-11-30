@@ -1,0 +1,150 @@
+{
+ "set": {
+  "code": "ST32",
+  "name": "GREEN Roronoa Zoro"
+ },
+ "cards": [
+  {
+   "id": "ST32-001",
+   "name": "Kin'emon",
+   "cardNumber": "ST32-001",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[On Play] You may rest your  attribute Leader or 1 of your DON!! cards: Draw 2 cards and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST32-001.png",
+   "variants": [],
+   "products": [
+    "ST-32"
+   ]
+  },
+  {
+   "id": "ST32-002",
+   "name": "Kouzuki Oden",
+   "cardNumber": "ST32-002",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[On Play] Draw 1 card, and up to 1 of your opponent's Characters with a base cost of 6 or less cannot be rested until the end of your opponent's next End Phase.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST32-002.png",
+   "variants": [
+    "ST32-002_p1"
+   ],
+   "products": [
+    "OP-17",
+    "ST-32"
+   ]
+  },
+  {
+   "id": "ST32-003",
+   "name": "Dracule Mihawk",
+   "cardNumber": "ST32-003",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Muggy Kingdom",
+    "The Seven Warlords of the Sea"
+   ],
+   "effect": "[Your Turn] When this Character becomes rested, draw 1 card and trash 1 card from your hand.\n[On Play] If your Leader has the  attribute, play up to 1 Character card with a cost of 5 or less that is either [Perona] or has the  attribute from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST32-003.png",
+   "variants": [],
+   "products": [
+    "ST-32"
+   ]
+  },
+  {
+   "id": "ST32-004",
+   "name": "Silvers Rayleigh",
+   "cardNumber": "ST32-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Former Roger Pirates"
+   ],
+   "effect": "If your Leader has the  attribute, this Character gains [Rush: Character].\n(This card can attack Characters on the turn in which it is played.)\n[On Play] Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST32-004.png",
+   "variants": [],
+   "products": [
+    "ST-32"
+   ]
+  },
+  {
+   "id": "ST32-005",
+   "name": "Roronoa Zoro",
+   "cardNumber": "ST32-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Rush: Character] (This card can attack Characters on the turn in which it is played.)\n[On Play] If your Leader has the  attribute, rest up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST32-005.png",
+   "variants": [],
+   "products": [
+    "ST-32"
+   ]
+  }
+ ]
+}

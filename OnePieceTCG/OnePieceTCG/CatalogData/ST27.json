@@ -1,0 +1,149 @@
+{
+ "set": {
+  "code": "ST27",
+  "name": "BLACK Marshall.D.Teach"
+ },
+ "cards": [
+  {
+   "id": "ST27-001",
+   "name": "Avalo Pizarro",
+   "cardNumber": "ST27-001",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Blackbeard Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may rest 1 of your [Fullalead] cards: If your Leader has the {Blackbeard Pirates} type, this Character gains +4000 power during this turn.\n[On K.O.] Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST27-001.png",
+   "variants": [],
+   "products": [
+    "ST-27"
+   ]
+  },
+  {
+   "id": "ST27-002",
+   "name": "Catarina Devon",
+   "cardNumber": "ST27-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Blackbeard Pirates"
+   ],
+   "effect": "[Activate: Main] You may trash this Character: If your Leader has the {Blackbeard Pirates} type, give up to 1 of your opponent's Characters −1 cost during this turn.\n[On K.O.] Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST27-002.png",
+   "variants": [],
+   "products": [
+    "ST-27"
+   ]
+  },
+  {
+   "id": "ST27-003",
+   "name": "Kuzan",
+   "cardNumber": "ST27-003",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Blackbeard Pirates",
+    "Former Navy"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] Play up to 1 {Blackbeard Pirates} type Character card with a cost of 5 or less from your trash rested.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST27-003.png",
+   "variants": [],
+   "products": [
+    "ST-27"
+   ]
+  },
+  {
+   "id": "ST27-004",
+   "name": "Sanjuan.Wolf",
+   "cardNumber": "ST27-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Giant",
+    "Blackbeard Pirates"
+   ],
+   "effect": "If your Leader has the {Blackbeard Pirates} type, this Character gains [Blocker] and +1 cost for every 4 cards in your trash.\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST27-004.png",
+   "variants": [],
+   "products": [
+    "ST-27"
+   ]
+  },
+  {
+   "id": "ST27-005",
+   "name": "Marshall.D.Teach",
+   "cardNumber": "ST27-005",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Four Emperors",
+    "Blackbeard Pirates"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: K.O. up to 1 Character with a cost of 3 or less.\n[On K.O.] Add up to 1 black card from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST27-005.png",
+   "variants": [
+    "ST27-005_p1"
+   ],
+   "products": [
+    "OP-17",
+    "ST-27"
+   ]
+  }
+ ]
+}

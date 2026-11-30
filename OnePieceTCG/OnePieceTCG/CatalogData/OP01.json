@@ -1,0 +1,3578 @@
+{
+ "set": {
+  "code": "OP01",
+  "name": "Romance Dawn"
+ },
+ "cards": [
+  {
+   "id": "OP01-001",
+   "name": "Roronoa Zoro",
+   "cardNumber": "OP01-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [Your Turn] All of your Characters gain +1000 power.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-001.png",
+   "variants": [
+    "OP01-001_p1",
+    "OP01-001_p2"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-002",
+   "name": "Trafalgar Law",
+   "cardNumber": "OP01-002",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Green"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Heart Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] ➁ (You may rest the specified number of DON!! cards in your cost area.): If you have 5 Characters, return 1 of your Characters to the owner's hand. Then, play up to 1 Character with a cost of 5 or less from your hand that is a different color than the returned Character.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-002.png",
+   "variants": [
+    "OP01-002_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-003",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "OP01-003",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Green"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] ➃ (You may rest the specified number of DON!! cards in your cost area.): Set up to 1 of your {Supernovas} or {Straw Hat Crew} type Character cards with a cost of 5 or less as active. It gains +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-003.png",
+   "variants": [
+    "OP01-003_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-004",
+   "name": "Usopp",
+   "cardNumber": "OP01-004",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Ranged",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [Your Turn] [Once Per Turn] Draw 1 card when your opponent activates an Event.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-004.png",
+   "variants": [
+    "OP01-004_p1"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-005",
+   "name": "Uta",
+   "cardNumber": "OP01-005",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[On Play] Add up to 1 red Character card other than [Uta] with a cost of 3 or less from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-005.png",
+   "variants": [
+    "OP01-005_p1",
+    "OP01-005_p2"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-006",
+   "name": "Otama",
+   "cardNumber": "OP01-006",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[On Play] Give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-006.png",
+   "variants": [
+    "OP01-006_p3",
+    "OP01-006_p4",
+    "OP01-006_p5",
+    "OP01-006_r1",
+    "OP01-006_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-007",
+   "name": "Caribou",
+   "cardNumber": "OP01-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Supernovas",
+    "Caribou Pirates"
+   ],
+   "effect": "[On K.O.] K.O. up to 1 of your opponent's Characters with 4000 power or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-007.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-008",
+   "name": "Cavendish",
+   "cardNumber": "OP01-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Beautiful Pirates"
+   ],
+   "effect": "[On Play] You may add 1 card from your Life area to your hand: This Character gains [Rush] during this turn. (This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-008.png",
+   "variants": [
+    "OP01-008_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-009",
+   "name": "Carrot",
+   "cardNumber": "OP01-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Minks"
+   ],
+   "effect": "[Trigger] Play this card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-009.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-010",
+   "name": "Komachiyo",
+   "cardNumber": "OP01-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal",
+    "Land of Wano"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-010.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-011",
+   "name": "Gordon",
+   "cardNumber": "OP01-011",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[On Play] You may place 1 card from your hand at the bottom of your deck: Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-011.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-012",
+   "name": "Sai",
+   "cardNumber": "OP01-012",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Happosui Army"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-012.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-013",
+   "name": "Sanji",
+   "cardNumber": "OP01-013",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may add 1 card from your Life area to your hand: This Character gains +2000 power during this turn. Then, give this Character up to 2 rested DON!! cards.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-013.png",
+   "variants": [
+    "OP01-013_p1",
+    "OP01-013_p2",
+    "OP01-013_p3",
+    "OP01-013_p4"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-014",
+   "name": "Jinbe",
+   "cardNumber": "OP01-014",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[DON!! x1] [On Block] Play up to 1 red Character card with a cost of 2 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-014.png",
+   "variants": [
+    "OP01-014_p1"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-015",
+   "name": "Tony Tony.Chopper",
+   "cardNumber": "OP01-015",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Animal",
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] You may trash 1 card from your hand: Add up to 1 {Straw Hat Crew} type Character card other than [Tony Tony.Chopper] with a cost of 4 or less from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-015.png",
+   "variants": [
+    "OP01-015_p1"
+   ],
+   "products": [
+    "OP-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP01-016",
+   "name": "Nami",
+   "cardNumber": "OP01-016",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-016.png",
+   "variants": [
+    "OP01-016_p8",
+    "OP01-016_p10",
+    "OP01-016_p4",
+    "OP01-016_p1",
+    "OP01-016_p9",
+    "OP01-016_p3",
+    "OP01-016_p2",
+    "OP01-016_p5",
+    "OP01-016_p7"
+   ],
+   "products": [
+    "PRB-01",
+    "EB-05",
+    "OP-05",
+    "OP-01",
+    "ST-31",
+    "ST-10",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-017",
+   "name": "Nico Robin",
+   "cardNumber": "OP01-017",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] K.O. up to 1 of your opponent's Characters with 3000 power or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-017.png",
+   "variants": [
+    "OP01-017_p1",
+    "OP01-017_p2"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-018",
+   "name": "Hajrudin",
+   "cardNumber": "OP01-018",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Giant",
+    "New Giant Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-018.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-019",
+   "name": "Bartolomeo",
+   "cardNumber": "OP01-019",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Supernovas",
+    "Barto Club"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[DON!! x2] [Opponent's Turn] This Character gains +3000 power.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-019.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-020",
+   "name": "Hyogoro",
+   "cardNumber": "OP01-020",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: Up to 1 of your Leader or Character cards gains +2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-020.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-021",
+   "name": "Franky",
+   "cardNumber": "OP01-021",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": null,
+   "attribute": "Ranged",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] This Character can also attack your opponent's active Characters.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-021.png",
+   "variants": [
+    "OP01-021_p2",
+    "OP01-021_p1",
+    "OP01-021_p3"
+   ],
+   "products": [
+    "OP-01",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-022",
+   "name": "Brook",
+   "cardNumber": "OP01-022",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Give up to 2 of your opponent's Characters −2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-022.png",
+   "variants": [
+    "OP01-022_p1"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-023",
+   "name": "Marco",
+   "cardNumber": "OP01-023",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Former Whitebeard Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-023.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-024",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "OP01-024",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x2] This Character cannot be K.O.'d in battle by <Strike> attribute Characters.\n[Activate: Main] [Once Per Turn] Give this Character up to 2 rested DON!! cards.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-024.png",
+   "variants": [
+    "OP01-024_p3",
+    "OP01-024_r1",
+    "OP01-024_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-025",
+   "name": "Roronoa Zoro",
+   "cardNumber": "OP01-025",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Rush] (This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-025.png",
+   "variants": [
+    "OP01-025_p1",
+    "OP01-025_p2",
+    "OP01-025_p3"
+   ],
+   "products": [
+    "OP-01",
+    "ST-10",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-026",
+   "name": "Gum-Gum Fire-Fist Pistol Red Hawk",
+   "cardNumber": "OP01-026",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, K.O. up to 1 of your opponent's Characters with 4000 power or less.",
+   "trigger": "Give up to 1 of your opponent's Leader or Character cards −10000 power during this turn.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-026.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-027",
+   "name": "Round Table",
+   "cardNumber": "OP01-027",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Beautiful Pirates"
+   ],
+   "effect": "[Main] Give up to 1 of your opponent's Characters −10000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-027.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-028",
+   "name": "Green Star Rafflesia",
+   "cardNumber": "OP01-028",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] Give up to 1 of your opponent's Leader or Character cards −2000 power during this turn.",
+   "trigger": "Activate this card's [Counter] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-028.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-029",
+   "name": "Radical Beam!!",
+   "cardNumber": "OP01-029",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 2 or less Life cards, that card gains an additional +2000 power.",
+   "trigger": "Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-029.png",
+   "variants": [
+    "OP01-029_p2",
+    "OP01-029_p3",
+    "OP01-029_r1",
+    "OP01-029_p4"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-030",
+   "name": "In Two Years!! At the Sabaody Archipelago!!",
+   "cardNumber": "OP01-030",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type Character card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-030.png",
+   "variants": [
+    "OP01-030_p1"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-031",
+   "name": "Kouzuki Oden",
+   "cardNumber": "OP01-031",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Green"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You can trash 1 {Land of Wano} type card from your hand: Set up to 2 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-031.png",
+   "variants": [
+    "OP01-031_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-032",
+   "name": "Ashura Doji",
+   "cardNumber": "OP01-032",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x1] If your opponent has 2 or more rested Characters, this Character gains +2000 power.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-032.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-033",
+   "name": "Izo",
+   "cardNumber": "OP01-033",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Ranged",
+   "traits": [
+    "Land of Wano",
+    "Former Whitebeard Pirates"
+   ],
+   "effect": "[On Play] Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-033.png",
+   "variants": [
+    "OP01-033_p3",
+    "OP01-033_p4",
+    "OP01-033_p5",
+    "OP01-033_r1",
+    "OP01-033_p1",
+    "OP01-033_p6"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-034",
+   "name": "Inuarashi",
+   "cardNumber": "OP01-034",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Minks",
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x2] [When Attacking] Set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-034.png",
+   "variants": [
+    "OP01-034_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-035",
+   "name": "Okiku",
+   "cardNumber": "OP01-035",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x1] [When Attacking] [Once Per Turn] Rest up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-035.png",
+   "variants": [
+    "OP01-035_p2",
+    "OP01-035_p1",
+    "OP01-035_p3"
+   ],
+   "products": [
+    "OP-07",
+    "OP-01",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-036",
+   "name": "Otsuru",
+   "cardNumber": "OP01-036",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-036.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-037",
+   "name": "Kawamatsu",
+   "cardNumber": "OP01-037",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": null,
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-037.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-038",
+   "name": "Kanjuro",
+   "cardNumber": "OP01-038",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x1] [When Attacking] K.O. up to 1 of your opponent's rested Characters with a cost of 2 or less.\n[On K.O.] Your opponent chooses 1 card from your hand; trash that card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-038.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-039",
+   "name": "Killer",
+   "cardNumber": "OP01-039",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Kid Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[DON!! x1] [On Block] If you have 3 or more Characters, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-039.png",
+   "variants": [
+    "OP01-039_p1",
+    "OP01-039_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-040",
+   "name": "Kin'emon",
+   "cardNumber": "OP01-040",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[On Play] If your Leader is [Kouzuki Oden], play up to 1 {The Akazaya Nine} type Character card with a cost of 3 or less from your hand.\n[DON!! x1] [When Attacking] [Once Per Turn] Set up to 1 of your {The Akazaya Nine} type Character cards with a cost of 3 or less as active.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-040.png",
+   "variants": [
+    "OP01-040_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-041",
+   "name": "Kouzuki Momonosuke",
+   "cardNumber": "OP01-041",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this Character: Look at 5 cards from the top of your deck; reveal up to 1 {Land of Wano} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-041.png",
+   "variants": [
+    "OP01-041_p3",
+    "OP01-041_p4",
+    "OP01-041_p5",
+    "OP01-041_r1",
+    "OP01-041_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP01-042",
+   "name": "Komurasaki",
+   "cardNumber": "OP01-042",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[On Play] ③ (You may rest the specified number of DON!! cards in your cost area.): If your Leader is [Kouzuki Oden], set up to 1 of your {Land of Wano} type Character cards with a cost of 3 or less as active.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-042.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-043",
+   "name": "Shinobu",
+   "cardNumber": "OP01-043",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-043.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-044",
+   "name": "Shachi",
+   "cardNumber": "OP01-044",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Heart Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you don't have [Penguin], play up to 1 [Penguin] from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-044.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-045",
+   "name": "Jean Bart",
+   "cardNumber": "OP01-045",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Heart Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-045.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-046",
+   "name": "Denjiro",
+   "cardNumber": "OP01-046",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x1] [When Attacking] If your Leader is [Kouzuki Oden], set up to 2 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-046.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-047",
+   "name": "Trafalgar Law",
+   "cardNumber": "OP01-047",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Heart Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] You may return 1 of your Characters to the owner's hand: Play up to 1 Character card with a cost of 3 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-047.png",
+   "variants": [
+    "OP01-047_p4",
+    "OP01-047_r1",
+    "OP01-047_p2",
+    "OP01-047_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-04",
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-048",
+   "name": "Nekomamushi",
+   "cardNumber": "OP01-048",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Minks",
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[On Play] Rest up to 1 of your opponent's Characters with a cost of 3 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-048.png",
+   "variants": [
+    "OP01-048_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-049",
+   "name": "Bepo",
+   "cardNumber": "OP01-049",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Minks",
+    "Heart Pirates"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Play up to 1 {Heart Pirates} type Character card other than [Bepo] with a cost of 4 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-049.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-050",
+   "name": "Penguin",
+   "cardNumber": "OP01-050",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Heart Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you don't have [Shachi], play up to 1 [Shachi] from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-050.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-051",
+   "name": "Eustass\"Captain\"Kid",
+   "cardNumber": "OP01-051",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Supernovas",
+    "Kid Pirates"
+   ],
+   "effect": "[DON!! x1] [Opponent's Turn] If this Character is rested, your opponent cannot attack any card other than the Character [Eustass\"Captain\"Kid].\n[Activate: Main] [Once Per Turn] You may rest this Character: Play up to 1 Character card with a cost of 3 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-051.png",
+   "variants": [
+    "OP01-051_p4",
+    "OP01-051_r1",
+    "OP01-051_p2",
+    "OP01-051_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-03",
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-052",
+   "name": "Raizo",
+   "cardNumber": "OP01-052",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[When Attacking] [Once Per Turn] If you have 2 or more rested Characters, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-052.png",
+   "variants": [
+    "OP01-052_p3",
+    "OP01-052_p4",
+    "OP01-052_r1",
+    "OP01-052_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP01-053",
+   "name": "Wire",
+   "cardNumber": "OP01-053",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Kid Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-053.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-054",
+   "name": "X.Drake",
+   "cardNumber": "OP01-054",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Navy",
+    "Drake Pirates"
+   ],
+   "effect": "[On Play] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-054.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-055",
+   "name": "You Can Be My Samurai!!",
+   "cardNumber": "OP01-055",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[Main] You may rest 2 of your Characters: Draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-055.png",
+   "variants": [
+    "OP01-055_p1",
+    "OP01-055_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-056",
+   "name": "Demon Face",
+   "cardNumber": "OP01-056",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Hawkins Pirates"
+   ],
+   "effect": "[Main] K.O. up to 2 of your opponent's rested Characters with a cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-056.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-057",
+   "name": "Paradise Waterfall",
+   "cardNumber": "OP01-057",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, set up to 1 of your Characters as active.",
+   "trigger": "K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-057.png",
+   "variants": [
+    "OP01-057_p1"
+   ],
+   "products": [
+    "OP-01",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP01-058",
+   "name": "Punk Gibson",
+   "cardNumber": "OP01-058",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Supernovas",
+    "Kid Pirates"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, rest up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "trigger": "Rest up to 1 of your opponent's Characters.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-058.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-059",
+   "name": "BE-BENG!!",
+   "cardNumber": "OP01-059",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Main] You may trash 1 {Land of Wano} type card from your hand: Set up to 1 of your {Land of Wano} type Character cards with a cost of 3 or less as active.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-059.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-060",
+   "name": "Donquixote Doflamingo",
+   "cardNumber": "OP01-060",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Blue"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Donquixote Pirates"
+   ],
+   "effect": "[DON!! x2] [When Attacking] ➀ (You may rest the specified number of DON!! cards in your cost area.): Reveal 1 card from the top of your deck. If that card is a {The Seven Warlords of the Sea} type Character card with a cost of 4 or less, you may play that card rested.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-060.png",
+   "variants": [
+    "OP01-060_p1",
+    "OP01-060_p2"
+   ],
+   "products": [
+    "OP-01",
+    "ST-17"
+   ]
+  },
+  {
+   "id": "OP01-061",
+   "name": "Kaido",
+   "cardNumber": "OP01-061",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Blue",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "The Four Emperors",
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[DON!! x1] [Your Turn] [Once Per Turn] When your opponent's Character is K.O.'d, add up to 1 DON!! card from your DON!! deck and set it as active.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-061.png",
+   "variants": [
+    "OP01-061_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-062",
+   "name": "Crocodile",
+   "cardNumber": "OP01-062",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Blue",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[DON!! x1] When you activate an Event, you may draw 1 card if you have 4 or less cards in your hand and haven't drawn a card using this Leader's effect during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-062.png",
+   "variants": [
+    "OP01-062_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-063",
+   "name": "Arlong",
+   "cardNumber": "OP01-063",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "Arlong Pirates"
+   ],
+   "effect": "[DON!! x1] [Activate: Main] You may rest this Character: Choose 1 card from your opponent's hand; your opponent reveals that card. If the revealed card is an Event, place up to 1 card from your opponent's Life area at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-063.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-064",
+   "name": "Alvida",
+   "cardNumber": "OP01-064",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Buggy Pirates"
+   ],
+   "effect": "[DON!! x1] [When Attacking] You may trash 1 card from your hand: Return up to 1 of your opponent's Characters with a cost of 3 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-064.png",
+   "variants": [
+    "OP01-064_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-065",
+   "name": "Vergo",
+   "cardNumber": "OP01-065",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy",
+    "Donquixote Pirates",
+    "Punk Hazard"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-065.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-066",
+   "name": "Krieg",
+   "cardNumber": "OP01-066",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Krieg Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-066.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-067",
+   "name": "Crocodile",
+   "cardNumber": "OP01-067",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.)\n[DON!! x1] Give blue Events in your hand −1 cost.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-067.png",
+   "variants": [
+    "OP01-067_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-068",
+   "name": "Gecko Moria",
+   "cardNumber": "OP01-068",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[Your Turn] This Character gains [Double Attack] if you have 5 or more cards in your hand.\n(This card deals 2 damage.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-068.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-069",
+   "name": "Caesar Clown",
+   "cardNumber": "OP01-069",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Scientist",
+    "Punk Hazard"
+   ],
+   "effect": "[On K.O.] Play up to 1 [Smiley] from your deck, then shuffle your deck.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-069.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-070",
+   "name": "Dracule Mihawk",
+   "cardNumber": "OP01-070",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 9000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea"
+   ],
+   "effect": "[On Play] Place up to 1 Character with a cost of 7 or less at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-070.png",
+   "variants": [
+    "OP01-070_p4",
+    "OP01-070_r1",
+    "OP01-070_p1",
+    "OP01-070_p2"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP01-071",
+   "name": "Jinbe",
+   "cardNumber": "OP01-071",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 2000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Place up to 1 Character with a cost of 3 or less at the bottom of the owner's deck.",
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-071.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-072",
+   "name": "Smiley",
+   "cardNumber": "OP01-072",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Biological Weapon",
+    "Punk Hazard"
+   ],
+   "effect": "[DON!! x1] [Your Turn] This Character gains +1000 power for every card in your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-072.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-073",
+   "name": "Donquixote Doflamingo",
+   "cardNumber": "OP01-073",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Donquixote Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Look at 5 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-073.png",
+   "variants": [
+    "OP01-073_p2",
+    "OP01-073_p1",
+    "OP01-073_r1"
+   ],
+   "products": [
+    "OP-07",
+    "OP-01",
+    "ST-17"
+   ]
+  },
+  {
+   "id": "OP01-074",
+   "name": "Bartholomew Kuma",
+   "cardNumber": "OP01-074",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Revolutionary Army"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] Play up to 1 [Pacifista] with a cost of 4 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-074.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-075",
+   "name": "Pacifista",
+   "cardNumber": "OP01-075",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Biological Weapon",
+    "Navy"
+   ],
+   "effect": "Under the rules of this game, you may have any number of this card in your deck.\n[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-075.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-076",
+   "name": "Bellamy",
+   "cardNumber": "OP01-076",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Dressrosa"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-076.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-077",
+   "name": "Perona",
+   "cardNumber": "OP01-077",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-077.png",
+   "variants": [
+    "OP01-077_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-078",
+   "name": "Boa Hancock",
+   "cardNumber": "OP01-078",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[DON!! x1] [When Attacking]/[On Block] Draw 1 card if you have 5 or less cards in your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-078.png",
+   "variants": [
+    "OP01-078_p4",
+    "OP01-078_r1",
+    "OP01-078_p2",
+    "OP01-078_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-04",
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-079",
+   "name": "Ms. All Sunday",
+   "cardNumber": "OP01-079",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] If your Leader has the {Baroque Works} type, add up to 1 Event from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-079.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-080",
+   "name": "Miss Doublefinger(Zala)",
+   "cardNumber": "OP01-080",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[On K.O.] Draw 1 card.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-080.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-081",
+   "name": "Mocha",
+   "cardNumber": "OP01-081",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Punk Hazard"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-081.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-082",
+   "name": "Monet",
+   "cardNumber": "OP01-082",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Donquixote Pirates",
+    "Punk Hazard"
+   ],
+   "effect": null,
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-082.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-083",
+   "name": "Mr.1(Daz.Bonez)",
+   "cardNumber": "OP01-083",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[DON!! x1] [Your Turn] If your Leader has the {Baroque Works} type, this Character gains +1000 power for every 2 Events in your trash.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-083.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-084",
+   "name": "Mr.2.Bon.Kurei(Bentham)",
+   "cardNumber": "OP01-084",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Look at 5 cards from the top of your deck; reveal up to 1 {Baroque Works} type Event card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-084.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-085",
+   "name": "Mr.3(Galdino)",
+   "cardNumber": "OP01-085",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[On Play] If your Leader has the {Baroque Works} type, select up to 1 of your opponent's Characters with a cost of 4 or less. The selected Character cannot attack until the end of your opponent's next turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-085.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-086",
+   "name": "Overheat",
+   "cardNumber": "OP01-086",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Donquixote Pirates"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, return up to 1 active Character with a cost of 3 or less to the owner's hand.",
+   "trigger": "Return up to 1 Character with a cost of 4 or less to the owner's hand.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-086.png",
+   "variants": [
+    "OP01-086_r1"
+   ],
+   "products": [
+    "OP-01",
+    "ST-17"
+   ]
+  },
+  {
+   "id": "OP01-087",
+   "name": "Officer Agents",
+   "cardNumber": "OP01-087",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[Counter] Play up to 1 {Baroque Works} type Character card with a cost of 3 or less from your hand.",
+   "trigger": "Activate this card's [Counter] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-087.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-088",
+   "name": "Desert Spada",
+   "cardNumber": "OP01-088",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, look at 3 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
+   "trigger": "Draw 2 cards and trash 1 card from your hand.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-088.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-089",
+   "name": "Crescent Cutlass",
+   "cardNumber": "OP01-089",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[Counter] If your Leader has the {The Seven Warlords of the Sea} type, return up to 1 Character with a cost of 5 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-089.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-090",
+   "name": "Baroque Works",
+   "cardNumber": "OP01-090",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[Main] Look at 5 cards from the top of your deck; reveal up to 1 {Baroque Works} type card other than [Baroque Works] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-090.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-091",
+   "name": "King",
+   "cardNumber": "OP01-091",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Purple"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[Your Turn] If you have 10 DON!! cards on your field, give all of your opponent's Characters −1000 power.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-091.png",
+   "variants": [
+    "OP01-091_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-092",
+   "name": "Urashima",
+   "cardNumber": "OP01-092",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 9000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-092.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-093",
+   "name": "Ulti",
+   "cardNumber": "OP01-093",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[On Play] ① (You may rest the specified number of DON!! cards in your cost area.): Add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-093.png",
+   "variants": [
+    "OP01-093_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-094",
+   "name": "Kaido",
+   "cardNumber": "OP01-094",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 12000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "The Four Emperors",
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[On Play] DON!! −6 (You may return the specified number of DON!! cards from your field to your DON!! deck.): If your Leader has the {Animal Kingdom Pirates} type, K.O. all Characters other than this Character.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-094.png",
+   "variants": [
+    "OP01-094_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-095",
+   "name": "Kyoshirou",
+   "cardNumber": "OP01-095",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[On Play] Draw 1 card if you have 8 or more DON!! cards on your field.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-095.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-096",
+   "name": "King",
+   "cardNumber": "OP01-096",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[On Play] DON!! −2 (You may return the specified number of DON!! cards from your field to your DON!! deck.): K.O. up to 1 of your opponent's Characters with a cost of 3 or less and up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-096.png",
+   "variants": [
+    "OP01-096_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-097",
+   "name": "Queen",
+   "cardNumber": "OP01-097",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): This Character gains [Rush] during this turn. Then, give up to 1 of your opponent's Characters −2000 power during this turn.\n(This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-097.png",
+   "variants": [
+    "OP01-097_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-098",
+   "name": "Kurozumi Orochi",
+   "cardNumber": "OP01-098",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano",
+    "Kurozumi Clan"
+   ],
+   "effect": "[On Play] Reveal up to 1 [Artificial Devil Fruit SMILE] from your deck and add it to your hand. Then, shuffle your deck.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-098.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-099",
+   "name": "Kurozumi Semimaru",
+   "cardNumber": "OP01-099",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano",
+    "Kurozumi Clan"
+   ],
+   "effect": "{Kurozumi Clan} type Characters other than your [Kurozumi Semimaru] cannot be K.O.'d in battle.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-099.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-100",
+   "name": "Kurozumi Higurashi",
+   "cardNumber": "OP01-100",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano",
+    "Kurozumi Clan"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-100.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-101",
+   "name": "Sasaki",
+   "cardNumber": "OP01-101",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[DON!! x1] [When Attacking] You may trash 1 card from your hand: Add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-101.png",
+   "variants": [
+    "OP01-101_p1"
+   ],
+   "products": [
+    "OP-01",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP01-102",
+   "name": "Jack",
+   "cardNumber": "OP01-102",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[When Attacking] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Your opponent trashes 1 card from their hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-102.png",
+   "variants": [
+    "OP01-102_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-103",
+   "name": "Scratchmen Apoo",
+   "cardNumber": "OP01-103",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Animal Kingdom Pirates",
+    "On-Air Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-103.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-104",
+   "name": "Speed",
+   "cardNumber": "OP01-104",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal Kingdom Pirates",
+    "SMILE"
+   ],
+   "effect": null,
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-104.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-105",
+   "name": "Bao Huang",
+   "cardNumber": "OP01-105",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Animal Kingdom Pirates",
+    "SMILE"
+   ],
+   "effect": "[On Play] Choose 2 cards from your opponent's hand; your opponent reveals those cards.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-105.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-106",
+   "name": "Basil Hawkins",
+   "cardNumber": "OP01-106",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Animal Kingdom Pirates",
+    "Hawkins Pirates"
+   ],
+   "effect": "[On Play] Add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-106.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-107",
+   "name": "Babanuki",
+   "cardNumber": "OP01-107",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Animal Kingdom Pirates",
+    "SMILE"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-107.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-108",
+   "name": "Hitokiri Kamazo",
+   "cardNumber": "OP01-108",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Kid Pirates",
+    "SMILE"
+   ],
+   "effect": "[On K.O.] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): K.O. up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-108.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-109",
+   "name": "Who's.Who",
+   "cardNumber": "OP01-109",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[DON!! x1] [Your Turn] If you have 8 or more DON!! cards on your field, this Character gains +1000 power.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-109.png",
+   "variants": [
+    "OP01-109_p1"
+   ],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-110",
+   "name": "Fukurokuju",
+   "cardNumber": "OP01-110",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 8000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano",
+    "Animal Kingdom Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-110.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-111",
+   "name": "Black Maria",
+   "cardNumber": "OP01-111",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Block] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): This Character gains +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-111.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-112",
+   "name": "Page One",
+   "cardNumber": "OP01-112",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): This Character can also attack your opponent's active Characters during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-112.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-113",
+   "name": "Holedem",
+   "cardNumber": "OP01-113",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Animal Kingdom Pirates",
+    "SMILE"
+   ],
+   "effect": "[On K.O.] Add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-113.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-114",
+   "name": "X.Drake",
+   "cardNumber": "OP01-114",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy",
+    "Drake Pirates",
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Your opponent trashes 1 card from their hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-114.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-115",
+   "name": "Elephant's Marchoo",
+   "cardNumber": "OP01-115",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Animal Kingdom Pirates",
+    "SMILE"
+   ],
+   "effect": "[Main] K.O. up to 1 of your opponent's Characters with a cost of 2 or less, then add up to 1 DON!! card from your DON!! deck and set it as active.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-115.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-116",
+   "name": "Artificial Devil Fruit SMILE",
+   "cardNumber": "OP01-116",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Animal Kingdom Pirates",
+    "SMILE"
+   ],
+   "effect": "[Main] Look at 5 cards from the top of your deck; play up to 1 {SMILE} type Character card with a cost of 3 or less. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-116.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-117",
+   "name": "Sheep's Horn",
+   "cardNumber": "OP01-117",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Animal Kingdom Pirates",
+    "SMILE"
+   ],
+   "effect": "[Main] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Rest up to 1 of your opponent's Characters with a cost of 6 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-117.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-118",
+   "name": "Ulti-Mortar",
+   "cardNumber": "OP01-118",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[Counter] DON!! −2 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, draw 1 card.",
+   "trigger": "Add up to 1 DON!! card from your DON!! deck and set it as active.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-118.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-119",
+   "name": "Thunder Bagua",
+   "cardNumber": "OP01-119",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Four Emperors",
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, if you have 2 or less Life cards, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": "Add up to 1 DON!! card from your DON!! deck and set it as active.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-119.png",
+   "variants": [],
+   "products": [
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-120",
+   "name": "Shanks",
+   "cardNumber": "OP01-120",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 10000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "The Four Emperors",
+    "Red-Haired Pirates"
+   ],
+   "effect": "[Rush] (This card can attack on the turn in which it is played.)\n[When Attacking] Your opponent cannot activate a [Blocker] Character that has 2000 or less power during this battle.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-120.png",
+   "variants": [
+    "OP01-120_p5",
+    "OP01-120_r1",
+    "OP01-120_r2",
+    "OP01-120_p1",
+    "OP01-120_p2"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-01"
+   ]
+  },
+  {
+   "id": "OP01-121",
+   "name": "Yamato",
+   "cardNumber": "OP01-121",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "Also treat this card's name as [Kouzuki Oden] according to the rules.\n[Double Attack] (This card deals 2 damage.)\n[Banish] (When this card deals damage, the target card is trashed without activating its Trigger.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP01-121.png",
+   "variants": [
+    "OP01-121_p4",
+    "OP01-121_r1",
+    "OP01-121_p2",
+    "OP01-121_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-05",
+    "OP-01"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1727 @@
+{
+ "set": {
+  "code": "EB05",
+  "name": "One Piece Heroines Edition Vol.2"
+ },
+ "cards": [
+  {
+   "id": "EB05-001",
+   "name": "Jewelry Bonney",
+   "cardNumber": "EB05-001",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Supernovas",
+    "Bonney Pirates"
+   ],
+   "effect": "[On Play] If your Leader has the {Supernovas} type, draw 2 cards and play up to 2 Character cards with 2000 power or less from your hand.\n[Activate: Main] [Once Per Turn] Give up to 1 of your opponent's Leader or Characters with 6000 power or more −1000 power until the end of your opponent's next End Phase.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-001.png",
+   "variants": [
+    "EB05-001_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-002",
+   "name": "Doll",
+   "cardNumber": "EB05-002",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 2 {Navy} type cards with a cost of 2 or more and add them to your hand, then place the rest at the bottom of your deck in any order. Then, trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-002.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-003",
+   "name": "Pasia",
+   "cardNumber": "EB05-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Sabaody Archipelago"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-003.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-004",
+   "name": "Baby 5",
+   "cardNumber": "EB05-004",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Punk Hazard",
+    "Donquixote Pirates"
+   ],
+   "effect": "[On Play] You may reveal 2 Event cards from your hand: Draw 2 cards.\n[On K.O.] Play up to 1 Character card with 6000 power or less from your hand rested.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-004.png",
+   "variants": [
+    "EB05-004_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-005",
+   "name": "Belo Betty",
+   "cardNumber": "EB05-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": "[On Play] Up to 3 of your Characters with both the {Revolutionary Army} type and a [Trigger] gain +2000 power during this turn.\n[Activate: Main] You may trash this Character: Give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-005.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-006",
+   "name": "Miss Buckingham Stussy",
+   "cardNumber": "EB05-006",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Rocks Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may add 1 card from the top of your Life cards to your hand: Choose one:\n• Give up to 1 Character +3000 power during this turn.\n• Give up to 1 Character −4000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-006.png",
+   "variants": [
+    "EB05-006_p1",
+    "EB05-006_p2"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-007",
+   "name": "Monet",
+   "cardNumber": "EB05-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 1000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Punk Hazard",
+    "Donquixote Pirates"
+   ],
+   "effect": "[On Play] You may reveal a total of 3 Event or {Punk Hazard} type cards from your hand: Draw 1 card.\n[End of Your Turn] This Character gains +5000 power until the end of your opponent's next End Phase.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-007.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-008",
+   "name": "Luffy, Now's Your Chance",
+   "cardNumber": "EB05-008",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[Main] You may give 1 active DON!! card to 1 of your Leader and reveal 2 red Event cards from your hand: Give up to 1 of your opponent's rested Characters −7000 power during this turn.\n[Counter] If you have no Characters with a cost of 5 or more, up to 1 of your Leader or up to 1 of your Characters gains +4000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-008.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-009",
+   "name": "Fight and Die with Me!!!",
+   "cardNumber": "EB05-009",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "East Blue",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] All of your Characters with 4000 base power or less gain +1000 power until the end of your opponent's next End Phase.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-009.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-010",
+   "name": "Nico Robin",
+   "cardNumber": "EB05-010",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Green",
+    "Yellow"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Wisdom",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Once Per Turn] When one of your Characters with the <Wisdom> attribute and without [Blocker] is K.O.'d, add up to 1 card from the top of your deck to the top of your Life cards.\n[Activate: Main] [Once Per Turn] Set up to 1 of your Characters with the <Wisdom> attribute and 6000 power or less as active.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-010.png",
+   "variants": [
+    "EB05-010_p1",
+    "EB05-010_p2"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-011",
+   "name": "Otohime",
+   "cardNumber": "EB05-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk",
+    "Fish-Man Island"
+   ],
+   "effect": "[On Play] If your Leader is [Shirahoshi], you may turn 1 card from the top of your Life cards face-down: Rest up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-011.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-012",
+   "name": "Camie",
+   "cardNumber": "EB05-012",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk",
+    "Fish-Man Island"
+   ],
+   "effect": "[On Play] Rest up to 1 of your opponent's Characters with a cost of 6 or less.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-012.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-013",
+   "name": "Shirley",
+   "cardNumber": "EB05-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk",
+    "Fish-Man Island"
+   ],
+   "effect": "[On Your Opponent's Attack] [Once Per Turn] You may rest 1 of your DON!! cards: Your {Fish-Man} or {Merfolk} type Leader gains +2000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-013.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-014",
+   "name": "Shirahoshi",
+   "cardNumber": "EB05-014",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk",
+    "Fish-Man Island"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to a total of 2 [Megalo] or {Neptunian} type cards and add them to your hand. Then, trash the rest.\n[Activate: Main] You may rest this Character: Up to 1 of your {Neptunian} type Characters with 6000 power or less gains [Rush] during this turn.",
+   "trigger": null,
+   "blockIcon": null,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-014.png",
+   "variants": [
+    "EB05-014_p1",
+    "EB05-014_p2"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-015",
+   "name": "Tashigi",
+   "cardNumber": "EB05-015",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "East Blue",
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-015.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-016",
+   "name": "Nico Robin",
+   "cardNumber": "EB05-016",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Your Turn] [On Play] Play up to 1 Character card with a cost of 5 or less and the <Wisdom> attribute from your hand.",
+   "trigger": "Rest up to 1 of your opponent's Characters with a cost of 6 or less.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-016.png",
+   "variants": [
+    "EB05-016_p1",
+    "EB05-016_p2"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-017",
+   "name": "Mermaid Cafe Dancers",
+   "cardNumber": "EB05-017",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk",
+    "Fish-Man Island"
+   ],
+   "effect": "[On Your Opponent's Attack] You may rest 1 of your DON!! cards and trash this Character: Your {Fish-Man} or {Merfolk} type Leader gains +4000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-017.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-018",
+   "name": "Rebecca",
+   "cardNumber": "EB05-018",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Dressrosa"
+   ],
+   "effect": "[On Play] Up to 1 of your opponent's rested Characters with a cost of 6 or less will not become active in your opponent's next Refresh Phase.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-018.png",
+   "variants": [
+    "EB05-018_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-019",
+   "name": "I Choose to Open This Country to the World!! I Want to Fight on Your Side!!!",
+   "cardNumber": "EB05-019",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Counter] You may rest 1 of your cards: Up to 1 of your {Land of Wano} type Leader or Characters gains +4000 power during this battle.",
+   "trigger": "If your opponent has 3 or less Life cards, play up to 1 {Land of Wano} type Character card with 6000 power or less from your hand.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-019.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-020",
+   "name": "My name is Shirahoshi!!",
+   "cardNumber": "EB05-020",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Merfolk",
+    "Fish-Man Island"
+   ],
+   "effect": "[Main] You may rest your Leader [Shirahoshi]: Draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-020.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-021",
+   "name": "Alvida",
+   "cardNumber": "EB05-021",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Cross Guild"
+   ],
+   "effect": "[On Play] Draw 2 cards and play up to 1 {Cross Guild} type Character card with a cost of 8 or less from your hand. Then, you cannot play Character cards during this turn.\n[When Attacking] Negate the effect of up to 1 of your opponent's Characters during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-021.png",
+   "variants": [
+    "EB05-021_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-022",
+   "name": "Octopako",
+   "cardNumber": "EB05-022",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Fish-Man",
+    "Fish-Man Island"
+   ],
+   "effect": "[On K.O.] Draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-022.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-023",
+   "name": "Osome",
+   "cardNumber": "EB05-023",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[On Play] You may trash 2 Events from your hand: Draw 3 cards.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-023.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-024",
+   "name": "Little Sadi",
+   "cardNumber": "EB05-024",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Impel Down"
+   ],
+   "effect": "If your Leader has the {Impel Down} type, this Character gains [Blocker] and +2 cost.\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-024.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-025",
+   "name": "Domino",
+   "cardNumber": "EB05-025",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Impel Down"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck; reveal up to 1 {Impel Down} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Activate this card's [On Play] effect.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-025.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-026",
+   "name": "Hina",
+   "cardNumber": "EB05-026",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 8000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-026.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-027",
+   "name": "Hibari",
+   "cardNumber": "EB05-027",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Navy",
+    "SWORD"
+   ],
+   "effect": "[On Play] Draw 3 cards and trash 2 cards from your hand. Then, place up to 1 Character with a cost of 2 or less at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-027.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-028",
+   "name": "Boa Hancock",
+   "cardNumber": "EB05-028",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Impel Down",
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[On Play] If your opponent has 9 or more cards in their hand, they trash 4 cards from their hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-028.png",
+   "variants": [
+    "EB05-028_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-029",
+   "name": "Kimono Sleeve Cage",
+   "cardNumber": "EB05-029",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Main] You may trash 1 card from your hand: Negate the effect of up to 1 of your opponent's Characters with a cost of 6 or less during this turn, and return it to the owner's hand.",
+   "trigger": "Draw 2 cards and trash 1 card from your hand.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-029.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-030",
+   "name": "Take Care, Everybody. ♡",
+   "cardNumber": "EB05-030",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "East Blue",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] If your Leader is [Nami], return up to 1 Character with a cost of 5 or less to the owner's hand.\n[Counter] Draw 1 card, and up to 1 of your Leader or Characters gains +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-030.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-031",
+   "name": "Vinsmoke Reiju",
+   "cardNumber": "EB05-031",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[On Play] DON!! −1: If your Leader has the {The Vinsmoke Family} type, trash 10 cards from the top of your deck.\n[Activate: Main] You may trash this Character: If your opponent has a Character with 8000 base power or more, add up to 4 DON!! cards as active from your DON!! deck.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-031.png",
+   "variants": [
+    "EB05-031_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-032",
+   "name": "Ulti",
+   "cardNumber": "EB05-032",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-032.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-033",
+   "name": "Nico Robin",
+   "cardNumber": "EB05-033",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] If your Leader has the {Straw Hat Crew} type and the number of DON!! cards on your field is at least 6 less than the number on your opponent's field, draw 3 cards and trash 2 cards from your hand. Then, add up to 4 DON!! cards as rested from your DON!! deck.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-033.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-034",
+   "name": "Sugar",
+   "cardNumber": "EB05-034",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Donquixote Pirates"
+   ],
+   "effect": "[On Play] DON!! −2: If you have 7 or more DON!! cards on your field, give up to 1 of your opponent's Characters −4000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-034.png",
+   "variants": [
+    "EB05-034_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-035",
+   "name": "Speed",
+   "cardNumber": "EB05-035",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "SMILE",
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[On Play] DON!! −1: Look at 5 cards from the top of your deck; reveal up to 2 {SMILE} type cards and add them to your hand, then place the rest at the bottom of your deck in any order. Then, play up to 2 {SMILE} type Character cards with 5000 power or less from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-035.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-036",
+   "name": "Tsuru",
+   "cardNumber": "EB05-036",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] If your Leader has the {Navy} type, draw 1 card, and add up to 1 DON!! card as rested from your DON!! deck.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-036.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-037",
+   "name": "Black Maria",
+   "cardNumber": "EB05-037",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck; reveal up to 1 {Animal Kingdom Pirates} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-037.png",
+   "variants": [
+    "EB05-037_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-038",
+   "name": "Russian",
+   "cardNumber": "EB05-038",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Senor Pink's Wife"
+   ],
+   "effect": "[On Play] Up to 1 of your [Senor Pink] cards gains +3000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-038.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-039",
+   "name": "Pink Hornet",
+   "cardNumber": "EB05-039",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Main] DON!! −1: If your Leader has the {The Vinsmoke Family} type, give up to 1 of your opponent's Characters −4000 power during this turn.\n[Counter] DON!! −1: Your Leader gains +4000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-039.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-040",
+   "name": "You Need Me, Don't You?!!♡",
+   "cardNumber": "EB05-040",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": null,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Donquixote Pirates"
+   ],
+   "effect": "[Main] You may return 1 of your active DON!! cards to your DON!! deck: If your Leader has the {Donquixote Pirates} type, draw 3 cards and trash 1 card from your hand.\n[Counter] Your Leader gains +2000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-040.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-041",
+   "name": "Koala",
+   "cardNumber": "EB05-041",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Dressrosa",
+    "Revolutionary Army"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-041.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-042",
+   "name": "Shinobu",
+   "cardNumber": "EB05-042",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[On Play] Draw 2 cards and trash 2 cards from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-042.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-043",
+   "name": "Perona",
+   "cardNumber": "EB05-043",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On K.O.] K.O. or rest up to 1 of your opponent's Characters with a cost of 6 or less.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-043.png",
+   "variants": [
+    "EB05-043_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-044",
+   "name": "Ms. Father's Day",
+   "cardNumber": "EB05-044",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Ranged",
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[On Play] If your Leader's type includes \"Baroque Works\" and your opponent has a Character with a cost of 0, give your opponent's Leader −1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-044.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-045",
+   "name": "Ms. Monday",
+   "cardNumber": "EB05-045",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[On Play] K.O. up to 1 of your Characters with a type including \"Baroque Works\".\n[On K.O.] Look at 3 cards from the top of your deck; reveal up to 1 card with a type including \"Baroque Works\" and add it to your hand. Then, trash the rest.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-045.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-046",
+   "name": "Yamato",
+   "cardNumber": "EB05-046",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "If your opponent has a Character with 8000 base power or more, this Character gains [Blocker] and +3000 power.\n[On Your Opponent's Attack]  You may trash 1 card from your hand: If you have 10 or more cards in your trash, your Leader's base power becomes 7000 during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-046.png",
+   "variants": [
+    "EB05-046_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-047",
+   "name": "Ripley",
+   "cardNumber": "EB05-047",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Giant",
+    "Elbaph"
+   ],
+   "effect": "This Character gains +12 cost.\n[On Play] You may trash 1 card from your hand: Play up to 1 Character card with a cost of 2 or less from your trash.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-047.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-048",
+   "name": "Hedgehog Stinger",
+   "cardNumber": "EB05-048",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Baroque Works"
+   ],
+   "effect": "[Main] You may rest 1 of your DON!! cards and K.O. 1 of your Characters with a type including \"Baroque Works\": All of your opponent's Characters with a cost of 0 cannot activate [Blocker] during this turn.\n[Counter] Your Leader gains +3000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-048.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-049",
+   "name": "Special Hollow",
+   "cardNumber": "EB05-049",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[Main] You may K.O. 1 of your {Thriller Bark Pirates} type Characters: Give up to 1 of your opponent's Characters −3 cost during this turn.\n[Counter] You may K.O. 1 of your {Thriller Bark Pirates} type Characters: Up to 1 of your Leader or Characters gains +4000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-049.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-050",
+   "name": "Atlas",
+   "cardNumber": "EB05-050",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": "[On Play] Look at 4 cards from the top of your deck; reveal up to 1 card with the <Wisdom> attribute and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Activate this card's [On Play] effect.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-050.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-051",
+   "name": "Ahiru",
+   "cardNumber": "EB05-051",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": "[On Play] Rest up to 1 of your opponent's Characters with a cost equal to or less than the total of your and your opponent's Life cards.",
+   "trigger": "Play this card.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-051.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-052",
+   "name": "Gloriosa",
+   "cardNumber": "EB05-052",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Wisdom",
+   "traits": [
+    "Amazon Lily",
+    "Rocks Pirates"
+   ],
+   "effect": "If you would take damage, you may trash this Character instead.",
+   "trigger": "Draw 2 cards and trash 1 card from your hand.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-052.png",
+   "variants": [
+    "EB05-052_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-053",
+   "name": "Charlotte Praline",
+   "cardNumber": "EB05-053",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk",
+    "Fish-Man Island",
+    "The Sun Pirates"
+   ],
+   "effect": "[When Attacking] [Once Per Turn] If your opponent has 9 or more cards in their hand, add up to 1 card from your hand to the top of your Life cards.",
+   "trigger": "You may trash 1 card from your hand: If you have 2 or less Life cards, play this card.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-053.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-054",
+   "name": "Charlotte Brulee",
+   "cardNumber": "EB05-054",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": null,
+   "trigger": "Play up to 2 {Big Mom Pirates} type Character cards with 4000 power from your hand.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-054.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-055",
+   "name": "Nami",
+   "cardNumber": "EB05-055",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Wisdom",
+   "traits": [
+    "East Blue",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Your Turn] [On Play] If your Leader has the <Wisdom> attribute, add up to 1 card from the top of your deck to the top of your Life cards.",
+   "trigger": "You may trash 1 card from your hand: If you have 2 or less Life cards, play this card.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-055.png",
+   "variants": [
+    "EB05-055_p1",
+    "EB05-055_p2",
+    "EB05-055_p3"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-056",
+   "name": "Nico Olvia",
+   "cardNumber": "EB05-056",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Ohara"
+   ],
+   "effect": "[On Play] You may trash 1 card with a [Trigger] from your hand: If your Leader is [Nico Robin], draw 2 cards.",
+   "trigger": "Play this card.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-056.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-057",
+   "name": "Nojiko",
+   "cardNumber": "EB05-057",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "East Blue"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Give up to 1 rested DON!! card to 1 of your Leader or Character cards with the <Special> or <Wisdom> attribute.",
+   "trigger": "If you have 2 or less Life cards, play up to 1 Character card with 6000 power or less and a [Trigger] from your hand.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-057.png",
+   "variants": [
+    "EB05-057_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-058",
+   "name": "Bell-mère",
+   "cardNumber": "EB05-058",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "East Blue",
+    "Former Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-058.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-059",
+   "name": "Charlotte Pudding!!",
+   "cardNumber": "EB05-059",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": "[Main] Draw 1 card, and all of your Characters with 4000 base power and the {Big Mom Pirates} type cannot be K.O.'d in battle until the end of your opponent's next End Phase.",
+   "trigger": "Draw 1 card, and play up to 1 Character card with 4000 power and a [Trigger] from your hand.",
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-059.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-060",
+   "name": "Take Care of Lilith!!!",
+   "cardNumber": "EB05-060",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Egghead",
+    "Scientist"
+   ],
+   "effect": "[Main] You may trash 1 of your {Egghead} type Characters with a cost of 5 or more: Add up to 1 card from the top of your deck to the top of your Life cards.\n[Counter] You may turn 1 card from the top of your Life cards face-up: Up to 1 of your Leader or Characters gains +4000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-060.png",
+   "variants": [],
+   "products": [
+    "EB-05"
+   ]
+  },
+  {
+   "id": "EB05-061",
+   "name": "Nami",
+   "cardNumber": "EB05-061",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Once Per Turn] If one of your Characters with 6000 base power or less would be removed from the field by your opponent, you may add 1 card from the top of your Life cards to your hand instead.\n[On Play] Play up to 1 red Character card with a cost of 2 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/EB05-061.png",
+   "variants": [
+    "EB05-061_p1"
+   ],
+   "products": [
+    "EB-05"
+   ]
+  }
+ ]
+}

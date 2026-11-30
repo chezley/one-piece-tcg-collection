@@ -35,8 +35,10 @@ final class CatalogLoaderTests: XCTestCase {
         XCTAssertEqual(zoro.name, "Roronoa Zoro")
         XCTAssertEqual(zoro.rarity, "L")
         XCTAssertEqual(zoro.type, "Leader")
-        XCTAssertEqual(zoro.cost, 5)
+        XCTAssertNil(zoro.cost, "Leaders have life, not cost")
+        XCTAssertEqual(zoro.life, 5)
         XCTAssertEqual(zoro.power, 5000)
+        XCTAssertEqual(zoro.colors, ["Red"])
 
         let luffy = try XCTUnwrap(cardsByID["OP01-003"])
         XCTAssertEqual(luffy.name, "Monkey.D.Luffy")
@@ -62,6 +64,45 @@ final class CatalogLoaderTests: XCTestCase {
         XCTAssertEqual(cards.count, 121)
         let sets = try context.fetch(FetchDescriptor<CardSet>())
         XCTAssertEqual(sets.count, 1)
+    }
+
+    func testFullCatalogIsBundled() throws {
+        let names = CatalogLoader.discoverDatasetResourceNames(bundle: .main)
+        let expected = (1...18).map { String(format: "OP%02d", $0) }
+            + (1...36).map { String(format: "ST%02d", $0) }
+            + ["EB01", "EB02", "EB03", "EB04", "EB05", "PRB01", "PRB02", "P"]
+        for code in expected {
+            XCTAssertTrue(names.contains(code), "missing catalog set \(code)")
+        }
+        XCTAssertFalse(names.contains(PlayRateStore.resourceName), "play-rate data must not be seeded as a set")
+    }
+
+    func testEveryBundledCardHasAValidColorAndCategory() throws {
+        let validColors = Set(CardColor.allCases.map(\.rawValue))
+        for name in CatalogLoader.discoverDatasetResourceNames(bundle: .main) {
+            let dataset = try CatalogLoader.loadDataset(resourceName: name, bundle: .main)
+            for card in dataset.cards {
+                let colors = try XCTUnwrap(card.colors, card.id)
+                XCTAssertFalse(colors.isEmpty, card.id)
+                XCTAssertTrue(Set(colors).isSubset(of: validColors), "\(card.id): \(colors)")
+                XCTAssertNotNil(card.type.flatMap(CardCategory.init(rawValue:)), card.id)
+            }
+        }
+    }
+
+    func testReseedingRefreshesFieldsOfExistingCards() throws {
+        // Simulates an install seeded from the old OP01 file without colors.
+        context.insert(Card(id: "OP01-001", name: "Old name", setCode: "OP01", cardNumber: "OP01-001", rarity: "L", cost: 5, type: "Leader"))
+        try context.save()
+
+        let inserted = try CatalogLoader.seedDataset(resourceName: "OP01", into: context, bundle: .main)
+
+        XCTAssertEqual(inserted, 120)
+        let zoro = try XCTUnwrap(try context.fetch(FetchDescriptor<Card>(predicate: #Predicate { $0.id == "OP01-001" })).first)
+        XCTAssertEqual(zoro.name, "Roronoa Zoro")
+        XCTAssertEqual(zoro.colors, ["Red"])
+        XCTAssertEqual(zoro.life, 5)
+        XCTAssertNil(zoro.cost)
     }
 
     // MARK: - Multi-set discovery (synthetic bundles)

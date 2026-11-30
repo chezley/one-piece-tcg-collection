@@ -1,0 +1,148 @@
+{
+ "set": {
+  "code": "ST34",
+  "name": "PURPLE Charlotte Katakuri"
+ },
+ "cards": [
+  {
+   "id": "ST34-001",
+   "name": "Charlotte Katakuri",
+   "cardNumber": "ST34-001",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": "[Your Turn] [Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, if your Leader has the {Big Mom Pirates} type, add up to 2 DON!! cards from your DON!! deck and rest them.\n[On K.O.] Play up to 1 Character card with 8000 power or less from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST34-001.png",
+   "variants": [],
+   "products": [
+    "ST-34"
+   ]
+  },
+  {
+   "id": "ST34-002",
+   "name": "Charlotte Cracker",
+   "cardNumber": "ST34-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": "[On Play] If your Leader has the {Big Mom Pirates} type, add up to 1 DON!! card from your DON!! deck and rest it. Then, K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST34-002.png",
+   "variants": [],
+   "products": [
+    "ST-34"
+   ]
+  },
+  {
+   "id": "ST34-003",
+   "name": "Charlotte Brulee",
+   "cardNumber": "ST34-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck; reveal up to 1 {Big Mom Pirates} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST34-003.png",
+   "variants": [],
+   "products": [
+    "ST-34"
+   ]
+  },
+  {
+   "id": "ST34-004",
+   "name": "Charlotte Linlin",
+   "cardNumber": "ST34-004",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 12000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Four Emperors",
+    "Big Mom Pirates"
+   ],
+   "effect": "[On Play] DON!! −4, you may trash 1 card from your hand: Add up to 1 card from the top of your deck to the top of your Life cards. Then, up to 1 of your opponent's Characters' base power becomes 0 during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST34-004.png",
+   "variants": [
+    "ST34-004_p1"
+   ],
+   "products": [
+    "OP-18",
+    "ST-34"
+   ]
+  },
+  {
+   "id": "ST34-005",
+   "name": "Baron Tamago & Pekoms",
+   "cardNumber": "ST34-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Minks",
+    "Big Mom Pirates"
+   ],
+   "effect": "[When Attacking] DON!! −1: K.O. up to 1 of your opponent's Characters with 2000 base power or less.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST34-005.png",
+   "variants": [],
+   "products": [
+    "ST-34"
+   ]
+  }
+ ]
+}

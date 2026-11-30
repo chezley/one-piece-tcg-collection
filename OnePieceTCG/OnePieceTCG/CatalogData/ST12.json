@@ -1,0 +1,491 @@
+{
+ "set": {
+  "code": "ST12",
+  "name": "Zoro and Sanji"
+ },
+ "cards": [
+  {
+   "id": "ST12-001",
+   "name": "Roronoa Zoro & Sanji",
+   "cardNumber": "ST12-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Green",
+    "Blue"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash/Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] [Once Per Turn] You may return 1 of your Characters with a cost of 2 or more to the owner's hand: Set up to 1 of your Characters with 7000 power or less as active.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-001.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-002",
+   "name": "Kuina",
+   "cardNumber": "ST12-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Frost Moon Village"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "trigger": "Play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-002.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-003",
+   "name": "Dracule Mihawk",
+   "cardNumber": "ST12-003",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Muggy Kingdom"
+   ],
+   "effect": "[On Play] If you have 2 or less Characters, play up to 1 {Muggy Kingdom} type or <Slash> attribute Character card with a cost of 4 or less other than [Dracule Mihawk] from your hand rested.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-003.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-004",
+   "name": "Humandrill",
+   "cardNumber": "ST12-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Animal",
+    "Muggy Kingdom"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-004.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-005",
+   "name": "Perona",
+   "cardNumber": "ST12-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Muggy Kingdom",
+    "Thriller Bark Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-005.png",
+   "variants": [
+    "ST12-005_p1",
+    "ST12-005_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-006",
+   "name": "Yosaku & Johnny",
+   "cardNumber": "ST12-006",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "East Blue"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Choose one:\n• Rest up to 1 of your opponent's Characters with a cost of 2 or less.\n• K.O. up to 1 of your opponent's rested Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-006.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-007",
+   "name": "Rika",
+   "cardNumber": "ST12-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "East Blue"
+   ],
+   "effect": "[On Play] ➁ (You may rest the specified number of DON!! cards in your cost area.): If your opponent has 3 or more Life cards, set up to 1 of your <Slash> attribute Characters with a cost of 4 or less as active.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-007.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-008",
+   "name": "Roronoa Zoro",
+   "cardNumber": "ST12-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Rest up to 1 of your opponent's Characters with a cost of 6 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-008.png",
+   "variants": [
+    "ST12-008_p1"
+   ],
+   "products": [
+    "ST-12",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST12-009",
+   "name": "Elephant True Bluefin",
+   "cardNumber": "ST12-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-009.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-010",
+   "name": "Emporio.Ivankov",
+   "cardNumber": "ST12-010",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Impel Down",
+    "Revolutionary Army"
+   ],
+   "effect": "[On Play] Reveal 1 card from the top of your deck and play up to 1 Character card with a cost of 2. Then, place the rest at the top or bottom of your deck.\n[When Attacking] [Once Per Turn] Draw 1 card if you have 6 or less cards in your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-010.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-011",
+   "name": "Sanji",
+   "cardNumber": "ST12-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] If you have 5 or less cards in your hand, this Character gains +2000 power until the start of your next turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-011.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-012",
+   "name": "Charlotte Pudding",
+   "cardNumber": "ST12-012",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": "[Activate: Main] Return this Character to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-012.png",
+   "variants": [
+    "ST12-012_p1"
+   ],
+   "products": [
+    "OP-10",
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-013",
+   "name": "Zeff",
+   "cardNumber": "ST12-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "East Blue"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck and place them at the top or bottom of the deck in any order.\n[When Attacking] Reveal 1 card from the top of your deck and play up to 1 Character card with a cost of 2 rested. Then, place the rest at the top or bottom of your deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-013.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-014",
+   "name": "Duval",
+   "cardNumber": "ST12-014",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "The Flying Fish Riders"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Look at 3 cards from the top of your deck and place them at the top or bottom of the deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-014.png",
+   "variants": [
+    "ST12-014_p2",
+    "ST12-014_p3",
+    "ST12-014_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-015",
+   "name": "Patty & Carne",
+   "cardNumber": "ST12-015",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "East Blue"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-015.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-016",
+   "name": "Lion Strike",
+   "cardNumber": "ST12-016",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main]/[Counter] Rest up to 1 of your opponent's Leader or Character cards with a cost of 4 or less.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-016.png",
+   "variants": [],
+   "products": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "ST12-017",
+   "name": "Plastic Surgery Shot",
+   "cardNumber": "ST12-017",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, reveal 1 card from the top of your deck, play up to 1 Character card with a cost of 2, and place the rest at the top or bottom of your deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST12-017.png",
+   "variants": [
+    "ST12-017_p1",
+    "ST12-017_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-12"
+   ]
+  }
+ ]
+}

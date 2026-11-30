@@ -1,0 +1,3572 @@
+{
+ "set": {
+  "code": "OP06",
+  "name": "Wings of the Captain"
+ },
+ "cards": [
+  {
+   "id": "OP06-001",
+   "name": "Uta",
+   "cardNumber": "OP06-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[When Attacking] You may trash 1 {FILM} type card from your hand: Give up to 1 of your opponent's Characters −2000 power during this turn. Then, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-001.png",
+   "variants": [
+    "OP06-001_p2",
+    "OP06-001_p1"
+   ],
+   "products": [
+    "EB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-002",
+   "name": "Inazuma",
+   "cardNumber": "OP06-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": "If this Character has 7000 power or more, this Character gains [Banish].\n(When this card deals damage, the target card is trashed without activating its Trigger.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-002.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-003",
+   "name": "Emporio.Ivankov",
+   "cardNumber": "OP06-003",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Revolutionary Army"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck and play up to 1 {Revolutionary Army} type Character card with 5000 power or less. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-003.png",
+   "variants": [
+    "OP06-003_p2",
+    "OP06-003_p3",
+    "OP06-003_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-004",
+   "name": "Baron Omatsuri",
+   "cardNumber": "OP06-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "Omatsuri Island"
+   ],
+   "effect": "[On Play] Play up to 1 [Lily Carnation] from your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-004.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-005",
+   "name": "Gasparde",
+   "cardNumber": "OP06-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 8000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "Former Navy",
+    "Gasparde Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-005.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-006",
+   "name": "Saga",
+   "cardNumber": "OP06-006",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "Asuka Island"
+   ],
+   "effect": "[DON!! x1] [When Attacking] This Character gains +1000 power until the start of your next turn. Then, trash 1 of your {FILM} type Characters at the end of this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-006.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-007",
+   "name": "Shanks",
+   "cardNumber": "OP06-007",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 12000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "FILM",
+    "The Four Emperors",
+    "Red-Haired Pirates"
+   ],
+   "effect": "[On Play] K.O. up to 1 of your opponent's Characters with 10000 power or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-007.png",
+   "variants": [
+    "OP06-007_r1",
+    "OP06-007_p2",
+    "OP06-007_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-008",
+   "name": "Schneider",
+   "cardNumber": "OP06-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "FILM",
+    "Mugiwara Chase"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-008.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-009",
+   "name": "Shuraiya",
+   "cardNumber": "OP06-009",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Shipbuilding Town"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[When Attacking]/[On Block] [Once Per Turn] This Character's base power becomes the same as your opponent's Leader until the start of your next turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-009.png",
+   "variants": [
+    "OP06-009_p1"
+   ],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-010",
+   "name": "Douglas Bullet",
+   "cardNumber": "OP06-010",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "The Pirates Fest"
+   ],
+   "effect": "If your Leader has the {FILM} type, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-010.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-011",
+   "name": "Tot Musica",
+   "cardNumber": "OP06-011",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may rest 1 of your [Uta] cards: This Character gains +5000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-011.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-012",
+   "name": "Bear.King",
+   "cardNumber": "OP06-012",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Trump Pirates"
+   ],
+   "effect": "If your opponent has a Leader or Character with a base power of 6000 or more, this Character cannot be K.O.'d in battle.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-012.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-013",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "OP06-013",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck; reveal up to 1 {FILM} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Activate this card's [On Play] effect.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-013.png",
+   "variants": [
+    "OP06-013_p1"
+   ],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-014",
+   "name": "Ratchet",
+   "cardNumber": "OP06-014",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "FILM",
+    "Mecha Island"
+   ],
+   "effect": "[On Your Opponent's Attack] You may trash any number of {FILM} type cards from your hand. Your Leader or 1 of your Characters gains +1000 power during this battle for every card trashed.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-014.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-015",
+   "name": "Lily Carnation",
+   "cardNumber": "OP06-015",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "Omatsuri Island"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may trash 1 of your Characters with 6000 power or more: Play up to 1 {FILM} type Character card with 2000 to 5000 power from your trash rested.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-015.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-016",
+   "name": "Raise Max",
+   "cardNumber": "OP06-016",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": null,
+   "attribute": "Wisdom",
+   "traits": [
+    "FILM",
+    "Revolutionary Army"
+   ],
+   "effect": "[Activate: Main] You may place this Character at the bottom of the owner's deck: Give up to 1 of your opponent's Characters −3000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-016.png",
+   "variants": [
+    "OP06-016_p1"
+   ],
+   "products": [
+    "OP-06",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP06-017",
+   "name": "Meteor-Strike of Love",
+   "cardNumber": "OP06-017",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main]/[Counter] You may add 1 card from the top of your Life cards to your hand: Up to 1 of your Leader or Character cards gains +3000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-017.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-018",
+   "name": "Gum-Gum King Kong Gatling",
+   "cardNumber": "OP06-018",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Up to 1 of your Leader or Character cards gains +3000 power during this turn. Then, if your opponent has a Character with 7000 power or more, up to 1 of your Leader or Character cards gains +1000 power during this turn.",
+   "trigger": "K.O. up to 1 of your opponent's Characters with 5000 power or less.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-018.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-019",
+   "name": "Blue Dragon Seal Water Stream",
+   "cardNumber": "OP06-019",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "FILM",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] K.O. up to 1 of your opponent's Characters with 5000 power or less.",
+   "trigger": "K.O. up to 1 of your opponent's Characters with 4000 power or less.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-019.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-020",
+   "name": "Hody Jones",
+   "cardNumber": "OP06-020",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Green"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[Activate: Main] You may rest this Leader: Rest up to 1 of your opponent's DON!! cards or Characters with a cost of 3 or less. Then, you cannot add Life cards to your hand using your own effects during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-020.png",
+   "variants": [
+    "OP06-020_p2",
+    "OP06-020_p1"
+   ],
+   "products": [
+    "EB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-021",
+   "name": "Perona",
+   "cardNumber": "OP06-021",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Green",
+    "Black"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Choose one:\n• Rest up to 1 of your opponent's Characters with a cost of 4 or less.\n• Give up to 1 of your opponent's Characters −1 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-021.png",
+   "variants": [
+    "OP06-021_p2",
+    "OP06-021_p1"
+   ],
+   "products": [
+    "EB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-022",
+   "name": "Yamato",
+   "cardNumber": "OP06-022",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Green",
+    "Yellow"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Double Attack] (This card deals 2 damage.)\n[Activate: Main] [Once Per Turn] If your opponent has 3 or less Life cards, give up to 2 rested DON!! cards to 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-022.png",
+   "variants": [
+    "OP06-022_p2",
+    "OP06-022_p1",
+    "OP06-022_p3"
+   ],
+   "products": [
+    "EB-02",
+    "OP-06",
+    "ST-28"
+   ]
+  },
+  {
+   "id": "OP06-023",
+   "name": "Arlong",
+   "cardNumber": "OP06-023",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "East Blue",
+    "Arlong Pirates"
+   ],
+   "effect": "[On Play] You may trash 1 card from your hand: Up to 1 of your opponent's rested Leader cannot attack until the end of your opponent's next turn.",
+   "trigger": "Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-023.png",
+   "variants": [
+    "OP06-023_p2",
+    "OP06-023_p3",
+    "OP06-023_p4",
+    "OP06-023_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-024",
+   "name": "Ikaros Much",
+   "cardNumber": "OP06-024",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[On Play] If your Leader has the {New Fish-Man Pirates} type, play up to 1 {Fish-Man} type Character card with a cost of 4 or less from your hand. Then, add 1 card from the top of your Life cards to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-024.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-025",
+   "name": "Camie",
+   "cardNumber": "OP06-025",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Merfolk"
+   ],
+   "effect": "[On Play] Look at 4 cards from the top of your deck; reveal up to 1 {Fish-Man} or {Merfolk} type card other than [Camie] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-025.png",
+   "variants": [
+    "OP06-025_p1"
+   ],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-026",
+   "name": "Koushirou",
+   "cardNumber": "OP06-026",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Frost Moon Village"
+   ],
+   "effect": "[On Play] Set up to 1 of your  attribute Characters with a cost of 4 or less as active. Then, you cannot attack a Leader during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-026.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-027",
+   "name": "Gyro",
+   "cardNumber": "OP06-027",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Gyro Pirates"
+   ],
+   "effect": "[On K.O.] Rest up to 1 of your opponent's Characters with a cost of 3 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-027.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-028",
+   "name": "Zeo",
+   "cardNumber": "OP06-028",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[DON!! x1] [When Attacking] If your Leader has the {New Fish-Man Pirates} type, set up to 1 of your DON!! cards as active and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-028.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-029",
+   "name": "Daruma",
+   "cardNumber": "OP06-029",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[DON!! x1] [When Attacking] [Once Per Turn] If your Leader has the {New Fish-Man Pirates} type, set this Character as active and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-029.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-030",
+   "name": "Dosun",
+   "cardNumber": "OP06-030",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[When Attacking] If your Leader has the {New Fish-Man Pirates} type, this Character cannot be K.O.'d in battle and gains +2000 power until the start of your next turn. Then, add 1 card from the top of your Life cards to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-030.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-031",
+   "name": "Hatchan",
+   "cardNumber": "OP06-031",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "Former Arlong Pirates"
+   ],
+   "effect": null,
+   "trigger": "Play up to 1 {Fish-Man} or {Merfolk} type Character card with a cost of 3 or less from your hand.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-031.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-032",
+   "name": "Hammond",
+   "cardNumber": "OP06-032",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-032.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-033",
+   "name": "Vander Decken IX",
+   "cardNumber": "OP06-033",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Fish-Man",
+    "Flying Pirates"
+   ],
+   "effect": "[On Play] You may trash 1 {Fish-Man} type card from your hand or 1 [The Ark Noah] from your hand or field: K.O. up to 1 of your opponent's rested Characters.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-033.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-034",
+   "name": "Hyouzou",
+   "cardNumber": "OP06-034",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] Rest up to 1 of your opponent's Characters with a cost of 4 or less and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-034.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-035",
+   "name": "Hody Jones",
+   "cardNumber": "OP06-035",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[Rush] (This card can attack on the turn in which it is played.)\n[On Play] Rest up to a total of 2 of your opponent's Characters or DON!! cards. Then, add 1 card from the top of your Life cards to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-035.png",
+   "variants": [
+    "OP06-035_p3",
+    "OP06-035_r1",
+    "OP06-035_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-036",
+   "name": "Ryuma",
+   "cardNumber": "OP06-036",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play]/[On K.O.] K.O. up to 1 of your opponent's rested Characters with a cost of 4 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-036.png",
+   "variants": [
+    "OP06-036_p2",
+    "OP06-036_p3",
+    "OP06-036_p4",
+    "OP06-036_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-037",
+   "name": "Wadatsumi",
+   "cardNumber": "OP06-037",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 8000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "Flying Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-037.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-038",
+   "name": "The Billion-fold World Trichiliocosm",
+   "cardNumber": "OP06-038",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Dressrosa",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle. Then, if you have 8 or more rested cards, that card gains an additional +2000 power during this battle.",
+   "trigger": "K.O. up to 1 of your opponent's rested Characters with a cost of 3 or less.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-038.png",
+   "variants": [
+    "OP06-038_p2",
+    "OP06-038_p3",
+    "OP06-038_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-039",
+   "name": "You Ain't Even Worth Killing Time!!",
+   "cardNumber": "OP06-039",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Choose one:\n• Rest up to 1 of your opponent's Characters with a cost of 6 or less.\n• K.O. up to 1 of your opponent's rested Characters with a cost of 6 or less.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-039.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-040",
+   "name": "Shark Arrows",
+   "cardNumber": "OP06-040",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Green"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Fish-Man",
+    "New Fish-Man Pirates"
+   ],
+   "effect": "[Main] K.O. up to 2 of your opponent's rested Characters with a cost of 3 or less.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-040.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-041",
+   "name": "The Ark Noah",
+   "cardNumber": "OP06-041",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Green"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Fish-Man Island"
+   ],
+   "effect": "[On Play] Rest all of your opponent's Characters.",
+   "trigger": "Play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-041.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-042",
+   "name": "Vinsmoke Reiju",
+   "cardNumber": "OP06-042",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Blue",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Your Turn] [Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-042.png",
+   "variants": [
+    "OP06-042_p2",
+    "OP06-042_p1"
+   ],
+   "products": [
+    "EB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-043",
+   "name": "Aramaki",
+   "cardNumber": "OP06-043",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[Activate: Main] [Once Per Turn] You may trash 1 card from your hand and place 1 Character with a cost of 2 or less at the bottom of the owner's deck: This Character gains +3000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-043.png",
+   "variants": [
+    "OP06-043_p1"
+   ],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-044",
+   "name": "Gion",
+   "cardNumber": "OP06-044",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Your Turn] [Once Per Turn] When your opponent activates an Event, your opponent must place 1 card from their hand at the bottom of their deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-044.png",
+   "variants": [
+    "OP06-044_p1",
+    "OP06-044_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-045",
+   "name": "Kuzan",
+   "cardNumber": "OP06-045",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] Draw 2 cards and place 2 cards from your hand at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-045.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-046",
+   "name": "Sakazuki",
+   "cardNumber": "OP06-046",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] Place up to 1 Character with a cost of 2 or less at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-046.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-047",
+   "name": "Charlotte Pudding",
+   "cardNumber": "OP06-047",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": "[On Play] Your opponent returns all cards in their hand to their deck and shuffles their deck. Then, your opponent draws 5 cards.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-047.png",
+   "variants": [
+    "OP06-047_r1",
+    "OP06-047_p2",
+    "OP06-047_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-048",
+   "name": "Zeff",
+   "cardNumber": "OP06-048",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "East Blue"
+   ],
+   "effect": "[Your Turn] When your opponent activates [Blocker] or an Event, if your Leader has the {East Blue} type, you may trash 4 cards from the top of your deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-048.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-049",
+   "name": "Sengoku",
+   "cardNumber": "OP06-049",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-049.png",
+   "variants": [
+    "OP06-049_p1",
+    "OP06-049_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-050",
+   "name": "Tashigi",
+   "cardNumber": "OP06-050",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Navy} type card other than [Tashigi] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-050.png",
+   "variants": [
+    "OP06-050_p2",
+    "OP06-050_p1"
+   ],
+   "products": [
+    "OP-12",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-051",
+   "name": "Tsuru",
+   "cardNumber": "OP06-051",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] You may trash 2 cards from your hand: Your opponent returns 1 of their Characters to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-051.png",
+   "variants": [
+    "OP06-051_p1",
+    "OP06-051_p2"
+   ],
+   "products": [
+    "OP-06",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-052",
+   "name": "Tokikake",
+   "cardNumber": "OP06-052",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[DON!! x1] If you have 4 or less cards in your hand, this Character cannot be K.O.'d in battle.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-052.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-053",
+   "name": "Jaguar.D.Saul",
+   "cardNumber": "OP06-053",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Giant",
+    "Navy"
+   ],
+   "effect": "[On K.O.] Place up to 1 Character with a cost of 2 or less at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-053.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-054",
+   "name": "Borsalino",
+   "cardNumber": "OP06-054",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "If you have 5 or less cards in your hand, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-054.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-055",
+   "name": "Monkey.D.Garp",
+   "cardNumber": "OP06-055",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[DON!! x2] [When Attacking] If you have 4 or less cards in your hand, your opponent cannot activate [Blocker] during this battle.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-055.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-056",
+   "name": "Ama no Murakumo Sword",
+   "cardNumber": "OP06-056",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Main] Place up to 1 of your opponent's Characters with a cost of 2 or less and up to 1 of your opponent's Characters with a cost of 1 or less at the bottom of the owner's deck in any order.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-056.png",
+   "variants": [
+    "OP06-056_p4",
+    "OP06-056_r2",
+    "OP06-056_p2",
+    "OP06-056_p3",
+    "OP06-056_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-057",
+   "name": "But I Will Never Doubt a Woman's Tears!!!!",
+   "cardNumber": "OP06-057",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Dressrosa",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] Up to 1 of your Leader or Character cards gains +1000 power during this turn. Then, reveal 1 card from the top of your deck, play up to 1 Character card with a cost of 2, and place the rest at the top or bottom of your deck.",
+   "trigger": "Play up to 1 Character card with a cost of 2 from your hand.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-057.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-058",
+   "name": "Gravity Blade Raging Tiger",
+   "cardNumber": "OP06-058",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Main] Place up to 2 Characters with a cost of 6 or less at the bottom of the owner's deck in any order.",
+   "trigger": "Place up to 1 Character with a cost of 5 or less at the bottom of the owner's deck.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-058.png",
+   "variants": [
+    "OP06-058_p1",
+    "OP06-058_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-059",
+   "name": "White Snake",
+   "cardNumber": "OP06-059",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +1000 power during this turn, and draw 1 card.",
+   "trigger": "Look at 5 cards from the top of your deck and place them at the top or bottom of your deck in any order.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-059.png",
+   "variants": [
+    "OP06-059_p1",
+    "OP06-059_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-060",
+   "name": "Vinsmoke Ichiji",
+   "cardNumber": "OP06-060",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Activate: Main] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.) You may trash this Character: If your Leader has the {GERMA 66} type, play up to 1 [Vinsmoke Ichiji] with a cost of 7 from your hand or trash.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-060.png",
+   "variants": [
+    "OP06-060_p2",
+    "OP06-060_p3",
+    "OP06-060_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-061",
+   "name": "Vinsmoke Ichiji",
+   "cardNumber": "OP06-061",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[On Play] If the number of DON!! cards on your field is equal to or less than the number on your opponent's field, give up to 1 of your opponent's Characters −2000 power during this turn and this Character gains [Rush].\n(This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-061.png",
+   "variants": [
+    "OP06-061_p1"
+   ],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-062",
+   "name": "Vinsmoke Judge",
+   "cardNumber": "OP06-062",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.) You may trash 2 cards from your hand: Play up to 4 {GERMA 66} type Character cards with different card names and 4000 power or less from your trash.\n[Activate: Main] [Once Per Turn] DON!! −1: Rest up to 1 of your opponent's DON!! cards.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-062.png",
+   "variants": [
+    "OP06-062_p1"
+   ],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-063",
+   "name": "Vinsmoke Sora",
+   "cardNumber": "OP06-063",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "The Vinsmoke Family",
+    "Kingdom of GERMA"
+   ],
+   "effect": "[On Play] You may trash 1 card from your hand: If the number of DON!! cards on your field is equal to or less than the number on your opponent's field, add up to 1 {The Vinsmoke Family} type Character card with 4000 power or less from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-063.png",
+   "variants": [
+    "OP06-063_p1",
+    "OP06-063_r1",
+    "OP06-063_p2",
+    "OP06-063_p3",
+    "OP06-063_p4"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-064",
+   "name": "Vinsmoke Niji",
+   "cardNumber": "OP06-064",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Activate: Main] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.) You may trash this Character: If your Leader has the {GERMA 66} type, play up to 1 [Vinsmoke Niji] with a cost of 5 from your hand or trash.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-064.png",
+   "variants": [
+    "OP06-064_p2",
+    "OP06-064_p3",
+    "OP06-064_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-065",
+   "name": "Vinsmoke Niji",
+   "cardNumber": "OP06-065",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[On Play] If the number of DON!! cards on your field is equal to or less than the number on your opponent's field, choose one:\n• K.O. up to 1 of your opponent's Characters with a cost of 2 or less.\n• Return up to 1 of your opponent's Characters with a cost of 4 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-065.png",
+   "variants": [
+    "OP06-065_p2",
+    "OP06-065_p3",
+    "OP06-065_p4",
+    "OP06-065_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-066",
+   "name": "Vinsmoke Yonji",
+   "cardNumber": "OP06-066",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Activate: Main] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.) You may trash this Character: If your Leader has the {GERMA 66} type, play up to 1 [Vinsmoke Yonji] with a cost of 4 from your hand or trash.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-066.png",
+   "variants": [
+    "OP06-066_p2",
+    "OP06-066_p3",
+    "OP06-066_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-067",
+   "name": "Vinsmoke Yonji",
+   "cardNumber": "OP06-067",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "If the number of DON!! cards on your field is equal to or less than the number on your opponent's field, this Character gains +1000 power.\n[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-067.png",
+   "variants": [
+    "OP06-067_p2",
+    "OP06-067_p3",
+    "OP06-067_p4",
+    "OP06-067_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-068",
+   "name": "Vinsmoke Reiju",
+   "cardNumber": "OP06-068",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Activate: Main] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.) You may trash this Character: If your Leader has the {GERMA 66} type, play up to 1 [Vinsmoke Reiju] with a cost of 4 from your hand or trash.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-068.png",
+   "variants": [
+    "OP06-068_p2",
+    "OP06-068_p3",
+    "OP06-068_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-069",
+   "name": "Vinsmoke Reiju",
+   "cardNumber": "OP06-069",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[On Play] If the number of DON!! cards on your field is equal to or less than the number on your opponent's field and you have 5 or less cards in your hand, draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-069.png",
+   "variants": [
+    "OP06-069_p4",
+    "OP06-069_r1",
+    "OP06-069_p1",
+    "OP06-069_p2"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-070",
+   "name": "Eldoraggo",
+   "cardNumber": "OP06-070",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "Eldoraggo Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-070.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-071",
+   "name": "Gild Tesoro",
+   "cardNumber": "OP06-071",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "Grantesoro"
+   ],
+   "effect": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): If your Leader has the {FILM} type, add up to 2 {FILM} type Character cards with a cost of 4 or less from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-071.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-072",
+   "name": "Cosette",
+   "cardNumber": "OP06-072",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Kingdom of GERMA"
+   ],
+   "effect": "If your Leader has the {GERMA 66} type and the number of DON!! cards on your field is at least 2 less than the number on your opponent's field, this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-072.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-073",
+   "name": "Shiki",
+   "cardNumber": "OP06-073",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "Golden Lion Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] If you have 8 or more DON!! cards on your field, draw 1 card and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-073.png",
+   "variants": [
+    "OP06-073_p1",
+    "OP06-073_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-074",
+   "name": "Zephyr (Navy)",
+   "cardNumber": "OP06-074",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "FILM",
+    "Navy"
+   ],
+   "effect": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Negate the effect of up to 1 of your opponent's Characters during this turn. Then, if that Character has 5000 power or less, K.O. it.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-074.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-075",
+   "name": "Count Battler",
+   "cardNumber": "OP06-075",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "Crown Island"
+   ],
+   "effect": "[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-075.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-076",
+   "name": "Hitokiri Kamazo",
+   "cardNumber": "OP06-076",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Kid Pirates",
+    "SMILE"
+   ],
+   "effect": "[Your Turn] [Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-076.png",
+   "variants": [
+    "OP06-076_p2",
+    "OP06-076_r1",
+    "OP06-076_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-077",
+   "name": "Black Bug",
+   "cardNumber": "OP06-077",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Main] If the number of DON!! cards on your field is equal to or less than the number on your opponent's field,  place up to 1 of your opponent's Characters with a cost of 5 or less at the bottom of the owner's deck.",
+   "trigger": "Place up to 1 of your opponent's Characters with a cost of 4 or less at the bottom of the owner's deck.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-077.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-078",
+   "name": "GERMA 66",
+   "cardNumber": "OP06-078",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Vinsmoke Family",
+    "GERMA 66"
+   ],
+   "effect": "[Main] Look at 5 cards from the top of your deck; reveal up to 1 card with a type including \"GERMA\" other than [GERMA 66] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-078.png",
+   "variants": [
+    "OP06-078_p1",
+    "OP06-078_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-079",
+   "name": "Kingdom of GERMA",
+   "cardNumber": "OP06-079",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Kingdom of GERMA"
+   ],
+   "effect": "[Activate: Main] You may trash 1 card from your hand and rest this Stage: Look at 3 cards from the top of your deck; reveal up to 1 card with a type including \"GERMA\" and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-079.png",
+   "variants": [
+    "OP06-079_p2",
+    "OP06-079_p3",
+    "OP06-079_p4",
+    "OP06-079_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-080",
+   "name": "Gecko Moria",
+   "cardNumber": "OP06-080",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Black"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[DON!! x1] [When Attacking] You may rest 2 of your DON!! cards and trash 1 card from your hand: Trash 2 cards from the top of your deck and play up to 1 {Thriller Bark Pirates} type Character card with a cost of 4 or less from your trash.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-080.png",
+   "variants": [
+    "OP06-080_p2",
+    "OP06-080_p1"
+   ],
+   "products": [
+    "EB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-081",
+   "name": "Absalom",
+   "cardNumber": "OP06-081",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] You may return 2 cards from your trash to the bottom of your deck in any order: K.O. up to 1 Character with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-081.png",
+   "variants": [
+    "OP06-081_p1"
+   ],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-082",
+   "name": "Inuppe",
+   "cardNumber": "OP06-082",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play]/[On K.O.] If your Leader has the {Thriller Bark Pirates} type, draw 2 cards and trash 2 cards from your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-082.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-083",
+   "name": "Oars",
+   "cardNumber": "OP06-083",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Giant",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "This Character cannot attack.\n[Activate: Main] You may K.O. 1 of your {Thriller Bark Pirates} type Characters: This Character's effect is negated during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-083.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-084",
+   "name": "Jigoro of the Wind",
+   "cardNumber": "OP06-084",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On K.O.] Up to 1 of your Leader or Character cards gains +1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-084.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-085",
+   "name": "Kumacy",
+   "cardNumber": "OP06-085",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[DON!! x2] [Your Turn] This Character gains +1000 power for every 5 cards in your trash.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-085.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-086",
+   "name": "Gecko Moria",
+   "cardNumber": "OP06-086",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": 9000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] Choose up to 1 Character card with a cost of 4 or less and up to 1 Character card with a cost of 2 or less from your trash. Play 1 card and play the other card rested.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-086.png",
+   "variants": [
+    "OP06-086_p3",
+    "OP06-086_r1",
+    "OP06-086_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-087",
+   "name": "Cerberus",
+   "cardNumber": "OP06-087",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-087.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-088",
+   "name": "Sai",
+   "cardNumber": "OP06-088",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Dressrosa",
+    "Happosui Army"
+   ],
+   "effect": "If your Leader has the {Dressrosa} type and is active, this Character gains +2000 power.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-088.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-089",
+   "name": "Taralan",
+   "cardNumber": "OP06-089",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play]/[On K.O.] Trash 3 cards from the top of your deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-089.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-090",
+   "name": "Dr. Hogback",
+   "cardNumber": "OP06-090",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] You may return 2 cards from your trash to the bottom of your deck in any order: Add up to 1 {Thriller Bark Pirates} type card other than [Dr. Hogback] from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-090.png",
+   "variants": [
+    "OP06-090_p1"
+   ],
+   "products": [
+    "OP-06",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP06-091",
+   "name": "Victoria Cindry",
+   "cardNumber": "OP06-091",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] If your Leader has the {Thriller Bark Pirates} type, trash 5 cards from the top of your deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-091.png",
+   "variants": [
+    "OP06-091_p2",
+    "OP06-091_p3",
+    "OP06-091_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-092",
+   "name": "Brook",
+   "cardNumber": "OP06-092",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Former Rumbar Pirates"
+   ],
+   "effect": "[On Play] Choose one:\n• Trash up to 1 of your opponent's Characters with a cost of 4 or less.\n• Your opponent places 3 cards from their trash at the bottom of their deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-092.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-093",
+   "name": "Perona",
+   "cardNumber": "OP06-093",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] If your opponent has 5 or more cards in their hand, choose one:\n• Your opponent trashes 1 card from their hand.\n• Give up to 1 of your opponent's Characters −3 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-093.png",
+   "variants": [
+    "OP06-093_p5",
+    "OP06-093_p1",
+    "OP06-093_p3",
+    "OP06-093_p4"
+   ],
+   "products": [
+    "OP14-EB04",
+    "OP-06",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-094",
+   "name": "Lola",
+   "cardNumber": "OP06-094",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-094.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-095",
+   "name": "Shadows Asgard",
+   "cardNumber": "OP06-095",
+   "rarity": "UC",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[Main]/[Counter] Your Leader gains +1000 power during this turn. Then, you may K.O. any number of your {Thriller Bark Pirates} type Characters with a cost of 2 or less. Your Leader gains an additional +1000 power during this turn for every Character K.O.'d.",
+   "trigger": "Draw 2 cards and trash 1 card from your hand.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-095.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-096",
+   "name": "...Nothing...at All!!!",
+   "cardNumber": "OP06-096",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] You may add 1 card from the top of your Life cards to your hand: Your Characters with a cost of 7 or less cannot be K.O.'d in battle during this turn.",
+   "trigger": "Activate this card's [Counter] effect.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-096.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-097",
+   "name": "Negative Hollow",
+   "cardNumber": "OP06-097",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[Main] Trash 1 card from your opponent's hand.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-097.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-098",
+   "name": "Thriller Bark",
+   "cardNumber": "OP06-098",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[Activate: Main] ➀ (You may rest the specified number of DON!! cards in your cost area.) You may rest this Stage: If your Leader has the {Thriller Bark Pirates} type, play up to 1 {Thriller Bark Pirates} type Character card with a cost of 2 or less from your trash rested.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-098.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-099",
+   "name": "Aisa",
+   "cardNumber": "OP06-099",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Sky Island"
+   ],
+   "effect": "[On Play] Look at up to 1 card from the top of your or your opponent's Life cards and place it at the top or bottom of the Life cards.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-099.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-100",
+   "name": "Inuarashi",
+   "cardNumber": "OP06-100",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Minks",
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x2] [When Attacking] You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a cost equal to or less than the number of your opponent's Life cards.",
+   "trigger": "If your opponent has 3 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-100.png",
+   "variants": [
+    "OP06-100_p2",
+    "OP06-100_p3",
+    "OP06-100_r1",
+    "OP06-100_r2"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06",
+    "ST-28"
+   ]
+  },
+  {
+   "id": "OP06-101",
+   "name": "O-Nami",
+   "cardNumber": "OP06-101",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Up to 1 of your Leader or Character cards gains [Banish] during this turn.\n(When this card deals damage, the target card is trashed without activating its Trigger.)",
+   "trigger": "K.O. up to 1 of your opponent's Characters with a cost of 5 or less.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-101.png",
+   "variants": [
+    "OP06-101_p2",
+    "OP06-101_p1",
+    "OP06-101_p3",
+    "OP06-101_p4",
+    "OP06-101_p5"
+   ],
+   "products": [
+    "OP-07",
+    "OP-06",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-102",
+   "name": "Kamakiri",
+   "cardNumber": "OP06-102",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Sky Island",
+    "Shandian Warrior"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may place 1 Stage with a cost of 1 at the bottom of the owner's deck: K.O. up to 1 of your opponent's Characters with a cost of 2 or less.",
+   "trigger": "If you have 2 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-102.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-103",
+   "name": "Kawamatsu",
+   "cardNumber": "OP06-103",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Fish-Man",
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[When Attacking] You may trash 2 cards from your hand: Add up to 1 of your Characters with 0 power to the top or bottom of the owner's Life cards face-up.",
+   "trigger": "If your opponent has 3 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-103.png",
+   "variants": [
+    "OP06-103_r1"
+   ],
+   "products": [
+    "OP-06",
+    "ST-28"
+   ]
+  },
+  {
+   "id": "OP06-104",
+   "name": "Kikunojo",
+   "cardNumber": "OP06-104",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[On K.O.] If your opponent has 3 or less Life cards, add up to 1 card from the top of your deck to the top of your Life cards.",
+   "trigger": "If your opponent has 3 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-104.png",
+   "variants": [
+    "OP06-104_r1"
+   ],
+   "products": [
+    "OP-06",
+    "ST-28"
+   ]
+  },
+  {
+   "id": "OP06-105",
+   "name": "Genbo",
+   "cardNumber": "OP06-105",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Sky Island",
+    "Shandian Warrior"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-105.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-106",
+   "name": "Kouzuki Hiyori",
+   "cardNumber": "OP06-106",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[On Play] You may add 1 card from the top or bottom of your Life cards to your hand: Add up to 1 card from your hand to the top of your Life cards.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-106.png",
+   "variants": [
+    "OP06-106_p3",
+    "OP06-106_r1",
+    "OP06-106_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-107",
+   "name": "Kouzuki Momonosuke",
+   "cardNumber": "OP06-107",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Add up to 1 of your {Land of Wano} type Characters other than [Kouzuki Momonosuke] to the top or bottom of the owner's Life cards face-up.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-107.png",
+   "variants": [
+    "OP06-107_r1",
+    "OP06-107_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-108",
+   "name": "Tenguyama Hitetsu",
+   "cardNumber": "OP06-108",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": null,
+   "trigger": "Up to 1 of your {Land of Wano} type Leader or Character cards gains +2000 power during this turn.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-108.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-109",
+   "name": "Denjiro",
+   "cardNumber": "OP06-109",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x2] If your opponent has 3 or less Life cards, this Character cannot be K.O.'d by effects.",
+   "trigger": "If your opponent has 3 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-109.png",
+   "variants": [
+    "OP06-109_r1"
+   ],
+   "products": [
+    "OP-06",
+    "ST-28"
+   ]
+  },
+  {
+   "id": "OP06-110",
+   "name": "Nekomamushi",
+   "cardNumber": "OP06-110",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Minks",
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[DON!! x2] This Character can also attack your opponent's active Characters.",
+   "trigger": "If your opponent has 3 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-110.png",
+   "variants": [
+    "OP06-110_p3",
+    "OP06-110_p4",
+    "OP06-110_r1",
+    "OP06-110_r2",
+    "OP06-110_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06",
+    "ST-28",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "OP06-111",
+   "name": "Braham",
+   "cardNumber": "OP06-111",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Sky Island",
+    "Shandian Warrior"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may place 1 Stage with a cost of 1 at the bottom of the owner's deck: Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "trigger": "If you have 2 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-111.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-112",
+   "name": "Raizo",
+   "cardNumber": "OP06-112",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "The Akazaya Nine"
+   ],
+   "effect": "[When Attacking] You may trash 1 card from your hand: Rest up to 1 of your opponent's DON!! cards.",
+   "trigger": "If your opponent has 3 or less Life cards, play this card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-112.png",
+   "variants": [
+    "OP06-112_r1"
+   ],
+   "products": [
+    "OP-06",
+    "ST-28"
+   ]
+  },
+  {
+   "id": "OP06-113",
+   "name": "Raki",
+   "cardNumber": "OP06-113",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Sky Island",
+    "Shandian Warrior"
+   ],
+   "effect": "If you have a {Shandian Warrior} type Character other than [Raki], this Character gains [Blocker].\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-113.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-114",
+   "name": "Wyper",
+   "cardNumber": "OP06-114",
+   "rarity": "UC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Ranged",
+   "traits": [
+    "Sky Island",
+    "Shandian Warrior"
+   ],
+   "effect": "[On Play] You may place 1 Stage with a cost of 1 at the bottom of the owner's deck: Look at 5 cards from the top of your deck; reveal up to 1 [Upper Yard] or {Shandian Warrior} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-114.png",
+   "variants": [
+    "OP06-114_p2",
+    "OP06-114_p3",
+    "OP06-114_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-115",
+   "name": "You're the One Who Should Disappear.",
+   "cardNumber": "OP06-115",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": null,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Sky Island"
+   ],
+   "effect": "[Counter] You may trash 1 card from your hand: Up to 1 of your Leader or Character cards gains +3000 power during this battle.",
+   "trigger": "If you have 0 Life cards, you may add up to 1 card from the top of your deck to the top of your Life cards. Then, trash 1 card from your hand.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-115.png",
+   "variants": [
+    "OP06-115_p1",
+    "OP06-115_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-116",
+   "name": "Reject",
+   "cardNumber": "OP06-116",
+   "rarity": "R",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Sky Island",
+    "Shandian Warrior"
+   ],
+   "effect": "[Main] Choose one:\n• K.O. up to 1 of your opponent's Characters with a cost of 5 or less.\n• If your opponent has 1 Life card, deal 1 damage to your opponent. Then, add 1 card from the top of your Life cards to your hand.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-116.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-117",
+   "name": "The Ark Maxim",
+   "cardNumber": "OP06-117",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Sky Island"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] You may rest this card and 1 of your [Enel] cards: K.O. all of your opponent's Characters with a cost of 2 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-117.png",
+   "variants": [],
+   "products": [
+    "OP-06"
+   ]
+  },
+  {
+   "id": "OP06-118",
+   "name": "Roronoa Zoro",
+   "cardNumber": "OP06-118",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 9000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[When Attacking] [Once Per Turn] You may rest 1 of your DON!! cards: Set this Character as active.\n[Activate: Main] [Once Per Turn] You may rest 2 of your DON!! cards: Set this Character as active.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-118.png",
+   "variants": [
+    "OP06-118_r2",
+    "OP06-118_r1",
+    "OP06-118_p1",
+    "OP06-118_p2",
+    "OP06-118_p4"
+   ],
+   "products": [
+    "PRB-02",
+    "PRB-01",
+    "OP-06",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "OP06-119",
+   "name": "Sanji",
+   "cardNumber": "OP06-119",
+   "rarity": "SEC",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 9,
+   "life": null,
+   "power": 9000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Reveal 1 card from the top of your deck and play up to 1 Character with a cost of 9 or less other than [Sanji]. Then, place the rest at the bottom of your deck.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP06-119.png",
+   "variants": [
+    "OP06-119_p3",
+    "OP06-119_r1",
+    "OP06-119_p2",
+    "OP06-119_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "OP-11",
+    "OP-06"
+   ]
+  }
+ ]
+}

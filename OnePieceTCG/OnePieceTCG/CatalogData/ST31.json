@@ -1,0 +1,148 @@
+{
+ "set": {
+  "code": "ST31",
+  "name": "RED Monkey.D.Luffy"
+ },
+ "cards": [
+  {
+   "id": "ST31-001",
+   "name": "Sanji",
+   "cardNumber": "ST31-001",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x2] This Character gains [Rush].\n(This card can attack on the turn in which it is played.)\n[On Play] Draw 1 card and play up to 1 {Straw Hat Crew} type Character card with a cost of 5 or less other than [Sanji] from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST31-001.png",
+   "variants": [],
+   "products": [
+    "ST-31"
+   ]
+  },
+  {
+   "id": "ST31-002",
+   "name": "Jinbe",
+   "cardNumber": "ST31-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] Draw 1 card and play up to 1 {Straw Hat Crew} type card with a cost of 1 from your hand.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST31-002.png",
+   "variants": [],
+   "products": [
+    "ST-31"
+   ]
+  },
+  {
+   "id": "ST31-003",
+   "name": "Brook",
+   "cardNumber": "ST31-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Opponent's Turn] If you have a total of 3 or more given DON!! cards, this Character gains [Blocker] and +3000 power.\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST31-003.png",
+   "variants": [],
+   "products": [
+    "ST-31"
+   ]
+  },
+  {
+   "id": "ST31-004",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST31-004",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 9000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "The Four Emperors",
+    "Straw Hat Crew"
+   ],
+   "effect": "If you have a total of 3 or more given DON!! cards, this Character gains [Rush].\n(This card can attack on the turn in which it is played.)\n[On Play] For every {Straw Hat Crew} type card on your field, give up to 1 of your opponent's Characters −1000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST31-004.png",
+   "variants": [
+    "ST31-004_p1"
+   ],
+   "products": [
+    "OP-17",
+    "ST-31"
+   ]
+  },
+  {
+   "id": "ST31-005",
+   "name": "Thousand Sunny",
+   "cardNumber": "ST31-005",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card and add it to your hand. Then, place the rest at the bottom of your deck in any order.\n[Activate: Main] You may rest this Stage: Give up to 1 rested DON!! card to 1 of your [Monkey.D.Luffy] cards.",
+   "trigger": null,
+   "blockIcon": 5,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST31-005.png",
+   "variants": [],
+   "products": [
+    "ST-31"
+   ]
+  }
+ ]
+}

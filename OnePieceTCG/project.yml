@@ -16,6 +16,13 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: OnePieceTCG
+        excludes:
+          - CatalogData
+      # Folder reference: every set JSON dropped in here is bundled under
+      # CatalogData/ without touching the project.
+      - path: OnePieceTCG/CatalogData
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chezley.onepiecetcg

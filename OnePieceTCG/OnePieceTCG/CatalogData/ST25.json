@@ -1,0 +1,145 @@
+{
+ "set": {
+  "code": "ST25",
+  "name": "BLUE Buggy"
+ },
+ "cards": [
+  {
+   "id": "ST25-001",
+   "name": "Alvida",
+   "cardNumber": "ST25-001",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Cross Guild"
+   ],
+   "effect": "If you have 2 or more Characters with a base cost of 5 or more, this Character gains +1 cost.\n[On Play] If your Leader is [Buggy], draw 3 cards and trash 2 cards from your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST25-001.png",
+   "variants": [],
+   "products": [
+    "ST-25"
+   ]
+  },
+  {
+   "id": "ST25-002",
+   "name": "Cabaji",
+   "cardNumber": "ST25-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 1000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Cross Guild"
+   ],
+   "effect": "If you have 2 or more Characters with a base cost of 5 or more, this Character gains [Blocker] and +1 cost.\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[Opponent's Turn] This Character gains +5000 power.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST25-002.png",
+   "variants": [],
+   "products": [
+    "ST-25"
+   ]
+  },
+  {
+   "id": "ST25-003",
+   "name": "Crocodile & Mihawk",
+   "cardNumber": "ST25-003",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 8,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Slash/Special",
+   "traits": [
+    "Cross Guild",
+    "Former Baroque Works"
+   ],
+   "effect": "[On Play] Draw 2 cards and trash 1 card from your hand. Then, play up to 1 {Cross Guild} type Character card with a cost of 4 or less from your hand.\n[Once Per Turn] If your {Cross Guild} type Character would be removed from the field by your opponent's effect, you may trash 1 card from your hand instead.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST25-003.png",
+   "variants": [],
+   "products": [
+    "ST-25"
+   ]
+  },
+  {
+   "id": "ST25-004",
+   "name": "Buggy",
+   "cardNumber": "ST25-004",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "The Four Emperors",
+    "Cross Guild"
+   ],
+   "effect": "[Activate: Main] You may trash 1 card from your hand and trash this Character: If your Leader is [Buggy], play up to 1 {Cross Guild} type Character card with a cost of 6 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST25-004.png",
+   "variants": [],
+   "products": [
+    "ST-25"
+   ]
+  },
+  {
+   "id": "ST25-005",
+   "name": "Mohji",
+   "cardNumber": "ST25-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 1000,
+   "counter": 2000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Cross Guild"
+   ],
+   "effect": "If you have 2 or more Characters with a base cost of 5 or more, this Character gains [Blocker] and +1 cost.\n(After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] If your Leader is [Buggy] and you have 3 or less cards in your hand, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST25-005.png",
+   "variants": [],
+   "products": [
+    "ST-25"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,539 @@
+{
+ "set": {
+  "code": "ST03",
+  "name": "The Seven Warlords of the Sea"
+ },
+ "cards": [
+  {
+   "id": "ST03-001",
+   "name": "Crocodile",
+   "cardNumber": "ST03-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Blue"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] DON!! −4 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Return up to 1 Character with a cost of 5 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-001.png",
+   "variants": [],
+   "products": [
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-002",
+   "name": "Edward Weevil",
+   "cardNumber": "ST03-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-002.png",
+   "variants": [
+    "ST03-002_r1"
+   ],
+   "products": [
+    "ST-17",
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-003",
+   "name": "Crocodile",
+   "cardNumber": "ST03-003",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[DON!! x1] [On Block] Place up to 1 Character with a cost of 2 or less at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-003.png",
+   "variants": [
+    "ST03-003_p1"
+   ],
+   "products": [
+    "ST-03",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST03-004",
+   "name": "Gecko Moria",
+   "cardNumber": "ST03-004",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] Add up to 1 {The Seven Warlords of the Sea} or {Thriller Bark Pirates} type Character with a cost of 4 or less other than [Gecko Moria] from your trash to your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-004.png",
+   "variants": [
+    "ST03-004_p1",
+    "ST03-004_r1",
+    "ST03-004_p3"
+   ],
+   "products": [
+    "OP-08",
+    "ST-17",
+    "ST-03",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST03-005",
+   "name": "Dracule Mihawk",
+   "cardNumber": "ST03-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Draw 2 cards and trash 2 cards from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-005.png",
+   "variants": [
+    "ST03-005_p4",
+    "ST03-005_p5",
+    "ST03-005_r2",
+    "ST03-005_r1",
+    "ST03-005_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-17",
+    "ST-03",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST03-006",
+   "name": "Jinbe",
+   "cardNumber": "ST03-006",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "The Seven Warlords of the Sea",
+    "The Sun Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-006.png",
+   "variants": [],
+   "products": [
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-007",
+   "name": "Sentomaru",
+   "cardNumber": "ST03-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[DON!! x1] [Activate: Main] [Once Per Turn] ➁ (You may rest the specified number of DON!! cards in your cost area.): Play up to 1 [Pacifista] with a cost of 4 or less from your deck, then shuffle your deck.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-007.png",
+   "variants": [
+    "ST03-007_p1",
+    "ST03-007_p2"
+   ],
+   "products": [
+    "ST-03",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST03-008",
+   "name": "Trafalgar Law",
+   "cardNumber": "ST03-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 1000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Heart Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-008.png",
+   "variants": [
+    "ST03-008_p6",
+    "ST03-008_p7",
+    "ST03-008_r2",
+    "ST03-008_r1",
+    "ST03-008_p2",
+    "ST03-008_p3",
+    "ST03-008_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-17",
+    "ST-03",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST03-009",
+   "name": "Donquixote Doflamingo",
+   "cardNumber": "ST03-009",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Donquixote Pirates"
+   ],
+   "effect": "[On Play] Return up to 1 Character with a cost of 7 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-009.png",
+   "variants": [
+    "ST03-009_p1"
+   ],
+   "products": [
+    "OP-03",
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-010",
+   "name": "Bartholomew Kuma",
+   "cardNumber": "ST03-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Revolutionary Army"
+   ],
+   "effect": "[On Play] Look at 3 cards from the top of your deck and return them to the top or bottom of the deck in any order.",
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-010.png",
+   "variants": [],
+   "products": [
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-011",
+   "name": "Buggy",
+   "cardNumber": "ST03-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Buggy's Delivery"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-011.png",
+   "variants": [],
+   "products": [
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-012",
+   "name": "Pacifista",
+   "cardNumber": "ST03-012",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Biological Weapon",
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-012.png",
+   "variants": [
+    "ST03-012_p1"
+   ],
+   "products": [
+    "ST-03",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST03-013",
+   "name": "Boa Hancock",
+   "cardNumber": "ST03-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": "Play this card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-013.png",
+   "variants": [
+    "ST03-013_p2",
+    "ST03-013_p3",
+    "ST03-013_p4",
+    "ST03-013_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-014",
+   "name": "Marshall.D.Teach",
+   "cardNumber": "ST03-014",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Blackbeard Pirates"
+   ],
+   "effect": "[On Play] Return up to 1 Character with a cost of 3 or less to the owner's hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-014.png",
+   "variants": [
+    "ST03-014_p1"
+   ],
+   "products": [
+    "ST-03",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST03-015",
+   "name": "Sables",
+   "cardNumber": "ST03-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Baroque Works"
+   ],
+   "effect": "[Main] Return up to 1 Character with a cost of 7 or less to the owner's hand.",
+   "trigger": "Activate this card's [Main] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-015.png",
+   "variants": [],
+   "products": [
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-016",
+   "name": "Thrust Pad Cannon",
+   "cardNumber": "ST03-016",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Revolutionary Army"
+   ],
+   "effect": "[Counter] Return up to 1 Character with a cost of 3 or less to the owner's hand.",
+   "trigger": "Activate this card's [Counter] effect.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-016.png",
+   "variants": [],
+   "products": [
+    "ST-03"
+   ]
+  },
+  {
+   "id": "ST03-017",
+   "name": "Love-Love Mellow",
+   "cardNumber": "ST03-017",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, draw 1 card if you have 3 or less cards in your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST03-017.png",
+   "variants": [
+    "ST03-017_p1"
+   ],
+   "products": [
+    "ST-03",
+    "OTHER"
+   ]
+  }
+ ]
+}

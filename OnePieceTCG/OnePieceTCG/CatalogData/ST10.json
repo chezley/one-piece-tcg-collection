@@ -1,0 +1,502 @@
+{
+ "set": {
+  "code": "ST10",
+  "name": "The Three Captains"
+ },
+ "cards": [
+  {
+   "id": "ST10-001",
+   "name": "Trafalgar Law",
+   "cardNumber": "ST10-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 4,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Heart Pirates"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] DON!! −3 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Place up to 1 of your opponent's Characters with 3000 power or less at the bottom of the owner's deck, and play up to 1 Character card with a cost of 4 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-001.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-002",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST10-002",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 3,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] If you have 0 DON!! cards on your field or 8 or more DON!! cards on your field, add up to 1 DON!! card from your DON!! deck and set it as active.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-002.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-003",
+   "name": "Eustass\"Captain\"Kid",
+   "cardNumber": "ST10-003",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Red",
+    "Purple"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Kid Pirates"
+   ],
+   "effect": "[Your Turn] If you have 4 or more Life cards, give this Leader −1000 power.\n[When Attacking] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): This Leader gains +2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-003.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-004",
+   "name": "Sanji",
+   "cardNumber": "ST10-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] If your opponent has a Character with 5000 or more power, this Character gains [Rush] during this turn.\n(This card can attack on the turn in which it is played.)",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-004.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-005",
+   "name": "Jinbe",
+   "cardNumber": "ST10-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "Straw Hat Crew"
+   ],
+   "effect": "[DON!! x1] [When Attacking] Give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-005.png",
+   "variants": [
+    "ST10-005_p2",
+    "ST10-005_r1",
+    "ST10-005_p1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-10",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST10-006",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST10-006",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 10,
+   "life": null,
+   "power": 11000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Rush] (This card can attack on the turn in which it is played.)\n[Once Per Turn] When your opponent activates a [Blocker], K.O. up to 1 of your opponent's Characters with 8000 power or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-006.png",
+   "variants": [
+    "ST10-006_p1",
+    "ST10-006_p4",
+    "ST10-006_p2"
+   ],
+   "products": [
+    "ST-10",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST10-007",
+   "name": "Killer",
+   "cardNumber": "ST10-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Kid Pirates"
+   ],
+   "effect": "[Your Turn] [Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, K.O. up to 1 of your opponent's rested Characters with a cost of 3 or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-007.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-008",
+   "name": "Shachi & Penguin",
+   "cardNumber": "ST10-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 2000,
+   "attribute": "Ranged",
+   "traits": [
+    "Heart Pirates"
+   ],
+   "effect": "[On Play] If you have 3 or less DON!! cards on your field, add up to 2 DON!! cards from your DON!! deck and rest them.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-008.png",
+   "variants": [
+    "ST10-008_p3",
+    "ST10-008_r1",
+    "ST10-008_p1",
+    "ST10-008_p2"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-10",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST10-009",
+   "name": "Jean Bart",
+   "cardNumber": "ST10-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Heart Pirates"
+   ],
+   "effect": "[On Play] ➀ (You may rest the specified number of DON!! cards in your cost area.): Add up to 1 DON!! card from your DON!! deck and set it as active.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-009.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-010",
+   "name": "Trafalgar Law",
+   "cardNumber": "ST10-010",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Heart Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): If your opponent has 7 or more cards in their hand, trash 2 cards from your opponent's hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-010.png",
+   "variants": [
+    "ST10-010_p4",
+    "ST10-010_r1",
+    "ST10-010_p2",
+    "ST10-010_p1"
+   ],
+   "products": [
+    "PRB-01",
+    "OP-07",
+    "ST-10",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST10-011",
+   "name": "Heat",
+   "cardNumber": "ST10-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Kid Pirates"
+   ],
+   "effect": "[Your Turn] [Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, this Character gains +2000 power until the start of your next turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-011.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-012",
+   "name": "Bepo",
+   "cardNumber": "ST10-012",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Minks",
+    "Heart Pirates"
+   ],
+   "effect": "[On Play]/[When Attacking] If your opponent has more DON!! cards on their field than you, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-012.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-013",
+   "name": "Eustass\"Captain\"Kid",
+   "cardNumber": "ST10-013",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 8000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Kid Pirates"
+   ],
+   "effect": "[On Play]/[When Attacking] DON!! −1 (You may return the specified number of DON!! cards from your field to your DON!! deck.): Up to 1 of your Leader gains +1000 power until the start of your next turn.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-013.png",
+   "variants": [
+    "ST10-013_p1"
+   ],
+   "products": [
+    "ST-10",
+    "PROMO"
+   ]
+  },
+  {
+   "id": "ST10-014",
+   "name": "Wire",
+   "cardNumber": "ST10-014",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Kid Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[Once Per Turn] When a DON!! card on your field is returned to your DON!! deck, draw 1 card and trash 1 card from your hand.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-014.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-015",
+   "name": "Gum-Gum Giant Sumo Slap",
+   "cardNumber": "ST10-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle, and K.O. up to 1 of your opponent's Characters with 2000 power or less.",
+   "trigger": null,
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-015.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-016",
+   "name": "Gum-Gum Kong Gatling",
+   "cardNumber": "ST10-016",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Red"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[Main] K.O. up to 1 of your opponent's Characters with 7000 power or less.",
+   "trigger": "Up to 1 of your Leader gains +1000 power until the end of your next turn.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-016.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  },
+  {
+   "id": "ST10-017",
+   "name": "Punk Vise",
+   "cardNumber": "ST10-017",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Kid Pirates"
+   ],
+   "effect": "[Main] Rest up to 1 of your opponent's Characters with a cost of 2 or less, and add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": "Add up to 1 DON!! card from your DON!! deck and set it as active.",
+   "blockIcon": 2,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST10-017.png",
+   "variants": [],
+   "products": [
+    "ST-10"
+   ]
+  }
+ ]
+}

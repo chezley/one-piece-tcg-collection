@@ -1,0 +1,98 @@
+import XCTest
+import SwiftData
+@testable import OnePieceTCG
+
+final class DeckRepositoryTests: XCTestCase {
+    private var container: ModelContainer!
+    private var context: ModelContext!
+    private var repository: SwiftDataDeckRepository!
+    private var redLeader: Card!
+    private var blueLeader: Card!
+
+    override func setUpWithError() throws {
+        container = PersistenceController.makeContainer(inMemory: true)
+        context = ModelContext(container)
+        repository = SwiftDataDeckRepository(modelContext: context)
+        redLeader = insert("L-RED", type: "Leader", colors: ["Red"])
+        blueLeader = insert("L-BLUE", type: "Leader", colors: ["Blue"])
+        try context.save()
+    }
+
+    override func tearDownWithError() throws {
+        container = nil
+        context = nil
+        repository = nil
+    }
+
+    @discardableResult
+    private func insert(_ id: String, type: String = "Character", colors: [String] = ["Red"]) -> Card {
+        let card = Card(id: id, name: id, setCode: "T", cardNumber: id, rarity: "C", type: type, colors: colors)
+        context.insert(card)
+        return card
+    }
+
+    func testEligibleCardsMatchLeaderColorsAndExcludeLeaders() throws {
+        insert("RED-1"); insert("RED-EVENT", type: "Event"); insert("BLUE-1", colors: ["Blue"])
+        insert("RB-1", colors: ["Red", "Blue"]); insert("RED-STAGE", type: "Stage")
+        try context.save()
+
+        let ids = Set(try repository.eligibleCards(for: redLeader).map(\.id))
+
+        XCTAssertEqual(ids, ["RED-1", "RED-EVENT", "RB-1", "RED-STAGE"])
+    }
+
+    func testCreateDeckRequiresALeader() throws {
+        let character = insert("RED-1")
+        XCTAssertThrowsError(try repository.createDeck(name: "x", leader: character))
+        let deck = try repository.createDeck(name: "Red", leader: redLeader)
+        XCTAssertEqual(deck.leaderID, "L-RED")
+        XCTAssertEqual(try repository.fetchDecks().count, 1)
+    }
+
+    func testAddingEnforcesCopyLimitAndColors() throws {
+        let red = insert("RED-1"), blue = insert("BLUE-1", colors: ["Blue"])
+        let deck = try repository.createDeck(name: "Red", leader: redLeader)
+
+        for _ in 0..<4 { try repository.addCopy(of: red, to: deck) }
+        XCTAssertThrowsError(try repository.addCopy(of: red, to: deck)) {
+            XCTAssertEqual($0 as? DeckRepositoryError, .rule(.tooManyCopies("RED-1", 4)))
+        }
+        XCTAssertThrowsError(try repository.addCopy(of: blue, to: deck)) {
+            XCTAssertEqual($0 as? DeckRepositoryError, .rule(.colorMismatch("BLUE-1")))
+        }
+        XCTAssertEqual(deck.counts, ["RED-1": 4])
+    }
+
+    func testDeckStopsAtFiftyCards() throws {
+        let deck = try repository.createDeck(name: "Red", leader: redLeader)
+        let cards = (0..<13).map { insert("RED-\($0)") }
+        for card in cards.prefix(12) { for _ in 0..<4 { try repository.addCopy(of: card, to: deck) } } // 48
+        try repository.addCopy(of: cards[12], to: deck)
+        try repository.addCopy(of: cards[12], to: deck) // 50
+
+        XCTAssertEqual(deck.mainDeckCount, 50)
+        XCTAssertThrowsError(try repository.addCopy(of: cards[12], to: deck)) {
+            XCTAssertEqual($0 as? DeckRepositoryError, .rule(.deckFull))
+        }
+    }
+
+    func testRemovingLastCopyDeletesEntry() throws {
+        let red = insert("RED-1")
+        let deck = try repository.createDeck(name: "Red", leader: redLeader)
+        try repository.addCopy(of: red, to: deck)
+        try repository.removeCopy(of: red, from: deck)
+        XCTAssertTrue(deck.entries.isEmpty)
+    }
+
+    func testChangingLeaderDropsCardsOutsideItsColors() throws {
+        let red = insert("RED-1"), both = insert("RB-1", colors: ["Red", "Blue"])
+        let deck = try repository.createDeck(name: "Deck", leader: redLeader)
+        try repository.addCopy(of: red, to: deck)
+        try repository.addCopy(of: both, to: deck)
+
+        try repository.setLeader(blueLeader, for: deck)
+
+        XCTAssertEqual(deck.leaderID, "L-BLUE")
+        XCTAssertEqual(deck.counts, ["RB-1": 1])
+    }
+}

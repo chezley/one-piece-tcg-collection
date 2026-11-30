@@ -1,0 +1,489 @@
+{
+ "set": {
+  "code": "ST06",
+  "name": "Absolute Justice"
+ },
+ "cards": [
+  {
+   "id": "ST06-001",
+   "name": "Sakazuki",
+   "cardNumber": "ST06-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Black"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Activate: Main] [Once Per Turn] ③ (You may rest the specified number of DON!! cards in your cost area.) You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a cost of 0.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-001.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-002",
+   "name": "Koby",
+   "cardNumber": "ST06-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a cost of 0.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-002.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-003",
+   "name": "Jango",
+   "cardNumber": "ST06-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-003.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-004",
+   "name": "Smoker",
+   "cardNumber": "ST06-004",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "This Character cannot be K.O.'d by effects.\n[DON!! x1] If there is a Character with a cost of 0, this Character gains [Double Attack].\n(This card deals 2 damage.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-004.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-005",
+   "name": "Sengoku",
+   "cardNumber": "ST06-005",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[When Attacking] Give up to 1 of your opponent's Characters −4 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-005.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-006",
+   "name": "Tashigi",
+   "cardNumber": "ST06-006",
+   "rarity": "SP CARD",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Activate: Main] You may rest this Character: Give up to 1 of your opponent's Characters −2 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-006.png",
+   "variants": [
+    "ST06-006_p2",
+    "ST06-006_p1",
+    "ST06-006_p3",
+    "ST06-006_p4"
+   ],
+   "products": [
+    "OP-08",
+    "ST-06",
+    "PROMO",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST06-007",
+   "name": "Tsuru",
+   "cardNumber": "ST06-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-007.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-008",
+   "name": "Hina",
+   "cardNumber": "ST06-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] Give up to 1 of your opponent's Characters −4 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-008.png",
+   "variants": [
+    "ST06-008_p1",
+    "ST06-008_r1"
+   ],
+   "products": [
+    "PRB-02",
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-009",
+   "name": "Fullbody",
+   "cardNumber": "ST06-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-009.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-010",
+   "name": "Helmeppo",
+   "cardNumber": "ST06-010",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] Give up to 1 of your opponent's Characters −3 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-010.png",
+   "variants": [
+    "ST06-010_p2",
+    "ST06-010_p3",
+    "ST06-010_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-011",
+   "name": "Momonga",
+   "cardNumber": "ST06-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-011.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-012",
+   "name": "Monkey.D.Garp",
+   "cardNumber": "ST06-012",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Activate: Main] You may trash 1 card from your hand and rest this Character: K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-012.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-013",
+   "name": "T-Bone",
+   "cardNumber": "ST06-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Navy"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-013.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-014",
+   "name": "Shockwave",
+   "cardNumber": "ST06-014",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, K.O. up to 1 of your opponent's active Characters with a cost of 3 or less.",
+   "trigger": "K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-014.png",
+   "variants": [
+    "ST06-014_p2",
+    "ST06-014_p3",
+    "ST06-014_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-015",
+   "name": "Great Eruption",
+   "cardNumber": "ST06-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Main] Draw 1 card. Then, give up to 1 of your opponent's Characters −2 cost during this turn.",
+   "trigger": "Your opponent chooses 1 card from their hand and trashes it.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-015.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-016",
+   "name": "White Out",
+   "cardNumber": "ST06-016",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +2000 power during this battle.",
+   "trigger": "Draw 1 card and none of your Characters can be K.O.'d during this turn.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-016.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  },
+  {
+   "id": "ST06-017",
+   "name": "Navy HQ",
+   "cardNumber": "ST06-017",
+   "rarity": "C",
+   "category": "Stage",
+   "type": "Stage",
+   "colors": [
+    "Black"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Navy"
+   ],
+   "effect": "[On Play] Give up to 1 of your opponent's Characters −1 cost during this turn.\n[Activate: Main] You may rest this Stage: If your Leader has the {Navy} type, give up to 1 of your opponent's Characters −1 cost during this turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST06-017.png",
+   "variants": [],
+   "products": [
+    "ST-06"
+   ]
+  }
+ ]
+}

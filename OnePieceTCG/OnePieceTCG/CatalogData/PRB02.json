@@ -1,0 +1,549 @@
+{
+ "set": {
+  "code": "PRB02",
+  "name": "One Piece Card The Best Vol.2"
+ },
+ "cards": [
+  {
+   "id": "PRB02-001",
+   "name": "Koby",
+   "cardNumber": "PRB02-001",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Navy",
+    "SWORD"
+   ],
+   "effect": "[Opponent's Turn] If your Leader has the {Navy} type, this Character gains +1000 power.\n[When Attacking] K.O. up to 1 of your opponent's Characters with 3000 base power or less. Then, if you have 6 or less cards in your hand, draw 1 card.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-001.png",
+   "variants": [
+    "PRB02-001_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-002",
+   "name": "Trafalgar Law",
+   "cardNumber": "PRB02-002",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Punk Hazard",
+    "The Seven Warlords of the Sea",
+    "Heart Pirates"
+   ],
+   "effect": "[Once Per Turn] If this Character would be removed from the field by your opponent's effect, you may give this Character −2000 power during this turn instead.\n[When Attacking] Give up to 1 of your opponent's Characters −2000 power during this turn.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-002.png",
+   "variants": [
+    "PRB02-002_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-003",
+   "name": "Lucky.Roux",
+   "cardNumber": "PRB02-003",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Red"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Ranged",
+   "traits": [
+    "Red-Haired Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Play] You may trash 1 Character card with 6000 power or more from your hand: Draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-003.png",
+   "variants": [
+    "PRB02-003_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-004",
+   "name": "Jewelry Bonney",
+   "cardNumber": "PRB02-004",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Supernovas",
+    "Bonney Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Your Opponent's Attack] [Once Per Turn] Set up to 1 of your DON!! cards as active.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-004.png",
+   "variants": [
+    "PRB02-004_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-005",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "PRB02-005",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Your Turn] [On Play] If your Leader is multicolored and your opponent has 7 or less DON!! cards on their field, your opponent rests 1 of their active DON!! cards at the start of their next Main Phase.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-005.png",
+   "variants": [
+    "PRB02-005_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-006",
+   "name": "Roronoa Zoro",
+   "cardNumber": "PRB02-006",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Green"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 4000,
+   "counter": 2000,
+   "attribute": "Slash",
+   "traits": [
+    "Supernovas",
+    "Straw Hat Crew"
+   ],
+   "effect": "[Opponent's Turn] If this Character would be rested by your opponent's Character's effect, you may rest 1 of your other Characters instead.\n[Blocker]",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-006.png",
+   "variants": [
+    "PRB02-006_p1",
+    "PRB02-006_p2"
+   ],
+   "products": [
+    "PRB-02",
+    "OP14-EB04"
+   ]
+  },
+  {
+   "id": "PRB02-007",
+   "name": "Jinbe",
+   "cardNumber": "PRB02-007",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Fish-Man",
+    "The Seven Warlords of the Sea",
+    "The Sun Pirates"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {The Seven Warlords of the Sea} type card other than [Jinbe] and add it to your hand. Then, place the rest at the bottom of your deck in any order.\n[When Attacking] Place up to 1 Character with a cost of 1 or less at the bottom of the owner's deck.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-007.png",
+   "variants": [
+    "PRB02-007_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-008",
+   "name": "Marco",
+   "cardNumber": "PRB02-008",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano",
+    "Former Whitebeard Pirates"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On K.O.] Draw 2 cards.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-008.png",
+   "variants": [
+    "PRB02-008_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-009",
+   "name": "Mr.3(Galdino)",
+   "cardNumber": "PRB02-009",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Blue"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 1000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Cross Guild",
+    "Former Baroque Works"
+   ],
+   "effect": "This effect can be activated when this Character is rested by your opponent's effect. You may trash this Character and draw 2 cards.\n[Blocker]",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-009.png",
+   "variants": [
+    "PRB02-009_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-010",
+   "name": "Charlotte Pudding",
+   "cardNumber": "PRB02-010",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Wisdom",
+   "traits": [
+    "Big Mom Pirates"
+   ],
+   "effect": "[On Play] DON!! −2: If your Leader has the {Big Mom Pirates} type and your opponent has 6 or more DON!! cards on their field, draw 2 cards. Then, play up to 1 {Big Mom Pirates} type Character card with 6000 to 8000 power from your hand.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-010.png",
+   "variants": [
+    "PRB02-010_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-011",
+   "name": "Donquixote Doflamingo",
+   "cardNumber": "PRB02-011",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Donquixote Pirates"
+   ],
+   "effect": "[Blocker]\n[On Play] If your Leader is multicolored, add up to 1 DON!! card from your DON!! deck and rest it.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-011.png",
+   "variants": [
+    "PRB02-011_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-012",
+   "name": "Nami",
+   "cardNumber": "PRB02-012",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Purple"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 2000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Straw Hat Crew"
+   ],
+   "effect": "[On Play] Look at 5 cards from the top of your deck; reveal up to 1 {Straw Hat Crew} type card other than [Nami] and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+   "trigger": "Play this card.",
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-012.png",
+   "variants": [
+    "PRB02-012_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-013",
+   "name": "Gecko Moria",
+   "cardNumber": "PRB02-013",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "The Seven Warlords of the Sea",
+    "Thriller Bark Pirates"
+   ],
+   "effect": "[On Play] If your Leader has the {Thriller Bark Pirates} type, play up to 1 Character card with a cost of 4 or less from your trash rested. Then, give up to 1 rested DON!! card to your Leader or 1 of your Characters.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-013.png",
+   "variants": [
+    "PRB02-013_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-014",
+   "name": "Sabo",
+   "cardNumber": "PRB02-014",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 6000,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Dressrosa",
+    "Revolutionary Army"
+   ],
+   "effect": "If you have 15 or more cards in your trash, give this card in your hand −3 cost.\n[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-014.png",
+   "variants": [
+    "PRB02-014_p1",
+    "PRB02-014_p2"
+   ],
+   "products": [
+    "PRB-02",
+    "OP15-EB04"
+   ]
+  },
+  {
+   "id": "PRB02-015",
+   "name": "Shiryu",
+   "cardNumber": "PRB02-015",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Black"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Blackbeard Pirates"
+   ],
+   "effect": "If your Leader has the {Blackbeard Pirates} type, this Character gains [Blocker] and +4 cost.\n[On K.O.] If your Leader has the {Blackbeard Pirates} type, K.O. up to 1 of your opponent's Characters with a base cost of 4 or less.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-015.png",
+   "variants": [
+    "PRB02-015_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-016",
+   "name": "Otama",
+   "cardNumber": "PRB02-016",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": 2000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Activate: Main] You may rest this Character and add 1 card from the top or bottom of your Life cards to your hand: Up to 1 of your Leader or Character cards gains +3000 power during this turn.",
+   "trigger": "Rest up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-016.png",
+   "variants": [
+    "PRB02-016_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-017",
+   "name": "Boa Hancock",
+   "cardNumber": "PRB02-017",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "FILM",
+    "The Seven Warlords of the Sea",
+    "Kuja Pirates"
+   ],
+   "effect": "[On Play] You may trash 1 card with a [Trigger] from your hand: Your opponent's rested Leader or up to 1 of your opponent's Characters other than [Monkey.D.Luffy] cannot attack until the end of your opponent's next End Phase.",
+   "trigger": "K.O. up to 1 of your opponent's Characters with a cost of 4 or less.",
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-017.png",
+   "variants": [
+    "PRB02-017_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  },
+  {
+   "id": "PRB02-018",
+   "name": "Portgas.D.Ace",
+   "cardNumber": "PRB02-018",
+   "rarity": "R",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Whitebeard Pirates"
+   ],
+   "effect": "[On Play] If you have a face-up Life card, play up to 1 [Sabo], [Portgas.D.Ace], or [Monkey.D.Luffy] with a cost of 2 from your hand or trash.",
+   "trigger": null,
+   "blockIcon": 3,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/PRB02-018.png",
+   "variants": [
+    "PRB02-018_p1"
+   ],
+   "products": [
+    "PRB-02"
+   ]
+  }
+ ]
+}

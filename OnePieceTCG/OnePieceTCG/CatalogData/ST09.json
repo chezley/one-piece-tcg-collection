@@ -1,0 +1,426 @@
+{
+ "set": {
+  "code": "ST09",
+  "name": "Yamato"
+ },
+ "cards": [
+  {
+   "id": "ST09-001",
+   "name": "Yamato",
+   "cardNumber": "ST09-001",
+   "rarity": "L",
+   "category": "Leader",
+   "type": "Leader",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": null,
+   "life": 5,
+   "power": 5000,
+   "counter": null,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[DON!! x1] [Opponent's Turn] If you have 2 or less Life cards, this Leader gains +1000 power.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-001.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-002",
+   "name": "Uzuki Tempura",
+   "cardNumber": "ST09-002",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": null,
+   "trigger": "Rest up to 1 of your opponent's Characters with a cost of 2 or less and add this card to your hand.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-002.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-003",
+   "name": "Ulti",
+   "cardNumber": "ST09-003",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 6000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Animal Kingdom Pirates"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-003.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-004",
+   "name": "Kaido",
+   "cardNumber": "ST09-004",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 4,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "The Four Emperors",
+    "Animal Kingdom Pirates"
+   ],
+   "effect": "[DON!! x1] If you have 2 or less Life cards, this Character cannot be K.O.'d in battle.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-004.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-005",
+   "name": "Kouzuki Oden",
+   "cardNumber": "ST09-005",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 7,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": "[DON!! x1] This Character gains [Double Attack].\n(This card deals 2 damage.)\n[On K.O.] You may trash 2 cards from your hand: Add up to 1 card from the top of your deck to the top of your Life cards.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-005.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-006",
+   "name": "Kouzuki Momonosuke",
+   "cardNumber": "ST09-006",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano",
+    "Kouzuki Clan"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-006.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-007",
+   "name": "Shinobu",
+   "cardNumber": "ST09-007",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 2000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Blocker] (After your opponent declares an attack, you may rest this card to make it the new target of the attack.)\n[On Block] You may add 1 card from the top or bottom of your Life cards to your hand: This Character gains +4000 power during this battle.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-007.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-008",
+   "name": "Shimotsuki Ushimaru",
+   "cardNumber": "ST09-008",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 6000,
+   "counter": null,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[DON!! x1] [When Attacking] You may add 1 card from the top or bottom of your Life cards to your hand: Play up to 1 yellow {Land of Wano} type Character card with a cost of 4 or less from your hand.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-008.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-009",
+   "name": "Fugetsu Omusubi",
+   "cardNumber": "ST09-009",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 4000,
+   "counter": 1000,
+   "attribute": "Slash",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": null,
+   "trigger": "K.O. up to 1 of your opponent's Characters with a cost of 1 or less and add this card to your hand.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-009.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-010",
+   "name": "Portgas.D.Ace",
+   "cardNumber": "ST09-010",
+   "rarity": "SR",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 6,
+   "life": null,
+   "power": 7000,
+   "counter": null,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano",
+    "Whitebeard Pirates"
+   ],
+   "effect": "[Once Per Turn] If this Character would be K.O.'d, you may trash 1 card from the top or bottom of your Life cards instead.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-010.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-011",
+   "name": "Monkey.D.Luffy",
+   "cardNumber": "ST09-011",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 5000,
+   "counter": 1000,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano",
+    "Straw Hat Crew"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-011.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-012",
+   "name": "Yamato",
+   "cardNumber": "ST09-012",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 3,
+   "life": null,
+   "power": 3000,
+   "counter": 2000,
+   "attribute": "Strike",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[When Attacking] You may add 1 card from the top or bottom of your Life cards to your hand: This Character gains +2000 power until the start of your next turn.",
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-012.png",
+   "variants": [
+    "ST09-012_p1"
+   ],
+   "products": [
+    "ST-09",
+    "OTHER"
+   ]
+  },
+  {
+   "id": "ST09-013",
+   "name": "Yamato",
+   "cardNumber": "ST09-013",
+   "rarity": "C",
+   "category": "Character",
+   "type": "Character",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 5,
+   "life": null,
+   "power": 7000,
+   "counter": 1000,
+   "attribute": "Special",
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": null,
+   "trigger": null,
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-013.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-014",
+   "name": "Narikabura Arrow",
+   "cardNumber": "ST09-014",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 1,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Counter] If you have 2 or less Life cards, give up to 1 of your opponent's Leader or Character cards −3000 power during this turn.",
+   "trigger": "You may trash 2 cards from your hand: Add up to 1 card from the top of your deck to the top of your Life cards.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-014.png",
+   "variants": [
+    "ST09-014_p2",
+    "ST09-014_p3",
+    "ST09-014_r1"
+   ],
+   "products": [
+    "PRB-01",
+    "ST-09"
+   ]
+  },
+  {
+   "id": "ST09-015",
+   "name": "Thunder Bagua",
+   "cardNumber": "ST09-015",
+   "rarity": "C",
+   "category": "Event",
+   "type": "Event",
+   "colors": [
+    "Yellow"
+   ],
+   "cost": 2,
+   "life": null,
+   "power": null,
+   "counter": null,
+   "attribute": null,
+   "traits": [
+    "Land of Wano"
+   ],
+   "effect": "[Counter] Up to 1 of your Leader or Character cards gains +4000 power during this battle. Then, if you have 2 or less Life cards, add up to 1 of your opponent's Characters with a cost of 3 or less to the top or bottom of the owner's Life cards face-up.",
+   "trigger": "Draw 1 card.",
+   "blockIcon": 1,
+   "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/ST09-015.png",
+   "variants": [],
+   "products": [
+    "ST-09"
+   ]
+  }
+ ]
+}
