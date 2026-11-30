@@ -91,8 +91,11 @@ export function Stepper({
   onIncrement,
   canIncrement = true,
   label,
+  total,
 }: {
   value: number;
+  /** Shown in brackets after the value, e.g. a card's copies across all its entries. */
+  total?: number;
   onDecrement: () => void;
   onIncrement: () => void;
   canIncrement?: boolean;
@@ -104,6 +107,11 @@ export function Stepper({
         −
       </button>
       <span className="stepper-value">{value}</span>
+      {total !== undefined && (
+        <span className="stepper-total" title={`${total} in total`} aria-label={`${total} in total`}>
+          ({total})
+        </span>
+      )}
       <button type="button" onClick={onIncrement} disabled={!canIncrement} aria-label={`Add one ${label}`}>
         +
       </button>

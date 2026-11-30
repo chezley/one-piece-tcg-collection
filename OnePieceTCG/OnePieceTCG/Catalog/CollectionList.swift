@@ -39,46 +39,66 @@ enum PrintingFilter: String, CaseIterable, Identifiable {
     }
 }
 
+/// One Collection tab row: the copies of one printing of a card. Same as
+/// `CollectionRow` in the website's `web/src/lib/collection.ts`.
+struct CollectionRow: Identifiable {
+    let card: Card
+    /// Printing ID; the card ID for the standard art.
+    let printing: String
+    var quantity: Int
+    /// When the most recent of these copies was added.
+    var dateAdded: Date
+
+    var id: String { "\(card.id)|\(printing)" }
+    var isAlternateArt: Bool { printing != card.id }
+    /// The printing ID to store: nil for the standard art.
+    var printingID: String? { isAlternateArt ? printing : nil }
+}
+
 /// The Collection tab's rows. Port of `collectionRows` in the website's
 /// `web/src/lib/collection.ts` — change them together.
 enum CollectionList {
-    /// Owned entries whose card matches `query` (same search as Browse) and
-    /// whose printing matches `filter`, sorted by most recently added, card
-    /// number (then printing, then condition) or name (then number, printing).
-    /// Entries whose card is no longer in the catalog are skipped.
+    /// One row per card and printing (card condition isn't tracked, so copies
+    /// saved in different conditions are added together), for cards that
+    /// match `query` (same search as Browse) and printings that match
+    /// `filter`, sorted by most recently added, card number (then printing)
+    /// or name (then number, printing). Entries whose card is no longer in
+    /// the catalog are skipped.
     static func rows(_ owned: [OwnedCard], query: String, sort: CollectionSort,
-                     filter: PrintingFilter = .all) -> [OwnedCard] {
-        let matching = owned.filter { entry in
-            guard let card = entry.card, filter.matches(entry) else { return false }
-            return CardSearch.matchesQuery(card, query)
+                     filter: PrintingFilter = .all) -> [CollectionRow] {
+        var rows: [CollectionRow] = []
+        var index: [String: Int] = [:]
+        for entry in owned where entry.quantity > 0 && filter.matches(entry) {
+            guard let card = entry.card, CardSearch.matchesQuery(card, query) else { continue }
+            let key = "\(card.id)|\(entry.printing)"
+            if let i = index[key] {
+                rows[i].quantity += entry.quantity
+                rows[i].dateAdded = max(rows[i].dateAdded, entry.dateAdded)
+            } else {
+                index[key] = rows.count
+                rows.append(CollectionRow(card: card, printing: entry.printing,
+                                          quantity: entry.quantity, dateAdded: entry.dateAdded))
+            }
         }
-        let rank = { (entry: OwnedCard) in Printings.rank(entry.printing) }
+        let rank = { (row: CollectionRow) in Printings.rank(row.printing) }
         // Ties keep the original order (like the website's stable JS sort);
         // Swift doesn't promise `sorted` is stable, so tie-break on the index.
-        return matching.enumerated().sorted { lhs, rhs in
+        return rows.enumerated().sorted { lhs, rhs in
             let a = lhs.element, b = rhs.element
-            guard let ca = a.card, let cb = b.card else { return lhs.offset < rhs.offset }
             switch sort {
             case .recent:
                 if a.dateAdded != b.dateAdded { return a.dateAdded > b.dateAdded }
             case .name:
-                let byName = ca.name.localizedCompare(cb.name)
+                let byName = a.card.name.localizedCompare(b.card.name)
                 if byName != .orderedSame { return byName == .orderedAscending }
-                if ca.id != cb.id { return ca.id < cb.id }
+                if a.card.id != b.card.id { return a.card.id < b.card.id }
                 if rank(a) != rank(b) { return rank(a) < rank(b) }
             case .number:
-                if ca.id != cb.id { return ca.id < cb.id }
+                if a.card.id != b.card.id { return a.card.id < b.card.id }
                 if rank(a) != rank(b) { return rank(a) < rank(b) }
-                if a.condition != b.condition { return a.condition.rawValue < b.condition.rawValue }
             }
             return lhs.offset < rhs.offset
         }.map(\.element)
-    }
-
-    /// "Near Mint" for the standard art, "Parallel 1 · Near Mint" for others.
-    static func label(_ entry: OwnedCard) -> String {
-        guard let printingID = entry.printingID else { return entry.condition.rawValue }
-        return "\(Printings.label(printingID)) · \(entry.condition.rawValue)"
     }
 
     /// One card's copies split into standard and alternate art (reprints
@@ -88,8 +108,6 @@ enum CollectionList {
         var standard = 0
         var alternate = 0
         var total: Int { standard + alternate }
-        /// How many different printings have copies.
-        var printings = 0
 
         /// "Total 3 · 1 standard · 2 alt art".
         var summary: String { "Total \(total) · \(standard) standard · \(alternate) alt art" }
@@ -98,15 +116,20 @@ enum CollectionList {
     /// Card ID -> copies split into standard and alternate art.
     static func printingSplits(_ owned: [OwnedCard]) -> [String: PrintingSplit] {
         var splits: [String: PrintingSplit] = [:]
-        var seen: [String: Set<String>] = [:]
         for entry in owned {
             guard let cardID = entry.card?.id else { continue }
             if entry.isAlternateArt { splits[cardID, default: .init()].alternate += entry.quantity }
             else { splits[cardID, default: .init()].standard += entry.quantity }
-            seen[cardID, default: []].insert(entry.printing)
-            splits[cardID]?.printings = seen[cardID]?.count ?? 0
         }
         return splits
+    }
+
+    /// Card ID -> total copies across conditions and printings. Same as
+    /// `totalsByCard` in the website's `web/src/lib/collection.ts`.
+    static func totalsByCard(_ owned: [OwnedCard]) -> [String: Int] {
+        owned.reduce(into: [:]) { totals, entry in
+            if let cardID = entry.card?.id { totals[cardID, default: 0] += entry.quantity }
+        }
     }
 
     /// Copies of alternate arts and reprints across the whole collection.

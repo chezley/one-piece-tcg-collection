@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 /// One card: its art (with every alternate-art printing), the copies you own
-/// per condition, stats, effect and play rates. Port of the website's
+/// of each printing, stats, effect and play rates. Port of the website's
 /// `web/src/pages/CardPage.tsx` — change them together.
 struct CardDetailView: View {
     let card: Card
@@ -11,8 +11,8 @@ struct CardDetailView: View {
     var initialPrinting: String? = nil
 
     @Environment(\.modelContext) private var modelContext
-    /// Copies of the shown printing per condition.
-    @State private var owned: [CardCondition: Int] = [:]
+    /// Copies of the shown printing.
+    @State private var owned = 0
     /// Printing ID -> copies across conditions.
     @State private var ownedByPrinting: [String: Int] = [:]
     @State private var setName: String?
@@ -82,7 +82,7 @@ struct CardDetailView: View {
     }
 
     private func reload() {
-        owned = (try? repository.ownedQuantities(of: card, printingID: printing)) ?? [:]
+        owned = (try? repository.ownedQuantity(of: card, printingID: printing)) ?? 0
         ownedByPrinting = (try? repository.ownedQuantitiesByPrinting(of: card)) ?? [:]
         setName = (try? repository.cardSet(code: card.setCode))?.name
     }
@@ -107,7 +107,7 @@ struct CardDetailView: View {
     // MARK: - Collection
 
     /// The copies you own. With alternate arts, a picker chooses which
-    /// printing the condition steppers edit (it also changes the big image).
+    /// printing the Owned stepper edits (it also changes the big image).
     private var collectionSection: some View {
         let total = ownedByPrinting.values.reduce(0, +)
         let hasPrintings = card.printings.count > 1
@@ -123,26 +123,15 @@ struct CardDetailView: View {
                     }
                 }
             }
-            ForEach(CardCondition.allCases) { condition in
-                let quantity = owned[condition, default: 0]
-                Stepper(value: Binding(
-                    get: { quantity },
-                    set: { setQuantity($0, condition: condition) }
-                ), in: 0...999) {
-                    HStack {
-                        Text(condition.rawValue)
-                        Spacer()
-                        Text("\(quantity)").monospacedDigit().foregroundStyle(.secondary)
-                    }
+            Stepper(value: Binding(get: { owned }, set: { setQuantity($0) }), in: 0...999) {
+                HStack {
+                    Text(hasPrintings ? "Owned · \(Printings.label(printing))" : "Owned")
+                    Spacer()
+                    Text("\(owned)").monospacedDigit().foregroundStyle(.secondary)
                 }
-                .accessibilityLabel(hasPrintings ? "\(Printings.label(printing)) \(condition.rawValue)" : condition.rawValue)
             }
         } header: {
             Text("In your collection · \(total)")
-        } footer: {
-            if hasPrintings {
-                Text("\(Printings.label(printing)) copies · \(ownedByPrinting[printing, default: 0])")
-            }
         }
     }
 
@@ -151,9 +140,9 @@ struct CardDetailView: View {
         reload()
     }
 
-    private func setQuantity(_ quantity: Int, condition: CardCondition) {
+    private func setQuantity(_ quantity: Int) {
         do {
-            try repository.setOwnedQuantity(quantity, of: card, condition: condition, printingID: printing)
+            try repository.setOwnedQuantity(quantity, of: card, printingID: printing)
         } catch {
             errorMessage = error.localizedDescription
         }

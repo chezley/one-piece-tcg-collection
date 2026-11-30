@@ -42,7 +42,11 @@ export interface Catalog {
   cards: Card[];
 }
 
-/** Physical condition of an owned copy. Same values as `CardCondition` on iOS/Android. */
+/**
+ * Physical condition of an owned copy. Same values as `CardCondition` on
+ * iOS/Android. The site no longer asks for it (new copies are Near Mint); it
+ * stays in the data so backups keep working with the Android app.
+ */
 export const CONDITIONS = [
   'Near Mint',
   'Lightly Played',
@@ -53,8 +57,8 @@ export const CONDITIONS = [
 export type Condition = (typeof CONDITIONS)[number];
 
 /**
- * Copies of one card in one condition and printing. Different conditions and
- * different printings (standard vs. alternate art) are separate entries.
+ * Copies of one card in one printing (standard vs. alternate art). Entries
+ * saved in different conditions are added together when shown.
  */
 export interface OwnedCard {
   /** Base card ID (`OP01-001`), whatever the printing. */

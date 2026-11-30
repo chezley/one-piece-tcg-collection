@@ -197,7 +197,6 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .list-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .list-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .list-text .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.list-text .small.split-total { white-space: normal; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; }
 .row + .row { border-top: 1px solid var(--border); }
 
@@ -208,6 +207,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 }
 .stepper button:last-child { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper-total { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .stepper-value { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* ---------- Card detail ---------- */

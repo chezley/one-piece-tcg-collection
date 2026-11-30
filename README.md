@@ -36,8 +36,8 @@ A feature counts as shipped only once it exists on all three platforms.
 
 ## Planned features
 
-- **Collection tracking** — add and remove cards you own, with quantity,
-  condition, and foil/parallel (alt-art, manga, etc.) variant tracked
+- **Collection tracking** — add and remove cards you own, with quantity
+  and standard / alternate-art (parallel, reprint) printings tracked
   separately per card.
 - **Deck building** — build decks and validate them against official
   deck-building rules (single leader, color restrictions, 50-card deck,
