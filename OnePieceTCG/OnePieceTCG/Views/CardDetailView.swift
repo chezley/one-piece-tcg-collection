@@ -93,9 +93,9 @@ struct CardDetailView: View {
         VStack(spacing: 6) {
             CardThumbnail(urlString: card.printingImageURL(printing), width: 240)
                 .shadow(radius: 4, y: 2)
-                .accessibilityLabel("\(card.name), \(Printings.label(printing))")
+                .accessibilityLabel("\(card.name), \(card.printingTitle(printing))")
             if card.printings.count > 1 {
-                Text("\(Printings.label(printing)) · \(printing)")
+                Text("\(card.printingTitle(printing)) · \(printing)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -119,13 +119,13 @@ struct CardDetailView: View {
                 Picker("Printing", selection: Binding(get: { printing }, set: { showPrinting($0) })) {
                     ForEach(card.printings, id: \.self) { p in
                         let count = ownedByPrinting[p, default: 0]
-                        Text(count > 0 ? "\(Printings.label(p)) · \(count)" : Printings.label(p)).tag(p)
+                        Text(count > 0 ? "\(card.printingLabel(p)) · \(count)" : card.printingLabel(p)).tag(p)
                     }
                 }
             }
             Stepper(value: Binding(get: { owned }, set: { setQuantity($0) }), in: 0...999) {
                 HStack {
-                    Text(hasPrintings ? "Owned · \(Printings.label(printing))" : "Owned")
+                    Text(hasPrintings ? "Owned · \(card.printingLabel(printing))" : "Owned")
                     Spacer()
                     Text("\(owned)").monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -244,7 +244,7 @@ struct CardDetailView: View {
                         } label: {
                             VStack(spacing: 4) {
                                 CardThumbnail(urlString: card.printingImageURL(p), width: 80)
-                                Text(Printings.label(p)).font(.caption2.weight(.semibold))
+                                Text(card.printingLabel(p)).font(.caption2.weight(.semibold))
                                 Text(p).font(.caption2).foregroundStyle(.secondary)
                                 if count > 0 {
                                     Text("Owned \(count)").font(.caption2.weight(.semibold)).foregroundStyle(.green)
@@ -258,7 +258,7 @@ struct CardDetailView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(Printings.label(p)), \(p)\(count > 0 ? ", \(count) owned" : "")")
+                        .accessibilityLabel("\(card.printingLabel(p)), \(p)\(count > 0 ? ", \(count) owned" : "")")
                         .accessibilityAddTraits(p == printing ? .isSelected : [])
                     }
                 }

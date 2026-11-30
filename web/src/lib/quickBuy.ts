@@ -30,7 +30,7 @@ export const TCGPLAYER_MASS_ENTRY_URL = 'https://www.tcgplayer.com/massentry';
 const TCGPLAYER_PRODUCT_LINE = 'One Piece Card Game';
 
 export interface BuyLine {
-  card: Pick<Card, 'id' | 'name' | 'set' | 'variants'>;
+  card: Pick<Card, 'id' | 'name' | 'set' | 'variants'> & Partial<Pick<Card, 'variantRarities'>>;
   /** The printing to buy: `card.id` (standard art) or one of `card.variants`. */
   printingId: string;
   quantity: number;
@@ -71,9 +71,9 @@ export function tcgplayerMassEntryUrl(lines: BuyLine[]): string {
   return `${TCGPLAYER_MASS_ENTRY_URL}?${params.toString().replace(/\+/g, '%20')}`;
 }
 
-/** "Parallel 1" etc. for display next to a line; null for the standard art. */
+/** "SP", "SR Alt Art" etc. for display next to a line; null for the standard art. */
 export function artNote(line: BuyLine): string | null {
-  return line.printingId === line.card.id ? null : printingLabel(line.printingId);
+  return line.printingId === line.card.id ? null : printingLabel(line.printingId, line.card);
 }
 
 /**

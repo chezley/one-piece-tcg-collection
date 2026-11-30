@@ -35,6 +35,42 @@ final class QuickBuyTests: XCTestCase {
         XCTAssertEqual(Printings.baseID(of: "OP01-025"), "OP01-025")
     }
 
+    func testAltArtsAreNamedByRarityNumberingRepeatsInPrintingOrder() {
+        let id = "OP01-120"
+        let variants = ["OP01-120_p1", "OP01-120_p2", "OP01-120_p3", "OP01-120_p4", "OP01-120_p5", "OP01-120_p6", "OP01-120_p7",
+                        "OP01-120_p8", "OP01-120_r1", "OP01-120_r2"]
+        let rarities = [
+            "OP01-120_p1": "SEC", "OP01-120_p2": "SP", "OP01-120_p3": "UP", "OP01-120_p4": "STP",
+            "OP01-120_p5": "UP", "OP01-120_p6": "JDG", "OP01-120_p7": "TR", "OP01-120_p8": "MR", "OP01-120_r2": "MR",
+        ]
+        let shanks = Card(id: id, name: "Shanks", setCode: "OP01", cardNumber: id, rarity: "SEC",
+                          type: "Character", variants: variants, variantRarities: rarities)
+        XCTAssertEqual(shanks.variantRarities, rarities)
+        XCTAssertEqual(shanks.printingLabel("OP01-120"), "Standard")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p1"), "SEC Alt Art")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p2"), "SP")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p3"), "UP")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p4"), "STP")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p5"), "UP 2")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p6"), "JDG")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p7"), "TR")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_p8"), "Manga Rare")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_r1"), "Reprint 1")
+        XCTAssertEqual(shanks.printingLabel("OP01-120_r2"), "Manga Rare 2")
+        XCTAssertEqual(shanks.printingTitle("OP01-120_p8"), "Manga Rare")
+        XCTAssertEqual(shanks.printingTitle("OP01-120_p2"), "Special Rare (SP)")
+        XCTAssertEqual(shanks.printingTitle("OP01-120_p5"), "Unnumbered Promo (UP 2)")
+        XCTAssertEqual(shanks.printingTitle("OP01-120_p1"), "SEC Alt Art")
+        XCTAssertEqual(shanks.printingTitle("OP01-120"), "Standard")
+        // Older catalogs without rarities fall back to Bandai's numbering.
+        let zoro = card("OP01-025", "Roronoa Zoro", variants: ["OP01-025_p1", "OP01-025_p2"])
+        XCTAssertEqual(zoro.printingLabel("OP01-025_p2"), "Parallel 2")
+        XCTAssertEqual(zoro.printingTitle("OP01-025_p2"), "Parallel 2")
+        let line = BuyLine(cardID: "OP01-025", name: "Roronoa Zoro", setCode: "OP01", printingID: "OP01-025_p2", quantity: 1,
+                           variants: ["OP01-025_p1", "OP01-025_p2"], variantRarities: ["OP01-025_p2": "SP"])
+        XCTAssertEqual(line.artNote, "SP")
+    }
+
     func testChosenArtOnlyWhenTheCardHasIt() {
         let variants = ["OP01-025_p1", "OP01-025_p2"]
         XCTAssertEqual(Printings.chosen(in: ["OP01-025": "OP01-025_p2"], id: "OP01-025", variants: variants), "OP01-025_p2")

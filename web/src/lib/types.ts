@@ -28,6 +28,13 @@ export interface Card {
   trigger: string | null;
   image: string | null;
   variants: string[];
+  /**
+   * Rarity code of each alt art (`OP01-016_p4` → "SP"): SP, TR, JDG, STP,
+   * PRE, CS, UP, MR (manga rare, also on manga reprints `_rN`), or the
+   * card's own rarity for a plain parallel. See
+   * `printingLabel`. Absent in older catalogs.
+   */
+  variantRarities?: Record<string, string>;
   products: string[];
 }
 

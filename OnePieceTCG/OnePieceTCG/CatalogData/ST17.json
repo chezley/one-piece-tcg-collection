@@ -62,7 +62,10 @@
    "products": [
     "PRB-02",
     "ST-17"
-   ]
+   ],
+   "variantRarities": {
+    "ST17-002_p1": "SR"
+   }
   },
   {
    "id": "ST17-003",
@@ -99,7 +102,13 @@
     "ST-17",
     "PROMO",
     "OTHER"
-   ]
+   ],
+   "variantRarities": {
+    "ST17-003_p3": "C",
+    "ST17-003_p1": "CS",
+    "ST17-003_p2": "CS",
+    "ST17-003_p4": "UP"
+   }
   },
   {
    "id": "ST17-004",
@@ -130,7 +139,10 @@
    "products": [
     "EB-05",
     "ST-17"
-   ]
+   ],
+   "variantRarities": {
+    "ST17-004_p1": "SP"
+   }
   },
   {
    "id": "ST17-005",
@@ -164,7 +176,11 @@
     "PRB-02",
     "ST-17",
     "OTHER"
-   ]
+   ],
+   "variantRarities": {
+    "ST17-005_p1": "C",
+    "ST17-005_p2": "UP"
+   }
   }
  ]
 }

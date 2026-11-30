@@ -26,6 +26,8 @@ struct CatalogCardDTO: Decodable {
     let variants: [String]?
     /// Products the card was released in ("OP-01", "PRB-01").
     let products: [String]?
+    /// Rarity code of each alt art (`OP01-016_p4` → "SP").
+    let variantRarities: [String: String]?
 }
 
 struct CatalogSetDTO: Decodable {
@@ -147,7 +149,8 @@ enum CatalogLoader {
                     effect: dto.effect,
                     trigger: dto.trigger,
                     variants: dto.variants ?? [],
-                    products: dto.products ?? []
+                    products: dto.products ?? [],
+                    variantRarities: dto.variantRarities ?? [:]
                 )
                 context.insert(card)
                 index.cards[dto.id] = card
@@ -180,5 +183,6 @@ enum CatalogLoader {
         set(\.trigger, dto.trigger)
         if let variants = dto.variants { set(\.variantsRaw, variants.joined(separator: "/")) }
         if let products = dto.products { set(\.productsRaw, products.joined(separator: "/")) }
+        set(\.variantRaritiesRaw, Printings.encodeRarities(dto.variantRarities ?? [:]))
     }
 }

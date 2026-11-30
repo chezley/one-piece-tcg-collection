@@ -25,6 +25,19 @@ printings (`_p1`, `_p2`, …) and reprints are folded into the original card and
 listed in its `variants` / `products`. Each card has its category, colors,
 cost or life, power, counter, attribute, traits, effect and trigger.
 
+Each alt art's rarity goes in `variantRarities`, which the apps use to name
+it: `SP` (Special Rare) and `TR` (Treasure Rare) as Bandai prints them; alt
+arts handed out as promos by how they were distributed (where the card list
+says they were obtained): `JDG` judge, `PRE` pre-release, `CS` championship /
+regionals, `STP` store tournament (tournament & winner packs, Treasure Cups,
+store events), and `UP` unnumbered promo for everything else (Premium Card
+Collections, gift and anniversary sets, release events…). Manga rares (`MR`,
+shown as "Manga Rare") aren't marked on Bandai's list, so they come from the
+community [OPTCG API](https://optcgapi.com), whose names end "(Manga)"; this
+covers manga reprints (`_rN`) too. Bandai's own SP / TR wins if the two
+disagree. A plain booster or deck parallel keeps the card's rarity and shows
+as e.g. "SR Alt Art".
+
 `CatalogData/` is an Xcode folder reference, so a new set file is bundled
 automatically, and `CatalogLoader` upserts it into existing installs on next launch.
 

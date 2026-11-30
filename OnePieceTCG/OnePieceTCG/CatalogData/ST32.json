@@ -61,7 +61,10 @@
    "products": [
     "OP-17",
     "ST-32"
-   ]
+   ],
+   "variantRarities": {
+    "ST32-002_p1": "SP"
+   }
   },
   {
    "id": "ST32-003",

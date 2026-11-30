@@ -118,7 +118,10 @@
    "products": [
     "OP-18",
     "ST-24"
-   ]
+   ],
+   "variantRarities": {
+    "ST24-004_p1": "SP"
+   }
   },
   {
    "id": "ST24-005",

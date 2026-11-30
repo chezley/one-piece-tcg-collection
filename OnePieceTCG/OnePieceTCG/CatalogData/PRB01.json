@@ -31,7 +31,10 @@
    ],
    "products": [
     "PRB-01"
-   ]
+   ],
+   "variantRarities": {
+    "PRB01-001_p1": "L"
+   }
   }
  ]
 }

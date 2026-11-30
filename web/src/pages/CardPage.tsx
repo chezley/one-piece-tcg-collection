@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
 import { printingSplits, quantitiesByPrinting, quantityOf, splitSummary } from '../lib/collection';
-import { printingLabel, printingsOf } from '../lib/printings';
+import { printingLabel, printingsOf, printingTitle } from '../lib/printings';
 import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
 import { RARITY_LABELS } from '../lib/search';
 import { useStore } from '../state/Store';
@@ -93,7 +93,7 @@ export function CardPage() {
       <div className="detail">
         <div className="detail-art">
           <CardImage card={card} size="lg" printing={shownPrinting} />
-          {printings.length > 1 && <p className="muted small detail-art-label">{printingLabel(shownPrinting)} · {shownPrinting}</p>}
+          {printings.length > 1 && <p className="muted small detail-art-label">{printingTitle(shownPrinting, card)} · {shownPrinting}</p>}
         </div>
         <div className="detail-info">
           <p className="detail-sub">
@@ -109,7 +109,7 @@ export function CardPage() {
                 <div className="chips" role="group" aria-label="Printing to edit">
                   {printings.map((printing) => (
                     <Chip key={printing} active={printing === shownPrinting} onClick={() => showPrinting(printing)}>
-                      {printingLabel(printing)}
+                      {printingLabel(printing, card)}
                       {(byPrinting.get(printing) ?? 0) > 0 && <span className="badge">{byPrinting.get(printing)}</span>}
                     </Chip>
                   ))}
@@ -117,9 +117,9 @@ export function CardPage() {
               </>
             )}
             <div className="row">
-              <span>{printings.length > 1 ? `Owned · ${printingLabel(shownPrinting)}` : 'Owned'}</span>
+              <span>{printings.length > 1 ? `Owned · ${printingLabel(shownPrinting, card)}` : 'Owned'}</span>
               <Stepper
-                label={printings.length > 1 ? `${printingLabel(shownPrinting)} copy` : 'copy'}
+                label={printings.length > 1 ? `${printingLabel(shownPrinting, card)} copy` : 'copy'}
                 value={shownCopies}
                 onDecrement={() => setOwnedQuantity(card.id, shownCopies - 1, shownPrinting)}
                 onIncrement={() => setOwnedQuantity(card.id, shownCopies + 1, shownPrinting)}
@@ -226,7 +226,7 @@ export function CardPage() {
                     }}
                   >
                     <CardImage card={card} printing={printing} size="md" />
-                    <span className="small">{printingLabel(printing)}</span>
+                    <span className="small">{printingLabel(printing, card)}</span>
                     <span className="faint small">{printing}</span>
                     {(byPrinting.get(printing) ?? 0) > 0 && <span className="small owned-note">Owned {byPrinting.get(printing)}</span>}
                   </button>

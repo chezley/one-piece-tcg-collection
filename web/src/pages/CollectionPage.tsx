@@ -73,13 +73,12 @@ export function CollectionPage() {
                     <span className="list-text">
                       <strong>{card.name}</strong>
                       <span className="muted small">
-                        <ColorDots colors={card.colors} /> {printing} · {card.rarity}
-                        {alternate && <> · {printingLabel(printing)}</>}
+                        <ColorDots colors={card.colors} /> {printing} · {alternate ? printingLabel(printing, card) : card.rarity}
                       </span>
                     </span>
                   </Link>
                   <Stepper
-                    label={alternate ? `${card.name} (${printingLabel(printing)})` : card.name}
+                    label={alternate ? `${card.name} (${printingLabel(printing, card)})` : card.name}
                     value={quantity}
                     // Only when the card is owned in other printings too: otherwise it would repeat the value.
                     total={total !== quantity ? total : undefined}

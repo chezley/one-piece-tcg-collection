@@ -63,7 +63,7 @@ function CardRow({
         <Stepper label={card.name} value={copies} canIncrement={canAdd} onDecrement={onRemove} onIncrement={onAdd} />
         {onPickArt && card.variants.length > 0 && (
           <button type="button" className="btn ghost small art-btn" onClick={onPickArt} aria-label={`Choose art for ${card.name}`}>
-            {printing && printing !== card.id ? printingLabel(printing) : 'Choose art'}
+            {printing && printing !== card.id ? printingLabel(printing, card) : 'Choose art'}
           </button>
         )}
       </div>
@@ -176,7 +176,7 @@ export function DeckBuilderPage() {
               {leader.name}
               {leader.variants.length > 0 && (
                 <button type="button" className="btn ghost small art-btn" onClick={() => setArtFor(leader)} aria-label={`Choose art for ${leader.name}`}>
-                  {chosenPrinting(deck, leader) !== leader.id ? printingLabel(chosenPrinting(deck, leader)) : 'Choose art'}
+                  {chosenPrinting(deck, leader) !== leader.id ? printingLabel(chosenPrinting(deck, leader), leader) : 'Choose art'}
                 </button>
               )}
             </strong>

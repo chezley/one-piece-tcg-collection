@@ -62,7 +62,10 @@
    "products": [
     "ST-05",
     "OTHER"
-   ]
+   ],
+   "variantRarities": {
+    "ST05-002_p1": "UP"
+   }
   },
   {
    "id": "ST05-003",
@@ -400,7 +403,10 @@
    "products": [
     "ST-05",
     "OTHER"
-   ]
+   ],
+   "variantRarities": {
+    "ST05-014_p1": "UP"
+   }
   },
   {
    "id": "ST05-015",

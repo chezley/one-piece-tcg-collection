@@ -114,7 +114,10 @@
    "products": [
     "OP-18",
     "ST-34"
-   ]
+   ],
+   "variantRarities": {
+    "ST34-004_p1": "SP"
+   }
   },
   {
    "id": "ST34-005",

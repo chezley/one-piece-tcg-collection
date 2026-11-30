@@ -200,7 +200,11 @@
    "products": [
     "PRB-01",
     "ST-07"
-   ]
+   ],
+   "variantRarities": {
+    "ST07-007_p2": "C",
+    "ST07-007_p3": "C"
+   }
   },
   {
    "id": "ST07-008",
@@ -230,7 +234,10 @@
    "products": [
     "ST-07",
     "PROMO"
-   ]
+   ],
+   "variantRarities": {
+    "ST07-008_p1": "CS"
+   }
   },
   {
    "id": "ST07-009",

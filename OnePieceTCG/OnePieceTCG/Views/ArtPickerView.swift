@@ -24,7 +24,7 @@ struct ArtPickerView: View {
                     } label: {
                         VStack(spacing: 4) {
                             CardThumbnail(urlString: card.printingImageURL(printing), width: 100)
-                            Text(Printings.label(printing)).font(.caption.weight(.semibold))
+                            Text(card.printingLabel(printing)).font(.caption.weight(.semibold))
                             Text(printing).font(.caption2).foregroundStyle(.secondary)
                         }
                         .padding(8)
@@ -36,7 +36,7 @@ struct ArtPickerView: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(Printings.label(printing)), \(printing)")
+                    .accessibilityLabel("\(card.printingLabel(printing)), \(printing)")
                     .accessibilityAddTraits(printing == selected ? .isSelected : [])
                 }
             }

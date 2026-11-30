@@ -10,6 +10,10 @@ import Foundation
 /// base card ID (deck rules count copies across all printings); the art a
 /// player picked is stored separately in `Deck.art`. Owned copies likewise keep
 /// the base card and record their printing in `OwnedCard.printingID`.
+///
+/// Alt arts are named by their rarity (`Card.variantRarities`, from
+/// tools/fetch_catalog.py): "SP", "TR", "STP", "UP", "Manga Rare"… or "SR Alt Art" for a
+/// plain parallel of the card's own rarity.
 enum Printings {
     private static func suffix(of printingID: String) -> (kind: Character, number: Int)? {
         guard let underscore = printingID.lastIndex(of: "_") else { return nil }
@@ -34,10 +38,64 @@ enum Printings {
         return [id] + others.sorted { rank($0) < rank($1) }
     }
 
-    /// "Standard", "Parallel 2", "Reprint 1".
-    static func label(_ printingID: String) -> String {
+    /// Alt-art rarities that aren't a plain parallel of the card's own
+    /// rarity, with their full names. Any other code (SR, SEC, L…) is a parallel.
+    static let altArtRarities: [String: String] = [
+        "SP": "Special Rare",
+        "TR": "Treasure Rare",
+        "JDG": "Judge Promo",
+        "STP": "Store Tournament Promo",
+        "PRE": "Pre-Release Promo",
+        "CS": "Championship Promo",
+        "UP": "Unnumbered Promo",
+        "MR": "Manga Rare",
+    ]
+
+    /// Rarities shown by their full name rather than their code.
+    private static let spelledOut: Set<String> = ["MR"]
+
+    /// "SP", "Manga Rare" or "SR Alt Art"; nil when the catalog has no rarity for it.
+    private static func rarityName(_ printingID: String, rarities: [String: String]) -> String? {
+        guard let code = rarities[printingID], !code.isEmpty else { return nil }
+        if spelledOut.contains(code), let name = altArtRarities[code] { return name }
+        return altArtRarities[code] != nil ? code : "\(code) Alt Art"
+    }
+
+    /// "Standard", "SP", "STP 2", "Manga Rare", "SR Alt Art", "Reprint 1".
+    /// Alt arts (and manga reprints) are named by their rarity, numbered when a card has several of one rarity
+    /// ("UP", "UP 2"…, in printing order). Without a known rarity: "Parallel 2".
+    static func label(_ printingID: String, id: String? = nil, variants: [String] = [],
+                      rarities: [String: String] = [:]) -> String {
         guard let s = suffix(of: printingID) else { return "Standard" }
-        return "\(s.kind == "p" ? "Parallel" : "Reprint") \(s.number)"
+        guard let name = rarityName(printingID, rarities: rarities), let id else {
+            return "\(s.kind == "p" ? "Parallel" : "Reprint") \(s.number)"
+        }
+        let same = printings(id: id, variants: variants).filter { rarityName($0, rarities: rarities) == name }
+        let n = (same.firstIndex(of: printingID) ?? 0) + 1
+        return n > 1 ? "\(name) \(n)" : name
+    }
+
+    /// "Special Rare (SP)" for promo / special rarities, else the short label.
+    static func title(_ printingID: String, id: String? = nil, variants: [String] = [],
+                      rarities: [String: String] = [:]) -> String {
+        let short = Self.label(printingID, id: id, variants: variants, rarities: rarities)
+        guard let code = rarities[printingID], !spelledOut.contains(code),
+              let name = altArtRarities[code] else { return short }
+        return "\(name) (\(short))"
+    }
+
+    /// Encodes `Card.variantRarities` for storage: "OP01-016_p4=SP/OP01-016_p1=R".
+    static func encodeRarities(_ rarities: [String: String]) -> String {
+        rarities.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "/")
+    }
+
+    static func decodeRarities(_ raw: String) -> [String: String] {
+        var out: [String: String] = [:]
+        for pair in raw.split(separator: "/") {
+            let parts = pair.split(separator: "=", maxSplits: 1)
+            if parts.count == 2 { out[String(parts[0])] = String(parts[1]) }
+        }
+        return out
     }
 
     /// Whether a printing is a parallel / alternate art (`_pN`).

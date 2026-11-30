@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { baseIdOf, chosenPrinting, printingLabel, printingsOf, withArt } from './printings';
-import { buyLines, cardmarketLine, cardmarketVersion, tcgplayerLine, tcgplayerMassEntryUrl, wantsListText, type BuyLine } from './quickBuy';
+import { baseIdOf, chosenPrinting, printingLabel, printingsOf, printingTitle, withArt } from './printings';
+import { artNote, buyLines, cardmarketLine, cardmarketVersion, tcgplayerLine, tcgplayerMassEntryUrl, wantsListText, type BuyLine } from './quickBuy';
 
 const zoro = { id: 'OP01-025', name: 'Roronoa Zoro', set: 'OP01', variants: ['OP01-025_r1', 'OP01-025_p2', 'OP01-025_p1'] };
 const nami = { id: 'OP01-016', name: 'Nami', set: 'OP01', variants: [] };
@@ -16,6 +16,36 @@ describe('printings', () => {
     expect(printingLabel('OP01-025_p2')).toBe('Parallel 2');
     expect(printingLabel('OP01-025_r1')).toBe('Reprint 1');
     expect(baseIdOf('OP01-025_p2')).toBe('OP01-025');
+  });
+  it('names alt arts by their rarity, numbering repeats in printing order', () => {
+    const shanks = {
+      id: 'OP01-120',
+      variants: ['OP01-120_p1', 'OP01-120_p2', 'OP01-120_p3', 'OP01-120_p4', 'OP01-120_p5', 'OP01-120_p6', 'OP01-120_p7', 'OP01-120_p8', 'OP01-120_r1', 'OP01-120_r2'],
+      variantRarities: {
+        'OP01-120_p1': 'SEC', 'OP01-120_p2': 'SP', 'OP01-120_p3': 'UP', 'OP01-120_p4': 'STP',
+        'OP01-120_p5': 'UP', 'OP01-120_p6': 'JDG', 'OP01-120_p7': 'TR', 'OP01-120_p8': 'MR', 'OP01-120_r2': 'MR',
+      },
+    };
+    expect(printingLabel('OP01-120', shanks)).toBe('Standard');
+    expect(printingLabel('OP01-120_p1', shanks)).toBe('SEC Alt Art');
+    expect(printingLabel('OP01-120_p2', shanks)).toBe('SP');
+    expect(printingLabel('OP01-120_p3', shanks)).toBe('UP');
+    expect(printingLabel('OP01-120_p4', shanks)).toBe('STP');
+    expect(printingLabel('OP01-120_p5', shanks)).toBe('UP 2');
+    expect(printingLabel('OP01-120_p6', shanks)).toBe('JDG');
+    expect(printingLabel('OP01-120_p7', shanks)).toBe('TR');
+    expect(printingLabel('OP01-120_p8', shanks)).toBe('Manga Rare');
+    expect(printingLabel('OP01-120_r1', shanks)).toBe('Reprint 1');
+    expect(printingLabel('OP01-120_r2', shanks)).toBe('Manga Rare 2');
+    expect(printingTitle('OP01-120_p8', shanks)).toBe('Manga Rare');
+    expect(printingTitle('OP01-120_p2', shanks)).toBe('Special Rare (SP)');
+    expect(printingTitle('OP01-120_p5', shanks)).toBe('Unnumbered Promo (UP 2)');
+    expect(printingTitle('OP01-120_p1', shanks)).toBe('SEC Alt Art');
+    expect(printingTitle('OP01-120', shanks)).toBe('Standard');
+    // Older catalogs without rarities fall back to Bandai's numbering.
+    expect(printingLabel('OP01-025_p2', zoro)).toBe('Parallel 2');
+    expect(printingTitle('OP01-025_p2', zoro)).toBe('Parallel 2');
+    expect(artNote({ card: { ...zoro, variantRarities: { 'OP01-025_p2': 'SP' } }, printingId: 'OP01-025_p2', quantity: 1 })).toBe('SP');
   });
   it('uses the chosen art only when the card has it', () => {
     expect(chosenPrinting({ art: { 'OP01-025': 'OP01-025_p2' } }, zoro)).toBe('OP01-025_p2');
