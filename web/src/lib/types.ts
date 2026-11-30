@@ -78,9 +78,20 @@ export interface CardPlayRate {
 }
 
 export interface LeaderPlayRates {
+  /** Full decklists (the only data card play rates come from). */
   decks: number;
   tournamentDecks: number;
   simDecks: number;
+  /**
+   * Every appearance, including events that publish only the Leader (most
+   * ChinoizeCups). Optional: older datasets don't have them.
+   */
+  entries?: number;
+  tournamentEntries?: number;
+  simEntries?: number;
+  wins?: number;
+  losses?: number;
+  ties?: number;
   cards: Record<string, CardPlayRate>;
 }
 
@@ -89,7 +100,7 @@ export interface PlayRateDataset {
   windowDays: number;
   from: string;
   to: string;
-  sources: Record<string, { events: number; decks: number }>;
+  sources: Record<string, { events: number; decks: number; leaderOnlyEvents?: number; entries?: number }>;
   leaders: Record<string, LeaderPlayRates>;
 }
 

@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
 import { quantityOf } from '../lib/collection';
-import { percent, sortByPlayRate } from '../lib/playRates';
+import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
 import { RARITY_LABELS } from '../lib/search';
 import { CONDITIONS } from '../lib/types';
 import { useStore } from '../state/Store';
@@ -43,7 +43,10 @@ export function CardPage() {
   const set = catalog.sets.find((s) => s.code === card.set);
   const total = quantityOf(owned, card.id);
   // Leaders: show how many sampled decklists use it; others: the Leaders that play it most.
-  const leaderSample = playRates.leaders[card.id];
+  // All appearances (incl. leader-only events) vs. full decklists (card play rates only).
+  const leaderAll = playRates.leaders[card.id];
+  const leaderSample = leaderStats(playRates, card.id);
+  const leaderWinRate = leaderAll ? winRate(leaderAll) : null;
   // For a Leader: the cards its sampled decklists run most.
   const topCards = leaderSample
     ? sortByPlayRate(playRates, Object.keys(leaderSample.cards), card.id)
@@ -131,11 +134,18 @@ export function CardPage() {
           {isLeader && (
             <section className="panel">
               <h2>Play rates</h2>
+              {leaderAll && appearances(playRates, card.id) > 0 && (
+                <p className="muted">
+                  Played {appearances(playRates, card.id)} times: {leaderAll.tournamentEntries ?? leaderAll.tournamentDecks} tournament ·{' '}
+                  {leaderAll.simEntries ?? leaderAll.simDecks} OPTCGSim
+                  {leaderWinRate !== null && <> · {percent(leaderWinRate)} game win rate</>} ({playRates.from} – {playRates.to})
+                </p>
+              )}
               {leaderSample ? (
                 <>
                   <p className="muted">
-                    {leaderSample.decks} decklists with this Leader: {leaderSample.tournamentDecks} tournament ·{' '}
-                    {leaderSample.simDecks} OPTCGSim ({playRates.from} – {playRates.to})
+                    Card play rates from {leaderSample.decks} full decklists: {leaderSample.tournamentDecks} tournament ·{' '}
+                    {leaderSample.simDecks} OPTCGSim
                   </p>
                   <h2>Most-played cards</h2>
                   {topCards.map(({ card: c, rate }) => (
@@ -147,9 +157,11 @@ export function CardPage() {
                 </>
               ) : (
                 <p className="muted">
-                  {playRates.from
-                    ? `No tournament or OPTCGSim decklists for this Leader between ${playRates.from} and ${playRates.to}.`
-                    : 'Play-rate data is not available.'}
+                  {!playRates.from
+                    ? 'Play-rate data is not available.'
+                    : leaderAll
+                      ? 'No full decklists for this Leader yet (only events that publish Leaders), so there are no card play rates.'
+                      : `No tournament or OPTCGSim decklists for this Leader between ${playRates.from} and ${playRates.to}.`}
                 </p>
               )}
             </section>

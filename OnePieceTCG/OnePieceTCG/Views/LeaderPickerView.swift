@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Lists every Leader in the catalog. Leaders with the most sampled
-/// decklists (i.e. the most-played Leaders) come first.
+/// Lists every Leader in the catalog, most-played first: every tournament /
+/// OPTCGSim appearance counts, including events that publish only Leaders.
 struct LeaderPickerView: View {
     let repository: DeckRepository
     var playRates: PlayRateStore = .shared
@@ -47,9 +47,15 @@ struct LeaderPickerView: View {
                             }
                         }
                         Spacer()
-                        let decks = playRates.sampleSize(for: leader.id)
-                        if decks > 0 {
-                            Text("\(decks) lists").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        if let stats = playRates.leader(leader.id), stats.appearances > 0 {
+                            VStack(alignment: .trailing, spacing: 1) {
+                                Text("\(stats.appearances) played")
+                                if let winRate = stats.winRate {
+                                    Text("\(Int((winRate * 100).rounded()))% wins")
+                                }
+                            }
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -63,10 +69,8 @@ struct LeaderPickerView: View {
         }
         .onAppear {
             let all = (try? repository.fetchLeaders()) ?? []
-            leaders = all.sorted { lhs, rhs in
-                let l = playRates.sampleSize(for: lhs.id), r = playRates.sampleSize(for: rhs.id)
-                return l != r ? l > r : lhs.id < rhs.id
-            }
+            let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            leaders = playRates.sortedLeaders(Array(byID.keys)).compactMap { byID[$0] }
         }
     }
 }

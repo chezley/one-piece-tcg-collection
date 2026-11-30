@@ -79,8 +79,10 @@ final class DeckBuilderViewModel {
         return playRates.playRate(of: card.id, with: leaderID)
     }
 
+    /// The Leader's card play rates; `nil` when it has no full decklists
+    /// (e.g. it only appears in events that publish Leaders, not lists).
     var leaderStats: LeaderPlayRates? {
-        leader.flatMap { playRates.leader($0.id) }
+        leader.flatMap { playRates.cardPlayRates(for: $0.id) }
     }
 
     // MARK: - Deck contents

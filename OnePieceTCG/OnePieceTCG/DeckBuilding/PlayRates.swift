@@ -16,15 +16,35 @@ struct CardPlayRate: Codable, Equatable {
 }
 
 struct LeaderPlayRates: Codable, Equatable {
+    /// Full decklists: the only data card play rates come from.
     let decks: Int
     let tournamentDecks: Int
     let simDecks: Int
+    /// Every appearance, including events that publish only each player's
+    /// Leader (most ChinoizeCups). Optional: older datasets don't have them.
+    var entries: Int? = nil
+    var tournamentEntries: Int? = nil
+    var simEntries: Int? = nil
+    var wins: Int? = nil
+    var losses: Int? = nil
+    var ties: Int? = nil
     let cards: [String: CardPlayRate]
+
+    /// How often this Leader was played, counting leader-only events too.
+    var appearances: Int { entries ?? decks }
+
+    /// Share of games won (ties count as games), or `nil` without a record.
+    var winRate: Double? {
+        let games = (wins ?? 0) + (losses ?? 0) + (ties ?? 0)
+        return games > 0 ? Double(wins ?? 0) / Double(games) : nil
+    }
 }
 
 struct PlayRateSourceStats: Codable, Equatable {
     let events: Int
     let decks: Int
+    var leaderOnlyEvents: Int? = nil
+    var entries: Int? = nil
 }
 
 struct PlayRateDataset: Codable, Equatable {
@@ -63,15 +83,35 @@ struct PlayRateStore {
         return store
     }
 
+    /// Everything known about a Leader, including leader-only appearances.
     func leader(_ leaderID: String) -> LeaderPlayRates? {
         dataset.leaders[leaderID]
+    }
+
+    /// The Leader's stats only if it has full decklists, i.e. card play rates.
+    func cardPlayRates(for leaderID: String) -> LeaderPlayRates? {
+        guard let stats = dataset.leaders[leaderID], stats.decks > 0 else { return nil }
+        return stats
+    }
+
+    /// Times a Leader was played, counting leader-only events (0 if none).
+    func appearances(for leaderID: String) -> Int {
+        dataset.leaders[leaderID]?.appearances ?? 0
+    }
+
+    /// Leader IDs, most-played first (all appearances), then by ID.
+    func sortedLeaders(_ leaderIDs: [String]) -> [String] {
+        leaderIDs.sorted { lhs, rhs in
+            let l = appearances(for: lhs), r = appearances(for: rhs)
+            return l != r ? l > r : lhs < rhs
+        }
     }
 
     func playRate(of cardID: String, with leaderID: String) -> CardPlayRate? {
         dataset.leaders[leaderID]?.cards[cardID]
     }
 
-    /// Number of sampled decklists for a leader (0 if none).
+    /// Number of full decklists for a leader (0 if none).
     func sampleSize(for leaderID: String) -> Int {
         dataset.leaders[leaderID]?.decks ?? 0
     }

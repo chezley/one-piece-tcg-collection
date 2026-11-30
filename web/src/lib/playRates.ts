@@ -2,8 +2,27 @@
 // OnePieceTCG/DeckBuilding/PlayRates.swift (PlayRateStore).
 import type { CardPlayRate, LeaderPlayRates, PlayRateDataset } from './types';
 
+/** Stats for a Leader with full decklists (card play rates); null otherwise. */
 export function leaderStats(ds: PlayRateDataset, leaderId: string): LeaderPlayRates | null {
-  return ds.leaders[leaderId] ?? null;
+  const stats = ds.leaders[leaderId];
+  return stats && stats.decks > 0 ? stats : null;
+}
+
+/** How often a Leader was played: all appearances, including leader-only events. */
+export function appearances(ds: PlayRateDataset, leaderId: string): number {
+  const stats = ds.leaders[leaderId];
+  return stats ? stats.entries ?? stats.decks : 0;
+}
+
+/** Share of games won (ties count as games), or null without a record. */
+export function winRate(stats: LeaderPlayRates): number | null {
+  const games = (stats.wins ?? 0) + (stats.losses ?? 0) + (stats.ties ?? 0);
+  return games ? (stats.wins ?? 0) / games : null;
+}
+
+/** Leader IDs, most-played first (all appearances), then by card ID. */
+export function sortLeadersByPlayRate(ds: PlayRateDataset, leaderIds: string[]): string[] {
+  return [...leaderIds].sort((a, b) => appearances(ds, b) - appearances(ds, a) || (a < b ? -1 : a > b ? 1 : 0));
 }
 
 export function playRate(ds: PlayRateDataset, cardId: string, leaderId: string): CardPlayRate | null {
