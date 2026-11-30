@@ -60,6 +60,9 @@ xcodebuild -project OnePieceTCG.xcodeproj -scheme OnePieceTCG \
 ## What's here
 
 A tab-based app with Browse, Decks, Collection, Stats and Settings tabs.
+In the deck builder, tapping a card's image or name opens `CardDetailView`
+(port of the website's card page): art with every alternate-art printing,
+copies owned per condition, stats, effect, play rates, and release products.
 
 **Decks** — create a deck by choosing a Leader (most-played Leaders first).
 The card pool then only shows Characters, Events and Stages that share a

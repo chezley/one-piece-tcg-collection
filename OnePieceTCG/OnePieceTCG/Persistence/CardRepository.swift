@@ -14,7 +14,13 @@ import SwiftData
 protocol CardRepository {
     func fetchAllCards() throws -> [Card]
     func fetchCards(inSet setCode: String) throws -> [Card]
+    func card(withID id: String) throws -> Card?
+    func cardSet(code: String) throws -> CardSet?
     func fetchOwnedCards() throws -> [OwnedCard]
+    /// Copies of `card` owned in each condition (conditions with none are left out).
+    func ownedQuantities(of card: Card) throws -> [CardCondition: Int]
+    /// Sets the copies of `card` in one condition; 0 or less removes that entry.
+    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition) throws
 
     @discardableResult
     func addOwnedCard(_ card: Card, quantity: Int, condition: CardCondition) throws -> OwnedCard
@@ -43,13 +49,37 @@ final class SwiftDataCardRepository: CardRepository {
         return try modelContext.fetch(descriptor)
     }
 
+    func card(withID id: String) throws -> Card? {
+        var descriptor = FetchDescriptor<Card>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first
+    }
+
+    func cardSet(code: String) throws -> CardSet? {
+        var descriptor = FetchDescriptor<CardSet>(predicate: #Predicate { $0.code == code })
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first
+    }
+
     func fetchOwnedCards() throws -> [OwnedCard] {
         try modelContext.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.dateAdded)]))
     }
 
+    func ownedQuantities(of card: Card) throws -> [CardCondition: Int] {
+        try ownedEntries(for: card).reduce(into: [:]) { $0[$1.condition, default: 0] += $1.quantity }
+    }
+
+    func setOwnedQuantity(_ quantity: Int, of card: Card, condition: CardCondition) throws {
+        if let existing = try existingOwnedCard(for: card, condition: condition) {
+            try updateOwnedCard(existing, quantity: quantity)
+        } else if quantity > 0 {
+            try addOwnedCard(card, quantity: quantity, condition: condition)
+        }
+    }
+
     @discardableResult
     func addOwnedCard(_ card: Card, quantity: Int = 1, condition: CardCondition = .nearMint) throws -> OwnedCard {
-        if let existing = try existingOwnedCard(for: card) {
+        if let existing = try existingOwnedCard(for: card, condition: condition) {
             existing.quantity += quantity
             try modelContext.save()
             return existing
@@ -75,11 +105,18 @@ final class SwiftDataCardRepository: CardRepository {
         try modelContext.save()
     }
 
-    private func existingOwnedCard(for card: Card) throws -> OwnedCard? {
+    private func ownedEntries(for card: Card) throws -> [OwnedCard] {
         let cardID = card.id
         let descriptor = FetchDescriptor<OwnedCard>(
             predicate: #Predicate { $0.card?.id == cardID }
         )
-        return try modelContext.fetch(descriptor).first
+        return try modelContext.fetch(descriptor)
+    }
+
+    /// Copies are tracked per (card, condition), like the website: adding a
+    /// Lightly Played copy must not bump a Near Mint entry. Conditions are
+    /// compared in memory because SwiftData predicates can't filter on enums.
+    private func existingOwnedCard(for card: Card, condition: CardCondition) throws -> OwnedCard? {
+        try ownedEntries(for: card).first { $0.condition == condition }
     }
 }

@@ -34,6 +34,7 @@
 		4862340B60F7A57025C869F9 /* DecksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541AF2FBF404E8867998626B /* DecksView.swift */; };
 		58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */; };
 		D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */; };
+		AB5A9DBEFADEC3870D614C36 /* CardDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1CBEAA097227782B513A3A5 /* CardDetailView.swift */; };
 		8D339532A1C2A433ADB735A8 /* QuickBuyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00831ABB4E91849A3F0728FB /* QuickBuyView.swift */; };
 		8A64A19B016099765A959444 /* ArtPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AA135763508F0B58318EDFD /* ArtPickerView.swift */; };
 		D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */ = {isa = PBXBuildFile; fileRef = 3314C2F9F49953AE17A35F57 /* playrates.json */; };
@@ -85,6 +86,7 @@
 		541AF2FBF404E8867998626B /* DecksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecksView.swift; sourceTree = "<group>"; };
 		559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPickerView.swift; sourceTree = "<group>"; };
 		AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderView.swift; sourceTree = "<group>"; };
+		E1CBEAA097227782B513A3A5 /* CardDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailView.swift; sourceTree = "<group>"; };
 		00831ABB4E91849A3F0728FB /* QuickBuyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuyView.swift; sourceTree = "<group>"; };
 		3AA135763508F0B58318EDFD /* ArtPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtPickerView.swift; sourceTree = "<group>"; };
 		3314C2F9F49953AE17A35F57 /* playrates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = playrates.json; sourceTree = "<group>"; };
@@ -109,6 +111,7 @@
 			isa = PBXGroup;
 			children = (
 				AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */,
+				E1CBEAA097227782B513A3A5 /* CardDetailView.swift */,
 				00831ABB4E91849A3F0728FB /* QuickBuyView.swift */,
 				3AA135763508F0B58318EDFD /* ArtPickerView.swift */,
 				559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */,
@@ -328,6 +331,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */,
+				AB5A9DBEFADEC3870D614C36 /* CardDetailView.swift in Sources */,
 				8D339532A1C2A433ADB735A8 /* QuickBuyView.swift in Sources */,
 				8A64A19B016099765A959444 /* ArtPickerView.swift in Sources */,
 				58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */,
