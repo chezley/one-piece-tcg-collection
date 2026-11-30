@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { COLOR_SWATCH, PageHeader } from '../components/ui';
 import { RARITY_LABELS, RARITY_ORDER } from '../lib/search';
+import { collectionStats } from '../lib/stats';
 import { CATEGORIES, COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
 
@@ -22,31 +23,9 @@ function Progress({ label, collected, total, color }: { label: string; collected
 }
 
 export function StatsPage() {
-  const { catalog, ownedTotals, owned } = useStore();
-  const stats = useMemo(() => {
-    const has = (id: string) => (ownedTotals.get(id) ?? 0) > 0;
-    const group = (key: (c: (typeof catalog.cards)[number]) => string[]) => {
-      const m = new Map<string, { total: number; collected: number }>();
-      for (const c of catalog.cards)
-        for (const k of key(c)) {
-          const g = m.get(k) ?? { total: 0, collected: 0 };
-          g.total += 1;
-          if (has(c.id)) g.collected += 1;
-          m.set(k, g);
-        }
-      return m;
-    };
-    return {
-      bySet: group((c) => [c.set]),
-      byColor: group((c) => c.colors),
-      byCategory: group((c) => [c.category]),
-      byRarity: group((c) => [c.rarity]),
-    };
-  }, [catalog, ownedTotals]);
-
-  const unique = ownedTotals.size;
-  const copies = owned.reduce((s, o) => s + o.quantity, 0);
-  const completion = catalog.cards.length ? Math.round((unique / catalog.cards.length) * 100) : 0;
+  const { catalog, ownedTotals } = useStore();
+  const stats = useMemo(() => collectionStats(catalog.cards, ownedTotals), [catalog.cards, ownedTotals]);
+  const { unique, copies, completion } = stats;
 
   return (
     <div className="page">

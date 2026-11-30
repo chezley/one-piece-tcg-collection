@@ -60,6 +60,13 @@ xcodebuild -project OnePieceTCG.xcodeproj -scheme OnePieceTCG \
 ## What's here
 
 A tab-based app with Browse, Decks, Collection, Stats and Settings tabs.
+**Stats** (`StatsView`) shows catalog completion overall and per color,
+category, rarity and set (`Catalog/CollectionStats.swift`, port of
+`web/src/lib/stats.ts`). **Settings** (`SettingsView`) has the theme,
+backup export / import, delete all data, catalog info and the version. The
+backup file (`Persistence/Backup.swift`) is the same JSON the website
+exports, so data moves between the app and the website.
+
 **Collection** (`CollectionView`) lists every owned entry (one per card and
 condition) with search, sort (recently added / card number / name), +/−
 steppers and swipe to delete; `Catalog/CollectionList.swift` is a port of
