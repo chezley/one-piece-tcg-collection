@@ -16,7 +16,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          # Full history, so the PR can be compared with its base branch.
+          fetch-depth: 0
       - run: python3 tools/version.py check
+      # Every PR that changes the app must bump VERSION one step (patch,
+      # minor or major; see CLAUDE.md), so each update gets its own version.
+      - if: github.event_name == 'pull_request'
+        run: python3 tools/version.py require-bump "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}
 
   web:
     runs-on: ubuntu-latest

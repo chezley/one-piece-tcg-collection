@@ -31,6 +31,17 @@ python3 tools/version.py bump minor   # or: patch | major | set 1.2.0
 python3 tools/version.py check        # CI runs this on every PR
 ```
 
+Every pull request that changes the app (web or iOS) bumps the version by
+exactly one step, and CI (`require-bump`) fails a PR that doesn't:
+
+| Bump | Example | When |
+|------|---------|------|
+| patch | 1.0.0 → 1.0.1 | bug fixes, small tweaks, wording, styling, speed-ups |
+| minor | 1.0.0 → 1.1.0 | new features or clearly visible behaviour changes |
+| major | 1.0.0 → 2.0.0 | big overhauls: a redesign, a new main area of the app, or a change older versions can't handle (e.g. a backup they can't import) |
+
+Card data, play rates, prices and test-only changes don't need a bump.
+
 The build number is `major*10000 + minor*100 + patch` on both iOS and Android.
 A feature counts as shipped only once it exists on all three platforms.
 
