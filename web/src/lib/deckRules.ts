@@ -77,6 +77,24 @@ export function additionViolation(
   return null;
 }
 
+/** How many copies a bulk "+4" adds at once. */
+export const BULK_COPIES = MAX_COPIES;
+
+/**
+ * How many of `wanted` copies of `card` can be added right now: as many as
+ * fit under the copy limit and the 50-card cap, or 0 when even one can't
+ * (then `additionViolation` says why).
+ */
+export function addableCopies(
+  card: DeckCard,
+  counts: Record<string, number>,
+  leader: DeckCard | null,
+  wanted: number = BULK_COPIES,
+): number {
+  if (wanted <= 0 || additionViolation(card, counts, leader)) return 0;
+  return Math.min(wanted, MAX_COPIES - (counts[card.id] ?? 0), MAIN_DECK_SIZE - totalCards(counts));
+}
+
 /** Every rule a finished deck breaks; empty means tournament-legal (ban list aside). */
 export function validateDeck(
   leader: DeckCard | null,

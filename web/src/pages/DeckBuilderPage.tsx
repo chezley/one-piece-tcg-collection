@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
-import { additionViolation, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
+import { additionViolation, BULK_COPIES, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
 import { chosenPrinting, printingLabel } from '../lib/printings';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
 import { matchesQuery } from '../lib/search';
@@ -21,6 +21,8 @@ function CardRow({
   canAdd,
   onAdd,
   onRemove,
+  onAddMany,
+  onRemoveMany,
   printing,
   onPickArt,
 }: {
@@ -33,6 +35,9 @@ function CardRow({
   canAdd: boolean;
   onAdd: () => void;
   onRemove: () => void;
+  /** Add / remove BULK_COPIES (4) at once, capped by the rules. */
+  onAddMany: () => void;
+  onRemoveMany: () => void;
 }) {
   const details = [card.id, card.category, card.cost !== null && `Cost ${card.cost}`, card.power, card.counter !== null && `+${card.counter}`]
     .filter((x) => x !== null && x !== false && x !== '')
@@ -61,6 +66,14 @@ function CardRow({
       </Link>
       <div className="row-controls">
         <Stepper label={card.name} value={copies} canIncrement={canAdd} onDecrement={onRemove} onIncrement={onAdd} />
+        <div className="bulk-steps" role="group" aria-label={`${card.name}, ${BULK_COPIES} at a time`}>
+          <button type="button" className="btn ghost small" onClick={onRemoveMany} disabled={copies === 0} aria-label={`Remove ${BULK_COPIES} ${card.name}`}>
+            −{BULK_COPIES}
+          </button>
+          <button type="button" className="btn ghost small" onClick={onAddMany} disabled={!canAdd} aria-label={`Add ${BULK_COPIES} ${card.name}`}>
+            +{BULK_COPIES}
+          </button>
+        </div>
         {onPickArt && card.variants.length > 0 && (
           <button type="button" className="btn ghost small art-btn" onClick={onPickArt} aria-label={`Choose art for ${card.name}`}>
             {printing && printing !== card.id ? printingLabel(printing, card) : 'Choose art'}
@@ -127,9 +140,9 @@ export function DeckBuilderPage() {
     .map(([cat, n]) => `${n} ${cat}s`)
     .join(' · ');
 
-  const add = (card: Card) => setError(addToDeck(deck.id, card));
-  const remove = (card: Card) => {
-    removeFromDeck(deck.id, card.id);
+  const add = (card: Card, copies = 1) => setError(addToDeck(deck.id, card, copies));
+  const remove = (card: Card, copies = 1) => {
+    removeFromDeck(deck.id, card.id, copies);
     setError(null);
   };
   const row = (card: Card, copies: number, inDeck = false) => (
@@ -141,6 +154,8 @@ export function DeckBuilderPage() {
       canAdd={additionViolation(card, deck.cards, leader) === null}
       onAdd={() => add(card)}
       onRemove={() => remove(card)}
+      onAddMany={() => add(card, BULK_COPIES)}
+      onRemoveMany={() => remove(card, BULK_COPIES)}
       printing={inDeck ? chosenPrinting(deck, card) : undefined}
       onPickArt={inDeck ? () => setArtFor(card) : undefined}
     />

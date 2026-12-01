@@ -38,6 +38,31 @@ final class DeckRulesTests: XCTestCase {
         XCTAssertEqual(DeckRules.additionViolation(adding: card("NEW"), to: counts, leader: redLeader), .deckFull)
     }
 
+    // Same cases as `addableCopies` in web/src/lib/deckRules.test.ts.
+    func testAddableCopiesAddsFourOfANewCard() {
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: [:], leader: redLeader), 4)
+    }
+
+    func testAddableCopiesTopsUpToTheCopyLimit() {
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: ["A": 1], leader: redLeader), 3)
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: ["A": 4], leader: redLeader), 0)
+    }
+
+    func testAddableCopiesStopsAtFiftyCards() {
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: ["other": DeckRules.mainDeckSize - 2], leader: redLeader), 2)
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: ["other": DeckRules.mainDeckSize], leader: redLeader), 0)
+    }
+
+    func testAddableCopiesAddsNothingThatBreaksARule() {
+        XCTAssertEqual(DeckRules.addableCopies(of: card("B", .character, ["Blue"]), to: [:], leader: redLeader), 0)
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: [:], leader: nil), 0)
+    }
+
+    func testAddableCopiesHonoursASmallerRequest() {
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: [:], leader: redLeader, wanted: 1), 1)
+        XCTAssertEqual(DeckRules.addableCopies(of: card("A"), to: [:], leader: redLeader, wanted: 0), 0)
+    }
+
     func testValidateAcceptsAFiftyCardDeckPlusLeader() {
         var cards: [DeckCard: Int] = [:]
         for i in 0..<12 { cards[card("C\(i)")] = 4 }

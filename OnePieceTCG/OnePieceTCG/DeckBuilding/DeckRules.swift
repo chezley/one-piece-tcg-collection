@@ -85,6 +85,18 @@ enum DeckRules {
         return nil
     }
 
+    /// How many copies a bulk "+4" adds at once.
+    static let bulkCopies = maxCopies
+
+    /// How many of `wanted` copies of `card` can be added right now: as many
+    /// as fit under the copy limit and the 50-card cap, or 0 when even one
+    /// can't (then `additionViolation` says why). Mirrors `addableCopies` in
+    /// web/src/lib/deckRules.ts.
+    static func addableCopies(of card: DeckCard, to counts: [String: Int], leader: DeckCard?, wanted: Int = bulkCopies) -> Int {
+        guard wanted > 0, additionViolation(adding: card, to: counts, leader: leader) == nil else { return 0 }
+        return min(wanted, maxCopies - counts[card.id, default: 0], mainDeckSize - totalCards(counts))
+    }
+
     static func totalCards(_ counts: [String: Int]) -> Int {
         counts.values.reduce(0, +)
     }

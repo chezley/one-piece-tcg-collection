@@ -305,6 +305,8 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 /* Deck builder: alternate-art picker and Quick buy */
 .row-controls { display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0; }
 .art-btn { flex-shrink: 0; white-space: nowrap; }
+.bulk-steps { display: flex; gap: 4px; }
+.bulk-steps .btn { padding: 2px 8px; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .row-controls .art-btn { padding: 2px 6px; font-size: 0.78rem; }
 .builder-head-text strong .art-btn { margin-left: 6px; vertical-align: middle; }
 .art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-top: 8px; }
