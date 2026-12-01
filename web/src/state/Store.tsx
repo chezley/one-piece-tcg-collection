@@ -21,7 +21,7 @@ interface DataState {
   catalog: Catalog;
   cardsById: Map<string, Card>;
   playRates: PlayRateDataset;
-  /** Lowest and 7-day average price per printing (empty when unavailable). */
+  /** Minimum price per printing (empty when unavailable). */
   prices: PriceDataset;
   /** Card IDs with mirrored art in `art/<ID>.webp` (see tools/fetch_card_art.py). */
   artIds: Set<string>;

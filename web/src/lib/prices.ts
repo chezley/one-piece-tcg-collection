@@ -1,5 +1,5 @@
-// Card prices: per printing, the current price and the 7-day average on the
-// marketplace picked in Settings (Quick buy).
+// Card prices: per printing, the current minimum price on the marketplace
+// picked in Settings (Quick buy).
 //
 // Built daily by tools/fetch_prices.py into
 // OnePieceTCG/OnePieceTCG/Prices/prices.json, served at data/prices.json.
@@ -7,20 +7,20 @@
 // has its own price.
 // - TCGplayer (top level, US dollars): every printing; "Low" is the lowest
 //   listing.
-// - Cardmarket (`cardmarket`, euros): standard arts only, one price per day
-//   ("Price"). Other arts fall back to TCGplayer, labelled as such.
+// - Cardmarket (`cardmarket`, euros): "Low", the lowest listing, of every art
+//   matched to a Cardmarket product (standard arts and most alternate arts).
+//   Other arts fall back to TCGplayer, labelled as such. Older files had
+//   "Price" (Cardmarket's trend) instead.
 // Port: OnePieceTCG/OnePieceTCG/Catalog/Prices.swift — change them together
 // (tests: prices.test.ts ↔ PricesTests.swift).
 
 import type { Marketplace } from './quickBuy';
 
 export interface PrintingPrice {
-  /** Lowest price the printing is listed for (TCGplayer). */
+  /** Lowest price the printing is listed for. */
   low?: number;
-  /** Latest price (Cardmarket, which has one per day). */
+  /** Cardmarket trend price, in files built before Cardmarket had `low`. */
   price?: number;
-  /** Average market price over the last `windowDays` days. */
-  avg7?: number;
 }
 
 export interface PriceList {
@@ -32,8 +32,9 @@ export interface PriceList {
 export interface PriceDataset extends PriceList {
   /** YYYY-MM-DD of the last refresh. */
   updated: string;
+  /** Days a price is kept when its source stops listing it. */
   windowDays: number;
-  /** Cardmarket prices of standard arts; absent in older files. */
+  /** Cardmarket prices; absent in older files. */
   cardmarket?: PriceList;
 }
 
@@ -53,27 +54,26 @@ export function formatPrice(value: number, currency: string): string {
 /** The price of one printing in a list; null when there is none. */
 export function priceOf(list: PriceList | undefined, printingId: string): PrintingPrice | null {
   const p = list?.prices[printingId];
-  return p && (p.low !== undefined || p.price !== undefined || p.avg7 !== undefined) ? p : null;
+  return p && (p.low !== undefined || p.price !== undefined) ? p : null;
 }
 
-function linesOf(p: PrintingPrice, currency: string, windowDays: number): string[] {
+function linesOf(p: PrintingPrice, currency: string): string[] {
   return [
     ...(p.low !== undefined ? [`Low ${formatPrice(p.low, currency)}`] : []),
     ...(p.price !== undefined ? [`Price ${formatPrice(p.price, currency)}`] : []),
-    ...(p.avg7 !== undefined ? [`${windowDays}d avg ${formatPrice(p.avg7, currency)}`] : []),
   ];
 }
 
 /**
- * The lines shown under an art: ["Low $13.25", "7d avg $22.10"] on
- * TCGplayer, ["Price €10.82", "7d avg €10.85"] on Cardmarket. A printing
+ * The lines shown under an art: ["Low $13.25"] on TCGplayer, ["Low €10.82"]
+ * on Cardmarket. A printing
  * Cardmarket has no price for shows TCGplayer's, ending in "TCGplayer".
  */
 export function priceLines(dataset: PriceDataset, printingId: string, market: Marketplace = 'tcgplayer'): string[] {
   const cm = market === 'cardmarket' ? priceOf(dataset.cardmarket, printingId) : null;
-  if (cm && dataset.cardmarket) return linesOf(cm, dataset.cardmarket.currency, dataset.windowDays);
+  if (cm && dataset.cardmarket) return linesOf(cm, dataset.cardmarket.currency);
   const p = priceOf(dataset, printingId);
   if (!p) return [];
-  const lines = linesOf(p, dataset.currency, dataset.windowDays);
+  const lines = linesOf(p, dataset.currency);
   return market === 'cardmarket' ? [...lines, dataset.source || 'TCGplayer'] : lines;
 }

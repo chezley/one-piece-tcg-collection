@@ -50,10 +50,10 @@ jobs:
         run: python3 tools/fetch_x_decklists.py
       - name: Limitless tournaments and OPTCGSim events (current set)
         run: python3 tools/fetch_playrates.py --cache limitless-cache
-      # Card prices (TCGplayer via the OPTCG API, Cardmarket via Limitless).
-      # Not fatal: the play rates still ship if both are down, and
-      # yesterday's prices stay.
-      - name: Card prices (lowest listing and 7-day average)
+      # Card prices (TCGplayer via the OPTCG API, Cardmarket's price guide
+      # matched to arts via Limitless). Not fatal: the play rates still ship
+      # if both are down, and yesterday's prices stay.
+      - name: Card prices (lowest listing)
         continue-on-error: true
         run: |
           python3 -m doctest tools/fetch_prices.py
