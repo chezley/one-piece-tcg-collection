@@ -36,8 +36,13 @@ version. See the root `README.md` for promoting a release.
   `PlayRates/playrates.json`) into `public/data/`. Don't edit `public/data`.
 - The version shown in Settings comes from the repo-root `VERSION` file, the
   same file the iOS and Android builds use. See the root README.
-- `src/lib/deckRules.ts`, `src/lib/playRates.ts` and `src/lib/matchups.ts` are
-  ports of the Swift `DeckRules` / `PlayRateStore` / `Matchups`. Change them together.
+- `src/lib/deckRules.ts`, `src/lib/playRates.ts`, `src/lib/matchups.ts` and
+  `src/lib/tournaments.ts` are ports of the Swift `DeckRules` / `PlayRateStore` /
+  `Matchups` / `Tournaments`. Change them together.
+- **Tournaments** (`src/pages/TournamentsPage.tsx`) lists official Bandai events
+  and ChinoizeCups from `public/data/tournaments.json` (synced from
+  `OnePieceTCG/OnePieceTCG/Tournaments/`, built by `tools/fetch_tournaments.py`);
+  a published decklist can be imported into Decks with one tap.
 
 ## Alternate art and Quick buy
 

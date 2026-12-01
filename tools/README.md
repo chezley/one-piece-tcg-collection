@@ -117,6 +117,32 @@ the repository secret `X_BEARER_TOKEN`; without it the daily job skips X.
 Play rates refresh themselves; still re-run `fetch_catalog.py` after each set
 release so new Leaders and cards have names and art in the apps.
 
+## `fetch_tournaments.py` — tournament results and decklists
+
+```bash
+python3 tools/fetch_tournaments.py --cache /tmp/opcg-tournaments
+python3 -m doctest tools/fetch_tournaments.py   # parser tests
+```
+
+Builds `OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
+**Tournaments** tab shows (and from which a decklist can be imported into Decks;
+`web/src/lib/tournaments.ts` ↔ `Tournaments/Tournaments.swift`). Runs daily in
+`playrates.yml`; the iOS app downloads the same file from the website.
+
+- **Official Bandai events** (World Finals, Championship Finals, Regionals,
+  Treasure Cups, ChinoizeCup season qualifiers) of the last 12 months come from
+  [onepiece.limitlesstcg.com](https://onepiece.limitlesstcg.com/tournaments),
+  which publishes each event's top 16 with full decklists. It has no API, so the
+  HTML is parsed (requests ~1.5 s apart). Decklist pages never change and are
+  always cached; event pages are cached once 3 days old.
+- **ChinoizeCups** (and other online events with ≥ 128 players) of the last 120
+  days come from the play.limitlesstcg.com API. Most ChinoizeCups publish only
+  each player's Leader and record, so those placings show without a list.
+
+Each event keeps its top `--top` (default 16) placings: place, player, Leader,
+record (when published) and main deck (when published). The first run takes
+about 20 minutes; later runs with the cache need only a few requests.
+
 ## `build_demo.py` — web demo of the deck builder
 
 ```bash

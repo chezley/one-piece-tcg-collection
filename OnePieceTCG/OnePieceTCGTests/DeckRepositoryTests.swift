@@ -41,6 +41,18 @@ final class DeckRepositoryTests: XCTestCase {
         XCTAssertEqual(ids, ["RED-1", "RED-EVENT", "RB-1", "RED-STAGE"])
     }
 
+    func testImportDeckAddsTheListUnderTheRules() throws {
+        insert("RED-1"); insert("RED-2", type: "Event"); insert("BLUE-1", colors: ["Blue"])
+        try context.save()
+
+        let deck = try repository.importDeck(name: "Imported", leader: redLeader,
+                                             cards: ["RED-1": 4, "RED-2": 2, "BLUE-1": 1, "MISSING": 3])
+        XCTAssertEqual(deck.name, "Imported")
+        XCTAssertEqual(deck.leaderID, "L-RED")
+        XCTAssertEqual(deck.counts, ["RED-1": 4, "RED-2": 2])
+        XCTAssertEqual(try repository.fetchDecks().count, 1)
+    }
+
     func testCreateDeckRequiresALeader() throws {
         let character = insert("RED-1")
         XCTAssertThrowsError(try repository.createDeck(name: "x", leader: character))

@@ -18,6 +18,11 @@ protocol DeckRepository {
 
     @discardableResult
     func createDeck(name: String, leader: Card) throws -> Deck
+    /// Saves a new deck holding `cards` (card ID -> copies), e.g. a tournament
+    /// list from `Tournaments.deckImport`. Cards are added through the deck
+    /// rules, so anything unknown or illegal is left out.
+    @discardableResult
+    func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck
     func rename(_ deck: Deck, to name: String) throws
     /// Changing the Leader drops main-deck cards that no longer match its colors.
     func setLeader(_ leader: Card, for deck: Deck) throws
@@ -85,6 +90,16 @@ final class SwiftDataDeckRepository: DeckRepository {
         let deck = Deck(name: name, leaderID: leader.id)
         modelContext.insert(deck)
         try modelContext.save()
+        return deck
+    }
+
+    @discardableResult
+    func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck {
+        let deck = try createDeck(name: name, leader: leader)
+        for id in cards.keys.sorted() {
+            guard let count = cards[id], count > 0, let card = try card(withID: id) else { continue }
+            try? addCopies(count, of: card, to: deck)
+        }
         return deck
     }
 
