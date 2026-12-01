@@ -45,7 +45,8 @@ enum Marketplace: String, CaseIterable, Identifiable {
     static let onlyMissingKey = "quickBuyOnlyMissing"
 }
 
-/// Copies of one card to buy, in the printing the deck uses.
+/// Copies of one card to buy in one printing. A card the deck plays in
+/// several arts gets a line per art.
 struct BuyLine: Equatable, Identifiable {
     let cardID: String
     let name: String
@@ -58,7 +59,8 @@ struct BuyLine: Equatable, Identifiable {
     var variantRarities: [String: String] = [:]
     var reprintSets: [String: String] = [:]
 
-    var id: String { cardID }
+    /// Printing IDs are unique across cards, and a card has one line per printing.
+    var id: String { printingID }
 
     /// "SP", "SR Alt Art" etc. for display; nil for the standard art.
     var artNote: String? {
@@ -115,25 +117,37 @@ enum QuickBuy {
         market == .tcgplayer ? tcgplayerMassEntryURL(lines) : cardmarketWantsURL
     }
 
-    /// The lines to buy for a deck: the Leader plus every main-deck card in
-    /// the printing the player chose. With `owned` (card ID → copies), copies
-    /// already in the collection are subtracted (any printing counts: the art
-    /// doesn't change what a deck can play) and cards that need nothing are dropped.
+    /// The lines to buy for a deck: the Leader plus every main-deck card, one
+    /// line per art the deck plays it in (`Deck.artSplit`). With `owned`
+    /// (printing ID → copies, the standard art under the card ID), copies
+    /// already in the collection are subtracted: first those of the same art,
+    /// then any other printing (the art doesn't change what a deck can play)
+    /// from the first line on. Lines that need nothing are dropped.
     static func lines(
-        leader: (card: Card, printingID: String)?,
-        cards: [(card: Card, count: Int, printingID: String)],
+        leader: (card: Card, split: [ArtCopies])?,
+        cards: [(card: Card, split: [ArtCopies])],
         owned: [String: Int]? = nil
     ) -> [BuyLine] {
-        var wanted: [(card: Card, count: Int, printingID: String)] = []
-        if let leader { wanted.append((card: leader.card, count: 1, printingID: leader.printingID)) }
+        var wanted: [(card: Card, split: [ArtCopies])] = []
+        if let leader { wanted.append(leader) }
         wanted.append(contentsOf: cards)
-        return wanted.compactMap { item -> BuyLine? in
-            let quantity = item.count - (owned?[item.card.id] ?? 0)
-            guard quantity > 0 else { return nil }
-            return BuyLine(cardID: item.card.id, name: item.card.name, setCode: item.card.setCode,
-                           printingID: item.printingID, quantity: quantity,
-                           variants: item.card.variants, variantRarities: item.card.variantRarities,
-                           reprintSets: item.card.reprintSets)
+        return wanted.flatMap { item -> [BuyLine] in
+            let card = item.card
+            func line(_ printing: String, _ quantity: Int) -> BuyLine {
+                BuyLine(cardID: card.id, name: card.name, setCode: card.setCode, printingID: printing, quantity: quantity,
+                        variants: card.variants, variantRarities: card.variantRarities, reprintSets: card.reprintSets)
+            }
+            guard let owned else { return item.split.map { line($0.printing, $0.copies) } }
+            func exact(_ p: String) -> Int { owned[p] ?? 0 }
+            let total = owned.reduce(0) { Printings.baseID(of: $1.key) == card.id ? $0 + $1.value : $0 }
+            var spare = total - item.split.reduce(0) { $0 + min($1.copies, exact($1.printing)) }
+            return item.split.compactMap { s -> BuyLine? in
+                var quantity = s.copies - min(s.copies, exact(s.printing))
+                let covered = min(quantity, max(0, spare))
+                quantity -= covered
+                spare -= covered
+                return quantity > 0 ? line(s.printing, quantity) : nil
+            }
         }
     }
 }

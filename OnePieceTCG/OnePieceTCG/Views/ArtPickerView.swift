@@ -36,42 +36,55 @@ struct PrintingCaption: View {
 }
 
 /// Lets the player pick which printing (standard or alternate art) of a card
-/// their deck uses. Same as the website's `ArtPicker`.
+/// their deck uses. Tapping an art plays every copy in it. With more than one
+/// copy, the other arts get − / + steppers that move copies to and from that
+/// main art, to mix arts ("2× Standard, 1× TR, 1× SP"). Same as the website's
+/// `ArtPicker`.
 struct ArtPickerView: View {
     let card: Card
-    let selected: String
+    /// The deck's main art for the card.
+    let main: String
+    /// Copies the deck plays (1 for the Leader).
+    let count: Int
+    /// How those copies split across the card's arts.
+    let split: [ArtCopies]
+    /// Plays every copy in a printing.
     let onPick: (String) -> Void
+    /// Whether a printing can take a copy from the main art (1) or give one back (-1).
+    var canStep: (String, Int) -> Bool = { _, _ in false }
+    /// Moves one copy from the main art to a printing (1) or back (-1).
+    var onStep: (String, Int) -> Void = { _, _ in }
     @Environment(\.dismiss) private var dismiss
 
     private let columns = [GridItem(.adaptive(minimum: 110), spacing: 12)]
 
+    private var mixing: Bool { count > 1 }
+
+    private func copies(_ printing: String) -> Int {
+        split.first { $0.printing == printing }?.copies ?? 0
+    }
+
     var body: some View {
         ScrollView {
-            Text("Quick buy asks the marketplace for the art you pick here.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(mixing
+                     ? "Tap an art to play all \(count) copies in it, or use − and + to mix arts. Copies you add come from the \(card.printingLabel(main)) art."
+                     : "Quick buy asks the marketplace for the art you pick here.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                if mixing {
+                    Text(Printings.summary(split, id: card.id, label: card.printingLabel) ?? "\(count)× Standard")
+                        .font(.footnote.weight(.semibold))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal)
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(card.printings, id: \.self) { printing in
-                    Button {
-                        onPick(printing)
-                    } label: {
-                        VStack(spacing: 4) {
-                            CardThumbnail(urlString: card.printingImageURL(printing), width: 100)
-                            PrintingCaption(card: card, printingID: printing)
-                        }
-                        .padding(8)
-                        .frame(maxWidth: .infinity)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(printing == selected ? Color.accentColor : Color.secondary.opacity(0.3),
-                                              lineWidth: printing == selected ? 3 : 1)
-                        )
+                    VStack(spacing: 6) {
+                        tile(printing)
+                        if mixing { copiesControl(printing) }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(card.printingLabel(printing)), \(printing)")
-                    .accessibilityAddTraits(printing == selected ? .isSelected : [])
                 }
             }
             .padding()
@@ -79,7 +92,59 @@ struct ArtPickerView: View {
         .navigationTitle("Art · \(card.name)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: mixing ? .confirmationAction : .cancellationAction) {
+                Button(mixing ? "Done" : "Cancel") { dismiss() }
+            }
+        }
+    }
+
+    private func tile(_ printing: String) -> some View {
+        let selected = mixing ? copies(printing) > 0 : printing == main
+        return Button {
+            onPick(printing)
+        } label: {
+            VStack(spacing: 4) {
+                CardThumbnail(urlString: card.printingImageURL(printing), width: 100)
+                PrintingCaption(card: card, printingID: printing)
+            }
+            .padding(8)
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(selected ? Color.accentColor : Color.secondary.opacity(0.3),
+                                  lineWidth: selected ? 3 : 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(mixing ? "Play all \(count) copies as \(card.printingLabel(printing))"
+                                   : "\(card.printingLabel(printing)), \(printing)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    @ViewBuilder private func copiesControl(_ printing: String) -> some View {
+        let n = copies(printing)
+        let label = card.printingLabel(printing)
+        if printing == main {
+            Text("\(n)× · main art")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(minHeight: 28)
+                .accessibilityLabel("\(n) \(label), the main art")
+        } else {
+            HStack(spacing: 8) {
+                Button { onStep(printing, -1) } label: { Image(systemName: "minus.circle") }
+                    .disabled(!canStep(printing, -1))
+                    .accessibilityLabel("Remove one \(label)")
+                Text("\(n)").font(.body.monospacedDigit()).frame(minWidth: 18)
+                Button { onStep(printing, 1) } label: { Image(systemName: "plus.circle.fill") }
+                    .disabled(!canStep(printing, 1))
+                    .accessibilityLabel("Add one \(label)")
+            }
+            .font(.title3)
+            .buttonStyle(.borderless)
+            .frame(minHeight: 28)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(label)
         }
     }
 }

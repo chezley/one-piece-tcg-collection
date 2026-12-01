@@ -47,6 +47,16 @@ describe('parseBackup', () => {
     expect(backup.decks[0].art).toBeUndefined();
   });
 
+  it('keeps mixed arts (copies per alt art)', () => {
+    const artCopies = { 'OP01-016_p1': 1, 'OP01-016_p2': 1 };
+    const backup = parseBackup(text(withDeck({ artCopies })));
+    expect(backup.decks[0].artCopies).toEqual(artCopies);
+    expect(parseBackup(text(backup))).toEqual(backup);
+    // Zero entries are dropped; a deck with none has no artCopies.
+    expect(parseBackup(text(withDeck({ artCopies: { 'OP01-016_p1': 0 } }))).decks[0].artCopies).toBeUndefined();
+    expect(() => parseBackup(text(withDeck({ artCopies: { 'OP01-016_p1': '1' } })))).toThrow(NotABackupError);
+  });
+
   it('rejects files that are not backups', () => {
     for (const bad of ['not json', 'null', '[]', text({ ...websiteBackup, app: 'something-else' }), text({ ...websiteBackup, decks: {} })]) {
       expect(() => parseBackup(bad)).toThrow(NotABackupError);

@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { baseIdOf, chosenPrinting, printingLabel, printingsOf, printingTitle, withArt } from './printings';
+import {
+  artSplit,
+  artSummary,
+  baseIdOf,
+  canStepArt,
+  chosenPrinting,
+  printingLabel,
+  printingsOf,
+  printingTitle,
+  steppedArtCopies,
+  withArt,
+  withoutArtCopies,
+} from './printings';
 import {
   artNote,
   buyLines,
@@ -86,6 +98,79 @@ describe('printings', () => {
   });
 });
 
+describe('mixing arts', () => {
+  // 4x Edward Newgate: 2x Standard, 1x TR, 1x SP.
+  const newgate = {
+    id: 'OP17-040',
+    variants: ['OP17-040_p1', 'OP17-040_p2', 'OP17-040_p3'],
+    variantRarities: { 'OP17-040_p1': 'SR', 'OP17-040_p2': 'SP', 'OP17-040_p3': 'TR' },
+  };
+  const mixed = { artCopies: { 'OP17-040_p2': 1, 'OP17-040_p3': 1 } };
+
+  it('splits copies across arts, the main art taking the rest', () => {
+    expect(artSplit({}, newgate, 4)).toEqual([{ printing: 'OP17-040', copies: 4 }]);
+    expect(artSplit({ art: { 'OP17-040': 'OP17-040_p2' } }, newgate, 4)).toEqual([{ printing: 'OP17-040_p2', copies: 4 }]);
+    expect(artSplit(mixed, newgate, 4)).toEqual([
+      { printing: 'OP17-040', copies: 2 },
+      { printing: 'OP17-040_p2', copies: 1 },
+      { printing: 'OP17-040_p3', copies: 1 },
+    ]);
+    // The main art can be an alt art, and the standard art one of the others.
+    expect(artSplit({ art: { 'OP17-040': 'OP17-040_p3' }, artCopies: { 'OP17-040': 1 } }, newgate, 4)).toEqual([
+      { printing: 'OP17-040', copies: 1 },
+      { printing: 'OP17-040_p3', copies: 3 },
+    ]);
+    expect(artSplit(mixed, newgate, 0)).toEqual([]);
+  });
+  it('takes removed copies from the main art first, then the last arts', () => {
+    expect(artSplit(mixed, newgate, 2)).toEqual([
+      { printing: 'OP17-040_p2', copies: 1 },
+      { printing: 'OP17-040_p3', copies: 1 },
+    ]);
+    expect(artSplit(mixed, newgate, 1)).toEqual([{ printing: 'OP17-040_p2', copies: 1 }]);
+  });
+  it('ignores arts the card does not have, and the main art listed as another', () => {
+    expect(artSplit({ artCopies: { 'OP17-040_p9': 2, 'OP17-040': 3, 'OP01-001_p1': 1 } }, newgate, 4)).toEqual([
+      { printing: 'OP17-040', copies: 4 },
+    ]);
+  });
+  it('moves copies between the main art and another art', () => {
+    let deck: { art?: Record<string, string>; artCopies?: Record<string, number> } = {};
+    deck = { artCopies: steppedArtCopies(deck, newgate, 4, 'OP17-040_p3', 1) };
+    deck = { artCopies: steppedArtCopies(deck, newgate, 4, 'OP17-040_p2', 1) };
+    expect(deck.artCopies).toEqual(mixed.artCopies);
+    expect(artSummary(artSplit(deck, newgate, 4), newgate)).toBe('2× Standard · 1× SP · 1× TR');
+    // Back to the main art: the entry goes away.
+    expect(steppedArtCopies(deck, newgate, 4, 'OP17-040_p2', -1)).toEqual({ 'OP17-040_p3': 1 });
+  });
+  it('only steps while there are copies to move', () => {
+    const full = { artCopies: { 'OP17-040_p2': 4 } };
+    expect(canStepArt(full, newgate, 4, 'OP17-040_p3', 1)).toBe(false);
+    expect(steppedArtCopies(full, newgate, 4, 'OP17-040_p3', 1)).toEqual(full.artCopies);
+    expect(canStepArt(full, newgate, 4, 'OP17-040_p2', -1)).toBe(true);
+    expect(canStepArt(full, newgate, 4, 'OP17-040_p3', -1)).toBe(false);
+    // The main art has no stepper of its own.
+    expect(canStepArt({}, newgate, 4, 'OP17-040', 1)).toBe(false);
+    expect(canStepArt({}, newgate, 4, 'OP17-040_p9', 1)).toBe(false);
+  });
+  it('rewrites copies dropped by removing cards rather than bringing them back', () => {
+    // 2 copies left: the deck plays 2 SP and no TR. Stepping SP down frees a
+    // copy for the main art; the TR copies cut earlier don't come back.
+    expect(steppedArtCopies({ artCopies: { 'OP17-040_p2': 2, 'OP17-040_p3': 2 } }, newgate, 2, 'OP17-040_p2', -1)).toEqual({
+      'OP17-040_p2': 1,
+    });
+  });
+  it('clears one card without touching the others', () => {
+    expect(withoutArtCopies({ 'OP17-040_p2': 1, 'OP17-040': 1, 'OP01-025_p1': 2 }, 'OP17-040')).toEqual({ 'OP01-025_p1': 2 });
+    expect(withoutArtCopies(undefined, 'OP17-040')).toEqual({});
+  });
+  it('summarises the arts for the art button', () => {
+    expect(artSummary(artSplit({}, newgate, 4), newgate)).toBeNull();
+    expect(artSummary(artSplit({ art: { 'OP17-040': 'OP17-040_p3' } }, newgate, 4), newgate)).toBe('TR');
+    expect(artSummary([], newgate)).toBeNull();
+  });
+});
+
 describe('Cardmarket', () => {
   it('maps printings to versions', () => {
     expect(cardmarketVersion('OP01-025')).toBe(1);
@@ -128,7 +213,7 @@ describe('quickBuyUrl', () => {
 });
 
 describe('buyLines', () => {
-  const pick = (c: BuyLine['card']) => (c.id === 'OP01-025' ? 'OP01-025_p1' : c.id);
+  const pick = (c: BuyLine['card'], n: number) => artSplit({ art: { 'OP01-025': 'OP01-025_p1' } }, c, n);
   it('includes the Leader and every card in its chosen art', () => {
     const lines = buyLines(leader, [{ card: zoro, count: 4 }, { card: nami, count: 2 }], pick);
     expect(wantsListText('cardmarket', lines)).toBe('1x Roronoa Zoro OP01-001 (V.1)\n4x Roronoa Zoro OP01-025 (V.2)\n2x Nami OP01-016 (V.1)');
@@ -137,5 +222,25 @@ describe('buyLines', () => {
     const owned = new Map([['OP01-001', 1], ['OP01-025', 1], ['OP01-016', 5]]);
     const lines = buyLines(leader, [{ card: zoro, count: 4 }, { card: nami, count: 2 }], pick, owned);
     expect(lines.map((l) => [l.card.id, l.quantity])).toEqual([['OP01-025', 3]]);
+  });
+  it('buys each art of a card mixing arts', () => {
+    const deck = { artCopies: { 'OP01-025_p1': 1, 'OP01-025_r1': 1 } };
+    const lines = buyLines(null, [{ card: zoro, count: 4 }], (c, n) => artSplit(deck, c, n));
+    expect(wantsListText('cardmarket', lines)).toBe('2x Roronoa Zoro OP01-025 (V.1)\n1x Roronoa Zoro OP01-025 (V.2)\n1x Roronoa Zoro OP01-025');
+  });
+  it('counts owned copies of the same art first, then any other art', () => {
+    const deck = { artCopies: { 'OP01-025_p1': 1, 'OP01-025_p2': 1 } };
+    const split = (c: BuyLine['card'], n: number) => artSplit(deck, c, n);
+    const need = (owned: Array<[string, number]>) =>
+      buyLines(null, [{ card: zoro, count: 4 }], split, new Map(owned)).map((l) => [l.printingId, l.quantity]);
+    // Owning the alt art: only the standard copies are left to buy.
+    expect(need([['OP01-025_p1', 1]])).toEqual([['OP01-025', 2], ['OP01-025_p2', 1]]);
+    // Owning 3 standard copies: 2 are played, the 3rd covers the first other art.
+    expect(need([['OP01-025', 3]])).toEqual([['OP01-025_p2', 1]]);
+    // An art the deck doesn't play still counts, from the first line on.
+    expect(need([['OP01-025_r1', 1]])).toEqual([['OP01-025', 1], ['OP01-025_p1', 1], ['OP01-025_p2', 1]]);
+    expect(need([['OP01-025_r1', 9]])).toEqual([]);
+    // Another card's copies don't count.
+    expect(need([['OP01-016', 4]])).toEqual([['OP01-025', 2], ['OP01-025_p1', 1], ['OP01-025_p2', 1]]);
   });
 });

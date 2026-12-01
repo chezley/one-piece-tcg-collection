@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { setOwnedQuantity, totalsByCard } from '../lib/collection';
+import { setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
-import { withArt } from '../lib/printings';
+import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import {
@@ -30,15 +30,19 @@ interface DataState {
 interface StoreValue extends DataState {
   owned: OwnedCard[];
   ownedTotals: Map<string, number>;
+  /** Printing ID (the card ID for the standard art) -> copies owned. */
+  ownedByPrinting: Map<string, number>;
   /** Sets the copies of one printing of a card (`printing`: printing ID; omit for the standard art). */
   setOwnedQuantity: (cardId: string, quantity: number, printing?: string) => void;
   replaceCollection: (owned: OwnedCard[]) => void;
 
   decks: Deck[];
   createDeck: (leader: Card) => Deck;
-  updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards' | 'art'>>) => void;
-  /** Picks the art (printing) the deck uses for one of its cards. */
+  updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards' | 'art' | 'artCopies'>>) => void;
+  /** Picks the art (printing) the deck uses for every copy of one of its cards. */
   setDeckArt: (deckId: string, cardId: string, printingId: string) => void;
+  /** Moves one copy of a deck card from its main art to `printingId` (delta 1) or back (-1). */
+  stepDeckArt: (deckId: string, card: Card, printingId: string, delta: 1 | -1) => void;
   deleteDeck: (id: string) => void;
   /** Adds one copy; returns an error message if a deck rule forbids it. */
   /** Adds up to `copies` (default 1), as many as the rules allow; returns why none could be added, or null. */
@@ -162,7 +166,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setDeckArt = useCallback<StoreValue['setDeckArt']>((deckId, cardId, printingId) => {
-    setDecks((ds) => ds.map((d) => (d.id === deckId ? touch(d, { art: withArt(d.art, cardId, printingId) }) : d)));
+    setDecks((ds) =>
+      ds.map((d) => (d.id === deckId ? touch(d, { art: withArt(d.art, cardId, printingId), artCopies: withoutArtCopies(d.artCopies, cardId) }) : d)),
+    );
+  }, []);
+
+  const stepDeckArt = useCallback<StoreValue['stepDeckArt']>((deckId, card, printingId, delta) => {
+    setDecks((ds) =>
+      ds.map((d) => {
+        if (d.id !== deckId) return d;
+        const count = d.leaderId === card.id ? 1 : d.cards[card.id] ?? 0;
+        return touch(d, { artCopies: steppedArtCopies(d, card, count, printingId, delta) });
+      }),
+    );
   }, []);
 
   const deleteDeck = useCallback((id: string) => setDecks((ds) => ds.filter((d) => d.id !== id)), []);
@@ -200,12 +216,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...data,
       owned,
       ownedTotals: totalsByCard(owned),
+      ownedByPrinting: totalsByPrinting(owned),
       setOwnedQuantity: (cardId, quantity, printing) => setOwned((o) => setOwnedQuantity(o, cardId, quantity, printing)),
       replaceCollection: setOwned,
       decks,
       createDeck,
       updateDeck,
       setDeckArt,
+      stepDeckArt,
       deleteDeck,
       addToDeck,
       removeFromDeck,
@@ -217,7 +235,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       quickBuyOnlyMissing,
       setQuickBuyOnlyMissing,
     }),
-    [data, owned, decks, theme, marketplace, quickBuyOnlyMissing, createDeck, updateDeck, setDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, decks, theme, marketplace, quickBuyOnlyMissing, createDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

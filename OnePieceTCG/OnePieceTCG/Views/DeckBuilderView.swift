@@ -67,10 +67,18 @@ struct DeckBuilderView: View {
         }
         .sheet(item: $artCard) { card in
             NavigationStack {
-                ArtPickerView(card: card, selected: model.printing(of: card)) { printing in
-                    model.setArt(printing, for: card)
-                    artCard = nil
-                }
+                ArtPickerView(
+                    card: card,
+                    main: model.printing(of: card),
+                    count: model.deck.copies(of: card),
+                    split: model.artSplit(of: card),
+                    onPick: { printing in
+                        model.setArt(printing, for: card)
+                        artCard = nil
+                    },
+                    canStep: { printing, delta in model.canStepArt(printing, delta: delta, for: card) },
+                    onStep: { printing, delta in model.stepArt(printing, delta: delta, for: card) }
+                )
             }
         }
         .navigationDestination(item: $detailCard) { card in
@@ -136,7 +144,7 @@ struct DeckBuilderView: View {
                     HStack(spacing: 8) {
                         Text(leader.name).font(.headline)
                         if !leader.variants.isEmpty {
-                            ArtButton(printing: model.printing(of: leader), card: leader) { artCard = leader }
+                            ArtButton(summary: model.artSummary(of: leader), card: leader) { artCard = leader }
                         }
                     }
                     HStack(spacing: 6) {
@@ -225,6 +233,7 @@ struct DeckBuilderView: View {
                     onAddMany: { model.add(entry.card, copies: DeckRules.bulkCopies) },
                     onRemoveMany: { model.remove(entry.card, copies: DeckRules.bulkCopies) },
                     printing: model.printing(of: entry.card),
+                    artSummary: model.artSummary(of: entry.card),
                     onPickArt: { artCard = entry.card },
                     onOpen: { detailCard = entry.card }
                 )
@@ -250,8 +259,10 @@ private struct CardRow: View {
     /// Add / remove `DeckRules.bulkCopies` (4) at once, capped by the rules.
     let onAddMany: () -> Void
     let onRemoveMany: () -> Void
-    /// The deck's chosen art; shown, with a picker, only in the deck list.
+    /// The deck's main art; shown, with a picker, only in the deck list.
     var printing: String? = nil
+    /// What the art button says: "SP", "2× Standard · 1× TR · 1× SP"; nil for "Choose art".
+    var artSummary: String? = nil
     var onPickArt: (() -> Void)? = nil
     /// Opens the card's detail page.
     var onOpen: () -> Void = {}
@@ -293,7 +304,7 @@ private struct CardRow: View {
                 }
                 .font(.caption.weight(.semibold).monospacedDigit())
                 if let onPickArt, !card.variants.isEmpty {
-                    ArtButton(printing: printing ?? card.id, card: card, action: onPickArt)
+                    ArtButton(summary: artSummary, card: card, action: onPickArt)
                 }
             }
             .buttonStyle(.borderless)
@@ -345,17 +356,20 @@ private struct CardRow: View {
     }
 }
 
-/// "Choose art" / "Parallel 2": opens the art picker for a card in the deck.
+/// "Choose art" / "SP" / "2× Standard · 1× TR · 1× SP": opens the art picker
+/// for a card in the deck.
 private struct ArtButton: View {
-    let printing: String
+    /// `DeckBuilderViewModel.artSummary`; nil when every copy is the standard art.
+    let summary: String?
     let card: Card
     let action: () -> Void
 
     var body: some View {
-        Button(printing == card.id ? "Choose art" : card.printingLabel(printing), action: action)
+        Button(summary ?? "Choose art", action: action)
             .font(.caption)
+            .multilineTextAlignment(.trailing)
             .buttonStyle(.borderless)
             .accessibilityLabel("Choose art for \(card.name)")
-            .accessibilityValue(card.printingLabel(printing))
+            .accessibilityValue(summary ?? "Standard")
     }
 }

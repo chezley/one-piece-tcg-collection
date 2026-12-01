@@ -130,20 +130,38 @@ final class DeckBuilderViewModel {
 
     // MARK: - Art and Quick buy
 
-    /// The printing (standard or alternate art) the deck uses for `card`.
+    /// The main printing (standard or alternate art) the deck uses for `card`.
     func printing(of card: Card) -> String { deck.printing(of: card) }
 
+    /// How the deck's copies of `card` split across its arts.
+    func artSplit(of card: Card) -> [ArtCopies] { deck.artSplit(of: card) }
+
+    /// What the art button says: "SP", "2× Standard · 1× TR · 1× SP"; nil for "Choose art".
+    func artSummary(of card: Card) -> String? {
+        Printings.summary(artSplit(of: card), id: card.id, label: card.printingLabel)
+    }
+
+    /// Plays every copy of `card` in `printingID`.
     func setArt(_ printingID: String, for card: Card) {
         perform { try repository.setArt(printingID, for: card, in: deck) }
     }
 
-    /// Quick buy lines: the Leader and every deck card in its chosen art,
+    /// Moves one copy of `card` from its main art to `printingID` (delta 1) or back (-1).
+    func stepArt(_ printingID: String, delta: Int, for card: Card) {
+        perform { try repository.stepArt(printingID, delta: delta, for: card, in: deck) }
+    }
+
+    func canStepArt(_ printingID: String, delta: Int, for card: Card) -> Bool {
+        deck.canStepArt(printingID, delta: delta, for: card)
+    }
+
+    /// Quick buy lines: the Leader and every deck card in its chosen art(s),
     /// optionally minus the copies already in the collection.
     func buyLines(onlyMissing: Bool) -> [BuyLine] {
         let owned = onlyMissing ? ((try? repository.ownedCopies()) ?? [:]) : nil
         return QuickBuy.lines(
-            leader: leader.map { (card: $0, printingID: printing(of: $0)) },
-            cards: deckCards.map { (card: $0.card, count: $0.count, printingID: printing(of: $0.card)) },
+            leader: leader.map { (card: $0, split: artSplit(of: $0)) },
+            cards: deckCards.map { (card: $0.card, split: artSplit(of: $0.card)) },
             owned: owned
         )
     }

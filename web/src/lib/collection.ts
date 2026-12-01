@@ -60,6 +60,16 @@ export function totalsByCard(owned: OwnedCard[]): Map<string, number> {
   return totals;
 }
 
+/** Printing ID (the card ID for the standard art) -> copies, across the whole collection. */
+export function totalsByPrinting(owned: OwnedCard[]): Map<string, number> {
+  const totals = new Map<string, number>();
+  for (const o of owned) {
+    const p = printingOfEntry(o);
+    totals.set(p, (totals.get(p) ?? 0) + o.quantity);
+  }
+  return totals;
+}
+
 /** Printing ID -> copies of one card, for printings that have any. */
 export function quantitiesByPrinting(owned: OwnedCard[], cardId: string): Map<string, number> {
   const totals = new Map<string, number>();

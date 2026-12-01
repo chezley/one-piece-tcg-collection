@@ -8,13 +8,20 @@ import Foundation
 /// `OP01-001_p1`, `_p2`… are parallel / alternate arts, `_r1`, `_r2`… are
 /// reprints of the card in a later product (e.g. PRB-01). Decks reference the
 /// base card ID (deck rules count copies across all printings); the art a
-/// player picked is stored separately in `Deck.art`. Owned copies likewise keep
+/// player picked is stored separately in `Deck.art` (and `Deck.artCopies` when
+/// a deck mixes arts of one card). Owned copies likewise keep
 /// the base card and record their printing in `OwnedCard.printingID`.
 ///
 /// Alt arts are named by their rarity (`Card.variantRarities`, from
 /// tools/fetch_catalog.py): "SP", "TR", "STP", "UP", "Manga Rare"… or "SR Alt Art" for a
 /// plain parallel of the card's own rarity. Reprints are named after the
 /// product they were reprinted in (`Card.reprintSets`): "PRB-01 Reprint".
+/// Copies of a card played in one printing. Same as the website's `ArtCopies`.
+struct ArtCopies: Equatable {
+    let printing: String
+    let copies: Int
+}
+
 enum Printings {
     private static func suffix(of printingID: String) -> (kind: Character, number: Int)? {
         guard let underscore = printingID.lastIndex(of: "_") else { return nil }
@@ -137,6 +144,73 @@ enum Printings {
         var next = art
         next[cardID] = printingID == cardID ? nil : printingID
         return next
+    }
+
+    // MARK: Mixing arts
+    //
+    // A deck can play a card in several arts ("2× Standard, 1× TR, 1× SP").
+    // `Deck.art` holds the card's main art; `Deck.artCopies` holds, per printing
+    // ID, the copies played in another art. The main art takes whatever copies
+    // are left, so adding copies adds main-art copies, and removing copies takes
+    // them from the main art first, then from the last alt arts in printing order.
+
+    /// How a deck's `count` copies of a card split across its printings, in
+    /// printing order, leaving out printings with no copies.
+    static func split(art: [String: String], artCopies: [String: Int], id: String, variants: [String],
+                      count: Int) -> [ArtCopies] {
+        let all = printings(id: id, variants: variants)
+        let main = chosen(in: art, id: id, variants: variants)
+        var copies: [String: Int] = [:]
+        var left = max(0, count)
+        for p in all where p != main {
+            let n = min(left, max(0, artCopies[p] ?? 0))
+            if n > 0 { copies[p] = n }
+            left -= n
+        }
+        if left > 0 { copies[main] = left }
+        return all.compactMap { p in copies[p].map { ArtCopies(printing: p, copies: $0) } }
+    }
+
+    /// `artCopies` without any entry for `cardID`'s printings.
+    static func removingCopies(_ artCopies: [String: Int], cardID: String) -> [String: Int] {
+        artCopies.filter { baseID(of: $0.key) != cardID }
+    }
+
+    /// Whether `printing` can take one more copy from the main art (delta 1), or give one back (-1).
+    static func canStep(art: [String: String], artCopies: [String: Int], id: String, variants: [String],
+                        count: Int, printing: String, delta: Int) -> Bool {
+        let main = chosen(in: art, id: id, variants: variants)
+        guard printing != main, printings(id: id, variants: variants).contains(printing) else { return false }
+        let split = split(art: art, artCopies: artCopies, id: id, variants: variants, count: count)
+        func copies(_ p: String) -> Int { split.first { $0.printing == p }?.copies ?? 0 }
+        return delta > 0 ? copies(main) > 0 : copies(printing) > 0
+    }
+
+    /// `artCopies` after moving one copy of a card from its main art to
+    /// `printing` (delta 1) or back (-1). Unchanged when that isn't possible
+    /// (see `canStep`). Rewrites the card's entries from what the deck actually
+    /// plays, so copies dropped by removing cards don't come back.
+    static func stepped(art: [String: String], artCopies: [String: Int], id: String, variants: [String],
+                        count: Int, printing: String, delta: Int) -> [String: Int] {
+        guard canStep(art: art, artCopies: artCopies, id: id, variants: variants, count: count,
+                      printing: printing, delta: delta) else { return artCopies }
+        let main = chosen(in: art, id: id, variants: variants)
+        var next = removingCopies(artCopies, cardID: id)
+        for s in split(art: art, artCopies: artCopies, id: id, variants: variants, count: count) where s.printing != main {
+            next[s.printing] = s.copies
+        }
+        let n = (next[printing] ?? 0) + (delta > 0 ? 1 : -1)
+        next[printing] = n > 0 ? n : nil
+        return next
+    }
+
+    /// What the deck builder's art button says: nil for all-standard, the art's
+    /// name when every copy uses one art ("SP"), else "2× Standard · 1× TR · 1× SP".
+    /// `label` names a printing (`Card.printingLabel`).
+    static func summary(_ split: [ArtCopies], id: String, label: (String) -> String) -> String? {
+        guard let first = split.first else { return nil }
+        if split.count == 1 { return first.printing == id ? nil : label(first.printing) }
+        return split.map { "\($0.copies)× \(label($0.printing))" }.joined(separator: " · ")
     }
 
     /// Bandai's image for a printing: same folder as the standard art, named by print ID.

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
 import { additionViolation, BULK_COPIES, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
-import { chosenPrinting, printingLabel } from '../lib/printings';
+import { artSplit, artSummary, baseIdOf, chosenPrinting, printingLabel } from '../lib/printings';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
 import { MARKETPLACES } from '../lib/quickBuy';
 import { matchesQuery } from '../lib/search';
@@ -25,11 +25,14 @@ function CardRow({
   onAddMany,
   onRemoveMany,
   printing,
+  artNote,
   onPickArt,
 }: {
   card: Card;
-  /** The deck's chosen art; shown, with a picker, only in the deck list. */
+  /** The deck's main art; shown, with a picker, only in the deck list. */
   printing?: string;
+  /** What the art button says: "SP", "2× Standard · 1× TR · 1× SP"; null for "Choose art". */
+  artNote?: string | null;
   onPickArt?: () => void;
   rate: CardPlayRate | null;
   copies: number;
@@ -77,7 +80,7 @@ function CardRow({
         </div>
         {onPickArt && card.variants.length > 0 && (
           <button type="button" className="btn ghost small art-btn" onClick={onPickArt} aria-label={`Choose art for ${card.name}`}>
-            {printing && printing !== card.id ? printingLabel(printing, card) : 'Choose art'}
+            {artNote ?? 'Choose art'}
           </button>
         )}
       </div>
@@ -87,7 +90,7 @@ function CardRow({
 
 export function DeckBuilderPage() {
   const { id = '' } = useParams();
-  const { decks, catalog, cardsById, playRates, addToDeck, removeFromDeck, updateDeck, setDeckArt, marketplace } = useStore();
+  const { decks, catalog, cardsById, playRates, addToDeck, removeFromDeck, updateDeck, setDeckArt, stepDeckArt, marketplace } = useStore();
   const deck = decks.find((d) => d.id === id);
   const leader = deck?.leaderId ? cardsById.get(deck.leaderId) ?? null : null;
 
@@ -158,6 +161,7 @@ export function DeckBuilderPage() {
       onAddMany={() => add(card, BULK_COPIES)}
       onRemoveMany={() => remove(card, BULK_COPIES)}
       printing={inDeck ? chosenPrinting(deck, card) : undefined}
+      artNote={inDeck ? artSummary(artSplit(deck, card, copies), card) : undefined}
       onPickArt={inDeck ? () => setArtFor(card) : undefined}
     />
   );
@@ -267,12 +271,14 @@ export function DeckBuilderPage() {
       {artFor && (
         <ArtPicker
           card={artFor}
-          selected={chosenPrinting(deck, artFor)}
+          deck={deck}
+          count={artFor.id === leader?.id ? 1 : deck.cards[artFor.id] ?? 0}
           onClose={() => setArtFor(null)}
           onPick={(printing) => {
             setDeckArt(deck.id, artFor.id, printing);
             setArtFor(null);
           }}
+          onStep={(printing, delta) => stepDeckArt(deck.id, artFor, printing, delta)}
         />
       )}
 
@@ -287,7 +293,8 @@ export function DeckBuilderPage() {
               return c && isEligible(c, l);
             }));
             const art = Object.fromEntries(Object.entries(deck.art ?? {}).filter(([cid]) => cid in cards));
-            updateDeck(deck.id, { leaderId: l.id, cards, art });
+            const artCopies = Object.fromEntries(Object.entries(deck.artCopies ?? {}).filter(([p]) => baseIdOf(p) in cards));
+            updateDeck(deck.id, { leaderId: l.id, cards, art, artCopies });
           }}
         />
       )}

@@ -18,7 +18,7 @@
 //
 // Change both formats together with their tests (quickBuy.test.ts).
 
-import { printingLabel } from './printings';
+import { baseIdOf, printingLabel, type ArtCopies } from './printings';
 import type { Card } from './types';
 
 export type Marketplace = 'cardmarket' | 'tcgplayer';
@@ -91,20 +91,33 @@ export function artNote(line: BuyLine): string | null {
 }
 
 /**
- * The lines to buy for a deck: the Leader plus every main-deck card in the
- * printing the player chose. With `owned`, copies already in the collection
- * are subtracted (any printing counts: the art doesn't change what a deck can
- * play) and cards that need nothing are dropped.
+ * The lines to buy for a deck: the Leader plus every main-deck card, one line
+ * per art the deck plays it in (`splitOf`, e.g. `artSplit`). With `owned`
+ * (printing ID -> copies, the standard art under the card ID), copies already
+ * in the collection are subtracted: first those of the same art, then any
+ * other printing (the art doesn't change what a deck can play) from the first
+ * line on. Lines that need nothing are dropped.
  */
 export function buyLines(
   leader: BuyLine['card'] | null,
   cards: Array<{ card: BuyLine['card']; count: number }>,
-  printingOf: (card: BuyLine['card']) => string,
+  splitOf: (card: BuyLine['card'], count: number) => ArtCopies[],
   owned?: Map<string, number>,
 ): BuyLine[] {
   const wanted = [...(leader ? [{ card: leader, count: 1 }] : []), ...cards];
   return wanted.flatMap(({ card, count }) => {
-    const quantity = count - (owned?.get(card.id) ?? 0);
-    return quantity > 0 ? [{ card, printingId: printingOf(card), quantity }] : [];
+    const split = splitOf(card, count);
+    if (!owned) return split.map(({ printing, copies }) => ({ card, printingId: printing, quantity: copies }));
+    const exact = (p: string) => owned.get(p) ?? 0;
+    let total = 0;
+    for (const [p, n] of owned) if (baseIdOf(p) === card.id) total += n;
+    let spare = total - split.reduce((s, { printing, copies }) => s + Math.min(copies, exact(printing)), 0);
+    return split.flatMap(({ printing, copies }) => {
+      let quantity = copies - Math.min(copies, exact(printing));
+      const covered = Math.min(quantity, Math.max(0, spare));
+      quantity -= covered;
+      spare -= covered;
+      return quantity > 0 ? [{ card, printingId: printing, quantity }] : [];
+    });
   });
 }
