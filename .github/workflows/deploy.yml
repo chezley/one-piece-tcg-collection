@@ -55,12 +55,12 @@ jobs:
           esac
           echo "env=$env" >> "$GITHUB_OUTPUT"
           echo "url=https://$worker.chezley-1997.workers.dev" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Don't publish a website whose version disagrees with the apps.
       - run: python3 tools/version.py check
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
@@ -74,12 +74,12 @@ jobs:
       # Card art: Bandai's image server blocks its images on other sites, so
       # we mirror small WebP copies onto our own site (see pages.yml). The
       # cache keeps already-converted images between deploys.
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: card-art
           key: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-${{ hashFiles('OnePieceTCG/OnePieceTCG/CatalogData/**') }}
           restore-keys: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install pillow==11.0.0
