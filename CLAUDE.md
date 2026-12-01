@@ -60,11 +60,33 @@ versions by hand (it updates web, iOS and Android together):
 python3 tools/version.py bump patch|minor|major
 ```
 
-Bump from `main`'s version: after merging `main` into your branch, if `main`
-moved on, re-run the bump from `main`'s version (`python3 tools/version.py
+Bump from `testing`'s version (your PR's base, see below): after merging
+`testing` into your branch, if `testing` moved on, re-run the bump from
+`testing`'s version (`python3 tools/version.py
 set X.Y.Z`). CI (`require-bump` in `web.yml`) fails a PR that changes the app
 without exactly one step up from its base. State the bump and why in the PR
 description and in `pm done`.
+
+## Testing, Staging, Production: PRs go to `testing`
+
+Standing instruction from the repo owner (2026-12-01): **every change goes to
+Testing first.** The website has three stages, one Cloudflare Worker each
+(`web/wrangler.jsonc`, deployed by `.github/workflows/deploy.yml` on every push):
+
+| branch    | stage      | URL                                            | who can open it |
+|-----------|------------|------------------------------------------------|-----------------|
+| `testing` | Testing    | https://optcg-testing.chezley-1997.workers.dev | owner only      |
+| `staging` | Staging    | https://optcg-staging.chezley-1997.workers.dev | owner only      |
+| `main`    | Production | https://optcg.chezley-1997.workers.dev         | everyone        |
+
+- Branch from `testing` and open every PR **into `testing`**, never into
+  `staging` or `main`.
+- Only the owner promotes: a PR `testing` → `staging`, later `staging` →
+  `main`, merged with **"Create a merge commit"** (never squash or rebase, or
+  the branches drift apart). Don't open or merge promotion PRs unless the owner
+  asks you to.
+- The daily data refresh (`playrates.yml`) commits to `main` and merges the
+  data into `staging` and `testing` itself; data isn't an app change.
 
 ## You work tickets through `pm` (GitHub Issues)
 

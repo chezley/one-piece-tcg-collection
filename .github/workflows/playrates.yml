@@ -78,8 +78,37 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
       # Pushes made with GITHUB_TOKEN don't start other workflows, so start
       # the website deploy explicitly.
+      # Data isn't an app change, so it goes live straight away (on main) and
+      # is also merged into staging and testing so they don't fall behind.
+      # A failed merge only skips that branch; the next refresh tries again.
+      - name: Merge new data into staging and testing
+        id: sync
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          main_sha=$(git rev-parse HEAD) # the data commit just pushed to main
+          git fetch --unshallow origin || true # merging needs the history
+          synced=""
+          for branch in staging testing; do
+            if ! git fetch origin "$branch:$branch" 2>/dev/null; then
+              echo "No $branch branch; skipping."
+              continue
+            fi
+            git checkout -q "$branch"
+            if git merge --no-edit -m "Merge refreshed data from main into $branch" "$main_sha" && git push origin "$branch"; then
+              synced="$synced $branch"
+            else
+              echo "::warning::Couldn't merge the new data into $branch; it will be retried on the next refresh."
+              git merge --abort 2>/dev/null || true
+            fi
+          done
+          echo "branches=$synced" >> "$GITHUB_OUTPUT"
       - name: Redeploy website
         if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref main
+          SYNCED: ${{ steps.sync.outputs.branches }}
+        run: |
+          gh workflow run pages.yml --ref main
+          for branch in main $SYNCED; do
+            gh workflow run deploy.yml --ref "$branch"
+          done

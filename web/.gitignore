@@ -4,3 +4,5 @@ dist/
 public/data/
 # Mirrored card art (tools/fetch_card_art.py --out web/public/art).
 public/art/
+# Wrangler's local state (web/wrangler.jsonc)
+.wrangler/
