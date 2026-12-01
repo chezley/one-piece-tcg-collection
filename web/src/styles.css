@@ -318,6 +318,11 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .split-total { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
 .art-option .owned-note { color: var(--ok); font-weight: 600; }
 .art-option.selected { border-color: var(--accent); background: var(--surface-2); }
+/* Art picker with several copies: each art's tile with its copies under it. */
+.art-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.art-tile .art-option { width: 100%; flex: 1; }
+.art-main { min-height: 32px; display: flex; align-items: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.split-summary { font-weight: 600; margin: 0; }
 .art-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .detail-prices:empty { display: none; }
 .detail-prices .prices { display: inline-flex; gap: 12px; }

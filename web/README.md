@@ -46,6 +46,17 @@ the catalog lists under `variants`. The choice is saved per deck in
 `Deck.art` (base card ID → printing ID); deck rules still count copies by
 base card ID.
 
+A deck can also mix arts of one card, e.g. 4× OP17-040 Edward Newgate as
+2× Standard, 1× TR, 1× SP. With more than one copy in the deck, the art picker
+shows − / + under every art but the main one: + moves a copy from the main art
+to that art, − moves it back. Tapping an art still plays every copy in it.
+The extra arts are saved in `Deck.artCopies` (printing ID → copies); the main
+art takes the rest, so it gains copies you add and loses copies you remove
+first (`artSplit` in `src/lib/printings.ts`). The art button then reads
+"2× Standard · 1× TR · 1× SP", and Quick buy asks for each art separately
+(with "only cards I don't own", owned copies of the same art count first, then
+any other art).
+
 The collection tracks printings too: each owned entry is one card, condition
 and printing (`OwnedCard.printing`, a printing ID such as `OP01-001_p1`, absent
 for the standard art; `cardId` stays the base card ID, so totals, stats, deck

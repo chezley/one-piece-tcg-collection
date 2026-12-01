@@ -143,11 +143,38 @@ final class DeckRepositoryTests: XCTestCase {
         XCTAssertEqual(deck.art, [:])
     }
 
-    func testOwnedCopiesSumsConditions() throws {
+    func testOwnedCopiesSumsConditionsPerPrinting() throws {
         let red = insert("RED-1")
         context.insert(OwnedCard(card: red, quantity: 2, condition: .nearMint))
         context.insert(OwnedCard(card: red, quantity: 1, condition: .damaged))
+        context.insert(OwnedCard(card: red, quantity: 1, condition: .damaged, printingID: "RED-1_p1"))
         try context.save()
-        XCTAssertEqual(try repository.ownedCopies(), ["RED-1": 3])
+        XCTAssertEqual(try repository.ownedCopies(), ["RED-1": 3, "RED-1_p1": 1])
+    }
+
+    func testMixingArtsIsSavedAndClearedByPickingOneArt() throws {
+        let red = Card(id: "RED-1", name: "Red", setCode: "T", cardNumber: "RED-1", rarity: "C",
+                       type: "Character", colors: ["Red"], variants: ["RED-1_p1", "RED-1_p2"])
+        context.insert(red)
+        let deck = try repository.createDeck(name: "Deck", leader: redLeader)
+        try repository.addCopies(4, of: red, to: deck)
+
+        try repository.stepArt("RED-1_p1", delta: 1, for: red, in: deck)
+        try repository.stepArt("RED-1_p2", delta: 1, for: red, in: deck)
+        XCTAssertEqual(deck.artSplit(of: red), [
+            ArtCopies(printing: "RED-1", copies: 2), ArtCopies(printing: "RED-1_p1", copies: 1),
+            ArtCopies(printing: "RED-1_p2", copies: 1),
+        ])
+        XCTAssertFalse(deck.canStepArt("RED-1", delta: 1, for: red))
+
+        // Picking one art plays every copy in it.
+        try repository.setArt("RED-1_p2", for: red, in: deck)
+        XCTAssertEqual(deck.artCopies, [:])
+        XCTAssertEqual(deck.artSplit(of: red), [ArtCopies(printing: "RED-1_p2", copies: 4)])
+
+        try repository.stepArt("RED-1", delta: 1, for: red, in: deck)
+        XCTAssertEqual(deck.artCopies, ["RED-1": 1])
+        try repository.setLeader(blueLeader, for: deck) // RED-1 leaves the deck
+        XCTAssertEqual(deck.artCopies, [:])
     }
 }

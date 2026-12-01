@@ -26,10 +26,13 @@ protocol DeckRepository {
     func addCopies(_ count: Int, of card: Card, to deck: Deck) throws
     /// Removes up to `count` copies.
     func removeCopies(_ count: Int, of card: Card, from deck: Deck) throws
-    /// Picks the art (printing) the deck uses for `card` (its Leader or a main-deck card).
+    /// Picks the art (printing) the deck uses for every copy of `card` (its Leader or a main-deck card).
     func setArt(_ printingID: String, for card: Card, in deck: Deck) throws
+    /// Moves one copy of `card` from its main art to `printingID` (delta 1) or back (-1), to mix arts.
+    func stepArt(_ printingID: String, delta: Int, for card: Card, in deck: Deck) throws
     func deleteDeck(_ deck: Deck) throws
-    /// Owned copies per card ID across all conditions (for Quick buy's "only cards I don't own").
+    /// Owned copies per printing ID (the card ID for the standard art) across
+    /// all conditions (for Quick buy's "only cards I don't own").
     func ownedCopies() throws -> [String: Int]
 }
 
@@ -105,6 +108,7 @@ final class SwiftDataDeckRepository: DeckRepository {
         // Keep art choices only for cards still in the deck.
         let kept = Set(deck.entries.map(\.cardID))
         deck.art = deck.art.filter { kept.contains($0.key) }
+        deck.artCopies = deck.artCopies.filter { kept.contains(Printings.baseID(of: $0.key)) }
         deck.updatedAt = Date()
         try modelContext.save()
     }
@@ -142,13 +146,23 @@ final class SwiftDataDeckRepository: DeckRepository {
     func setArt(_ printingID: String, for card: Card, in deck: Deck) throws {
         guard card.printings.contains(printingID) else { return }
         deck.art = Printings.setting(deck.art, cardID: card.id, to: printingID)
+        deck.artCopies = Printings.removingCopies(deck.artCopies, cardID: card.id)
+        deck.updatedAt = Date()
+        try modelContext.save()
+    }
+
+    func stepArt(_ printingID: String, delta: Int, for card: Card, in deck: Deck) throws {
+        let next = Printings.stepped(art: deck.art, artCopies: deck.artCopies, id: card.id, variants: card.variants,
+                                     count: deck.copies(of: card), printing: printingID, delta: delta)
+        guard next != deck.artCopies else { return }
+        deck.artCopies = next
         deck.updatedAt = Date()
         try modelContext.save()
     }
 
     func ownedCopies() throws -> [String: Int] {
         try modelContext.fetch(FetchDescriptor<OwnedCard>()).reduce(into: [:]) { totals, owned in
-            if let id = owned.card?.id { totals[id, default: 0] += owned.quantity }
+            if let id = owned.card?.id { totals[owned.printingID ?? id, default: 0] += owned.quantity }
         }
     }
 

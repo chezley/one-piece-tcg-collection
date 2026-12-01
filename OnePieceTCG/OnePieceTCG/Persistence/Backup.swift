@@ -32,6 +32,9 @@ struct Backup: Codable, Equatable {
         var cards: [String: Int]
         /// Card ID -> chosen alternate-art print ID. Optional, like on the website.
         var art: [String: String]?
+        /// Printing ID -> copies played in an art other than the card's main
+        /// art. Optional, like on the website.
+        var artCopies: [String: Int]?
         var createdAt: String
         var updatedAt: String
     }
@@ -82,6 +85,7 @@ enum BackupService {
             decks: decks.map { deck in
                 Backup.DeckEntryDTO(id: deck.id.uuidString.lowercased(), name: deck.name, leaderId: deck.leaderID,
                                     cards: deck.counts, art: deck.art.isEmpty ? nil : deck.art,
+                                    artCopies: deck.artCopies.isEmpty ? nil : deck.artCopies,
                                     createdAt: string(from: deck.createdAt), updatedAt: string(from: deck.updatedAt))
             }
         )
@@ -152,6 +156,10 @@ enum BackupService {
                 deck.entries.append(entry)
             }
             deck.art = (dto.art ?? [:]).filter { cardID, _ in cardID == deck.leaderID || deck.counts[cardID] != nil }
+            deck.artCopies = (dto.artCopies ?? [:]).filter { printing, copies in
+                let cardID = Printings.baseID(of: printing)
+                return copies > 0 && (cardID == deck.leaderID || deck.counts[cardID] != nil)
+            }
             deck.updatedAt = date(from: dto.updatedAt) ?? created
         }
 

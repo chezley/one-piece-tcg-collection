@@ -146,6 +146,21 @@ final class BackupTests: XCTestCase {
         let backup = try BackupService.decode(try patched(deck: ["leaderId": NSNull(), "art": nil]))
         XCTAssertNil(backup.decks.first?.leaderId)
         XCTAssertNil(backup.decks.first?.art)
+        XCTAssertNil(backup.decks.first?.artCopies)
+    }
+
+    func testKeepsMixedArts() throws {
+        let artCopies: [String: Any] = ["OP01-016_p1": 1, "OP01-025": 1, "OP01-025_p1": 0, "NOT-A-CARD_p1": 2]
+        let backup = try BackupService.decode(try patched(deck: ["artCopies": artCopies]))
+        try BackupService.restore(backup, into: context)
+        let deck = try XCTUnwrap(context.fetch(FetchDescriptor<Deck>()).first)
+        // Only cards in the deck, and only real copies.
+        XCTAssertEqual(deck.artCopies, ["OP01-016_p1": 1, "OP01-025": 1])
+
+        let exported = try BackupService.makeBackup(from: context, version: "1.0.0")
+        XCTAssertEqual(exported.decks.first?.artCopies, ["OP01-016_p1": 1, "OP01-025": 1])
+        XCTAssertEqual(try BackupService.decode(try BackupService.encode(exported)), exported)
+        XCTAssertThrowsError(try BackupService.decode(try patched(deck: ["artCopies": ["OP01-016_p1": "1"]])))
     }
 
     func testDeleteAllKeepsTheCatalog() throws {

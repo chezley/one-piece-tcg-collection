@@ -167,9 +167,13 @@ final class QuickBuyTests: XCTestCase {
         let leader = card("OP01-001", "Roronoa Zoro", variants: ["OP01-001_p1"])
         let zoro = card("OP01-025", "Roronoa Zoro", variants: ["OP01-025_p1"])
         let nami = card("OP01-016", "Nami")
+        let art = ["OP01-025": "OP01-025_p1"]
+        func split(_ c: Card, _ n: Int) -> [ArtCopies] {
+            Printings.split(art: art, artCopies: [:], id: c.id, variants: c.variants, count: n)
+        }
         let lines = QuickBuy.lines(
-            leader: (card: leader, printingID: "OP01-001"),
-            cards: [(card: zoro, count: 4, printingID: "OP01-025_p1"), (card: nami, count: 2, printingID: "OP01-016")]
+            leader: (card: leader, split: split(leader, 1)),
+            cards: [(card: zoro, split: split(zoro, 4)), (card: nami, split: split(nami, 2))]
         )
         XCTAssertEqual(QuickBuy.wantsListText(.cardmarket, lines),
                        "1x Roronoa Zoro OP01-001 (V.1)\n4x Roronoa Zoro OP01-025 (V.2)\n2x Nami OP01-016 (V.1)")
@@ -177,14 +181,145 @@ final class QuickBuyTests: XCTestCase {
 
     func testLinesSubtractOwnedCopies() {
         let leader = card("OP01-001", "Roronoa Zoro")
-        let zoro = card("OP01-025", "Roronoa Zoro")
+        let zoro = card("OP01-025", "Roronoa Zoro", variants: ["OP01-025_p1"])
         let nami = card("OP01-016", "Nami")
+        let art = ["OP01-025": "OP01-025_p1"]
+        func split(_ c: Card, _ n: Int) -> [ArtCopies] {
+            Printings.split(art: art, artCopies: [:], id: c.id, variants: c.variants, count: n)
+        }
         let lines = QuickBuy.lines(
-            leader: (card: leader, printingID: "OP01-001"),
-            cards: [(card: zoro, count: 4, printingID: "OP01-025"), (card: nami, count: 2, printingID: "OP01-016")],
+            leader: (card: leader, split: split(leader, 1)),
+            cards: [(card: zoro, split: split(zoro, 4)), (card: nami, split: split(nami, 2))],
             owned: ["OP01-001": 1, "OP01-025": 1, "OP01-016": 5]
         )
         XCTAssertEqual(lines.map(\.cardID), ["OP01-025"])
         XCTAssertEqual(lines.map(\.quantity), [3])
+    }
+
+    func testLinesBuyEachArtOfACardMixingArts() {
+        let zoro = card("OP01-025", "Roronoa Zoro", variants: ["OP01-025_r1", "OP01-025_p2", "OP01-025_p1"])
+        let split = Printings.split(art: [:], artCopies: ["OP01-025_p1": 1, "OP01-025_r1": 1], id: zoro.id,
+                                    variants: zoro.variants, count: 4)
+        let lines = QuickBuy.lines(leader: nil, cards: [(card: zoro, split: split)])
+        XCTAssertEqual(QuickBuy.wantsListText(.cardmarket, lines),
+                       "2x Roronoa Zoro OP01-025 (V.1)\n1x Roronoa Zoro OP01-025 (V.2)\n1x Roronoa Zoro OP01-025")
+        XCTAssertEqual(Set(lines.map(\.id)).count, 3)
+    }
+
+    func testLinesCountOwnedCopiesOfTheSameArtFirstThenAnyOtherArt() {
+        let zoro = card("OP01-025", "Roronoa Zoro", variants: ["OP01-025_r1", "OP01-025_p2", "OP01-025_p1"])
+        let split = Printings.split(art: [:], artCopies: ["OP01-025_p1": 1, "OP01-025_p2": 1], id: zoro.id,
+                                    variants: zoro.variants, count: 4)
+        func need(_ owned: [String: Int]) -> [String] {
+            QuickBuy.lines(leader: nil, cards: [(card: zoro, split: split)], owned: owned).map { "\($0.printingID)=\($0.quantity)" }
+        }
+        // Owning the alt art: only the standard copies are left to buy.
+        XCTAssertEqual(need(["OP01-025_p1": 1]), ["OP01-025=2", "OP01-025_p2=1"])
+        // Owning 3 standard copies: 2 are played, the 3rd covers the first other art.
+        XCTAssertEqual(need(["OP01-025": 3]), ["OP01-025_p2=1"])
+        // An art the deck doesn't play still counts, from the first line on.
+        XCTAssertEqual(need(["OP01-025_r1": 1]), ["OP01-025=1", "OP01-025_p1=1", "OP01-025_p2=1"])
+        XCTAssertEqual(need(["OP01-025_r1": 9]), [])
+        // Another card's copies don't count.
+        XCTAssertEqual(need(["OP01-016": 4]), ["OP01-025=2", "OP01-025_p1=1", "OP01-025_p2=1"])
+    }
+
+    // MARK: Mixing arts (same cases as web/src/lib/quickBuy.test.ts)
+
+    // 4x Edward Newgate: 2x Standard, 1x TR, 1x SP.
+    private let newgateID = "OP17-040"
+    private let newgateVariants = ["OP17-040_p1", "OP17-040_p2", "OP17-040_p3"]
+    private let mixed = ["OP17-040_p2": 1, "OP17-040_p3": 1]
+
+    private func newgateSplit(art: [String: String] = [:], _ artCopies: [String: Int], _ count: Int) -> [ArtCopies] {
+        Printings.split(art: art, artCopies: artCopies, id: newgateID, variants: newgateVariants, count: count)
+    }
+
+    private func newgate() -> Card {
+        Card(id: newgateID, name: "Edward.Newgate", setCode: "OP17", cardNumber: newgateID, rarity: "SR", type: "Character",
+             variants: newgateVariants, variantRarities: ["OP17-040_p1": "SR", "OP17-040_p2": "SP", "OP17-040_p3": "TR"])
+    }
+
+    func testSplitsCopiesAcrossArtsTheMainArtTakingTheRest() {
+        XCTAssertEqual(newgateSplit([:], 4), [ArtCopies(printing: "OP17-040", copies: 4)])
+        XCTAssertEqual(newgateSplit(art: ["OP17-040": "OP17-040_p2"], [:], 4), [ArtCopies(printing: "OP17-040_p2", copies: 4)])
+        XCTAssertEqual(newgateSplit(mixed, 4), [
+            ArtCopies(printing: "OP17-040", copies: 2),
+            ArtCopies(printing: "OP17-040_p2", copies: 1),
+            ArtCopies(printing: "OP17-040_p3", copies: 1),
+        ])
+        // The main art can be an alt art, and the standard art one of the others.
+        XCTAssertEqual(newgateSplit(art: ["OP17-040": "OP17-040_p3"], ["OP17-040": 1], 4), [
+            ArtCopies(printing: "OP17-040", copies: 1),
+            ArtCopies(printing: "OP17-040_p3", copies: 3),
+        ])
+        XCTAssertEqual(newgateSplit(mixed, 0), [])
+    }
+
+    func testRemovedCopiesComeFromTheMainArtFirstThenTheLastArts() {
+        XCTAssertEqual(newgateSplit(mixed, 2), [
+            ArtCopies(printing: "OP17-040_p2", copies: 1),
+            ArtCopies(printing: "OP17-040_p3", copies: 1),
+        ])
+        XCTAssertEqual(newgateSplit(mixed, 1), [ArtCopies(printing: "OP17-040_p2", copies: 1)])
+    }
+
+    func testSplitIgnoresArtsTheCardDoesNotHaveAndTheMainArtListedAsAnother() {
+        XCTAssertEqual(newgateSplit(["OP17-040_p9": 2, "OP17-040": 3, "OP01-001_p1": 1], 4),
+                       [ArtCopies(printing: "OP17-040", copies: 4)])
+    }
+
+    func testStepsCopiesBetweenTheMainArtAndAnotherArt() {
+        let card = newgate()
+        func step(_ copies: [String: Int], _ printing: String, _ delta: Int, count: Int = 4) -> [String: Int] {
+            Printings.stepped(art: [:], artCopies: copies, id: newgateID, variants: newgateVariants, count: count,
+                              printing: printing, delta: delta)
+        }
+        var copies: [String: Int] = [:]
+        copies = step(copies, "OP17-040_p3", 1)
+        copies = step(copies, "OP17-040_p2", 1)
+        XCTAssertEqual(copies, mixed)
+        XCTAssertEqual(Printings.summary(newgateSplit(copies, 4), id: newgateID, label: card.printingLabel),
+                       "2× Standard · 1× SP · 1× TR")
+        // Back to the main art: the entry goes away.
+        XCTAssertEqual(step(copies, "OP17-040_p2", -1), ["OP17-040_p3": 1])
+    }
+
+    func testStepsOnlyWhileThereAreCopiesToMove() {
+        func can(_ copies: [String: Int], _ printing: String, _ delta: Int) -> Bool {
+            Printings.canStep(art: [:], artCopies: copies, id: newgateID, variants: newgateVariants, count: 4,
+                              printing: printing, delta: delta)
+        }
+        let full = ["OP17-040_p2": 4]
+        XCTAssertFalse(can(full, "OP17-040_p3", 1))
+        XCTAssertEqual(Printings.stepped(art: [:], artCopies: full, id: newgateID, variants: newgateVariants, count: 4,
+                                         printing: "OP17-040_p3", delta: 1), full)
+        XCTAssertTrue(can(full, "OP17-040_p2", -1))
+        XCTAssertFalse(can(full, "OP17-040_p3", -1))
+        // The main art has no stepper of its own.
+        XCTAssertFalse(can([:], "OP17-040", 1))
+        XCTAssertFalse(can([:], "OP17-040_p9", 1))
+    }
+
+    func testSteppingRewritesCopiesDroppedByRemovingCards() {
+        // 2 copies left: the deck plays 2 SP and no TR. Stepping SP down frees a
+        // copy for the main art; the TR copies cut earlier don't come back.
+        XCTAssertEqual(Printings.stepped(art: [:], artCopies: ["OP17-040_p2": 2, "OP17-040_p3": 2], id: newgateID,
+                                         variants: newgateVariants, count: 2, printing: "OP17-040_p2", delta: -1),
+                       ["OP17-040_p2": 1])
+    }
+
+    func testRemovingCopiesClearsOneCardOnly() {
+        XCTAssertEqual(Printings.removingCopies(["OP17-040_p2": 1, "OP17-040": 1, "OP01-025_p1": 2], cardID: "OP17-040"),
+                       ["OP01-025_p1": 2])
+        XCTAssertEqual(Printings.removingCopies([:], cardID: "OP17-040"), [:])
+    }
+
+    func testSummaryForTheArtButton() {
+        let card = newgate()
+        XCTAssertNil(Printings.summary(newgateSplit([:], 4), id: newgateID, label: card.printingLabel))
+        XCTAssertEqual(Printings.summary(newgateSplit(art: ["OP17-040": "OP17-040_p3"], [:], 4), id: newgateID,
+                                         label: card.printingLabel), "TR")
+        XCTAssertNil(Printings.summary([], id: newgateID, label: card.printingLabel))
     }
 }

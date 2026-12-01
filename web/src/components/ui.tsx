@@ -90,6 +90,7 @@ export function Stepper({
   onDecrement,
   onIncrement,
   canIncrement = true,
+  canDecrement = value > 0,
   label,
   total,
 }: {
@@ -99,11 +100,13 @@ export function Stepper({
   onDecrement: () => void;
   onIncrement: () => void;
   canIncrement?: boolean;
+  /** Defaults to "the value isn't 0". */
+  canDecrement?: boolean;
   label: string;
 }) {
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <button type="button" onClick={onDecrement} disabled={value === 0} aria-label={`Remove one ${label}`}>
+      <button type="button" onClick={onDecrement} disabled={!canDecrement} aria-label={`Remove one ${label}`}>
         −
       </button>
       <span className="stepper-value">{value}</span>

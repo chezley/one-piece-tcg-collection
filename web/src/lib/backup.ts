@@ -71,6 +71,7 @@ function isDeck(v: unknown): v is Json {
     (v.leaderId === undefined || v.leaderId === null || isString(v.leaderId)) &&
     isRecordOf(v.cards, isInt) &&
     (v.art === undefined || v.art === null || isRecordOf(v.art, isString)) &&
+    (v.artCopies === undefined || v.artCopies === null || isRecordOf(v.artCopies, isInt)) &&
     isString(v.createdAt) &&
     isString(v.updatedAt)
   );
@@ -87,6 +88,10 @@ function toDeck(v: Json): Deck {
     updatedAt: v.updatedAt as string,
   };
   if (isObject(v.art)) deck.art = { ...(v.art as Record<string, string>) };
+  if (isObject(v.artCopies)) {
+    const copies = Object.entries(v.artCopies as Record<string, number>).filter(([, n]) => n > 0);
+    if (copies.length) deck.artCopies = Object.fromEntries(copies);
+  }
   return deck;
 }
 

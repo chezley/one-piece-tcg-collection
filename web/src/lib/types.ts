@@ -97,6 +97,13 @@ export interface Deck {
    * Optional: decks saved before alternate arts existed don't have it.
    */
   art?: Record<string, string>;
+  /**
+   * Copies played in an art other than the card's main art (`art`, else the
+   * standard art): printing ID (`OP17-040_p2`, or the standard art's card
+   * ID) -> copies. The main art takes the rest; see `artSplit`. Optional:
+   * absent when every copy of every card uses one art.
+   */
+  artCopies?: Record<string, number>;
   createdAt: string;
   updatedAt: string;
 }
