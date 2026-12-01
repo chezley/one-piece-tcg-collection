@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
-      - run: python3 -m doctest tools/fetch_x_decklists.py
+      - run: python3 -m doctest tools/fetch_x_decklists.py tools/data_changed.py
       # Limitless allows 50 requests / 5 minutes; finished events never
       # change, so their responses are cached between runs.
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -59,13 +59,17 @@ jobs:
           python3 tools/fetch_prices.py
       - name: Commit if changed
         id: commit
+        # Only when the stats or prices change: the run time, window end, X
+        # search cursor and price date change every day and don't count (see
+        # tools/data_changed.py).
         run: |
-          git add OnePieceTCG/OnePieceTCG/PlayRates/playrates.json OnePieceTCG/OnePieceTCG/Prices/prices.json tools/data
-          if git diff --cached --quiet; then
+          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json tools/data/price_history.json"
+          if ! python3 tools/data_changed.py $files; then
             echo "No new data."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          git add $files
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh play rates, matchups and prices ($(date -u +%Y-%m-%d))"
