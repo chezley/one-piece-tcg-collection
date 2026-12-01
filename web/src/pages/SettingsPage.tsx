@@ -57,8 +57,11 @@ export function SettingsPage() {
         </div>
       </section>
       <section className="panel">
-        <h2>Quick buy</h2>
-        <p className="muted small">Quick buy in the deck builder opens this marketplace straight away with the deck as a wants list, in the art you chose for each card.</p>
+        <h2>Marketplace</h2>
+        <p className="muted small">
+          Card prices come from this marketplace, and Quick buy in the deck builder opens it straight away with the deck as a wants list, in the art you chose for each card.
+          {marketplace === 'cardmarket' && ' Cardmarket prices are for the standard art; alternate arts and reprints show TCGplayer prices.'}
+        </p>
         <div className="row">
           <span>Marketplace</span>
           <select value={marketplace} onChange={(e) => setMarketplace(e.target.value as Marketplace)} aria-label="Marketplace">
@@ -100,7 +103,7 @@ export function SettingsPage() {
         </div>
         <div className="row">
           <span>Prices</span>
-          <span className="muted">{prices.updated ? `${prices.source} (${prices.currency}) · ${prices.updated}` : 'Not available'}</span>
+          <span className="muted">{prices.updated ? `${prices.updated} · ${marketplace === 'cardmarket' && prices.cardmarket ? 'Cardmarket (EUR), standard arts' : 'TCGplayer (USD)'}` : 'Not available'}</span>
         </div>
       </section>
       <section className="panel">

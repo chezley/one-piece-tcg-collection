@@ -1,13 +1,15 @@
 import SwiftUI
 
-/// Lowest and 7-day average price of a printing, one per line ("Low $13.25",
-/// "7d avg $22.10"); nothing when it has no price. Same as the website's `PriceLines`.
+/// Price and 7-day average of a printing on the marketplace picked in
+/// Settings, one per line ("Price €10.82", "7d avg €10.85"); nothing when it
+/// has no price. Same as the website's `PriceLines`.
 struct PriceLinesView: View {
     let printingID: String
     var prices: PriceStore = .shared
+    @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
 
     var body: some View {
-        let lines = prices.lines(printingID)
+        let lines = prices.lines(printingID, market: Marketplace(rawValue: marketRaw) ?? .default)
         if !lines.isEmpty {
             VStack(spacing: 1) {
                 ForEach(lines, id: \.self) { Text($0) }
@@ -20,7 +22,7 @@ struct PriceLinesView: View {
 }
 
 /// Caption under an art tile: its name (rarity, or the set a reprint is
-/// from), the card number (the same for every art of a card) and its prices.
+/// from) and its prices. No card number: it is the same for every art of a card.
 /// Same as the website's `PrintingCaption`.
 struct PrintingCaption: View {
     let card: Card
@@ -29,7 +31,6 @@ struct PrintingCaption: View {
     var body: some View {
         Text(card.printingLabel(printingID)).font(.caption.weight(.semibold))
             .multilineTextAlignment(.center)
-        Text(card.id).font(.caption2).foregroundStyle(.secondary)
         PriceLinesView(printingID: printingID)
     }
 }

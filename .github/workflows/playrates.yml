@@ -50,8 +50,9 @@ jobs:
         run: python3 tools/fetch_x_decklists.py
       - name: Limitless tournaments and OPTCGSim events (current set)
         run: python3 tools/fetch_playrates.py --cache limitless-cache
-      # Card prices (TCGplayer, via the OPTCG API). Not fatal: the play rates
-      # still ship if the price API is down, and yesterday's prices stay.
+      # Card prices (TCGplayer via the OPTCG API, Cardmarket via Limitless).
+      # Not fatal: the play rates still ship if both are down, and
+      # yesterday's prices stay.
       - name: Card prices (lowest listing and 7-day average)
         continue-on-error: true
         run: |
@@ -63,7 +64,7 @@ jobs:
         # search cursor and price date change every day and don't count (see
         # tools/data_changed.py).
         run: |
-          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json tools/data/price_history.json"
+          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json tools/data/price_history.json tools/data/price_history_cardmarket.json"
           if ! python3 tools/data_changed.py $files; then
             echo "No new data."
             echo "changed=false" >> "$GITHUB_OUTPUT"

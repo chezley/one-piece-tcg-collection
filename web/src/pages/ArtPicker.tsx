@@ -5,29 +5,29 @@ import type { Card } from '../lib/types';
 import { useStore } from '../state/Store';
 
 /**
- * Lowest and 7-day average price of a printing, one per line ("Low $13.25",
- * "7d avg $22.10"); nothing when it has no price.
+ * Price and 7-day average of a printing on the marketplace picked in
+ * Settings, one per line ("Price €10.82", "7d avg €10.85"); nothing when it
+ * has no price.
  */
 export function PriceLines({ printing }: { printing: string }) {
-  const { prices } = useStore();
-  const lines = priceLines(prices, printing);
+  const { prices, marketplace } = useStore();
+  const lines = priceLines(prices, printing, marketplace);
   if (!lines.length) return null;
   return (
-    <span className="prices small muted" title={`${prices.source} prices, updated ${prices.updated}`}>
+    <span className="prices small muted" title={`Prices updated ${prices.updated}. Pick the marketplace in Settings.`}>
       {lines.map((l) => <span key={l}>{l}</span>)}
     </span>
   );
 }
 
 /**
- * Caption under an art tile: its name (rarity, or the set a reprint is from),
- * the card number (the same for every art of a card) and its prices.
+ * Caption under an art tile: its name (rarity, or the set a reprint is from)
+ * and its prices. No card number: it is the same for every art of a card.
  */
 export function PrintingCaption({ card, printing }: { card: Card; printing: string }) {
   return (
     <>
       <span className="small">{printingLabel(printing, card)}</span>
-      <span className="faint small">{card.id}</span>
       <PriceLines printing={printing} />
     </>
   );
