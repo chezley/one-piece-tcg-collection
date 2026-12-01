@@ -49,7 +49,9 @@ python3 tools/fetch_playrates.py --set OP18 --since 2026-11-16   # override the 
 ```
 
 Runs **daily** in `.github/workflows/playrates.yml`, which commits the new
-`playrates.json` to `main` and redeploys the website; the iOS app downloads
+`playrates.json` to `main` and redeploys the website, but only when the stats
+changed (`tools/data_changed.py` ignores the run time, window end and X search
+cursor, which change every day); the iOS app downloads
 the same file from the website (used from its next launch).
 
 Pulls One Piece tournaments from the public [Limitless TCG API](https://docs.limitlesstcg.com/developer.html)
