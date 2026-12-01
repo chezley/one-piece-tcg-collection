@@ -118,12 +118,14 @@ final class DeckBuilderViewModel {
         return DeckRules.validate(leader: leader?.deckCard, cards: cards)
     }
 
-    func add(_ card: Card) {
-        perform { try repository.addCopy(of: card, to: deck) }
+    /// Adds `copies` (default 1; the "+4" button passes `DeckRules.bulkCopies`),
+    /// capped by the copy limit and the 50-card deck size.
+    func add(_ card: Card, copies: Int = 1) {
+        perform { try repository.addCopies(copies, of: card, to: deck) }
     }
 
-    func remove(_ card: Card) {
-        perform { try repository.removeCopy(of: card, from: deck) }
+    func remove(_ card: Card, copies: Int = 1) {
+        perform { try repository.removeCopies(copies, of: card, from: deck) }
     }
 
     // MARK: - Art and Quick buy

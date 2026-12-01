@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { setOwnedQuantity, totalsByCard } from '../lib/collection';
-import { additionViolation, describeViolation } from '../lib/deckRules';
+import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { withArt } from '../lib/printings';
 import type { Marketplace } from '../lib/quickBuy';
 import {
@@ -38,8 +38,10 @@ interface StoreValue extends DataState {
   setDeckArt: (deckId: string, cardId: string, printingId: string) => void;
   deleteDeck: (id: string) => void;
   /** Adds one copy; returns an error message if a deck rule forbids it. */
-  addToDeck: (deckId: string, card: Card) => string | null;
-  removeFromDeck: (deckId: string, cardId: string) => void;
+  /** Adds up to `copies` (default 1), as many as the rules allow; returns why none could be added, or null. */
+  addToDeck: (deckId: string, card: Card, copies?: number) => string | null;
+  /** Removes up to `copies` (default 1). */
+  removeFromDeck: (deckId: string, cardId: string, copies?: number) => void;
   replaceDecks: (decks: Deck[]) => void;
 
   theme: Theme;
@@ -147,25 +149,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const deleteDeck = useCallback((id: string) => setDecks((ds) => ds.filter((d) => d.id !== id)), []);
 
   const addToDeck = useCallback<StoreValue['addToDeck']>(
-    (deckId, card) => {
+    (deckId, card, copies = 1) => {
       const deck = decks.find((d) => d.id === deckId);
       if (!deck) return 'Deck not found.';
       const leader = deck.leaderId ? data.cardsById.get(deck.leaderId) ?? null : null;
       const violation = additionViolation(card, deck.cards, leader);
       if (violation) return describeViolation(violation);
+      const n = addableCopies(card, deck.cards, leader, copies);
+      if (n <= 0) return null;
       setDecks((ds) =>
-        ds.map((d) => (d.id === deckId ? touch(d, { cards: { ...d.cards, [card.id]: (d.cards[card.id] ?? 0) + 1 } }) : d)),
+        ds.map((d) => (d.id === deckId ? touch(d, { cards: { ...d.cards, [card.id]: (d.cards[card.id] ?? 0) + n } }) : d)),
       );
       return null;
     },
     [decks, data.cardsById],
   );
 
-  const removeFromDeck = useCallback((deckId: string, cardId: string) => {
+  const removeFromDeck = useCallback((deckId: string, cardId: string, copies = 1) => {
     setDecks((ds) =>
       ds.map((d) => {
-        if (d.id !== deckId || !d.cards[cardId]) return d;
-        const cards = { ...d.cards, [cardId]: d.cards[cardId] - 1 };
+        if (d.id !== deckId || !d.cards[cardId] || copies <= 0) return d;
+        const cards = { ...d.cards, [cardId]: d.cards[cardId] - copies };
         if (cards[cardId] <= 0) delete cards[cardId];
         return touch(d, { cards });
       }),

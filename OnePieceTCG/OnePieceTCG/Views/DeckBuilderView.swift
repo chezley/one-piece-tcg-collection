@@ -161,6 +161,8 @@ struct DeckBuilderView: View {
                     canAdd: model.canAdd(card),
                     onAdd: { model.add(card) },
                     onRemove: { model.remove(card) },
+                    onAddMany: { model.add(card, copies: DeckRules.bulkCopies) },
+                    onRemoveMany: { model.remove(card, copies: DeckRules.bulkCopies) },
                     onOpen: { detailCard = card }
                 )
             }
@@ -185,6 +187,8 @@ struct DeckBuilderView: View {
                     canAdd: model.canAdd(entry.card),
                     onAdd: { model.add(entry.card) },
                     onRemove: { model.remove(entry.card) },
+                    onAddMany: { model.add(entry.card, copies: DeckRules.bulkCopies) },
+                    onRemoveMany: { model.remove(entry.card, copies: DeckRules.bulkCopies) },
                     printing: model.printing(of: entry.card),
                     onPickArt: { artCard = entry.card },
                     onOpen: { detailCard = entry.card }
@@ -208,6 +212,9 @@ private struct CardRow: View {
     let canAdd: Bool
     let onAdd: () -> Void
     let onRemove: () -> Void
+    /// Add / remove `DeckRules.bulkCopies` (4) at once, capped by the rules.
+    let onAddMany: () -> Void
+    let onRemoveMany: () -> Void
     /// The deck's chosen art; shown, with a picker, only in the deck list.
     var printing: String? = nil
     var onPickArt: (() -> Void)? = nil
@@ -241,6 +248,15 @@ private struct CardRow: View {
                         .disabled(!canAdd)
                 }
                 .font(.title3)
+                HStack(spacing: 10) {
+                    Button("−\(DeckRules.bulkCopies)", action: onRemoveMany)
+                        .disabled(copies == 0)
+                        .accessibilityLabel("Remove \(DeckRules.bulkCopies) \(card.name)")
+                    Button("+\(DeckRules.bulkCopies)", action: onAddMany)
+                        .disabled(!canAdd)
+                        .accessibilityLabel("Add \(DeckRules.bulkCopies) \(card.name)")
+                }
+                .font(.caption.weight(.semibold).monospacedDigit())
                 if let onPickArt, !card.variants.isEmpty {
                     ArtButton(printing: printing ?? card.id, card: card, action: onPickArt)
                 }
@@ -250,6 +266,8 @@ private struct CardRow: View {
         // Keep the art button its own element so VoiceOver can reach it.
         .accessibilityElement(children: onPickArt == nil || card.variants.isEmpty ? .combine : .contain)
         .accessibilityAction(named: "Show card details", onOpen)
+        .accessibilityAction(named: "Add \(DeckRules.bulkCopies)", onAddMany)
+        .accessibilityAction(named: "Remove \(DeckRules.bulkCopies)", onRemoveMany)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onAdd()

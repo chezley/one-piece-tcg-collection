@@ -21,13 +21,21 @@ protocol DeckRepository {
     func rename(_ deck: Deck, to name: String) throws
     /// Changing the Leader drops main-deck cards that no longer match its colors.
     func setLeader(_ leader: Card, for deck: Deck) throws
-    func addCopy(of card: Card, to deck: Deck) throws
-    func removeCopy(of card: Card, from deck: Deck) throws
+    /// Adds up to `count` copies, as many as the rules allow; throws only
+    /// when not even one can be added.
+    func addCopies(_ count: Int, of card: Card, to deck: Deck) throws
+    /// Removes up to `count` copies.
+    func removeCopies(_ count: Int, of card: Card, from deck: Deck) throws
     /// Picks the art (printing) the deck uses for `card` (its Leader or a main-deck card).
     func setArt(_ printingID: String, for card: Card, in deck: Deck) throws
     func deleteDeck(_ deck: Deck) throws
     /// Owned copies per card ID across all conditions (for Quick buy's "only cards I don't own").
     func ownedCopies() throws -> [String: Int]
+}
+
+extension DeckRepository {
+    func addCopy(of card: Card, to deck: Deck) throws { try addCopies(1, of: card, to: deck) }
+    func removeCopy(of card: Card, from deck: Deck) throws { try removeCopies(1, of: card, from: deck) }
 }
 
 final class SwiftDataDeckRepository: DeckRepository {
@@ -101,15 +109,17 @@ final class SwiftDataDeckRepository: DeckRepository {
         try modelContext.save()
     }
 
-    func addCopy(of card: Card, to deck: Deck) throws {
+    func addCopies(_ count: Int, of card: Card, to deck: Deck) throws {
+        guard count > 0 else { return }
         let leader = try deck.leaderID.flatMap { try self.card(withID: $0) }
         if let violation = DeckRules.additionViolation(adding: card.deckCard, to: deck.counts, leader: leader?.deckCard) {
             throw DeckRepositoryError.rule(violation)
         }
+        let added = DeckRules.addableCopies(of: card.deckCard, to: deck.counts, leader: leader?.deckCard, wanted: count)
         if let entry = deck.entries.first(where: { $0.cardID == card.id }) {
-            entry.quantity += 1
+            entry.quantity += added
         } else {
-            let entry = DeckEntry(cardID: card.id, quantity: 1)
+            let entry = DeckEntry(cardID: card.id, quantity: added)
             modelContext.insert(entry)
             deck.entries.append(entry)
         }
@@ -117,10 +127,10 @@ final class SwiftDataDeckRepository: DeckRepository {
         try modelContext.save()
     }
 
-    func removeCopy(of card: Card, from deck: Deck) throws {
-        guard let entry = deck.entries.first(where: { $0.cardID == card.id }) else { return }
-        if entry.quantity > 1 {
-            entry.quantity -= 1
+    func removeCopies(_ count: Int, of card: Card, from deck: Deck) throws {
+        guard count > 0, let entry = deck.entries.first(where: { $0.cardID == card.id }) else { return }
+        if entry.quantity > count {
+            entry.quantity -= count
         } else {
             deck.entries.removeAll { $0 === entry }
             modelContext.delete(entry)

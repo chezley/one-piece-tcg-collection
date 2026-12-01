@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { additionViolation, describeViolation, MAIN_DECK_SIZE, validateDeck, type DeckCard } from './deckRules';
+import { addableCopies, additionViolation, describeViolation, MAIN_DECK_SIZE, validateDeck, type DeckCard } from './deckRules';
 
 const leader: DeckCard = { id: 'OP01-001', category: 'Leader', colors: ['Red', 'Green'] };
 const red: DeckCard = { id: 'OP01-004', category: 'Character', colors: ['Red'] };
@@ -23,6 +23,28 @@ describe('additionViolation', () => {
   });
   it('caps the deck at 50', () => {
     expect(additionViolation(red, { other: MAIN_DECK_SIZE }, leader)).toEqual({ kind: 'deckFull' });
+  });
+});
+
+describe('addableCopies', () => {
+  it('adds 4 copies of a new card', () => {
+    expect(addableCopies(red, {}, leader)).toBe(4);
+  });
+  it('tops up to the copy limit', () => {
+    expect(addableCopies(red, { [red.id]: 1 }, leader)).toBe(3);
+    expect(addableCopies(red, { [red.id]: 4 }, leader)).toBe(0);
+  });
+  it('stops at 50 cards', () => {
+    expect(addableCopies(red, { other: MAIN_DECK_SIZE - 2 }, leader)).toBe(2);
+    expect(addableCopies(red, { other: MAIN_DECK_SIZE }, leader)).toBe(0);
+  });
+  it('adds nothing that breaks a rule', () => {
+    expect(addableCopies(blue, {}, leader)).toBe(0);
+    expect(addableCopies(red, {}, null)).toBe(0);
+  });
+  it('honours a smaller request', () => {
+    expect(addableCopies(red, {}, leader, 1)).toBe(1);
+    expect(addableCopies(red, {}, leader, 0)).toBe(0);
   });
 });
 

@@ -84,6 +84,34 @@ final class DeckRepositoryTests: XCTestCase {
         XCTAssertTrue(deck.entries.isEmpty)
     }
 
+    func testAddingFourAtOnceCapsAtTheCopyLimitAndDeckSize() throws {
+        let deck = try repository.createDeck(name: "Red", leader: redLeader)
+        let cards = (0..<13).map { insert("RED-\($0)") }
+        try repository.addCopy(of: cards[0], to: deck)
+        try repository.addCopies(4, of: cards[0], to: deck)
+        XCTAssertEqual(deck.counts["RED-0"], 4, "tops up to 4 copies")
+        XCTAssertThrowsError(try repository.addCopies(4, of: cards[0], to: deck)) {
+            XCTAssertEqual($0 as? DeckRepositoryError, .rule(.tooManyCopies("RED-0", 4)))
+        }
+
+        for card in cards[1..<12] { try repository.addCopies(4, of: card, to: deck) } // 48
+        try repository.addCopies(4, of: cards[12], to: deck)
+        XCTAssertEqual(deck.counts["RED-12"], 2, "only what fits in 50 cards")
+        XCTAssertEqual(deck.mainDeckCount, 50)
+    }
+
+    func testRemovingFourAtOnceRemovesEveryCopy() throws {
+        let red = insert("RED-1")
+        let deck = try repository.createDeck(name: "Red", leader: redLeader)
+        try repository.addCopies(4, of: red, to: deck)
+        try repository.removeCopies(4, of: red, from: deck)
+        XCTAssertTrue(deck.entries.isEmpty)
+
+        try repository.addCopies(3, of: red, to: deck)
+        try repository.removeCopies(4, of: red, from: deck)
+        XCTAssertTrue(deck.entries.isEmpty, "removing more than the deck holds just empties it")
+    }
+
     func testChangingLeaderDropsCardsOutsideItsColors() throws {
         let red = insert("RED-1"), both = insert("RB-1", colors: ["Red", "Blue"])
         let deck = try repository.createDeck(name: "Deck", leader: redLeader)
