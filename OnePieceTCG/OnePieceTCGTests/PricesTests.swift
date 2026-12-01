@@ -68,6 +68,11 @@ final class PricesTests: XCTestCase {
         XCTAssertEqual(PriceStore.preferred(cached: nil, bundled: older), older)
     }
 
+    func testDownloadsFromProductionWebsite() {
+        // GitHub Pages is off; production is the Cloudflare Worker on logposedeck.com.
+        XCTAssertEqual(PriceStore.remoteURL.absoluteString, "https://logposedeck.com/data/prices.json")
+    }
+
     func testBundledPricesLoad() {
         XCTAssertFalse(PriceStore.bundled(.main).dataset.prices.isEmpty, "prices.json should be bundled with the app")
     }

@@ -5,8 +5,10 @@ name: Refresh play rates, matchups, prices & tournaments
 # set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json and the card
 # prices (OnePieceTCG/OnePieceTCG/Prices/prices.json) and the tournament
 # results (OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json), commits them
-# to main and redeploys the website. The iOS app downloads the same file from
-# the website, so it picks up the new data without an app update.
+# to main and redeploys the website. The iOS app downloads the same files from
+# the production website (https://logposedeck.com/data/playrates.json,
+# /data/prices.json and /data/tournaments.json), so it picks up the new data
+# without an app update.
 #
 # Optional secret X_BEARER_TOKEN: an X API v2 app bearer token on a plan that
 # includes recent search (Settings → Secrets and variables → Actions).

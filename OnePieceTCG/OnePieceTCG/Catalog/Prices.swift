@@ -92,7 +92,7 @@ enum Prices {
 /// bundled one. Refreshed daily like the play rates (`PlayRateStore`).
 struct PriceStore {
     static let resourceName = "prices"
-    static let remoteURL = URL(string: "https://chezley.github.io/one-piece-tcg-collection/data/prices.json")!
+    static let remoteURL = URL(string: "https://logposedeck.com/data/prices.json")!
     static let shared = PriceStore.cachedOrBundled()
 
     let dataset: PriceDataset

@@ -106,12 +106,13 @@ struct PlayRateStore {
 
     // MARK: Daily refresh
     //
-    // The daily pipeline republishes the dataset on the website. The app
+    // The daily pipeline republishes the dataset on the production website
+    // (logposedeck.com, the Cloudflare Worker deployed from `main`). The app
     // downloads it in the background and uses it from the next launch on,
     // so new results arrive without an app update. The bundled copy stays
     // the fallback and wins whenever it is newer (e.g. right after an update).
 
-    static let remoteURL = URL(string: "https://chezley.github.io/one-piece-tcg-collection/data/playrates.json")!
+    static let remoteURL = URL(string: "https://logposedeck.com/data/playrates.json")!
 
     static var cacheURL: URL? {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
