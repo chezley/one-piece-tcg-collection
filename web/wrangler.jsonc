@@ -2,8 +2,11 @@
 //
 //   stage        branch    Worker          URL                                       who can open it
 //   testing      testing   optcg-testing   https://optcg-testing.chezley-1997.workers.dev   owner only (Cloudflare Access)
+//                                          https://testing.logposedeck.com                  owner only (Cloudflare Access)
 //   staging      staging   optcg-staging   https://optcg-staging.chezley-1997.workers.dev   owner only (Cloudflare Access)
+//                                          https://staging.logposedeck.com                  owner only (Cloudflare Access)
 //   production   main      optcg           https://optcg.chezley-1997.workers.dev           everyone
+//                                          https://logposedeck.com (+ www.)                 everyone
 //
 // The Workers only serve the static build in dist/ (no server code).
 // .github/workflows/deploy.yml builds and deploys:
@@ -11,6 +14,10 @@
 // Testing and Staging are locked with Cloudflare Access in the Cloudflare
 // dashboard, not in this file. Preview URLs are off so every version doesn't
 // also get its own public link that skips the lock.
+// Custom domains: wrangler does not copy "routes" into the envs, so each
+// stage lists its own. The logposedeck.com zone must be in the same
+// Cloudflare account. The Access lock is per hostname: testing. and staging.
+// must be in their Access applications too, or those URLs are public.
 {
   "$schema": "https://unpkg.com/wrangler@4.162.0/config-schema.json",
   "name": "optcg",
@@ -18,18 +25,24 @@
   "assets": { "directory": "./dist" },
   "workers_dev": true,
   "preview_urls": false,
+  "routes": [
+    { "pattern": "logposedeck.com", "custom_domain": true },
+    { "pattern": "www.logposedeck.com", "custom_domain": true }
+  ],
   "env": {
     "testing": {
       "name": "optcg-testing",
       "assets": { "directory": "./dist" },
       "workers_dev": true,
-      "preview_urls": false
+      "preview_urls": false,
+      "routes": [{ "pattern": "testing.logposedeck.com", "custom_domain": true }]
     },
     "staging": {
       "name": "optcg-staging",
       "assets": { "directory": "./dist" },
       "workers_dev": true,
-      "preview_urls": false
+      "preview_urls": false,
+      "routes": [{ "pattern": "staging.logposedeck.com", "custom_domain": true }]
     }
   }
 }

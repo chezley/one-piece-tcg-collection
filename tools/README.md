@@ -141,7 +141,7 @@ Bandai's image server sends `Cross-Origin-Resource-Policy: same-site`, so
 browsers won't show its images on other sites. This mirrors every card in
 `CatalogData/` as a 360 px WebP (~40 KB, ~130 MB total) plus an `index.json`
 of the IDs that have art, which the website serves from its own host. Existing
-files are skipped, so re-runs only fetch new cards. The GitHub Pages deploy
-runs it automatically (with a cache), and fails rather than publishing if more
+files are skipped, so re-runs only fetch new cards. The website deploy
+(`deploy.yml`) runs it automatically (with a cache), and fails rather than publishing if more
 than 5% of cards have no art. Needs Pillow. The native apps load art directly
 from Bandai and don't need this.

@@ -72,7 +72,7 @@ jobs:
       - run: npm run build
         working-directory: web
       # Card art: Bandai's image server blocks its images on other sites, so
-      # we mirror small WebP copies onto our own site (see pages.yml). The
+      # we mirror small WebP copies onto our own site. The
       # cache keeps already-converted images between deploys.
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:

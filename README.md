@@ -84,8 +84,7 @@ three stages (see `CLAUDE.md` "Testing, Staging, Production"):
 
 To promote, open a PR [testing → staging](https://github.com/chezley/one-piece-tcg-collection/compare/staging...testing?expand=1)
 or [staging → main](https://github.com/chezley/one-piece-tcg-collection/compare/main...staging?expand=1)
-and merge it with "Create a merge commit". Until the move is finished, `main`
-is also still published to https://chezley.github.io/one-piece-tcg-collection/.
+and merge it with "Create a merge commit".
 
 To try the UI on a physical phone without Xcode or Android Studio, there is an
 Expo Go preview in `expo-preview/` — `cd expo-preview && npm install && npm start`,
