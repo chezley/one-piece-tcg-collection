@@ -134,13 +134,24 @@ def snapshot(api_cards: list[dict]) -> dict[str, dict]:
 
 def limitless_set_slugs(index_html: str) -> list[str]:
     """Set pages linked from Limitless's card index ("op01-romance-dawn").
-    Promo packs are left out: promo cards (`P-001`) keep TCGplayer prices.
+    Promo products have their own index (`limitless_promo_slugs`).
 
     >>> limitless_set_slugs('<a href="/cards/op01-romance-dawn"><a href="/cards/advanced"><a href="/cards/promos"><a href="/cards/op01-romance-dawn">')
     ['op01-romance-dawn']
     """
     slugs = set(re.findall(r'href="/cards/([a-z]+\d+[a-z0-9-]*)"', index_html, re.I))
     return sorted(s for s in slugs if re.match(r"(op|st|eb|prb)\d+-", s, re.I))
+
+
+def limitless_promo_slugs(promos_html: str) -> list[str]:
+    """Promo product pages linked from Limitless's promo index
+    ("event-pack-01", "championship-2024-top-players-pack").
+
+    >>> limitless_promo_slugs('<a href="/cards/event-pack-01"><a href="/cards/advanced"><a href="/cards/event-pack-01"><a href="/decks">')
+    ['event-pack-01']
+    """
+    slugs = set(re.findall(r'href="/cards/([a-z0-9][a-z0-9-]*)"', promos_html, re.I))
+    return sorted(slugs - {"advanced", "promos"})
 
 
 ROW = re.compile(r'<tr data-hover="[^"]*/([A-Z0-9]+-\d+(?:_p\d+)?)_EN\.\w+">(.*?)</tr>', re.S)
@@ -157,7 +168,7 @@ def limitless_links(slug: str, page: str) -> list[dict]:
 
     >>> row = '<tr data-hover="x/OP01/OP01-120_p1_EN.webp"><td><a class="card-price eur" href="https://www.cardmarket.com/en/OnePiece/Products/Singles/Romance-Dawn/Shanks-OP01-120-V2?u=1">1,204.86€</a></td></tr>'
     >>> limitless_links("op01-romance-dawn", row)
-    [{'art': 'OP01-120_p1', 'own': True, 'expansion': 'Romance-Dawn', 'version': 2, 'eur': 1204.86}]
+    [{'art': 'OP01-120_p1', 'page': 'op01-romance-dawn', 'own': True, 'expansion': 'Romance-Dawn', 'version': 2, 'eur': 1204.86}]
     >>> limitless_links("prb01-the-best", row.replace("-V2", ""))[0]["own"], limitless_links("prb01-the-best", row.replace("-V2", ""))[0]["version"]
     (False, 1)
     """
@@ -169,6 +180,7 @@ def limitless_links(slug: str, page: str) -> list[dict]:
         v = re.search(r"-V(\d+)$", m.group(2))
         out.append({
             "art": art,
+            "page": slug,
             "own": slug.lower().startswith(art.split("-")[0].lower() + "-"),
             "expansion": m.group(1),
             "version": int(v.group(1)) if v else 1,
@@ -254,33 +266,37 @@ def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expa
     catalog has (`catalog_arts`: card ID → its standard and `_p` printings);
     the catalog may have more, e.g. promo arts Limitless doesn't list (right
     for ~96% of checked arts when the lists match exactly, ~87-90% when
-    Limitless lists fewer). An art from the card's own set page only needs
-    the arts on its own set pages to be in the catalog: reprint pages number
-    arts their own way (Limitless's OP01-120_p4 on the PRB-01 page). Otherwise
-    an alternate art is taken only when TCGplayer confirms it: its
+    Limitless lists fewer). Only the pages the art's link comes from count:
+    other products' pages number arts their own way (Limitless's OP01-120_p4
+    on the PRB-01 page). Promo product pages (links marked `promo`) often
+    number arts their own way and link a promo card's reprints, so any art
+    taken from one (standard art included) needs the TCGplayer check below.
+    Otherwise an alternate art is taken only when TCGplayer confirms it: its
     Cardmarket low is within 2x of the TCGplayer low of that art and of no
-    other art of the card. Standard arts are always taken.
+    other art of the card. Standard arts from set pages are always taken.
 
     >>> versions = {("OP01-120", 5): [1, 2], ("OP01-120", 7): [9], ("ST06-010", 8): [4, 5, 6]}
     >>> guide = {1: {"trend": 4.0, "low": 3.0}, 2: {"trend": 80.0, "low": 70.0}, 9: {"trend": 5.0},
     ...          4: {"trend": 0.1, "low": 0.02}, 5: {"trend": 2.0, "low": 1.0}, 6: {"trend": 30.0, "low": 25.0}}
-    >>> link = lambda art, own, exp, eur: {"art": art, "own": own, "expansion": exp, "eur": eur}
+    >>> link = lambda art, own, exp, eur: {"art": art, "page": exp, "own": own, "expansion": exp, "eur": eur}
     >>> links = [link("OP01-120", True, "RD", 4.0), link("OP01-120_p1", True, "RD", 80.0), link("OP01-120", False, "Best", 5.0),
     ...          link("OP01-120_p4", False, "Best", 5.0),
     ...          link("ST06-010", True, "ST6", 0.1), link("ST06-010_p1", True, "ST6", 2.0), link("ST06-010_p2", True, "ST6", 30.0)]
     >>> catalog = {"OP01-120": {"OP01-120", "OP01-120_p1", "OP01-120_p5"}, "ST06-010": {"ST06-010", "ST06-010_p2", "ST06-010_p3"}}
     >>> art_products(links, versions, guide, {"RD": 5, "Best": 7, "ST6": 8}, catalog, {"ST06-010_p2": 2.5, "ST06-010_p3": 28.0})
     {'OP01-120': 1, 'OP01-120_p1': 2, 'ST06-010': 4}
+    >>> promo = [dict(l, promo=True) for l in links[:2]]
+    >>> art_products(promo, versions, guide, {"RD": 5}, catalog, {"OP01-120_p1": 60.0})
+    {'OP01-120_p1': 2}
+    >>> art_products(promo, versions, guide, {"RD": 5}, catalog, {"OP01-120": 3.5})
+    {'OP01-120': 1}
     """
     by_art: dict[str, list[dict]] = {}
     for link in links:
         by_art.setdefault(link["art"], []).append(link)
-    limitless_arts: dict[str, set[str]] = {}
-    own_arts: dict[str, set[str]] = {}
+    page_arts: dict[tuple[str, str], set[str]] = {}
     for link in links:
-        limitless_arts.setdefault(link["art"].split("_")[0], set()).add(link["art"])
-        if link["own"]:
-            own_arts.setdefault(link["art"].split("_")[0], set()).add(link["art"])
+        page_arts.setdefault((link["art"].split("_")[0], link.get("page", "")), set()).add(link["art"])
     out = {}
     for art, found in sorted(by_art.items()):
         card_id = art.split("_")[0]
@@ -288,12 +304,12 @@ def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expa
         if art not in catalog:
             continue
         own = [l for l in found if l["own"]] or found
-        listed = own_arts.get(card_id, set()) if own[0]["own"] else limitless_arts[card_id]
+        listed = set().union(*(page_arts[(card_id, l.get("page", ""))] for l in own))
         products = {product_of(l, versions, guide, expansions[l["expansion"]]) for l in own if l["expansion"] in expansions}
         if len(products) != 1 or None in products:
             continue
         product = products.pop()
-        if art != card_id and not listed <= catalog:
+        if any(l.get("promo") for l in own) or (art != card_id and not listed <= catalog):
             low = price(guide.get(product, {}).get("low"))
             near = [a for a in catalog if low and tcgplayer_low.get(a) and 0.5 <= low / tcgplayer_low[a] <= 2]
             if near != [art]:
@@ -320,6 +336,9 @@ def cardmarket_snapshot(today: str, catalog_dir: str, tcgplayer_low: dict[str, f
     for slug in limitless_set_slugs(fetch_text(LIMITLESS + "/cards")):
         links += limitless_links(slug, fetch_text(f"{LIMITLESS}/cards/{slug}?display=list"))
         time.sleep(1)  # be gentle with Limitless
+    for slug in limitless_promo_slugs(fetch_text(LIMITLESS + "/cards/promos")):
+        links += [dict(l, promo=True) for l in limitless_links(slug, fetch_text(f"{LIMITLESS}/cards/{slug}?display=list"))]
+        time.sleep(1)
     versions = cardmarket_versions(fetch_json(CM_PRODUCTS)["products"])
     guide = {g["idProduct"]: g for g in fetch_json(CM_PRICE_GUIDE)["priceGuides"]}
     expansions = expansion_ids(links, versions, guide)
