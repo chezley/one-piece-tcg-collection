@@ -1,7 +1,7 @@
 import Foundation
 
-/// Card prices: per printing, the current price and the 7-day average on the
-/// marketplace picked in Settings. Port of the website's `web/src/lib/prices.ts`
+/// Card prices: per printing, the current minimum price on the marketplace
+/// picked in Settings. Port of the website's `web/src/lib/prices.ts`
 /// — change them together (tests: `PricesTests.swift` ↔ `prices.test.ts`).
 ///
 /// Built daily by `tools/fetch_prices.py` into `Prices/prices.json`, which the
@@ -15,8 +15,6 @@ struct PrintingPrice: Codable, Equatable {
     var low: Double?
     /// Latest price (Cardmarket, which has one per day).
     var price: Double?
-    /// Average market price over the last `windowDays` days.
-    var avg7: Double?
 }
 
 /// One marketplace's prices.
@@ -31,6 +29,7 @@ struct PriceDataset: Codable, Equatable {
     var currency: String
     /// YYYY-MM-DD of the last refresh.
     var updated: String
+    /// Days a price is kept when its source stops listing it.
     var windowDays: Int
     var prices: [String: PrintingPrice]
     /// Cardmarket prices of standard arts; nil in older files.
@@ -63,27 +62,26 @@ enum Prices {
 
     /// The price of one printing in a list; nil when there is none.
     static func price(_ list: PriceList?, _ printingID: String) -> PrintingPrice? {
-        guard let p = list?.prices[printingID], p.low != nil || p.price != nil || p.avg7 != nil else { return nil }
+        guard let p = list?.prices[printingID], p.low != nil || p.price != nil else { return nil }
         return p
     }
 
-    private static func lines(of p: PrintingPrice, currency: String, windowDays: Int) -> [String] {
+    private static func lines(of p: PrintingPrice, currency: String) -> [String] {
         var out: [String] = []
         if let low = p.low { out.append("Low \(format(low, currency: currency))") }
         if let price = p.price { out.append("Price \(format(price, currency: currency))") }
-        if let avg = p.avg7 { out.append("\(windowDays)d avg \(format(avg, currency: currency))") }
         return out
     }
 
-    /// The lines shown under an art: ["Low $13.25", "7d avg $22.10"] on
-    /// TCGplayer, ["Price €10.82", "7d avg €10.85"] on Cardmarket. A printing
+    /// The lines shown under an art: ["Low $13.25"] on TCGplayer,
+    /// ["Price €10.82"] on Cardmarket. A printing
     /// Cardmarket has no price for shows TCGplayer's, ending in "TCGplayer".
     static func lines(_ dataset: PriceDataset, _ printingID: String, market: Marketplace = .tcgplayer) -> [String] {
         if market == .cardmarket, let cardmarket = dataset.cardmarket, let p = price(cardmarket, printingID) {
-            return lines(of: p, currency: cardmarket.currency, windowDays: dataset.windowDays)
+            return lines(of: p, currency: cardmarket.currency)
         }
         guard let p = price(dataset.tcgplayer, printingID) else { return [] }
-        let out = lines(of: p, currency: dataset.currency, windowDays: dataset.windowDays)
+        let out = lines(of: p, currency: dataset.currency)
         return market == .cardmarket ? out + [dataset.source.isEmpty ? "TCGplayer" : dataset.source] : out
     }
 }
@@ -105,7 +103,7 @@ struct PriceStore {
         self.dataset = try JSONDecoder().decode(PriceDataset.self, from: data)
     }
 
-    /// Lines shown under an art on `market` ("Price €10.82", "7d avg €10.85").
+    /// Lines shown under an art on `market` ("Price €10.82").
     func lines(_ printingID: String, market: Marketplace = .tcgplayer) -> [String] {
         Prices.lines(dataset, printingID, market: market)
     }

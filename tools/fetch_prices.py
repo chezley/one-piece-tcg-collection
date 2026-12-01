@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Build the card price file: per printing, the current price and the 7-day
-average on TCGplayer and on Cardmarket (the marketplace picked in Settings).
+"""Build the card price file: per printing, the current minimum price on
+TCGplayer and on Cardmarket (the marketplace picked in Settings).
 
 TCGplayer (US dollars, every printing): read from the OPTCG API
 (optcgapi.com), which lists every printing by its Bandai print ID
@@ -16,13 +16,12 @@ arts differently from Bandai and has no prices for reprints, so only the
 standard art (`OP01-120`) is taken; the apps fall back to TCGplayer for the
 others. See `limitless_standard_prices`.
 
-Neither source has a price history, so this script keeps one per marketplace:
-each run adds that day's price to tools/data/price_history.json and
-price_history_cardmarket.json (keeping 7 days) and the 7-day average is the
-mean of those days. Run daily (the play-rate workflow does), the average
-covers a full week after 7 runs. Prices not updated in the last 7 days are
-left out rather than shown as current. If a source is down, its history keeps
-the earlier days and the other still updates.
+Each run adds that day's price to a per-marketplace history
+(tools/data/price_history.json and price_history_cardmarket.json, keeping 7
+days) and the apps show the latest one. If a source is down, its history keeps
+the earlier days and the other still updates; prices not updated in the last 7
+days are left out rather than shown as current. Run daily (the play-rate
+workflow does).
 
 Writes OnePieceTCG/OnePieceTCG/Prices/prices.json (TCGplayer at the top
 level, Cardmarket under "cardmarket"), which the iOS app bundles
@@ -234,14 +233,14 @@ def merge_history(history: dict[str, list], snap: dict[str, dict], today: str) -
 
 
 def summarize(history: dict[str, list], current: str = "low") -> dict[str, dict]:
-    """Print ID → {low, avg7}: the latest low and the mean market price. With
-    `current="price"` (Cardmarket, which has one price per day): {price, avg7},
-    the latest price and the mean.
+    """Print ID → {low}: the latest lowest listing. With `current="price"`
+    (Cardmarket, which has one price per day): {price}, the latest price.
+    No averages: the apps show only the minimum price.
 
-    >>> summarize({"A": [["2026-11-29", 2.0, 2.0], ["2026-11-30", 3.0, 5.0]], "B": [["2026-11-30", 1.5, None]]})
-    {'A': {'low': 3.0, 'avg7': 3.5}, 'B': {'low': 1.5}}
+    >>> summarize({"A": [["2026-11-29", 2.0, 2.0], ["2026-11-30", 3.0, 5.0]], "B": [["2026-11-30", 1.5, None]], "C": [["2026-11-30", None, 9.0]]})
+    {'A': {'low': 3.0}, 'B': {'low': 1.5}}
     >>> summarize({"A": [["2026-11-29", None, 2.0], ["2026-11-30", None, 5.0]]}, current="price")
-    {'A': {'price': 5.0, 'avg7': 3.5}}
+    {'A': {'price': 5.0}}
     """
     out: dict[str, dict] = {}
     for pid, entries in sorted(history.items()):
@@ -252,8 +251,6 @@ def summarize(history: dict[str, list], current: str = "low") -> dict[str, dict]
             row["price"] = markets[-1]
         if current == "low" and lows:
             row["low"] = lows[-1]
-        if markets:
-            row["avg7"] = round(sum(markets) / len(markets), 2)
         if row:
             out[pid] = row
     return out

@@ -6,13 +6,13 @@ final class PricesTests: XCTestCase {
     private let dataset = PriceDataset(
         source: "TCGplayer", currency: "USD", updated: "2026-12-01", windowDays: 7,
         prices: [
-            "EB01-006": PrintingPrice(low: 13.25, avg7: 22.1),
+            "EB01-006": PrintingPrice(low: 13.25),
             "EB01-006_p1": PrintingPrice(low: 28),
-            "EB01-006_p2": PrintingPrice(avg7: 1720.48),
+            "EB01-006_p2": PrintingPrice(low: 1720.48),
             "EB01-006_p3": PrintingPrice(),
         ],
         cardmarket: PriceList(source: "Cardmarket", currency: "EUR", prices: [
-            "EB01-006": PrintingPrice(price: 10.82, avg7: 10.85),
+            "EB01-006": PrintingPrice(price: 10.82),
             "OP01-001": PrintingPrice(price: 2),
         ])
     )
@@ -26,39 +26,39 @@ final class PricesTests: XCTestCase {
     }
 
     func testLooksPricesUpPerPrinting() {
-        XCTAssertEqual(Prices.price(dataset.tcgplayer, "EB01-006"), PrintingPrice(low: 13.25, avg7: 22.1))
+        XCTAssertEqual(Prices.price(dataset.tcgplayer, "EB01-006"), PrintingPrice(low: 13.25))
         XCTAssertNil(Prices.price(dataset.tcgplayer, "EB01-006_p3"))
         XCTAssertNil(Prices.price(dataset.tcgplayer, "EB01-006_r1"))
-        XCTAssertEqual(Prices.price(dataset.cardmarket, "EB01-006"), PrintingPrice(price: 10.82, avg7: 10.85))
+        XCTAssertEqual(Prices.price(dataset.cardmarket, "EB01-006"), PrintingPrice(price: 10.82))
         XCTAssertNil(Prices.price(nil, "EB01-006"))
     }
 
-    func testListsTheTCGplayerLowestPriceAnd7DayAverage() {
-        XCTAssertEqual(Prices.lines(dataset, "EB01-006"), ["Low $13.25", "7d avg $22.10"])
-        XCTAssertEqual(Prices.lines(dataset, "EB01-006", market: .tcgplayer), ["Low $13.25", "7d avg $22.10"])
+    func testListsOnlyTheTCGplayerLowestPrice() {
+        XCTAssertEqual(Prices.lines(dataset, "EB01-006"), ["Low $13.25"])
+        XCTAssertEqual(Prices.lines(dataset, "EB01-006", market: .tcgplayer), ["Low $13.25"])
         XCTAssertEqual(Prices.lines(dataset, "EB01-006_p1"), ["Low $28.00"])
-        XCTAssertEqual(Prices.lines(dataset, "EB01-006_p2"), ["7d avg $1,720.48"])
+        XCTAssertEqual(Prices.lines(dataset, "EB01-006_p2"), ["Low $1,720.48"])
         XCTAssertEqual(Prices.lines(dataset, "EB01-006_r1"), [])
     }
 
     func testShowsCardmarketPricesWhenCardmarketIsPickedElseLabelledTCGplayerOnes() {
-        XCTAssertEqual(Prices.lines(dataset, "EB01-006", market: .cardmarket), ["Price €10.82", "7d avg €10.85"])
+        XCTAssertEqual(Prices.lines(dataset, "EB01-006", market: .cardmarket), ["Price €10.82"])
         XCTAssertEqual(Prices.lines(dataset, "OP01-001", market: .cardmarket), ["Price €2.00"])
         XCTAssertEqual(Prices.lines(dataset, "EB01-006_p1", market: .cardmarket), ["Low $28.00", "TCGplayer"])
         XCTAssertEqual(Prices.lines(dataset, "EB01-006_r1", market: .cardmarket), [])
         var noCardmarket = dataset
         noCardmarket.cardmarket = nil
-        XCTAssertEqual(Prices.lines(noCardmarket, "EB01-006", market: .cardmarket), ["Low $13.25", "7d avg $22.10", "TCGplayer"])
+        XCTAssertEqual(Prices.lines(noCardmarket, "EB01-006", market: .cardmarket), ["Low $13.25", "TCGplayer"])
     }
 
     func testDecodesThePriceFileAndPrefersTheNewerCopy() throws {
         let json = #"{"source":"TCGplayer","currency":"USD","updated":"2026-12-01","windowDays":7,"prices":{"OP01-120":{"low":1.5,"avg7":2}}}"#
         let store = try PriceStore(data: Data(json.utf8))
-        XCTAssertEqual(store.lines("OP01-120"), ["Low $1.50", "7d avg $2.00"])
+        XCTAssertEqual(store.lines("OP01-120"), ["Low $1.50"])
         XCTAssertNil(store.dataset.cardmarket)
         let withCardmarket = #"{"source":"TCGplayer","currency":"USD","updated":"2026-12-01","windowDays":7,"prices":{},"cardmarket":{"source":"Cardmarket","currency":"EUR","prices":{"OP01-120":{"price":4.86,"avg7":4.9}}}}"#
         let cm = try PriceStore(data: Data(withCardmarket.utf8))
-        XCTAssertEqual(cm.lines("OP01-120", market: .cardmarket), ["Price €4.86", "7d avg €4.90"])
+        XCTAssertEqual(cm.lines("OP01-120", market: .cardmarket), ["Price €4.86"])
         var older = store.dataset
         older.updated = "2026-11-30"
         XCTAssertEqual(PriceStore.preferred(cached: older, bundled: store.dataset), store.dataset)
