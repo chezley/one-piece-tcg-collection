@@ -120,6 +120,7 @@ extension CardColor {
 }
 
 extension PlayRateStore {
-    /// Bundled play-rate data, loaded once.
-    static let shared = PlayRateStore.bundled()
+    /// Play-rate data, loaded once per launch: the last download from the
+    /// website if it is newer than the bundled copy.
+    static let shared = PlayRateStore.cachedOrBundled()
 }

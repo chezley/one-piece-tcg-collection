@@ -41,38 +41,79 @@ as e.g. "SR Alt Art".
 `CatalogData/` is an Xcode folder reference, so a new set file is bundled
 automatically, and `CatalogLoader` upserts it into existing installs on next launch.
 
-## `fetch_playrates.py` — per-Leader card play rates
+## `fetch_playrates.py` — current-set play rates and matchups
 
 ```bash
-python3 tools/fetch_playrates.py --days 90 --cache /tmp/opcg-limitless
+python3 tools/fetch_playrates.py --cache /tmp/opcg-limitless
+python3 tools/fetch_playrates.py --set OP18 --since 2026-11-16   # override the set detection
 ```
 
+Runs **daily** in `.github/workflows/playrates.yml`, which commits the new
+`playrates.json` to `main` and redeploys the website; the iOS app downloads
+the same file from the website (used from its next launch).
+
 Pulls One Piece tournaments from the public [Limitless TCG API](https://docs.limitlesstcg.com/developer.html)
-(no key, ≤ 50 requests / 5 min; the script spaces requests ~6.5 s apart, so a
-90-day run takes ~20–30 minutes; re-runs with `--cache` are instant). Every
-Limitless event records its platform: events played on **OPTCGSim**
+(no key, ≤ 50 requests / 5 min; the script spaces requests ~6.5 s apart;
+`--cache` keeps responses of events older than 3 days, which no longer change).
+Every Limitless event records its platform: events played on **OPTCGSim**
 (`platform: SIM`) count as OPTCGSim data, all others as tournament data.
+
+**Current set only.** Limitless has no set field, but organisers tag event
+names with it (`[OP18] ChinoizeCup`, `Dressrosa Tournament-OP17.5`). The
+current set is the newest `OPxx` tag found on at least two events, and the
+window starts on the day of its first tagged event. Events after that day
+tagged only with an older OP set are dropped.
 
 For each Leader, a card's **play rate** = share of that Leader's decklists
 that run ≥ 1 copy. We also store the average copies when played and the rate split by source.
 
 Events that publish only each player's Leader and record, not the list (most
 ChinoizeCups), are still used: they count towards each Leader's appearances
-(`entries`, split into `tournamentEntries` / `simEntries`) and its
+(`entries`, split into `tournamentEntries` / `simEntries` / `xEntries`) and its
 `wins` / `losses` / `ties`. The apps order the Leader picker by appearances.
 They never count towards card play rates, which use full decklists only
 (`decks` / `cards`). Output: `OnePieceTCG/OnePieceTCG/PlayRates/playrates.json`.
 
+**Matchups** (`matchups`: Leader → opponent → `games` / `wins`) come from each
+event's pairings, game by game, with both players' Leaders from the standings;
+mirrors, byes and ties are skipped. Only Leaders with ≥ 1% of appearances get
+rows. The apps' Matchups screen (Decks → Matchups) ranks the 20 Leaders with
+the best win rate adjusted for sample size (`web/src/lib/matchups.ts` ↔
+`DeckBuilding/Matchups.swift`).
+
 Limits of the data:
 - OPTCGSim itself publishes no match, deck or ladder statistics, so only
   OPTCGSim *tournaments* hosted on Limitless are covered, not casual or ranked SIM games.
+- **Nobody publishes who went first.** Limitless pairings record only the
+  winner. The dataset and apps support `firstGames` / `firstWins` /
+  `secondGames` / `secondWins` per matchup; the apps show "–" until a source fills them.
 - Some events (e.g. most ChinoizeCups) publish only each player's Leader, not
-  the list; those inform Leader popularity and win rate but not card play rates.
+  the list; those inform Leader popularity, win rate and matchups but not card play rates.
 - Events with non-standard rules (`EXTRA`, `CUSTOM` formats) and events with fewer
   than `--min-players` (default 8) players are excluded.
-- Leaders with few sampled lists have noisy rates; the app shows the sample size.
+- Early in a set the samples are small; the apps show games played and fade
+  matchups with fewer than 10 games.
 
-Re-run both scripts after each set release / ban-list update and commit the output.
+## `fetch_x_decklists.py` — decklists and results posted on X
+
+```bash
+X_BEARER_TOKEN=... python3 tools/fetch_x_decklists.py
+python3 -m doctest tools/fetch_x_decklists.py   # parser tests
+```
+
+Searches recent posts (last 7 days) through the official X API v2 and keeps
+those that list a deck in text form (`1xOP18-001`, `4x OP18-005`,
+`OP18-005 x4`) or name a Leader card with a record (`went 5-1`). Results
+accumulate in `tools/data/x_posts.json`; `fetch_playrates.py` merges the
+current set's posts as source `x` (50-card lists feed card play rates; records
+feed Leader win rates). X posts have no opponent, so they don't feed matchups,
+and decklists posted only as images are skipped.
+
+Needs an X API plan with recent search (paid). Add the app's bearer token as
+the repository secret `X_BEARER_TOKEN`; without it the daily job skips X.
+
+Play rates refresh themselves; still re-run `fetch_catalog.py` after each set
+release so new Leaders and cards have names and art in the apps.
 
 ## `build_demo.py` — web demo of the deck builder
 

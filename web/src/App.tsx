@@ -6,6 +6,7 @@ import { CardPage } from './pages/CardPage';
 import { CollectionPage } from './pages/CollectionPage';
 import { DeckBuilderPage } from './pages/DeckBuilderPage';
 import { DecksPage } from './pages/DecksPage';
+import { MatchupsPage } from './pages/MatchupsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
 import { StoreProvider, useStore } from './state/Store';
@@ -55,6 +56,7 @@ function Content() {
       <Route path="/card/:id" element={<CardPage />} />
       <Route path="/decks" element={<DecksPage />} />
       <Route path="/decks/:id" element={<DeckBuilderPage />} />
+      <Route path="/matchups" element={<MatchupsPage />} />
       <Route path="/collection" element={<CollectionPage />} />
       <Route path="/stats" element={<StatsPage />} />
       <Route path="/settings" element={<SettingsPage />} />

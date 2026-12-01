@@ -101,6 +101,8 @@ export interface CardPlayRate {
   avgCopies: number;
   tournamentRate: number | null;
   simRate: number | null;
+  /** Rate among decklists posted on X (absent when the Leader has none). */
+  xRate?: number | null;
 }
 
 export interface LeaderPlayRates {
@@ -108,6 +110,8 @@ export interface LeaderPlayRates {
   decks: number;
   tournamentDecks: number;
   simDecks: number;
+  /** Full decklists posted on X. */
+  xDecks?: number;
   /**
    * Every appearance, including events that publish only the Leader (most
    * ChinoizeCups). Optional: older datasets don't have them.
@@ -115,19 +119,35 @@ export interface LeaderPlayRates {
   entries?: number;
   tournamentEntries?: number;
   simEntries?: number;
+  xEntries?: number;
   wins?: number;
   losses?: number;
   ties?: number;
   cards: Record<string, CardPlayRate>;
 }
 
+/** One Leader's games against one opponent. */
+export interface MatchupRecord {
+  games: number;
+  wins: number;
+  /** Turn-order split; absent unless a source records who went first. */
+  firstGames?: number;
+  firstWins?: number;
+  secondGames?: number;
+  secondWins?: number;
+}
+
 export interface PlayRateDataset {
   generatedAt: string;
+  /** The set the data covers (e.g. "OP18"); absent in older datasets. */
+  set?: string;
   windowDays: number;
   from: string;
   to: string;
   sources: Record<string, { events: number; decks: number; leaderOnlyEvents?: number; entries?: number }>;
   leaders: Record<string, LeaderPlayRates>;
+  /** Leader -> opponent -> that Leader's games against it. */
+  matchups?: Record<string, Record<string, MatchupRecord>>;
 }
 
 export const EMPTY_PLAY_RATES: PlayRateDataset = {

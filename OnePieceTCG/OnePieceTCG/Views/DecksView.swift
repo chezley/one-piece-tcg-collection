@@ -34,7 +34,12 @@ struct DecksView: View {
             }
             .navigationTitle("Decks")
             .toolbar {
-                Button { isPickingLeader = true } label: { Label("New deck", systemImage: "plus") }
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink { MatchupsView(repository: repository) } label: { Text("Matchups") }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button { isPickingLeader = true } label: { Label("New deck", systemImage: "plus") }
+                }
             }
             .navigationDestination(for: Deck.self) { deck in
                 DeckBuilderView(deck: deck, repository: repository)
