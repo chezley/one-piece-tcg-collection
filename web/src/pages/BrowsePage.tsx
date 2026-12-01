@@ -10,15 +10,23 @@ const COSTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /** Filters live in the URL so a search can be bookmarked or shared. */
 function useFilters(): [CardFilters, (change: Partial<CardFilters>) => void] {
   const [params, setParams] = useSearchParams();
-  const filters: CardFilters = {
-    query: params.get('q') ?? '',
-    set: params.get('set'),
-    color: params.get('color'),
-    category: params.get('type'),
-    rarity: params.get('rarity'),
-    cost: params.has('cost') ? Number(params.get('cost')) : null,
-    ownedOnly: params.get('owned') === '1',
-  };
+  // Memoized on the query string: a fresh object every render would make the
+  // filtered results a new array each render, and useIncremental would reset
+  // back to the first page every time it tried to load more (stuck at 60).
+  const key = params.toString();
+  const filters: CardFilters = useMemo(
+    () => ({
+      query: params.get('q') ?? '',
+      set: params.get('set'),
+      color: params.get('color'),
+      category: params.get('type'),
+      rarity: params.get('rarity'),
+      cost: params.has('cost') ? Number(params.get('cost')) : null,
+      ownedOnly: params.get('owned') === '1',
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key],
+  );
   const update = (change: Partial<CardFilters>) => {
     const next = { ...filters, ...change };
     const p = new URLSearchParams();
