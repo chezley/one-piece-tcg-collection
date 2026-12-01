@@ -1,26 +1,36 @@
 #!/usr/bin/env python3
-"""Build the card price file: the lowest listing and the 7-day average price
-of every printing (standard art, alternate arts and reprints).
+"""Build the card price file: per printing, the current price and the 7-day
+average on TCGplayer and on Cardmarket (the marketplace picked in Settings).
 
-Prices are TCGplayer's, in US dollars, read from the OPTCG API
+TCGplayer (US dollars, every printing): read from the OPTCG API
 (optcgapi.com), which lists every printing by its Bandai print ID
 (`OP01-120_p2`) with:
 
 - `inventory_price`: the lowest price it is listed for right now ("Low"),
 - `market_price`: what it has recently sold for.
 
-The API has no price history, so this script keeps one: each run adds that
-day's market price to tools/data/price_history.json (keeping 7 days) and the
-7-day average is the mean of those days. Run daily (the play-rate workflow
-does), the average covers a full week after 7 runs. Prices the API hasn't
-updated in the last 7 days are left out rather than shown as current.
+Cardmarket (euros, standard art only): read from Limitless TCG's card lists
+(onepiece.limitlesstcg.com/cards/<set>?display=list), one page per set, which
+show a Cardmarket price for every card ("Price"). Limitless numbers alternate
+arts differently from Bandai and has no prices for reprints, so only the
+standard art (`OP01-120`) is taken; the apps fall back to TCGplayer for the
+others. See `limitless_standard_prices`.
 
-Writes OnePieceTCG/OnePieceTCG/Prices/prices.json, which the iOS app bundles
+Neither source has a price history, so this script keeps one per marketplace:
+each run adds that day's price to tools/data/price_history.json and
+price_history_cardmarket.json (keeping 7 days) and the 7-day average is the
+mean of those days. Run daily (the play-rate workflow does), the average
+covers a full week after 7 runs. Prices not updated in the last 7 days are
+left out rather than shown as current. If a source is down, its history keeps
+the earlier days and the other still updates.
+
+Writes OnePieceTCG/OnePieceTCG/Prices/prices.json (TCGplayer at the top
+level, Cardmarket under "cardmarket"), which the iOS app bundles
 and downloads daily, and the website serves (web/scripts/sync-data.mjs).
 Read by web/src/lib/prices.ts and OnePieceTCG/OnePieceTCG/Catalog/Prices.swift.
 
 Stdlib only. Usage:
-    python3 tools/fetch_prices.py [--out PATH] [--history PATH] [--today YYYY-MM-DD]
+    python3 tools/fetch_prices.py [--out PATH] [--history PATH] [--cardmarket-history PATH] [--today YYYY-MM-DD]
 """
 from __future__ import annotations
 
@@ -35,22 +45,28 @@ import urllib.request
 
 OPTCG_API = "https://optcgapi.com/api/"
 OPTCG_API_LISTS = ["allSetCards", "allSTCards", "allPromos"]
+LIMITLESS = "https://onepiece.limitlesstcg.com"
 UA = "Mozilla/5.0 (compatible; OnePieceTCG-price-builder/1.0)"
 WINDOW_DAYS = 7
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
-def fetch_json(url: str):
+def fetch_text(url: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                return resp.read().decode("utf-8")
         except Exception as exc:  # network hiccup: back off and retry
             if attempt == 3:
                 raise
             print(f"  retry {url}: {exc}", file=sys.stderr)
             time.sleep(2 ** attempt)
+    raise RuntimeError("unreachable")
+
+
+def fetch_json(url: str):
+    return json.loads(fetch_text(url))
 
 
 def parse_date(raw: str | None) -> str | None:
@@ -111,6 +127,91 @@ def snapshot(api_cards: list[dict]) -> dict[str, dict]:
     return out
 
 
+def limitless_set_slugs(index_html: str) -> list[str]:
+    """Set pages linked from Limitless's card index ("op01-romance-dawn").
+    Promo packs are left out: promo cards (`P-001`) keep TCGplayer prices.
+
+    >>> limitless_set_slugs('<a href="/cards/op01-romance-dawn"><a href="/cards/advanced"><a href="/cards/promos"><a href="/cards/op01-romance-dawn">')
+    ['op01-romance-dawn']
+    """
+    slugs = set(re.findall(r'href="/cards/([a-z]+\d+[a-z0-9-]*)"', index_html, re.I))
+    return sorted(s for s in slugs if re.match(r"(op|st|eb|prb)\d+-", s, re.I))
+
+
+ROW = re.compile(r'<tr data-hover="[^"]*/([A-Z0-9]+-\d+)(_[a-z]\d+)?_EN\.\w+">(.*?)</tr>', re.S)
+EUR = re.compile(r'card-price eur" href="([^"]*)"[^>]*>\s*([^<]*?)\s*</a>')
+
+
+def limitless_rows(slug: str, page: str) -> list[tuple[str, float, bool]]:
+    """(card ID, euro price, own set?) for each standard-art row of a set
+    page. Rows of alternate arts (`_p1` images) and Cardmarket links to a
+    later version (`-V2`) are skipped. "Own set": the page is the card's set
+    (OP01 on op01-…), not a product that reprints it.
+
+    >>> row = '<tr data-hover="x/OP01/OP01-120_EN.webp"><td><a class="card-price eur" href="https://cm/Shanks-OP01-120-V1?u=1" target="_blank">1,204.86€</a></td></tr>'
+    >>> alt = '<tr data-hover="x/OP01/OP01-120_p4_EN.webp"><td><a class="card-price eur" href="https://cm/Shanks-OP01-120-V2?u=1">18.09€</a></td></tr>'
+    >>> limitless_rows("op01-romance-dawn", row + alt), limitless_rows("prb01-the-best", row)
+    ([('OP01-120', 1204.86, True)], [('OP01-120', 1204.86, False)])
+    """
+    out = []
+    for card_id, alt, body in ROW.findall(page):
+        m = EUR.search(body)
+        if alt or not m or re.search(r"-V([2-9]|\d\d)\?", m.group(1)):
+            continue
+        euros = price(re.sub(r"[^\d.]", "", m.group(2)))
+        if euros is not None:
+            out.append((card_id, euros, slug.lower().startswith(card_id.split("-")[0].lower() + "-")))
+    return out
+
+
+def limitless_standard_prices(pages: dict[str, str]) -> dict[str, float]:
+    """Card ID → Cardmarket price of its standard art. Taken from the card's
+    own set page; a card whose set has no page (EB04 cards are listed under
+    OP14/OP15) is taken when exactly one page lists it.
+
+    >>> limitless_standard_prices({"op01-x": '<tr data-hover="a/OP01-001_EN.png"><a class="card-price eur" href="u">2.00€</a></tr>',
+    ...     "prb01-x": '<tr data-hover="a/OP01-001_EN.png"><a class="card-price eur" href="u">9.00€</a></tr>',
+    ...     "op14-x": '<tr data-hover="a/EB04-001_EN.png"><a class="card-price eur" href="u">3.50€</a></tr>'})
+    {'OP01-001': 2.0, 'EB04-001': 3.5}
+    """
+    own: dict[str, float] = {}
+    other: dict[str, list[float]] = {}
+    for slug, page in pages.items():
+        for card_id, euros, is_own in limitless_rows(slug, page):
+            if is_own:
+                own[card_id] = euros
+            else:
+                other.setdefault(card_id, []).append(euros)
+    own_sets = {s.split("-")[0].lower() for s in pages}
+    for card_id, found in other.items():
+        if card_id not in own and len(found) == 1 and card_id.split("-")[0].lower() not in own_sets:
+            own[card_id] = found[0]
+    return own
+
+
+def cardmarket_snapshot(today: str) -> dict[str, dict]:
+    """Today's Cardmarket prices from every Limitless set page."""
+    pages = {}
+    for slug in limitless_set_slugs(fetch_text(LIMITLESS + "/cards")):
+        pages[slug] = fetch_text(f"{LIMITLESS}/cards/{slug}?display=list")
+        time.sleep(1)  # be gentle with Limitless
+    return {cid: {"date": today, "low": None, "market": eur} for cid, eur in limitless_standard_prices(pages).items()}
+
+
+def load_history(path: str) -> dict[str, list]:
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def save_json(path: str, data) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"))
+        f.write("\n")
+
+
 def merge_history(history: dict[str, list], snap: dict[str, dict], today: str) -> dict[str, list]:
     """Adds today's snapshot to the history (one entry per print ID and
     scrape date) and drops entries older than the 7-day window.
@@ -132,18 +233,24 @@ def merge_history(history: dict[str, list], snap: dict[str, dict], today: str) -
     return merged
 
 
-def summarize(history: dict[str, list]) -> dict[str, dict]:
-    """Print ID → {low, avg7}: the latest low and the mean market price.
+def summarize(history: dict[str, list], current: str = "low") -> dict[str, dict]:
+    """Print ID → {low, avg7}: the latest low and the mean market price. With
+    `current="price"` (Cardmarket, which has one price per day): {price, avg7},
+    the latest price and the mean.
 
     >>> summarize({"A": [["2026-11-29", 2.0, 2.0], ["2026-11-30", 3.0, 5.0]], "B": [["2026-11-30", 1.5, None]]})
     {'A': {'low': 3.0, 'avg7': 3.5}, 'B': {'low': 1.5}}
+    >>> summarize({"A": [["2026-11-29", None, 2.0], ["2026-11-30", None, 5.0]]}, current="price")
+    {'A': {'price': 5.0, 'avg7': 3.5}}
     """
     out: dict[str, dict] = {}
     for pid, entries in sorted(history.items()):
         markets = [e[2] for e in entries if e[2] is not None]
         lows = [e[1] for e in entries if e[1] is not None]
         row = {}
-        if lows:
+        if current == "price" and markets:
+            row["price"] = markets[-1]
+        if current == "low" and lows:
             row["low"] = lows[-1]
         if markets:
             row["avg7"] = round(sum(markets) / len(markets), 2)
@@ -156,32 +263,41 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "prices.json"))
     ap.add_argument("--history", default=os.path.join(ROOT, "tools", "data", "price_history.json"))
+    ap.add_argument("--cardmarket-history", default=os.path.join(ROOT, "tools", "data", "price_history_cardmarket.json"))
     ap.add_argument("--today", default=dt.datetime.now(dt.timezone.utc).date().isoformat())
     args = ap.parse_args()
 
-    api_cards: list[dict] = []
-    for name in OPTCG_API_LISTS:
-        api_cards += fetch_json(OPTCG_API + name + "/")
-    snap = snapshot(api_cards)
-    print(f"{len(snap)} printings priced by the OPTCG API", file=sys.stderr)
+    # Each source updates on its own: when one is down its history keeps the
+    # earlier days (and drops days older than the window).
+    snaps: dict[str, dict] = {"tcgplayer": {}, "cardmarket": {}}
+    try:
+        api_cards: list[dict] = []
+        for name in OPTCG_API_LISTS:
+            api_cards += fetch_json(OPTCG_API + name + "/")
+        snaps["tcgplayer"] = snapshot(api_cards)
+    except Exception as exc:
+        print(f"  warning: no TCGplayer prices from the OPTCG API: {exc}", file=sys.stderr)
+    try:
+        snaps["cardmarket"] = cardmarket_snapshot(args.today)
+    except Exception as exc:
+        print(f"  warning: no Cardmarket prices from Limitless: {exc}", file=sys.stderr)
+    if not snaps["tcgplayer"] and not snaps["cardmarket"]:
+        print("no prices from any source; keeping the current files", file=sys.stderr)
+        return 1
+    print(f"{len(snaps['tcgplayer'])} TCGplayer, {len(snaps['cardmarket'])} Cardmarket prices", file=sys.stderr)
 
-    history = {}
-    if os.path.exists(args.history):
-        with open(args.history, encoding="utf-8") as f:
-            history = json.load(f)
-    history = merge_history(history, snap, args.today)
-    prices = summarize(history)
-
-    os.makedirs(os.path.dirname(args.history), exist_ok=True)
-    with open(args.history, "w", encoding="utf-8") as f:
-        json.dump(history, f, separators=(",", ":"))
-        f.write("\n")
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as f:
-        json.dump({"source": "TCGplayer", "currency": "USD", "updated": args.today, "windowDays": WINDOW_DAYS,
-                   "prices": prices}, f, separators=(",", ":"))
-        f.write("\n")
-    print(f"wrote {len(prices)} prices -> {args.out}", file=sys.stderr)
+    tcg_history = merge_history(load_history(args.history), snaps["tcgplayer"], args.today)
+    cm_history = merge_history(load_history(args.cardmarket_history), snaps["cardmarket"], args.today)
+    save_json(args.history, tcg_history)
+    save_json(args.cardmarket_history, cm_history)
+    prices = summarize(tcg_history)
+    cardmarket = summarize(cm_history, current="price")
+    save_json(args.out, {
+        "source": "TCGplayer", "currency": "USD", "updated": args.today, "windowDays": WINDOW_DAYS,
+        "prices": prices,
+        "cardmarket": {"source": "Cardmarket", "currency": "EUR", "prices": cardmarket},
+    })
+    print(f"wrote {len(prices)} TCGplayer + {len(cardmarket)} Cardmarket prices -> {args.out}", file=sys.stderr)
     return 0
 
 

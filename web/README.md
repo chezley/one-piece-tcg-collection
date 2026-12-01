@@ -73,11 +73,12 @@ option are saved in the browser.
 
 Art tiles are named by rarity ("SP", "Manga Rare", "SR Alt Art") or, for a
 reprint, by the product it was reprinted in ("PRB-01 Reprint", from
-`Card.reprintSets`), with the card number below (the same for every art of a
-card) and the printing's prices: the lowest listing and the 7-day average
-(`src/lib/prices.ts`). Prices are TCGplayer's in US dollars, from the OPTCG
-API; `tools/fetch_prices.py` refreshes `data/prices.json` daily and keeps the
-week of history the average needs.
+`Card.reprintSets`), with the printing's prices below, on the marketplace
+picked in Settings (`src/lib/prices.ts`): TCGplayer shows the lowest listing
+and the 7-day average in US dollars (from the OPTCG API, every printing);
+Cardmarket shows the price and the 7-day average in euros (from Limitless TCG,
+standard arts only; other arts show TCGplayer's, labelled). `tools/fetch_prices.py`
+refreshes `data/prices.json` daily and keeps the week of history the averages need.
 
 ## Storage
 

@@ -1,18 +1,29 @@
 import Foundation
 
-/// Card prices: the lowest listing and the 7-day average of each printing.
-/// Port of the website's `web/src/lib/prices.ts` — change them together
-/// (tests: `PricesTests.swift` ↔ `prices.test.ts`).
+/// Card prices: per printing, the current price and the 7-day average on the
+/// marketplace picked in Settings. Port of the website's `web/src/lib/prices.ts`
+/// — change them together (tests: `PricesTests.swift` ↔ `prices.test.ts`).
 ///
-/// Built daily by `tools/fetch_prices.py` from TCGplayer prices (via the
-/// OPTCG API) into `Prices/prices.json`, which the app bundles and downloads
-/// from the website. Keyed by printing ID (`OP01-120`, `OP01-120_p2`,
-/// `OP01-120_r1`): every art has its own price.
+/// Built daily by `tools/fetch_prices.py` into `Prices/prices.json`, which the
+/// app bundles and downloads from the website. Keyed by printing ID
+/// (`OP01-120`, `OP01-120_p2`, `OP01-120_r1`): every art has its own price.
+/// - TCGplayer (top level, US dollars): every printing; "Low" is the lowest listing.
+/// - Cardmarket (`cardmarket`, euros): standard arts only, one price per day
+///   ("Price"). Other arts fall back to TCGplayer, labelled as such.
 struct PrintingPrice: Codable, Equatable {
-    /// Lowest price the printing is listed for.
+    /// Lowest price the printing is listed for (TCGplayer).
     var low: Double?
+    /// Latest price (Cardmarket, which has one per day).
+    var price: Double?
     /// Average market price over the last `windowDays` days.
     var avg7: Double?
+}
+
+/// One marketplace's prices.
+struct PriceList: Codable, Equatable {
+    var source: String
+    var currency: String
+    var prices: [String: PrintingPrice]
 }
 
 struct PriceDataset: Codable, Equatable {
@@ -22,6 +33,11 @@ struct PriceDataset: Codable, Equatable {
     var updated: String
     var windowDays: Int
     var prices: [String: PrintingPrice]
+    /// Cardmarket prices of standard arts; nil in older files.
+    var cardmarket: PriceList? = nil
+
+    /// The top-level (TCGplayer) prices as a list.
+    var tcgplayer: PriceList { PriceList(source: source, currency: currency, prices: prices) }
 
     static let empty = PriceDataset(source: "", currency: "USD", updated: "", windowDays: 7, prices: [:])
 }
@@ -45,19 +61,30 @@ enum Prices {
         return "\(sign)\(amount) \(currency)"
     }
 
-    /// The price of one printing; nil when there is none.
-    static func price(_ dataset: PriceDataset, _ printingID: String) -> PrintingPrice? {
-        guard let p = dataset.prices[printingID], p.low != nil || p.avg7 != nil else { return nil }
+    /// The price of one printing in a list; nil when there is none.
+    static func price(_ list: PriceList?, _ printingID: String) -> PrintingPrice? {
+        guard let p = list?.prices[printingID], p.low != nil || p.price != nil || p.avg7 != nil else { return nil }
         return p
     }
 
-    /// ["Low $13.25", "7d avg $22.10"]: the lines shown under a card number.
-    static func lines(_ dataset: PriceDataset, _ printingID: String) -> [String] {
-        guard let p = price(dataset, printingID) else { return [] }
+    private static func lines(of p: PrintingPrice, currency: String, windowDays: Int) -> [String] {
         var out: [String] = []
-        if let low = p.low { out.append("Low \(format(low, currency: dataset.currency))") }
-        if let avg = p.avg7 { out.append("\(dataset.windowDays)d avg \(format(avg, currency: dataset.currency))") }
+        if let low = p.low { out.append("Low \(format(low, currency: currency))") }
+        if let price = p.price { out.append("Price \(format(price, currency: currency))") }
+        if let avg = p.avg7 { out.append("\(windowDays)d avg \(format(avg, currency: currency))") }
         return out
+    }
+
+    /// The lines shown under an art: ["Low $13.25", "7d avg $22.10"] on
+    /// TCGplayer, ["Price €10.82", "7d avg €10.85"] on Cardmarket. A printing
+    /// Cardmarket has no price for shows TCGplayer's, ending in "TCGplayer".
+    static func lines(_ dataset: PriceDataset, _ printingID: String, market: Marketplace = .tcgplayer) -> [String] {
+        if market == .cardmarket, let cardmarket = dataset.cardmarket, let p = price(cardmarket, printingID) {
+            return lines(of: p, currency: cardmarket.currency, windowDays: dataset.windowDays)
+        }
+        guard let p = price(dataset.tcgplayer, printingID) else { return [] }
+        let out = lines(of: p, currency: dataset.currency, windowDays: dataset.windowDays)
+        return market == .cardmarket ? out + [dataset.source.isEmpty ? "TCGplayer" : dataset.source] : out
     }
 }
 
@@ -78,9 +105,9 @@ struct PriceStore {
         self.dataset = try JSONDecoder().decode(PriceDataset.self, from: data)
     }
 
-    /// Lines shown under a printing's card number ("Low $13.25", "7d avg $22.10").
-    func lines(_ printingID: String) -> [String] {
-        Prices.lines(dataset, printingID)
+    /// Lines shown under an art on `market` ("Price €10.82", "7d avg €10.85").
+    func lines(_ printingID: String, market: Marketplace = .tcgplayer) -> [String] {
+        Prices.lines(dataset, printingID, market: market)
     }
 
     /// The bundled `prices.json`; no prices if it's missing or unreadable.
