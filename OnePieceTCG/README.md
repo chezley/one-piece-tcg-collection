@@ -28,6 +28,11 @@ SwiftUI iOS app (iOS 17+) for logging a One Piece TCG collection.
     `tools/fetch_playrates.py`. The app also downloads the latest copy from the
     production website (`https://logposedeck.com/data/playrates.json`, and
     `/data/prices.json` for prices) and uses it from the next launch.
+  - `Tournaments/` — `tournaments.json` (official Bandai events and
+    ChinoizeCups with their top placings and decklists, generated daily by
+    `tools/fetch_tournaments.py`, also refreshed from the website) and
+    `Tournaments.swift` (filtering and decklist import, port of
+    `web/src/lib/tournaments.ts`).
   - `DeckBuilding/` — `DeckRules` (50-card main deck + Leader, ≤4 copies,
     colors must match the Leader; Foundation-only), `PlayRateStore`, and
     `DeckBuilderViewModel`. `Printings` (alternate-art printings of a card,
@@ -62,7 +67,11 @@ xcodebuild -project OnePieceTCG.xcodeproj -scheme OnePieceTCG \
 
 ## What's here
 
-A tab-based app with Browse, Decks, Collection, Stats and Settings tabs.
+A tab-based app with Browse, Decks, Tournaments, Collection, Stats and Settings
+tabs (on iPhone, Stats and Settings sit under More). **Tournaments**
+(`TournamentsView`) lists recent official Bandai events and ChinoizeCups by
+type, searchable by event, country, player or Leader; an event shows its top
+placings, and a placing's decklist can be imported into Decks.
 **Stats** (`StatsView`) shows catalog completion overall and per color,
 category, rarity and set (`Catalog/CollectionStats.swift`, port of
 `web/src/lib/stats.ts`). **Settings** (`SettingsView`) has the theme,

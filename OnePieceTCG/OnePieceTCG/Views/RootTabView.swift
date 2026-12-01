@@ -12,6 +12,9 @@ struct RootTabView: View {
             DecksView()
                 .tabItem { Label("Decks", systemImage: "rectangle.stack.badge.plus") }
 
+            TournamentsView()
+                .tabItem { Label("Tournaments", systemImage: "trophy") }
+
             CollectionView()
                 .tabItem { Label("Collection", systemImage: "rectangle.stack") }
 
@@ -22,10 +25,11 @@ struct RootTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .preferredColorScheme(theme.colorScheme)
-        // Fetch the daily play-rate / matchup and price refresh for the next launch.
+        // Fetch the daily play-rate / matchup, price and tournament refresh for the next launch.
         .task {
             await PlayRateStore.refreshCache()
             await PriceStore.refreshCache()
+            await TournamentStore.refreshCache()
         }
     }
 }

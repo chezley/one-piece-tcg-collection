@@ -3,7 +3,8 @@
 //  - exactly 1 Leader, plus a main deck of exactly 50 cards;
 //  - the main deck holds Characters, Events and Stages only;
 //  - every main-deck card shares at least one color with the Leader;
-//  - at most 4 copies of any card number.
+//  - at most 4 copies of any card number, except cards whose text says "you may
+//    have any number of this card in your deck" (Pacifista, Biscuit Warrior…).
 import { MAIN_DECK_CATEGORIES } from './types';
 
 export const MAIN_DECK_SIZE = 50;
@@ -13,6 +14,18 @@ export interface DeckCard {
   id: string;
   category: string | null;
   colors: string[];
+  /** Card text; only read for "any number of this card" (see `copyLimit`). */
+  effect?: string | null;
+}
+
+/** Whether the card's text lifts the 4-copy limit ("you may have any number of this card in your deck"). */
+export function allowsAnyNumber(card: DeckCard): boolean {
+  return /any number of this card in your deck/i.test(card.effect ?? '');
+}
+
+/** Most copies of `card` a deck may run: 4, or the whole main deck for "any number" cards. */
+export function copyLimit(card: DeckCard): number {
+  return allowsAnyNumber(card) ? MAIN_DECK_SIZE : MAX_COPIES;
 }
 
 export type DeckRuleViolation =
@@ -72,7 +85,7 @@ export function additionViolation(
   if (!leader) return { kind: 'noLeader' };
   const eligibility = eligibilityViolation(card, leader);
   if (eligibility) return eligibility;
-  if ((counts[card.id] ?? 0) >= MAX_COPIES) return { kind: 'tooManyCopies', id: card.id, max: MAX_COPIES };
+  if ((counts[card.id] ?? 0) >= copyLimit(card)) return { kind: 'tooManyCopies', id: card.id, max: copyLimit(card) };
   if (totalCards(counts) >= MAIN_DECK_SIZE) return { kind: 'deckFull' };
   return null;
 }
@@ -92,7 +105,7 @@ export function addableCopies(
   wanted: number = BULK_COPIES,
 ): number {
   if (wanted <= 0 || additionViolation(card, counts, leader)) return 0;
-  return Math.min(wanted, MAX_COPIES - (counts[card.id] ?? 0), MAIN_DECK_SIZE - totalCards(counts));
+  return Math.min(wanted, copyLimit(card) - (counts[card.id] ?? 0), MAIN_DECK_SIZE - totalCards(counts));
 }
 
 /** Every rule a finished deck breaks; empty means tournament-legal (ban list aside). */
@@ -107,7 +120,7 @@ export function validateDeck(
     if (count <= 0) continue;
     const v = eligibilityViolation(card, leader);
     if (v) violations.push(v);
-    if (count > MAX_COPIES) violations.push({ kind: 'tooManyCopies', id: card.id, max: MAX_COPIES });
+    if (count > copyLimit(card)) violations.push({ kind: 'tooManyCopies', id: card.id, max: copyLimit(card) });
   }
   const total = cards.reduce((sum, c) => sum + c.count, 0);
   if (total !== MAIN_DECK_SIZE) violations.push({ kind: 'wrongDeckSize', count: total });

@@ -9,12 +9,14 @@ import { DecksPage } from './pages/DecksPage';
 import { MatchupsPage } from './pages/MatchupsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
+import { TournamentPage, TournamentsPage } from './pages/TournamentsPage';
 import { StoreProvider, useStore } from './state/Store';
 
 // Same tabs, same order as the iOS and Android apps.
 const TABS = [
   { to: '/', label: 'Browse', icon: 'browse', end: true },
   { to: '/decks', label: 'Decks', icon: 'decks' },
+  { to: '/tournaments', label: 'Tournaments', icon: 'trophy' },
   { to: '/collection', label: 'Collection', icon: 'collection' },
   { to: '/stats', label: 'Stats', icon: 'stats' },
   { to: '/settings', label: 'Settings', icon: 'settings' },
@@ -57,6 +59,8 @@ function Content() {
       <Route path="/decks" element={<DecksPage />} />
       <Route path="/decks/:id" element={<DeckBuilderPage />} />
       <Route path="/matchups" element={<MatchupsPage />} />
+      <Route path="/tournaments" element={<TournamentsPage />} />
+      <Route path="/tournaments/:id" element={<TournamentPage />} />
       <Route path="/collection" element={<CollectionPage />} />
       <Route path="/stats" element={<StatsPage />} />
       <Route path="/settings" element={<SettingsPage />} />

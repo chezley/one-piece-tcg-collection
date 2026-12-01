@@ -5,6 +5,7 @@ The daily refresh (.github/workflows/playrates.yml) uses this so it only
 commits when the stats change. Some fields change on every run by design and
 are ignored:
 - playrates.json: generatedAt, to, windowDays (the run time and the window's end)
+- tournaments.json: generatedAt (the run time)
 - x_posts.json:   sinceId (the X search cursor)
 - prices.json:    updated (the run date; price_history.json gains a day only
                   when the price API has new prices)

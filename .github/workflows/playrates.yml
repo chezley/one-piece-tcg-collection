@@ -1,12 +1,14 @@
-name: Refresh play rates, matchups & prices
+name: Refresh play rates, matchups, prices & tournaments
 
 # Daily: pulls the current set's tournament and OPTCGSim results from
 # Limitless (and decklists posted on X, when the X_BEARER_TOKEN secret is
 # set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json and the card
-# prices (OnePieceTCG/OnePieceTCG/Prices/prices.json), commits them
+# prices (OnePieceTCG/OnePieceTCG/Prices/prices.json) and the tournament
+# results (OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json), commits them
 # to main and redeploys the website. The iOS app downloads the same files from
-# the production website (https://logposedeck.com/data/playrates.json and
-# /data/prices.json), so it picks up the new data without an app update.
+# the production website (https://logposedeck.com/data/playrates.json,
+# /data/prices.json and /data/tournaments.json), so it picks up the new data
+# without an app update.
 #
 # Optional secret X_BEARER_TOKEN: an X API v2 app bearer token on a plan that
 # includes recent search (Settings → Secrets and variables → Actions).
@@ -59,13 +61,21 @@ jobs:
         run: |
           python3 -m doctest tools/fetch_prices.py
           python3 tools/fetch_prices.py
+      # Tournament results and decklists for the apps' Tournaments tab
+      # (official Bandai events and ChinoizeCups). Not fatal: yesterday's
+      # results stay if Limitless is down.
+      - name: Tournament results
+        continue-on-error: true
+        run: |
+          python3 -m doctest tools/fetch_tournaments.py
+          python3 tools/fetch_tournaments.py --cache limitless-cache/tournaments
       - name: Commit if changed
         id: commit
         # Only when the stats or prices change: the run time, window end, X
         # search cursor and price date change every day and don't count (see
         # tools/data_changed.py).
         run: |
-          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json tools/data/price_history.json tools/data/price_history_cardmarket.json"
+          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json tools/data/price_history.json tools/data/price_history_cardmarket.json OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json"
           if ! python3 tools/data_changed.py $files; then
             echo "No new data."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -74,7 +84,7 @@ jobs:
           git add $files
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh play rates, matchups and prices ($(date -u +%Y-%m-%d))"
+          git commit -m "Refresh play rates, matchups, prices and tournaments ($(date -u +%Y-%m-%d))"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
       # Pushes made with GITHUB_TOKEN don't start other workflows, so start

@@ -76,4 +76,23 @@ final class DeckRulesTests: XCTestCase {
         XCTAssertTrue(issues.contains(.colorMismatch("B")))
         XCTAssertTrue(issues.contains(.wrongDeckSize(5)))
     }
+
+    // Same cases as '"any number of this card" cards' in web/src/lib/deckRules.test.ts.
+    private let pacifista = DeckCard(
+        id: "OP01-075", category: .character, colors: ["Red"],
+        effect: "Under the rules of this game, you may have any number of this card in your deck. [Blocker]"
+    )
+
+    func testAnyNumberCardsLiftTheCopyLimit() {
+        XCTAssertEqual(DeckRules.copyLimit(card("A")), 4)
+        XCTAssertEqual(DeckRules.copyLimit(pacifista), DeckRules.mainDeckSize)
+        XCTAssertNil(DeckRules.additionViolation(adding: pacifista, to: ["OP01-075": 9], leader: redLeader))
+        XCTAssertEqual(DeckRules.addableCopies(of: pacifista, to: ["OP01-075": 4], leader: redLeader), 4)
+    }
+
+    func testAnyNumberCardsAreLegalWithMoreThanFourCopies() {
+        var cards: [DeckCard: Int] = [pacifista: 10]
+        for i in 0..<10 { cards[card("X-\(i)")] = 4 }
+        XCTAssertEqual(DeckRules.validate(leader: redLeader, cards: cards), [])
+    }
 }
