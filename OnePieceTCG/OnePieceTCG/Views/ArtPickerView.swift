@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Minimum price of a printing on the marketplace picked in Settings
-/// ("Price €10.82", or "Low $13.25" plus "TCGplayer" as a fallback); nothing
+/// ("Low €10.82", or "Low $13.25" plus "TCGplayer" as a fallback); nothing
 /// when it has no price. Same as the website's `PriceLines`.
 struct PriceLinesView: View {
     let printingID: String

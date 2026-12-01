@@ -14,6 +14,7 @@ final class PricesTests: XCTestCase {
         cardmarket: PriceList(source: "Cardmarket", currency: "EUR", prices: [
             "EB01-006": PrintingPrice(price: 10.82),
             "OP01-001": PrintingPrice(price: 2),
+            "EB01-006_p2": PrintingPrice(low: 1499),
         ])
     )
 
@@ -44,6 +45,7 @@ final class PricesTests: XCTestCase {
     func testShowsCardmarketPricesWhenCardmarketIsPickedElseLabelledTCGplayerOnes() {
         XCTAssertEqual(Prices.lines(dataset, "EB01-006", market: .cardmarket), ["Price €10.82"])
         XCTAssertEqual(Prices.lines(dataset, "OP01-001", market: .cardmarket), ["Price €2.00"])
+        XCTAssertEqual(Prices.lines(dataset, "EB01-006_p2", market: .cardmarket), ["Low €1,499.00"])
         XCTAssertEqual(Prices.lines(dataset, "EB01-006_p1", market: .cardmarket), ["Low $28.00", "TCGplayer"])
         XCTAssertEqual(Prices.lines(dataset, "EB01-006_r1", market: .cardmarket), [])
         var noCardmarket = dataset

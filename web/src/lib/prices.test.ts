@@ -16,7 +16,7 @@ const dataset: PriceDataset = {
   cardmarket: {
     source: 'Cardmarket',
     currency: 'EUR',
-    prices: { 'EB01-006': { price: 10.82 }, 'OP01-001': { price: 2 } },
+    prices: { 'EB01-006': { price: 10.82 }, 'OP01-001': { price: 2 }, 'EB01-006_p2': { low: 1499 } },
   },
 };
 
@@ -45,6 +45,7 @@ describe('prices', () => {
   it('shows Cardmarket prices when Cardmarket is picked, else labelled TCGplayer ones', () => {
     expect(priceLines(dataset, 'EB01-006', 'cardmarket')).toEqual(['Price €10.82']);
     expect(priceLines(dataset, 'OP01-001', 'cardmarket')).toEqual(['Price €2.00']);
+    expect(priceLines(dataset, 'EB01-006_p2', 'cardmarket')).toEqual(['Low €1,499.00']);
     expect(priceLines(dataset, 'EB01-006_p1', 'cardmarket')).toEqual(['Low $28.00', 'TCGplayer']);
     expect(priceLines(dataset, 'EB01-006_r1', 'cardmarket')).toEqual([]);
     expect(priceLines({ ...dataset, cardmarket: undefined }, 'EB01-006', 'cardmarket')).toEqual(['Low $13.25', 'TCGplayer']);

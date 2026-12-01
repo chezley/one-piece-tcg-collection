@@ -7,17 +7,19 @@
 // has its own price.
 // - TCGplayer (top level, US dollars): every printing; "Low" is the lowest
 //   listing.
-// - Cardmarket (`cardmarket`, euros): standard arts only, one price per day
-//   ("Price"). Other arts fall back to TCGplayer, labelled as such.
+// - Cardmarket (`cardmarket`, euros): "Low", the lowest listing, of every art
+//   matched to a Cardmarket product (standard arts and most alternate arts).
+//   Other arts fall back to TCGplayer, labelled as such. Older files had
+//   "Price" (Cardmarket's trend) instead.
 // Port: OnePieceTCG/OnePieceTCG/Catalog/Prices.swift — change them together
 // (tests: prices.test.ts ↔ PricesTests.swift).
 
 import type { Marketplace } from './quickBuy';
 
 export interface PrintingPrice {
-  /** Lowest price the printing is listed for (TCGplayer). */
+  /** Lowest price the printing is listed for. */
   low?: number;
-  /** Latest price (Cardmarket, which has one per day). */
+  /** Cardmarket trend price, in files built before Cardmarket had `low`. */
   price?: number;
 }
 
@@ -32,7 +34,7 @@ export interface PriceDataset extends PriceList {
   updated: string;
   /** Days a price is kept when its source stops listing it. */
   windowDays: number;
-  /** Cardmarket prices of standard arts; absent in older files. */
+  /** Cardmarket prices; absent in older files. */
   cardmarket?: PriceList;
 }
 
@@ -63,7 +65,7 @@ function linesOf(p: PrintingPrice, currency: string): string[] {
 }
 
 /**
- * The lines shown under an art: ["Low $13.25"] on TCGplayer, ["Price €10.82"]
+ * The lines shown under an art: ["Low $13.25"] on TCGplayer, ["Low €10.82"]
  * on Cardmarket. A printing
  * Cardmarket has no price for shows TCGplayer's, ending in "TCGplayer".
  */

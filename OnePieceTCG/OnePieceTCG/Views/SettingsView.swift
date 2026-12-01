@@ -68,7 +68,7 @@ struct SettingsView: View {
                 } footer: {
                     Text(marketRaw == Marketplace.tcgplayer.rawValue
                          ? "Card prices come from TCGplayer. Quick buy in the deck builder opens TCGplayer Mass Entry straight away with your list filled in. Alternate arts are requested as \"(Parallel)\"."
-                         : "Card prices come from Cardmarket for the standard art; alternate arts and reprints show TCGplayer prices. Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.")
+                         : "Prices are the lowest Cardmarket listing; arts Cardmarket can’t be matched to (some alternate arts, reprints, promos) show TCGplayer prices. Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.")
                 }
 
                 Section {
@@ -93,7 +93,7 @@ struct SettingsView: View {
                                    value: playRates.dataset.from.isEmpty ? "Not available" : "\(playRates.dataset.set.map { "\($0) · " } ?? "")\(playRates.dataset.from) – \(playRates.dataset.to)")
                     LabeledContent("Prices",
                                    value: prices.dataset.updated.isEmpty ? "Not available"
-                                       : "\(prices.dataset.updated) · \(marketRaw == Marketplace.cardmarket.rawValue && prices.dataset.cardmarket != nil ? "Cardmarket (EUR), standard arts" : "TCGplayer (USD)")")
+                                       : "\(prices.dataset.updated) · \(marketRaw == Marketplace.cardmarket.rawValue && prices.dataset.cardmarket != nil ? "Cardmarket (EUR)" : "TCGplayer (USD)")")
                 }
 
                 Section {

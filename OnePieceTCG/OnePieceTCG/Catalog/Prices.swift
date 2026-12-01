@@ -8,12 +8,14 @@ import Foundation
 /// app bundles and downloads from the website. Keyed by printing ID
 /// (`OP01-120`, `OP01-120_p2`, `OP01-120_r1`): every art has its own price.
 /// - TCGplayer (top level, US dollars): every printing; "Low" is the lowest listing.
-/// - Cardmarket (`cardmarket`, euros): standard arts only, one price per day
-///   ("Price"). Other arts fall back to TCGplayer, labelled as such.
+/// - Cardmarket (`cardmarket`, euros): "Low", the lowest listing, of every art
+///   matched to a Cardmarket product (standard arts and most alternate arts).
+///   Other arts fall back to TCGplayer, labelled as such. Older files had
+///   "Price" (Cardmarket's trend) instead.
 struct PrintingPrice: Codable, Equatable {
-    /// Lowest price the printing is listed for (TCGplayer).
+    /// Lowest price the printing is listed for.
     var low: Double?
-    /// Latest price (Cardmarket, which has one per day).
+    /// Cardmarket trend price, in files built before Cardmarket had `low`.
     var price: Double?
 }
 
@@ -32,7 +34,7 @@ struct PriceDataset: Codable, Equatable {
     /// Days a price is kept when its source stops listing it.
     var windowDays: Int
     var prices: [String: PrintingPrice]
-    /// Cardmarket prices of standard arts; nil in older files.
+    /// Cardmarket prices; nil in older files.
     var cardmarket: PriceList? = nil
 
     /// The top-level (TCGplayer) prices as a list.
@@ -74,7 +76,7 @@ enum Prices {
     }
 
     /// The lines shown under an art: ["Low $13.25"] on TCGplayer,
-    /// ["Price €10.82"] on Cardmarket. A printing
+    /// ["Low €10.82"] on Cardmarket. A printing
     /// Cardmarket has no price for shows TCGplayer's, ending in "TCGplayer".
     static func lines(_ dataset: PriceDataset, _ printingID: String, market: Marketplace = .tcgplayer) -> [String] {
         if market == .cardmarket, let cardmarket = dataset.cardmarket, let p = price(cardmarket, printingID) {
@@ -103,7 +105,7 @@ struct PriceStore {
         self.dataset = try JSONDecoder().decode(PriceDataset.self, from: data)
     }
 
-    /// Lines shown under an art on `market` ("Price €10.82").
+    /// Lines shown under an art on `market` ("Low €10.82").
     func lines(_ printingID: String, market: Marketplace = .tcgplayer) -> [String] {
         Prices.lines(dataset, printingID, market: market)
     }
