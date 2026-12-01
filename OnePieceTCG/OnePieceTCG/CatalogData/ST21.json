@@ -40,6 +40,9 @@
    "variantRarities": {
     "ST21-001_p1": "L",
     "ST21-001_p2": "UP"
+   },
+   "reprintSets": {
+    "ST21-001_r1": "ST-31"
    }
   },
   {
@@ -111,6 +114,9 @@
     "ST21-003_p2": "C",
     "ST21-003_p1": "C",
     "ST21-003_p3": "UP"
+   },
+   "reprintSets": {
+    "ST21-003_r1": "PRB-02"
    }
   },
   {

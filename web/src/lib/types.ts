@@ -35,6 +35,11 @@ export interface Card {
    * `printingLabel`. Absent in older catalogs.
    */
   variantRarities?: Record<string, string>;
+  /**
+   * Product each reprint was reprinted in (`OP01-120_r1` → "PRB-01"), to
+   * name it "PRB-01 Reprint". Absent in older catalogs.
+   */
+  reprintSets?: Record<string, string>;
   products: string[];
 }
 

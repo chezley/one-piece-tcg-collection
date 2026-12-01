@@ -7,6 +7,7 @@ import { printingLabel, printingsOf, printingTitle } from '../lib/printings';
 import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
 import { RARITY_LABELS } from '../lib/search';
 import { useStore } from '../state/Store';
+import { PriceLines, PrintingCaption } from './ArtPicker';
 
 export function BackButton() {
   const navigate = useNavigate();
@@ -94,6 +95,7 @@ export function CardPage() {
         <div className="detail-art">
           <CardImage card={card} size="lg" printing={shownPrinting} />
           {printings.length > 1 && <p className="muted small detail-art-label">{printingTitle(shownPrinting, card)} · {shownPrinting}</p>}
+          <p className="detail-art-label detail-prices"><PriceLines printing={shownPrinting} /></p>
         </div>
         <div className="detail-info">
           <p className="detail-sub">
@@ -226,8 +228,7 @@ export function CardPage() {
                     }}
                   >
                     <CardImage card={card} printing={printing} size="md" />
-                    <span className="small">{printingLabel(printing, card)}</span>
-                    <span className="faint small">{printing}</span>
+                    <PrintingCaption card={card} printing={printing} />
                     {(byPrinting.get(printing) ?? 0) > 0 && <span className="small owned-note">Owned {byPrinting.get(printing)}</span>}
                   </button>
                 ))}

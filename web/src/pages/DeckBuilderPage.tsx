@@ -4,13 +4,14 @@ import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, use
 import { additionViolation, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
 import { chosenPrinting, printingLabel } from '../lib/printings';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
+import { MARKETPLACES } from '../lib/quickBuy';
 import { matchesQuery } from '../lib/search';
 import { MAIN_DECK_CATEGORIES, type Card, type CardPlayRate } from '../lib/types';
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
 import { ArtPicker } from './ArtPicker';
 import { LeaderPicker } from './LeaderPicker';
-import { QuickBuy } from './QuickBuy';
+import { useQuickBuy } from './QuickBuy';
 
 type CategoryFilter = 'All' | 'Character' | 'Event' | 'Stage';
 
@@ -73,7 +74,7 @@ function CardRow({
 
 export function DeckBuilderPage() {
   const { id = '' } = useParams();
-  const { decks, catalog, cardsById, playRates, addToDeck, removeFromDeck, updateDeck, setDeckArt } = useStore();
+  const { decks, catalog, cardsById, playRates, addToDeck, removeFromDeck, updateDeck, setDeckArt, marketplace } = useStore();
   const deck = decks.find((d) => d.id === id);
   const leader = deck?.leaderId ? cardsById.get(deck.leaderId) ?? null : null;
 
@@ -84,7 +85,7 @@ export function DeckBuilderPage() {
   const [error, setError] = useState<string | null>(null);
   const [changingLeader, setChangingLeader] = useState(false);
   const [artFor, setArtFor] = useState<Card | null>(null);
-  const [buying, setBuying] = useState(false);
+  const quickBuy = useQuickBuy();
 
   const stats = leader ? leaderStats(playRates, leader.id) : null;
   const pool = useMemo(() => {
@@ -163,7 +164,9 @@ export function DeckBuilderPage() {
             if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
           }}>Rename</button>
           <button type="button" className="btn ghost small" onClick={() => setChangingLeader(true)}>Change Leader</button>
-          <button type="button" className="btn ghost small" onClick={() => setBuying(true)} disabled={!leader && !deckLines.length}>Quick buy</button>
+          <button type="button" className="btn ghost small" onClick={() => quickBuy(deck, leader, deckLines).then(setError)} disabled={!leader && !deckLines.length}>
+            Quick buy · {MARKETPLACES[marketplace].name}
+          </button>
           <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
         </ActionMenu>
       </PageHeader>
@@ -257,8 +260,6 @@ export function DeckBuilderPage() {
           }}
         />
       )}
-
-      {buying && <QuickBuy deck={deck} leader={leader} lines={deckLines} onClose={() => setBuying(false)} />}
 
       {changingLeader && (
         <LeaderPicker

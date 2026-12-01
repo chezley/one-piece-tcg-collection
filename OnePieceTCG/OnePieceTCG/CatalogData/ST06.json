@@ -239,6 +239,9 @@
    ],
    "variantRarities": {
     "ST06-008_p1": "C"
+   },
+   "reprintSets": {
+    "ST06-008_r1": "PRB-02"
    }
   },
   {
@@ -302,6 +305,9 @@
    "variantRarities": {
     "ST06-010_p2": "C",
     "ST06-010_p3": "C"
+   },
+   "reprintSets": {
+    "ST06-010_r1": "PRB-01"
    }
   },
   {
@@ -419,6 +425,9 @@
    "variantRarities": {
     "ST06-014_p2": "C",
     "ST06-014_p3": "C"
+   },
+   "reprintSets": {
+    "ST06-014_r1": "PRB-01"
    }
   },
   {

@@ -71,6 +71,25 @@ final class QuickBuyTests: XCTestCase {
         XCTAssertEqual(line.artNote, "SP")
     }
 
+    func testReprintsAreNamedAfterTheProductTheyWereReprintedIn() {
+        let id = "OP01-078"
+        let variants = ["OP01-078_p1", "OP01-078_r1", "OP01-078_r2", "OP01-078_r3", "OP01-078_r4"]
+        let reprintSets = ["OP01-078_r1": "ST-23", "OP01-078_r2": "PRB-01", "OP01-078_r3": "PRB-01", "OP01-078_r4": "PRB-02"]
+        let hancock = Card(id: id, name: "Boa Hancock", setCode: "OP01", cardNumber: id, rarity: "SR", type: "Character",
+                           variants: variants, variantRarities: ["OP01-078_p1": "SR", "OP01-078_r4": "MR"],
+                           reprintSets: reprintSets)
+        XCTAssertEqual(hancock.reprintSets, reprintSets)
+        XCTAssertEqual(hancock.printingLabel("OP01-078_r1"), "ST-23 Reprint")
+        XCTAssertEqual(hancock.printingLabel("OP01-078_r2"), "PRB-01 Reprint")
+        XCTAssertEqual(hancock.printingLabel("OP01-078_r3"), "PRB-01 Reprint 2")
+        // A rarity wins over the product: manga reprints stay "Manga Rare".
+        XCTAssertEqual(hancock.printingLabel("OP01-078_r4"), "Manga Rare")
+        XCTAssertEqual(hancock.printingTitle("OP01-078_r2"), "PRB-01 Reprint")
+        // Only reprints are named after a product.
+        XCTAssertEqual(Printings.label("OP01-078_p1", id: id, variants: variants, reprintSets: ["OP01-078_p1": "PRB-01"]),
+                       "Parallel 1")
+    }
+
     func testChosenArtOnlyWhenTheCardHasIt() {
         let variants = ["OP01-025_p1", "OP01-025_p2"]
         XCTAssertEqual(Printings.chosen(in: ["OP01-025": "OP01-025_p2"], id: "OP01-025", variants: variants), "OP01-025_p2")
@@ -131,6 +150,15 @@ final class QuickBuyTests: XCTestCase {
         XCTAssertEqual(items["productline"], "One Piece Card Game")
         XCTAssertEqual(items["c"], "1 Roronoa Zoro (Parallel) [OP01]||4 Kid & Killer [EB01]")
         XCTAssertFalse(url.absoluteString.contains("+"))
+    }
+
+    // MARK: Quick buy
+
+    func testQuickBuyOpensTheMarketplaceChosenInSettings() throws {
+        let lines = [BuyLine(cardID: "OP01-016", name: "Nami", setCode: "OP01", printingID: "OP01-016", quantity: 4)]
+        XCTAssertEqual(QuickBuy.url(.cardmarket, lines), QuickBuy.cardmarketWantsURL)
+        XCTAssertEqual(QuickBuy.url(.tcgplayer, lines), QuickBuy.tcgplayerMassEntryURL(lines))
+        XCTAssertEqual(Marketplace.default, .cardmarket)
     }
 
     // MARK: Lines

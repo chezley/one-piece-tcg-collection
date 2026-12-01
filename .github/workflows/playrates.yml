@@ -1,8 +1,9 @@
-name: Refresh play rates & matchups
+name: Refresh play rates, matchups & prices
 
 # Daily: pulls the current set's tournament and OPTCGSim results from
 # Limitless (and decklists posted on X, when the X_BEARER_TOKEN secret is
-# set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json, commits it
+# set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json and the card
+# prices (OnePieceTCG/OnePieceTCG/Prices/prices.json), commits them
 # to main and redeploys the website. The iOS app downloads the same file from
 # the website, so it picks up the new data without an app update.
 #
@@ -49,10 +50,17 @@ jobs:
         run: python3 tools/fetch_x_decklists.py
       - name: Limitless tournaments and OPTCGSim events (current set)
         run: python3 tools/fetch_playrates.py --cache limitless-cache
+      # Card prices (TCGplayer, via the OPTCG API). Not fatal: the play rates
+      # still ship if the price API is down, and yesterday's prices stay.
+      - name: Card prices (lowest listing and 7-day average)
+        continue-on-error: true
+        run: |
+          python3 -m doctest tools/fetch_prices.py
+          python3 tools/fetch_prices.py
       - name: Commit if changed
         id: commit
         run: |
-          git add OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data
+          git add OnePieceTCG/OnePieceTCG/PlayRates/playrates.json OnePieceTCG/OnePieceTCG/Prices/prices.json tools/data
           if git diff --cached --quiet; then
             echo "No new data."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -60,7 +68,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh play rates and matchups ($(date -u +%Y-%m-%d))"
+          git commit -m "Refresh play rates, matchups and prices ($(date -u +%Y-%m-%d))"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
       # Pushes made with GITHUB_TOKEN don't start other workflows, so start

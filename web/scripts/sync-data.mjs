@@ -1,4 +1,4 @@
-// Copies the card catalog and play-rate data the native apps bundle into
+// Copies the card catalog, play-rate and price data the native apps bundle into
 // web/public/data, so the website always serves the exact same data as the
 // iOS and Android apps. Runs automatically before `npm run dev` / `npm run build`.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -34,6 +34,7 @@ for (const file of readdirSync(join(app, 'CatalogData')).filter((f) => f.endsWit
       image: c.imageURL ?? null,
       variants: c.variants ?? [],
       variantRarities: c.variantRarities ?? {},
+      reprintSets: c.reprintSets ?? {},
       products: c.products ?? [],
     });
   }
@@ -41,4 +42,5 @@ for (const file of readdirSync(join(app, 'CatalogData')).filter((f) => f.endsWit
 
 writeFileSync(join(out, 'catalog.json'), JSON.stringify({ sets, cards }));
 writeFileSync(join(out, 'playrates.json'), readFileSync(join(app, 'PlayRates', 'playrates.json')));
-console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates -> public/data`);
+writeFileSync(join(out, 'prices.json'), readFileSync(join(app, 'Prices', 'prices.json')));
+console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates + prices -> public/data`);

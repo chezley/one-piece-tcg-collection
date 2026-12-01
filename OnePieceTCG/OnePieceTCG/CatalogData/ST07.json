@@ -141,7 +141,10 @@
    "products": [
     "ST-20",
     "ST-07"
-   ]
+   ],
+   "reprintSets": {
+    "ST07-005_r1": "ST-20"
+   }
   },
   {
    "id": "ST07-006",
@@ -204,6 +207,9 @@
    "variantRarities": {
     "ST07-007_p2": "C",
     "ST07-007_p3": "C"
+   },
+   "reprintSets": {
+    "ST07-007_r1": "PRB-01"
    }
   },
   {
@@ -406,7 +412,10 @@
    "products": [
     "ST-20",
     "ST-07"
-   ]
+   ],
+   "reprintSets": {
+    "ST07-014_r1": "ST-20"
+   }
   },
   {
    "id": "ST07-015",

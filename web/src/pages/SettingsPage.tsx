@@ -1,10 +1,14 @@
 import { useRef, useState } from 'react';
 import { PageHeader } from '../components/ui';
 import { BACKUP_APP_ID, parseBackup, type Backup } from '../lib/backup';
+import { MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import { useStore, type Theme } from '../state/Store';
 
 export function SettingsPage() {
-  const { catalog, playRates, owned, decks, replaceCollection, replaceDecks, theme, setTheme } = useStore();
+  const {
+    catalog, playRates, prices, owned, decks, replaceCollection, replaceDecks, theme, setTheme,
+    marketplace, setMarketplace, quickBuyOnlyMissing, setQuickBuyOnlyMissing,
+  } = useStore();
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -53,6 +57,27 @@ export function SettingsPage() {
         </div>
       </section>
       <section className="panel">
+        <h2>Quick buy</h2>
+        <p className="muted small">Quick buy in the deck builder opens this marketplace straight away with the deck as a wants list, in the art you chose for each card.</p>
+        <div className="row">
+          <span>Marketplace</span>
+          <select value={marketplace} onChange={(e) => setMarketplace(e.target.value as Marketplace)} aria-label="Marketplace">
+            {(Object.keys(MARKETPLACES) as Marketplace[]).map((m) => (
+              <option key={m} value={m}>{MARKETPLACES[m].name} ({MARKETPLACES[m].region})</option>
+            ))}
+          </select>
+        </div>
+        <label className="toggle">
+          <input type="checkbox" checked={quickBuyOnlyMissing} onChange={(e) => setQuickBuyOnlyMissing(e.target.checked)} />
+          Only cards I don't own yet
+        </label>
+        <p className="faint small">
+          {marketplace === 'cardmarket'
+            ? 'Cardmarket: the list is copied for you. Create a wants list → "Add deck list" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.'
+            : 'TCGplayer: Mass Entry opens with your list filled in. Alternate arts are requested as "(Parallel)".'}
+        </p>
+      </section>
+      <section className="panel">
         <h2>Your data</h2>
         <p className="muted small">Your collection and decks are saved in this browser. Export a backup to move them to another browser or to the iOS app (Settings → Import backup).</p>
         <div className="row"><span>Collection entries</span><span className="muted">{owned.length}</span></div>
@@ -72,6 +97,10 @@ export function SettingsPage() {
         <div className="row">
           <span>Play-rate window</span>
           <span className="muted">{playRates.from ? `${playRates.set ? `${playRates.set} · ` : ''}${playRates.from} – ${playRates.to}` : 'Not available'}</span>
+        </div>
+        <div className="row">
+          <span>Prices</span>
+          <span className="muted">{prices.updated ? `${prices.source} (${prices.currency}) · ${prices.updated}` : 'Not available'}</span>
         </div>
       </section>
       <section className="panel">

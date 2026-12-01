@@ -56,9 +56,9 @@ it you own. **Collection** shows each entry's art and label ("Parallel 1 · Near
 Mint"), sorts printings standard → parallels → reprints within a card, and
 filters All / Standard / Alternate art (`src/lib/collection.ts`).
 
-**⋯ → Quick buy** turns the deck (optionally only the copies missing from
-your collection) into a wants list on the marketplace you pick, asking for
-the chosen art of every card. Neither site lets a static website write to a
+**⋯ → Quick buy** opens the marketplace chosen in **Settings → Quick buy**
+straight away with the deck (optionally only the copies missing from your
+collection) as a wants list, asking for the chosen art of every card. Neither site lets a static website write to a
 user's account, so we use each site's own import (`src/lib/quickBuy.ts`):
 
 - **Cardmarket**: copies an "Add deck list" list (`4x Roronoa Zoro OP01-025 (V.2)`)
@@ -68,7 +68,16 @@ user's account, so we use each site's own import (`src/lib/quickBuy.ts`):
   (`4 Roronoa Zoro (Parallel) [OP01]`, lines joined by `||`), where the user
   adds the matches to their cart or a saved list.
 
-The last marketplace used is remembered in the browser.
+The marketplace (Cardmarket by default) and the "only cards I don't own yet"
+option are saved in the browser.
+
+Art tiles are named by rarity ("SP", "Manga Rare", "SR Alt Art") or, for a
+reprint, by the product it was reprinted in ("PRB-01 Reprint", from
+`Card.reprintSets`), with the card number below (the same for every art of a
+card) and the printing's prices: the lowest listing and the 7-day average
+(`src/lib/prices.ts`). Prices are TCGplayer's in US dollars, from the OPTCG
+API; `tools/fetch_prices.py` refreshes `data/prices.json` daily and keeps the
+week of history the average needs.
 
 ## Storage
 

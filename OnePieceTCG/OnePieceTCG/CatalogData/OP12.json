@@ -689,7 +689,10 @@
    "products": [
     "OP-12",
     "ST-32"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-023_r1": "ST-32"
+   }
   },
   {
    "id": "OP12-024",
@@ -781,6 +784,9 @@
    ],
    "variantRarities": {
     "OP12-026_p1": "UP"
+   },
+   "reprintSets": {
+    "OP12-026_r1": "ST-32"
    }
   },
   {
@@ -812,7 +818,10 @@
    "products": [
     "OP-12",
     "ST-32"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-027_r1": "ST-32"
+   }
   },
   {
    "id": "OP12-028",
@@ -850,6 +859,9 @@
    "variantRarities": {
     "OP12-028_p1": "STP",
     "OP12-028_p2": "STP"
+   },
+   "reprintSets": {
+    "OP12-028_r1": "ST-32"
    }
   },
   {
@@ -953,6 +965,9 @@
    "variantRarities": {
     "OP12-031_p1": "R",
     "OP12-031_p2": "STP"
+   },
+   "reprintSets": {
+    "OP12-031_r1": "ST-32"
    }
   },
   {
@@ -1327,6 +1342,9 @@
    ],
    "variantRarities": {
     "OP12-043_p1": "R"
+   },
+   "reprintSets": {
+    "OP12-043_r1": "ST-33"
    }
   },
   {
@@ -1384,7 +1402,10 @@
    "products": [
     "OP-12",
     "ST-33"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-045_r1": "ST-33"
+   }
   },
   {
    "id": "OP12-046",
@@ -1415,7 +1436,10 @@
    "products": [
     "OP-12",
     "ST-33"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-046_r1": "ST-33"
+   }
   },
   {
    "id": "OP12-047",
@@ -1445,7 +1469,10 @@
    "products": [
     "OP-12",
     "ST-33"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-047_r1": "ST-33"
+   }
   },
   {
    "id": "OP12-048",
@@ -1532,7 +1559,10 @@
    "products": [
     "OP-12",
     "ST-33"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-050_r1": "ST-33"
+   }
   },
   {
    "id": "OP12-051",
@@ -1595,7 +1625,10 @@
    "products": [
     "OP-12",
     "ST-33"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-052_r1": "ST-33"
+   }
   },
   {
    "id": "OP12-053",
@@ -1742,7 +1775,10 @@
    "products": [
     "OP-12",
     "ST-33"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-057_r1": "ST-33"
+   }
   },
   {
    "id": "OP12-058",
@@ -2714,7 +2750,10 @@
    "products": [
     "OP-12",
     "ST-35"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-090_r1": "ST-35"
+   }
   },
   {
    "id": "OP12-091",
@@ -2808,6 +2847,9 @@
    "variantRarities": {
     "OP12-093_p1": "STP",
     "OP12-093_p2": "STP"
+   },
+   "reprintSets": {
+    "OP12-093_r1": "ST-35"
    }
   },
   {
@@ -2962,6 +3004,9 @@
    ],
    "variantRarities": {
     "OP12-098_p1": "UP"
+   },
+   "reprintSets": {
+    "OP12-098_r1": "ST-35"
    }
   },
   {
@@ -3412,7 +3457,10 @@
    "products": [
     "OP-12",
     "ST-36"
-   ]
+   ],
+   "reprintSets": {
+    "OP12-113_r1": "ST-36"
+   }
   },
   {
    "id": "OP12-114",

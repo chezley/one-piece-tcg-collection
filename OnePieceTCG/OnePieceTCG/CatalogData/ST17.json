@@ -65,6 +65,9 @@
    ],
    "variantRarities": {
     "ST17-002_p1": "SR"
+   },
+   "reprintSets": {
+    "ST17-002_r1": "PRB-02"
    }
   },
   {
@@ -108,6 +111,9 @@
     "ST17-003_p1": "CS",
     "ST17-003_p2": "CS",
     "ST17-003_p4": "UP"
+   },
+   "reprintSets": {
+    "ST17-003_r1": "PRB-02"
    }
   },
   {
@@ -180,6 +186,9 @@
    "variantRarities": {
     "ST17-005_p1": "C",
     "ST17-005_p2": "UP"
+   },
+   "reprintSets": {
+    "ST17-005_r1": "PRB-02"
    }
   }
  ]
