@@ -175,6 +175,8 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
 @media (min-width: 900px) { .card-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; } }
+.grid-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.grid-cell .bulk-steps { justify-content: space-between; }
 .grid-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .grid-card:hover .card-img { box-shadow: 0 0 0 2px var(--accent); }
 .grid-name { font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

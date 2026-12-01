@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addOwnedCopies,
   collectionRows,
   printingSplits,
   quantitiesByPrinting,
@@ -25,6 +26,21 @@ describe('collection', () => {
     expect(quantityOf(owned, 'A', 'A_p1')).toBe(3);
     expect(totalsByCard(owned).get('A')).toBe(4);
     expect([...quantitiesByPrinting(owned, 'A')]).toEqual([['A', 1], ['A_p1', 3]]);
+  });
+
+  it('adds and removes copies four at a time, per printing', () => {
+    let owned = addOwnedCopies([], 'A', 4, undefined, 't1');
+    owned = addOwnedCopies(owned, 'A', 4, 'A', 't2');
+    owned = addOwnedCopies(owned, 'A', 1, 'A_p1', 't3');
+    expect(quantityOf(owned, 'A', 'A')).toBe(8);
+    expect(quantityOf(owned, 'A', 'A_p1')).toBe(1);
+    owned = addOwnedCopies(owned, 'A', -4);
+    expect(quantityOf(owned, 'A', 'A')).toBe(4);
+    expect(owned[0].dateAdded).toBe('t1'); // keeps its place in "Recently added"
+    owned = addOwnedCopies(owned, 'A', -4);
+    expect(owned).toEqual([{ cardId: 'A', condition: 'Near Mint', printing: 'A_p1', quantity: 1, dateAdded: 't3' }]);
+    expect(addOwnedCopies(owned, 'A', -4)).toEqual(owned); // nothing left to remove
+    expect(addOwnedCopies(owned, 'A', 0)).toBe(owned);
   });
 
   it('removes a printing when set to zero, leaving the others', () => {
