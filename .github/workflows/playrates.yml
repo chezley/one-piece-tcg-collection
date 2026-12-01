@@ -4,8 +4,9 @@ name: Refresh play rates, matchups & prices
 # Limitless (and decklists posted on X, when the X_BEARER_TOKEN secret is
 # set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json and the card
 # prices (OnePieceTCG/OnePieceTCG/Prices/prices.json), commits them
-# to main and redeploys the website. The iOS app downloads the same file from
-# the website, so it picks up the new data without an app update.
+# to main and redeploys the website. The iOS app downloads the same files from
+# the production website (https://logposedeck.com/data/playrates.json and
+# /data/prices.json), so it picks up the new data without an app update.
 #
 # Optional secret X_BEARER_TOKEN: an X API v2 app bearer token on a plan that
 # includes recent search (Settings → Secrets and variables → Actions).

@@ -26,7 +26,8 @@ SwiftUI iOS app (iOS 17+) for logging a One Piece TCG collection.
   - `PlayRates/playrates.json` — current-set per-Leader card play rates and
     matchups from tournament and OPTCGSim results, generated daily by
     `tools/fetch_playrates.py`. The app also downloads the latest copy from the
-    website and uses it from the next launch.
+    production website (`https://logposedeck.com/data/playrates.json`, and
+    `/data/prices.json` for prices) and uses it from the next launch.
   - `DeckBuilding/` — `DeckRules` (50-card main deck + Leader, ≤4 copies,
     colors must match the Leader; Foundation-only), `PlayRateStore`, and
     `DeckBuilderViewModel`. `Printings` (alternate-art printings of a card,
