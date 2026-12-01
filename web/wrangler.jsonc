@@ -2,7 +2,9 @@
 //
 //   stage        branch    Worker          URL                                       who can open it
 //   testing      testing   optcg-testing   https://optcg-testing.chezley-1997.workers.dev   owner only (Cloudflare Access)
+//                                          https://testing.logposedeck.com                  owner only (Cloudflare Access)
 //   staging      staging   optcg-staging   https://optcg-staging.chezley-1997.workers.dev   owner only (Cloudflare Access)
+//                                          https://staging.logposedeck.com                  owner only (Cloudflare Access)
 //   production   main      optcg           https://optcg.chezley-1997.workers.dev           everyone
 //                                          https://logposedeck.com (+ www.)                 everyone
 //
@@ -12,9 +14,10 @@
 // Testing and Staging are locked with Cloudflare Access in the Cloudflare
 // dashboard, not in this file. Preview URLs are off so every version doesn't
 // also get its own public link that skips the lock.
-// Custom domains: "routes" is top-level only, so only production gets
-// logposedeck.com; wrangler does not copy routes into the envs. The
-// logposedeck.com zone must be in the same Cloudflare account.
+// Custom domains: wrangler does not copy "routes" into the envs, so each
+// stage lists its own. The logposedeck.com zone must be in the same
+// Cloudflare account. The Access lock is per hostname: testing. and staging.
+// must be in their Access applications too, or those URLs are public.
 {
   "$schema": "https://unpkg.com/wrangler@4.162.0/config-schema.json",
   "name": "optcg",
@@ -31,13 +34,15 @@
       "name": "optcg-testing",
       "assets": { "directory": "./dist" },
       "workers_dev": true,
-      "preview_urls": false
+      "preview_urls": false,
+      "routes": [{ "pattern": "testing.logposedeck.com", "custom_domain": true }]
     },
     "staging": {
       "name": "optcg-staging",
       "assets": { "directory": "./dist" },
       "workers_dev": true,
-      "preview_urls": false
+      "preview_urls": false,
+      "routes": [{ "pattern": "staging.logposedeck.com", "custom_domain": true }]
     }
   }
 }
