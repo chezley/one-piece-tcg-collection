@@ -250,9 +250,14 @@ def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expa
 
     Limitless names alternate arts by Bandai's numbering for most cards but
     not all (ST06-010's `_p2` and `_p3` are its `_p1` and `_p2`). A card's
-    alternate arts are taken when Limitless lists exactly the arts the
-    catalog has (`catalog_arts`: card ID → its standard and `_p` printings).
-    Otherwise an alternate art is taken only when TCGplayer confirms it: its
+    alternate arts are taken when every art Limitless lists is one the
+    catalog has (`catalog_arts`: card ID → its standard and `_p` printings);
+    the catalog may have more, e.g. promo arts Limitless doesn't list (right
+    for ~96% of checked arts when the lists match exactly, ~87-90% when
+    Limitless lists fewer). An art from the card's own set page only needs
+    the arts on its own set pages to be in the catalog: reprint pages number
+    arts their own way (Limitless's OP01-120_p4 on the PRB-01 page). Otherwise
+    an alternate art is taken only when TCGplayer confirms it: its
     Cardmarket low is within 2x of the TCGplayer low of that art and of no
     other art of the card. Standard arts are always taken.
 
@@ -261,8 +266,9 @@ def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expa
     ...          4: {"trend": 0.1, "low": 0.02}, 5: {"trend": 2.0, "low": 1.0}, 6: {"trend": 30.0, "low": 25.0}}
     >>> link = lambda art, own, exp, eur: {"art": art, "own": own, "expansion": exp, "eur": eur}
     >>> links = [link("OP01-120", True, "RD", 4.0), link("OP01-120_p1", True, "RD", 80.0), link("OP01-120", False, "Best", 5.0),
+    ...          link("OP01-120_p4", False, "Best", 5.0),
     ...          link("ST06-010", True, "ST6", 0.1), link("ST06-010_p1", True, "ST6", 2.0), link("ST06-010_p2", True, "ST6", 30.0)]
-    >>> catalog = {"OP01-120": {"OP01-120", "OP01-120_p1"}, "ST06-010": {"ST06-010", "ST06-010_p2", "ST06-010_p3"}}
+    >>> catalog = {"OP01-120": {"OP01-120", "OP01-120_p1", "OP01-120_p5"}, "ST06-010": {"ST06-010", "ST06-010_p2", "ST06-010_p3"}}
     >>> art_products(links, versions, guide, {"RD": 5, "Best": 7, "ST6": 8}, catalog, {"ST06-010_p2": 2.5, "ST06-010_p3": 28.0})
     {'OP01-120': 1, 'OP01-120_p1': 2, 'ST06-010': 4}
     """
@@ -270,8 +276,11 @@ def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expa
     for link in links:
         by_art.setdefault(link["art"], []).append(link)
     limitless_arts: dict[str, set[str]] = {}
-    for art in by_art:
-        limitless_arts.setdefault(art.split("_")[0], set()).add(art)
+    own_arts: dict[str, set[str]] = {}
+    for link in links:
+        limitless_arts.setdefault(link["art"].split("_")[0], set()).add(link["art"])
+        if link["own"]:
+            own_arts.setdefault(link["art"].split("_")[0], set()).add(link["art"])
     out = {}
     for art, found in sorted(by_art.items()):
         card_id = art.split("_")[0]
@@ -279,11 +288,12 @@ def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expa
         if art not in catalog:
             continue
         own = [l for l in found if l["own"]] or found
+        listed = own_arts.get(card_id, set()) if own[0]["own"] else limitless_arts[card_id]
         products = {product_of(l, versions, guide, expansions[l["expansion"]]) for l in own if l["expansion"] in expansions}
         if len(products) != 1 or None in products:
             continue
         product = products.pop()
-        if art != card_id and limitless_arts[card_id] != catalog:
+        if art != card_id and not listed <= catalog:
             low = price(guide.get(product, {}).get("low"))
             near = [a for a in catalog if low and tcgplayer_low.get(a) and 0.5 <= low / tcgplayer_low[a] <= 2]
             if near != [art]:
