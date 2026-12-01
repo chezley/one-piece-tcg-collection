@@ -37,6 +37,35 @@ first. Web and iOS always have the same features.
 - If something genuinely can't be ported, say so in the PR and the ticket
   rather than skipping it silently.
 
+## Every app change bumps the version
+
+Standing instruction from the repo owner (2026-12-01): **the version shown in
+the app changes with every update.** Any PR that changes the app (`web/src`,
+`web/public`, `web/index.html` or `OnePieceTCG/OnePieceTCG/`, apart from the
+card/play-rate/price data and tests) bumps the version by exactly one step.
+Decide the level yourself, without asking:
+
+- **patch** (1.0.0 → 1.0.1): bug fixes, small tweaks, wording, styling,
+  performance. Nothing a user would call "new".
+- **minor** (1.0.0 → 1.1.0): a new feature, screen, setting or option, or a
+  behaviour change users will clearly notice.
+- **major** (1.0.0 → 2.0.0): a big overhaul: a redesign of the whole app, a
+  new main area (tab) of the app, or a change older versions can't handle
+  (e.g. a backup format they can't import). Rare.
+
+When a PR mixes several, take the highest. Always use the tool, never edit
+versions by hand (it updates web, iOS and Android together):
+
+```
+python3 tools/version.py bump patch|minor|major
+```
+
+Bump from `main`'s version: after merging `main` into your branch, if `main`
+moved on, re-run the bump from `main`'s version (`python3 tools/version.py
+set X.Y.Z`). CI (`require-bump` in `web.yml`) fails a PR that changes the app
+without exactly one step up from its base. State the bump and why in the PR
+description and in `pm done`.
+
 ## You work tickets through `pm` (GitHub Issues)
 
 This repo is worked by a fleet of parallel Claude Code agents. Tickets are
