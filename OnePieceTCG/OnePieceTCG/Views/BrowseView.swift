@@ -9,6 +9,8 @@ struct BrowseView: View {
     @State private var cards: [Card] = []
     @State private var sets: [CardSet] = []
     @State private var owned: [String: Int] = [:]
+    /// Standard-art copies per card: what the -4 / +4 buttons change.
+    @State private var ownedStandard: [String: Int] = [:]
     @State private var filters = CardFilters()
     @State private var isShowingFilters = false
 
@@ -31,10 +33,16 @@ struct BrowseView: View {
                 } else {
                     LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(results) { card in
-                            NavigationLink(value: card) {
-                                BrowseCell(card: card, owned: owned[card.id, default: 0])
+                            VStack(spacing: 4) {
+                                NavigationLink(value: card) {
+                                    BrowseCell(card: card, owned: owned[card.id, default: 0])
+                                }
+                                .buttonStyle(.plain)
+                                BulkCopiesButtons(card: card, standardCopies: ownedStandard[card.id, default: 0]) { delta in
+                                    try? repository.addOwnedCopies(delta, of: card)
+                                    reload()
+                                }
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                     .padding(.horizontal)
@@ -76,9 +84,33 @@ struct BrowseView: View {
     private func reload() {
         cards = CardSearch.catalogOrder((try? repository.fetchAllCards()) ?? [])
         sets = ((try? repository.fetchSets()) ?? [])
-        owned = ((try? repository.fetchOwnedCards()) ?? []).reduce(into: [:]) { totals, entry in
+        let entries = (try? repository.fetchOwnedCards()) ?? []
+        owned = entries.reduce(into: [:]) { totals, entry in
             if let id = entry.card?.id { totals[id, default: 0] += entry.quantity }
         }
+        ownedStandard = entries.reduce(into: [:]) { totals, entry in
+            if let id = entry.card?.id, entry.printingID == nil { totals[id, default: 0] += entry.quantity }
+        }
+    }
+}
+
+/// -4 / +4 under a Browse card: changes its standard-art copies in the collection.
+private struct BulkCopiesButtons: View {
+    let card: Card
+    let standardCopies: Int
+    let onChange: (Int) -> Void
+
+    var body: some View {
+        HStack {
+            Button("−\(DeckRules.bulkCopies)") { onChange(-DeckRules.bulkCopies) }
+                .disabled(standardCopies == 0)
+                .accessibilityLabel("Remove \(DeckRules.bulkCopies) \(card.name) from your collection")
+            Spacer()
+            Button("+\(DeckRules.bulkCopies)") { onChange(DeckRules.bulkCopies) }
+                .accessibilityLabel("Add \(DeckRules.bulkCopies) \(card.name) to your collection")
+        }
+        .font(.caption.weight(.semibold).monospacedDigit())
+        .buttonStyle(.borderless)
     }
 }
 
