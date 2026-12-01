@@ -9,7 +9,7 @@ const appVersion = readFileSync(fileURLToPath(new URL('../VERSION', import.meta.
 
 export default defineConfig({
   // Relative asset paths so the build works from any host or sub-path
-  // (GitHub Pages, a CDN folder, …). Routing uses the URL hash for the same reason.
+  // (Cloudflare, a CDN folder, …). Routing uses the URL hash for the same reason.
   base: './',
   plugins: [react()],
   define: {
