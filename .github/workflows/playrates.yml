@@ -108,7 +108,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SYNCED: ${{ steps.sync.outputs.branches }}
         run: |
-          gh workflow run pages.yml --ref main
           for branch in main $SYNCED; do
             gh workflow run deploy.yml --ref "$branch"
           done
