@@ -6,6 +6,8 @@ commits when the stats change. Some fields change on every run by design and
 are ignored:
 - playrates.json: generatedAt, to, windowDays (the run time and the window's end)
 - x_posts.json:   sinceId (the X search cursor)
+- prices.json:    updated (the run date; price_history.json gains a day only
+                  when the price API has new prices)
 
 Compares the working-tree file with its committed version (git HEAD). A file
 that is new or that git doesn't track counts as changed.
@@ -19,7 +21,7 @@ import json
 import subprocess
 import sys
 
-IGNORED = {"generatedAt", "to", "windowDays", "sinceId"}
+IGNORED = {"generatedAt", "to", "windowDays", "sinceId", "updated"}
 
 
 def meaningful(data: dict) -> dict:
@@ -42,6 +44,11 @@ def changed(old: dict | None, new: dict) -> bool:
     True
     >>> changed({"sinceId": "1", "posts": []}, {"sinceId": "9", "posts": []})
     False
+    >>> prices = {"updated": "2026-12-01", "prices": {"OP01-001": {"low": 1.0}}}
+    >>> changed(prices, {**prices, "updated": "2026-12-02"})
+    False
+    >>> changed(prices, {**prices, "prices": {"OP01-001": {"low": 2.0}}})
+    True
     """
     return old is None or meaningful(old) != meaningful(new)
 

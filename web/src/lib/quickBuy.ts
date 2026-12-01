@@ -13,6 +13,9 @@
 //   (`c=` lines separated by `||`). From there the user adds the matches to
 //   their cart or saves them to a list.
 //
+// The marketplace is chosen in Settings; the deck builder's Quick buy opens
+// it straight away (`quickBuyUrl`).
+//
 // Change both formats together with their tests (quickBuy.test.ts).
 
 import { printingLabel } from './printings';
@@ -25,12 +28,15 @@ export const MARKETPLACES: Record<Marketplace, { name: string; region: string }>
   tcgplayer: { name: 'TCGplayer', region: 'North America' },
 };
 
+/** Marketplace Quick buy uses until the player picks one in Settings. */
+export const DEFAULT_MARKETPLACE: Marketplace = 'cardmarket';
+
 export const CARDMARKET_WANTS_URL = 'https://www.cardmarket.com/en/OnePiece/Wants';
 export const TCGPLAYER_MASS_ENTRY_URL = 'https://www.tcgplayer.com/massentry';
 const TCGPLAYER_PRODUCT_LINE = 'One Piece Card Game';
 
 export interface BuyLine {
-  card: Pick<Card, 'id' | 'name' | 'set' | 'variants'> & Partial<Pick<Card, 'variantRarities'>>;
+  card: Pick<Card, 'id' | 'name' | 'set' | 'variants'> & Partial<Pick<Card, 'variantRarities' | 'reprintSets'>>;
   /** The printing to buy: `card.id` (standard art) or one of `card.variants`. */
   printingId: string;
   quantity: number;
@@ -69,6 +75,14 @@ export function tcgplayerMassEntryUrl(lines: BuyLine[]): string {
     c: lines.map(tcgplayerLine).join('||'),
   });
   return `${TCGPLAYER_MASS_ENTRY_URL}?${params.toString().replace(/\+/g, '%20')}`;
+}
+
+/**
+ * The page Quick buy opens: TCGplayer Mass Entry pre-filled with the lines,
+ * or the Cardmarket Wants page (the list goes on the clipboard).
+ */
+export function quickBuyUrl(market: Marketplace, lines: BuyLine[]): string {
+  return market === 'tcgplayer' ? tcgplayerMassEntryUrl(lines) : CARDMARKET_WANTS_URL;
 }
 
 /** "SP", "SR Alt Art" etc. for display next to a line; null for the standard art. */

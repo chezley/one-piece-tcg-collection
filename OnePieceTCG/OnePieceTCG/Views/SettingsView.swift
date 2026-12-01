@@ -27,12 +27,14 @@ enum AppTheme: String, CaseIterable, Identifiable {
     static let storageKey = "theme"
 }
 
-/// "Settings" tab: theme, backup export / import (same file as the website,
+/// "Settings" tab: theme, Quick buy marketplace, backup export / import (same file as the website,
 /// so data moves between them), delete all data, catalog info and version.
 /// Port of the website's `web/src/pages/SettingsPage.tsx`.
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
+    @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
+    @AppStorage(Marketplace.onlyMissingKey) private var quickBuyOnlyMissing = false
     @State private var counts = (owned: 0, decks: 0, cards: 0, sets: 0)
     @State private var exportDocument: BackupDocument?
     @State private var isExporting = false
@@ -42,6 +44,7 @@ struct SettingsView: View {
     @State private var message: String?
 
     private var playRates: PlayRateStore { .shared }
+    private var prices: PriceStore { .shared }
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
     }
@@ -53,6 +56,19 @@ struct SettingsView: View {
                     Picker("Theme", selection: $theme) {
                         ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
                     }
+                }
+
+                Section {
+                    Picker("Marketplace", selection: $marketRaw) {
+                        ForEach(Marketplace.allCases) { Text("\($0.name) (\($0.region))").tag($0.rawValue) }
+                    }
+                    Toggle("Only cards I don't own yet", isOn: $quickBuyOnlyMissing)
+                } header: {
+                    Text("Quick buy")
+                } footer: {
+                    Text(marketRaw == Marketplace.tcgplayer.rawValue
+                         ? "Quick buy in the deck builder opens TCGplayer Mass Entry straight away with your list filled in. Alternate arts are requested as \"(Parallel)\"."
+                         : "Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.")
                 }
 
                 Section {
@@ -75,6 +91,8 @@ struct SettingsView: View {
                     LabeledContent("Sets", value: "\(counts.sets)")
                     LabeledContent("Play-rate window",
                                    value: playRates.dataset.from.isEmpty ? "Not available" : "\(playRates.dataset.set.map { "\($0) · " } ?? "")\(playRates.dataset.from) – \(playRates.dataset.to)")
+                    LabeledContent("Prices",
+                                   value: prices.dataset.updated.isEmpty ? "Not available" : "\(prices.dataset.source) (\(prices.dataset.currency)) · \(prices.dataset.updated)")
                 }
 
                 Section {

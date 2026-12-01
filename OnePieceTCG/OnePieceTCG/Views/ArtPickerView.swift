@@ -1,5 +1,39 @@
 import SwiftUI
 
+/// Lowest and 7-day average price of a printing, one per line ("Low $13.25",
+/// "7d avg $22.10"); nothing when it has no price. Same as the website's `PriceLines`.
+struct PriceLinesView: View {
+    let printingID: String
+    var prices: PriceStore = .shared
+
+    var body: some View {
+        let lines = prices.lines(printingID)
+        if !lines.isEmpty {
+            VStack(spacing: 1) {
+                ForEach(lines, id: \.self) { Text($0) }
+            }
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+        }
+    }
+}
+
+/// Caption under an art tile: its name (rarity, or the set a reprint is
+/// from), the card number (the same for every art of a card) and its prices.
+/// Same as the website's `PrintingCaption`.
+struct PrintingCaption: View {
+    let card: Card
+    let printingID: String
+
+    var body: some View {
+        Text(card.printingLabel(printingID)).font(.caption.weight(.semibold))
+            .multilineTextAlignment(.center)
+        Text(card.id).font(.caption2).foregroundStyle(.secondary)
+        PriceLinesView(printingID: printingID)
+    }
+}
+
 /// Lets the player pick which printing (standard or alternate art) of a card
 /// their deck uses. Same as the website's `ArtPicker`.
 struct ArtPickerView: View {
@@ -24,8 +58,7 @@ struct ArtPickerView: View {
                     } label: {
                         VStack(spacing: 4) {
                             CardThumbnail(urlString: card.printingImageURL(printing), width: 100)
-                            Text(card.printingLabel(printing)).font(.caption.weight(.semibold))
-                            Text(printing).font(.caption2).foregroundStyle(.secondary)
+                            PrintingCaption(card: card, printingID: printing)
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity)

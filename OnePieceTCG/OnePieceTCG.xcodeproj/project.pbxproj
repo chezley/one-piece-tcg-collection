@@ -35,12 +35,14 @@
 		ECB6944FFBA9F8943210E76D /* Matchups.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7573009BBCDEE0B0D5192D5E /* Matchups.swift */; };
 		54EE9863E21F0F1CBDD26A86 /* Printings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639BC257AF612AABB074B2C7 /* Printings.swift */; };
 		899AD0282333331B4D530902 /* PlayRates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7EF25865B6BA91820036021 /* PlayRates.swift */; };
+		14195AA757A8EA2D0EE34C29 /* Prices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338176258F8D6DCC30C08D95 /* Prices.swift */; };
+		9F149EBE3644BE29AC216059 /* PricesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123BDB59266A47664C6839D5 /* PricesTests.swift */; };
+		4233FA35709F83BD9F699CED /* prices.json in Resources */ = {isa = PBXBuildFile; fileRef = EDDEBCFCA0D17E42FD0885F8 /* prices.json */; };
 		FB1278E0416BB5844D49D609 /* DeckBuilderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */; };
 		4862340B60F7A57025C869F9 /* DecksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541AF2FBF404E8867998626B /* DecksView.swift */; };
 		58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */; };
 		D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */; };
 		AB5A9DBEFADEC3870D614C36 /* CardDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1CBEAA097227782B513A3A5 /* CardDetailView.swift */; };
-		8D339532A1C2A433ADB735A8 /* QuickBuyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00831ABB4E91849A3F0728FB /* QuickBuyView.swift */; };
 		305BF00475BD45711EEAE2AC /* MatchupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 480D82ACAF7D95CA75B84DD7 /* MatchupsView.swift */; };
 		8A64A19B016099765A959444 /* ArtPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AA135763508F0B58318EDFD /* ArtPickerView.swift */; };
 		D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */ = {isa = PBXBuildFile; fileRef = 3314C2F9F49953AE17A35F57 /* playrates.json */; };
@@ -98,12 +100,14 @@
 		7573009BBCDEE0B0D5192D5E /* Matchups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Matchups.swift; sourceTree = "<group>"; };
 		639BC257AF612AABB074B2C7 /* Printings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Printings.swift; sourceTree = "<group>"; };
 		D7EF25865B6BA91820036021 /* PlayRates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayRates.swift; sourceTree = "<group>"; };
+		338176258F8D6DCC30C08D95 /* Prices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prices.swift; sourceTree = "<group>"; };
+		123BDB59266A47664C6839D5 /* PricesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PricesTests.swift; sourceTree = "<group>"; };
+		EDDEBCFCA0D17E42FD0885F8 /* prices.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = prices.json; sourceTree = "<group>"; };
 		DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderViewModel.swift; sourceTree = "<group>"; };
 		541AF2FBF404E8867998626B /* DecksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecksView.swift; sourceTree = "<group>"; };
 		559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPickerView.swift; sourceTree = "<group>"; };
 		AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderView.swift; sourceTree = "<group>"; };
 		E1CBEAA097227782B513A3A5 /* CardDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailView.swift; sourceTree = "<group>"; };
-		00831ABB4E91849A3F0728FB /* QuickBuyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuyView.swift; sourceTree = "<group>"; };
 		480D82ACAF7D95CA75B84DD7 /* MatchupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupsView.swift; sourceTree = "<group>"; };
 		3AA135763508F0B58318EDFD /* ArtPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtPickerView.swift; sourceTree = "<group>"; };
 		3314C2F9F49953AE17A35F57 /* playrates.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = playrates.json; sourceTree = "<group>"; };
@@ -134,7 +138,6 @@
 			children = (
 				AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */,
 				E1CBEAA097227782B513A3A5 /* CardDetailView.swift */,
-				00831ABB4E91849A3F0728FB /* QuickBuyView.swift */,
 				480D82ACAF7D95CA75B84DD7 /* MatchupsView.swift */,
 				3AA135763508F0B58318EDFD /* ArtPickerView.swift */,
 				559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */,
@@ -178,6 +181,7 @@
 				7861725849247DF780F33E86 /* CardSearch.swift */,
 				704A0987AC544DA6092AA807 /* CollectionStats.swift */,
 				432C86423E2E6E7DBB13158D /* CollectionList.swift */,
+				338176258F8D6DCC30C08D95 /* Prices.swift */,
 			);
 			path = Catalog;
 			sourceTree = "<group>";
@@ -202,6 +206,7 @@
 				5CC7E8197A0D04EFC58ACB89 /* Persistence */,
 				E0D944D5C0434E34A18B4AA5 /* Catalog */,
 				702CCC846DF203DE56DE228F /* PlayRates */,
+				1B764AEDBBA37619550A6F9F /* Prices */,
 				20EFE1E67C6E13811B8312B5 /* DeckBuilding */,
 			);
 			path = OnePieceTCG;
@@ -218,6 +223,7 @@
 				94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */,
 				1C9737160B33B84FB787D347 /* CollectionListTests.swift */,
 				A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */,
+				123BDB59266A47664C6839D5 /* PricesTests.swift */,
 				2130343529C161E374B0E1C8 /* MatchupsTests.swift */,
 				052369A9DE63186ECC4C3156 /* OnePieceTCGTests.swift */,
 				9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */,
@@ -255,6 +261,14 @@
 				3314C2F9F49953AE17A35F57 /* playrates.json */,
 			);
 			path = PlayRates;
+			sourceTree = "<group>";
+		};
+		1B764AEDBBA37619550A6F9F /* Prices */ = {
+			isa = PBXGroup;
+			children = (
+				EDDEBCFCA0D17E42FD0885F8 /* prices.json */,
+			);
+			path = Prices;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -337,6 +351,7 @@
 			files = (
 				64BCB4B14F0B5F3F3FDFC3D8 /* CatalogData in Resources */,
 				D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */,
+				4233FA35709F83BD9F699CED /* prices.json in Resources */,
 				4226F4E4044AEC2E24679A5E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -356,6 +371,7 @@
 				A669E75EFC2F19615F7AB3F4 /* CollectionStatsTests.swift in Sources */,
 				9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */,
 				6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */,
+				9F149EBE3644BE29AC216059 /* PricesTests.swift in Sources */,
 				67879CBD1B97C20F85777415 /* MatchupsTests.swift in Sources */,
 				957D2DD56D2ABE90BB652B9B /* OnePieceTCGTests.swift in Sources */,
 				33489B3BABD0B039D4536FBB /* CardRepositoryTests.swift in Sources */,
@@ -370,13 +386,13 @@
 			files = (
 				D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */,
 				AB5A9DBEFADEC3870D614C36 /* CardDetailView.swift in Sources */,
-				8D339532A1C2A433ADB735A8 /* QuickBuyView.swift in Sources */,
 				305BF00475BD45711EEAE2AC /* MatchupsView.swift in Sources */,
 				8A64A19B016099765A959444 /* ArtPickerView.swift in Sources */,
 				58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */,
 				4862340B60F7A57025C869F9 /* DecksView.swift in Sources */,
 				FB1278E0416BB5844D49D609 /* DeckBuilderViewModel.swift in Sources */,
 				899AD0282333331B4D530902 /* PlayRates.swift in Sources */,
+				14195AA757A8EA2D0EE34C29 /* Prices.swift in Sources */,
 				1D0A4C6964801B2C24009E5E /* DeckRules.swift in Sources */,
 				9F257B5C08764C4380D44D41 /* QuickBuy.swift in Sources */,
 				ECB6944FFBA9F8943210E76D /* Matchups.swift in Sources */,

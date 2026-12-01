@@ -13,7 +13,8 @@ import Foundation
 ///
 /// Alt arts are named by their rarity (`Card.variantRarities`, from
 /// tools/fetch_catalog.py): "SP", "TR", "STP", "UP", "Manga Rare"… or "SR Alt Art" for a
-/// plain parallel of the card's own rarity.
+/// plain parallel of the card's own rarity. Reprints are named after the
+/// product they were reprinted in (`Card.reprintSets`): "PRB-01 Reprint".
 enum Printings {
     private static func suffix(of printingID: String) -> (kind: Character, number: Int)? {
         guard let underscore = printingID.lastIndex(of: "_") else { return nil }
@@ -54,37 +55,46 @@ enum Printings {
     /// Rarities shown by their full name rather than their code.
     private static let spelledOut: Set<String> = ["MR"]
 
-    /// "SP", "Manga Rare" or "SR Alt Art"; nil when the catalog has no rarity for it.
-    private static func rarityName(_ printingID: String, rarities: [String: String]) -> String? {
-        guard let code = rarities[printingID], !code.isEmpty else { return nil }
-        if spelledOut.contains(code), let name = altArtRarities[code] { return name }
-        return altArtRarities[code] != nil ? code : "\(code) Alt Art"
+    /// "SP", "Manga Rare" or "SR Alt Art" by rarity; a reprint without a
+    /// special rarity is named after its product, "PRB-01 Reprint". nil when
+    /// the catalog knows neither.
+    private static func printingName(_ printingID: String, rarities: [String: String],
+                                     reprintSets: [String: String]) -> String? {
+        if let code = rarities[printingID], !code.isEmpty {
+            if spelledOut.contains(code), let name = altArtRarities[code] { return name }
+            return altArtRarities[code] != nil ? code : "\(code) Alt Art"
+        }
+        guard suffix(of: printingID)?.kind == "r", let product = reprintSets[printingID], !product.isEmpty else { return nil }
+        return "\(product) Reprint"
     }
 
-    /// "Standard", "SP", "STP 2", "Manga Rare", "SR Alt Art", "Reprint 1".
-    /// Alt arts (and manga reprints) are named by their rarity, numbered when a card has several of one rarity
-    /// ("UP", "UP 2"…, in printing order). Without a known rarity: "Parallel 2".
+    /// "Standard", "SP", "STP 2", "Manga Rare", "SR Alt Art", "PRB-01 Reprint".
+    /// Alt arts (and manga reprints) are named by their rarity, other reprints by
+    /// the product they were reprinted in; numbered when a card has several of one
+    /// name ("UP", "UP 2"…, in printing order). Without either: "Parallel 2" / "Reprint 1".
     static func label(_ printingID: String, id: String? = nil, variants: [String] = [],
-                      rarities: [String: String] = [:]) -> String {
+                      rarities: [String: String] = [:], reprintSets: [String: String] = [:]) -> String {
         guard let s = suffix(of: printingID) else { return "Standard" }
-        guard let name = rarityName(printingID, rarities: rarities), let id else {
+        guard let name = printingName(printingID, rarities: rarities, reprintSets: reprintSets), let id else {
             return "\(s.kind == "p" ? "Parallel" : "Reprint") \(s.number)"
         }
-        let same = printings(id: id, variants: variants).filter { rarityName($0, rarities: rarities) == name }
+        let same = printings(id: id, variants: variants).filter {
+            printingName($0, rarities: rarities, reprintSets: reprintSets) == name
+        }
         let n = (same.firstIndex(of: printingID) ?? 0) + 1
         return n > 1 ? "\(name) \(n)" : name
     }
 
     /// "Special Rare (SP)" for promo / special rarities, else the short label.
     static func title(_ printingID: String, id: String? = nil, variants: [String] = [],
-                      rarities: [String: String] = [:]) -> String {
-        let short = Self.label(printingID, id: id, variants: variants, rarities: rarities)
+                      rarities: [String: String] = [:], reprintSets: [String: String] = [:]) -> String {
+        let short = Self.label(printingID, id: id, variants: variants, rarities: rarities, reprintSets: reprintSets)
         guard let code = rarities[printingID], !spelledOut.contains(code),
               let name = altArtRarities[code] else { return short }
         return "\(name) (\(short))"
     }
 
-    /// Encodes `Card.variantRarities` for storage: "OP01-016_p4=SP/OP01-016_p1=R".
+    /// Encodes `Card.variantRarities` (or `reprintSets`) for storage: "OP01-016_p4=SP/OP01-016_p1=R".
     static func encodeRarities(_ rarities: [String: String]) -> String {
         rarities.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: "/")
     }

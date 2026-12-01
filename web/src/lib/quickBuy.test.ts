@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { baseIdOf, chosenPrinting, printingLabel, printingsOf, printingTitle, withArt } from './printings';
-import { artNote, buyLines, cardmarketLine, cardmarketVersion, tcgplayerLine, tcgplayerMassEntryUrl, wantsListText, type BuyLine } from './quickBuy';
+import {
+  artNote,
+  buyLines,
+  CARDMARKET_WANTS_URL,
+  cardmarketLine,
+  DEFAULT_MARKETPLACE,
+  cardmarketVersion,
+  quickBuyUrl,
+  tcgplayerLine,
+  tcgplayerMassEntryUrl,
+  wantsListText,
+  type BuyLine,
+} from './quickBuy';
 
 const zoro = { id: 'OP01-025', name: 'Roronoa Zoro', set: 'OP01', variants: ['OP01-025_r1', 'OP01-025_p2', 'OP01-025_p1'] };
 const nami = { id: 'OP01-016', name: 'Nami', set: 'OP01', variants: [] };
@@ -47,6 +59,22 @@ describe('printings', () => {
     expect(printingTitle('OP01-025_p2', zoro)).toBe('Parallel 2');
     expect(artNote({ card: { ...zoro, variantRarities: { 'OP01-025_p2': 'SP' } }, printingId: 'OP01-025_p2', quantity: 1 })).toBe('SP');
   });
+  it('names reprints after the product they were reprinted in', () => {
+    const hancock = {
+      id: 'OP01-078',
+      variants: ['OP01-078_p1', 'OP01-078_r1', 'OP01-078_r2', 'OP01-078_r3', 'OP01-078_r4'],
+      variantRarities: { 'OP01-078_p1': 'SR', 'OP01-078_r4': 'MR' },
+      reprintSets: { 'OP01-078_r1': 'ST-23', 'OP01-078_r2': 'PRB-01', 'OP01-078_r3': 'PRB-01', 'OP01-078_r4': 'PRB-02' },
+    };
+    expect(printingLabel('OP01-078_r1', hancock)).toBe('ST-23 Reprint');
+    expect(printingLabel('OP01-078_r2', hancock)).toBe('PRB-01 Reprint');
+    expect(printingLabel('OP01-078_r3', hancock)).toBe('PRB-01 Reprint 2');
+    // A rarity wins over the product: manga reprints stay "Manga Rare".
+    expect(printingLabel('OP01-078_r4', hancock)).toBe('Manga Rare');
+    expect(printingTitle('OP01-078_r2', hancock)).toBe('PRB-01 Reprint');
+    // Only reprints are named after a product.
+    expect(printingLabel('OP01-078_p1', { ...hancock, variantRarities: {}, reprintSets: { 'OP01-078_p1': 'PRB-01' } })).toBe('Parallel 1');
+  });
   it('uses the chosen art only when the card has it', () => {
     expect(chosenPrinting({ art: { 'OP01-025': 'OP01-025_p2' } }, zoro)).toBe('OP01-025_p2');
     expect(chosenPrinting({ art: { 'OP01-025': 'OP01-025_p9' } }, zoro)).toBe('OP01-025');
@@ -87,6 +115,15 @@ describe('TCGplayer', () => {
     expect(url.searchParams.get('productline')).toBe('One Piece Card Game');
     expect(url.searchParams.get('c')).toBe('1 Roronoa Zoro (Parallel) [OP01]||4 Nami [OP01]');
     expect(url.search).not.toContain('+');
+  });
+});
+
+describe('quickBuyUrl', () => {
+  it('opens the marketplace chosen in Settings', () => {
+    const lines: BuyLine[] = [{ card: nami, printingId: 'OP01-016', quantity: 4 }];
+    expect(quickBuyUrl('cardmarket', lines)).toBe(CARDMARKET_WANTS_URL);
+    expect(quickBuyUrl('tcgplayer', lines)).toBe(tcgplayerMassEntryUrl(lines));
+    expect(DEFAULT_MARKETPLACE).toBe('cardmarket');
   });
 });
 

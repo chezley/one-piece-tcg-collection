@@ -318,20 +318,10 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .split-total { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
 .art-option .owned-note { color: var(--ok); font-weight: 600; }
 .art-option.selected { border-color: var(--accent); background: var(--surface-2); }
-.art-option:focus-visible, .market-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.market-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
-.market-option {
-  display: flex; flex-direction: column; gap: 2px; padding: 12px; text-align: left;
-  border: 2px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer;
-}
-.market-option.selected { border-color: var(--accent); background: var(--surface-2); }
-.buy-lines { list-style: none; padding: 0; margin: 6px 0 12px; font-size: 0.9rem; }
-.buy-lines li { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--border); }
-.buy-text { margin-top: 12px; }
-.buy-text textarea {
-  width: 100%; box-sizing: border-box; margin-top: 6px; font: 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
-}
+.art-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.detail-prices:empty { display: none; }
+.detail-prices .prices { display: inline-flex; gap: 12px; }
+.art-option .prices { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 0.75rem; font-variant-numeric: tabular-nums; line-height: 1.25; text-align: center; max-width: 100%; }
 .detail-art-label { text-align: center; margin: 6px 0 0; }
 .detail-info .art-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .detail-info .art-option { padding: 6px; }

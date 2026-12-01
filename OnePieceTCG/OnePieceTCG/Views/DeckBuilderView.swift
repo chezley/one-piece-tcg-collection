@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Builds a deck for one Leader. The card pool only contains Characters,
 /// Events and Stages sharing a color with the Leader, sorted by how often
@@ -13,7 +14,12 @@ struct DeckBuilderView: View {
     @State private var tab: Tab = .pool
     @State private var isChangingLeader = false
     @State private var artCard: Card?
-    @State private var isBuying = false
+    /// Marketplace and option chosen in Settings → Quick buy.
+    @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
+    @AppStorage(Marketplace.onlyMissingKey) private var onlyMissing = false
+    /// What Quick buy did ("Cardmarket opened and your list is copied…").
+    @State private var buyMessage: String?
+    @Environment(\.openURL) private var openURL
     /// Card whose detail page is shown (tap a card's image or name).
     @State private var detailCard: Card?
     private let repository: DeckRepository
@@ -47,7 +53,7 @@ struct DeckBuilderView: View {
         .toolbar {
             Menu {
                 Button("Change Leader") { isChangingLeader = true }
-                Button("Quick buy") { isBuying = true }
+                Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
             } label: { Image(systemName: "ellipsis.circle") }
         }
@@ -70,9 +76,6 @@ struct DeckBuilderView: View {
         .navigationDestination(item: $detailCard) { card in
             CardDetailView(card: card, playRates: model.playRates)
         }
-        .sheet(isPresented: $isBuying) {
-            NavigationStack { QuickBuyView(model: model) }
-        }
         .safeAreaInset(edge: .bottom) {
             if let message = model.errorMessage {
                 Text(message)
@@ -83,8 +86,40 @@ struct DeckBuilderView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal)
                     .onTapGesture { model.errorMessage = nil }
+            } else if let buyMessage {
+                Text(buyMessage)
+                    .font(.footnote)
+                    .padding(10)
+                    .frame(maxWidth: .infinity)
+                    .background(.green.opacity(0.9), in: RoundedRectangle(cornerRadius: 10))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal)
+                    .onTapGesture { self.buyMessage = nil }
             }
         }
+    }
+
+    // MARK: - Quick buy
+
+    private var market: Marketplace { Marketplace(rawValue: marketRaw) ?? .default }
+
+    /// Opens the marketplace chosen in Settings straight away with the deck as
+    /// a wants list. Same as the website's `useQuickBuy`: TCGplayer gets the
+    /// list in the URL; for Cardmarket it goes on the clipboard.
+    private func quickBuy() {
+        let lines = model.buyLines(onlyMissing: onlyMissing)
+        guard !lines.isEmpty else {
+            buyMessage = onlyMissing ? "You already own every card in this deck." : "This deck has no cards yet."
+            return
+        }
+        guard let url = QuickBuy.url(market, lines) else { return }
+        if market == .cardmarket {
+            UIPasteboard.general.string = QuickBuy.wantsListText(market, lines)
+            buyMessage = "\(market.name) opened and your list is copied: create a wants list → \"Add deck list\" → paste."
+        } else {
+            buyMessage = "\(market.name) Mass Entry opened with your list. Check the matches, then add them to your cart."
+        }
+        openURL(url)
     }
 
     // MARK: - Header

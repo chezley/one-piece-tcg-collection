@@ -153,7 +153,10 @@
    "products": [
     "ST-32",
     "ST-24"
-   ]
+   ],
+   "reprintSets": {
+    "ST24-005_r1": "ST-32"
+   }
   }
  ]
 }

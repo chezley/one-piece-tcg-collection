@@ -35,6 +35,8 @@ final class Card {
     var productsRaw: String = ""
     /// Rarity code of each alt art ("OP01-016_p4=SP/…"); use `variantRarities`.
     var variantRaritiesRaw: String = ""
+    /// Product each reprint was reprinted in ("OP01-120_r1=PRB-01/…"); use `reprintSets`.
+    var reprintSetsRaw: String = ""
 
     init(
         id: String,
@@ -55,7 +57,8 @@ final class Card {
         trigger: String? = nil,
         variants: [String] = [],
         products: [String] = [],
-        variantRarities: [String: String] = [:]
+        variantRarities: [String: String] = [:],
+        reprintSets: [String: String] = [:]
     ) {
         self.id = id
         self.name = name
@@ -76,6 +79,7 @@ final class Card {
         self.variantsRaw = variants.joined(separator: "/")
         self.productsRaw = products.joined(separator: "/")
         self.variantRaritiesRaw = Printings.encodeRarities(variantRarities)
+        self.reprintSetsRaw = Printings.encodeRarities(reprintSets)
     }
 
     var colors: [String] {
@@ -97,14 +101,19 @@ final class Card {
         Printings.decodeRarities(variantRaritiesRaw)
     }
 
-    /// "SP", "UP 2", "SR Alt Art", "Standard"… See `Printings.label`.
+    /// Product each reprint was reprinted in (`OP01-120_r1` → "PRB-01").
+    var reprintSets: [String: String] {
+        Printings.decodeRarities(reprintSetsRaw)
+    }
+
+    /// "SP", "UP 2", "SR Alt Art", "PRB-01 Reprint", "Standard"… See `Printings.label`.
     func printingLabel(_ printingID: String) -> String {
-        Printings.label(printingID, id: id, variants: variants, rarities: variantRarities)
+        Printings.label(printingID, id: id, variants: variants, rarities: variantRarities, reprintSets: reprintSets)
     }
 
     /// "Special Rare (SP)" etc. See `Printings.title`.
     func printingTitle(_ printingID: String) -> String {
-        Printings.title(printingID, id: id, variants: variants, rarities: variantRarities)
+        Printings.title(printingID, id: id, variants: variants, rarities: variantRarities, reprintSets: reprintSets)
     }
 
     var products: [String] {

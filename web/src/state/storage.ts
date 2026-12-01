@@ -21,4 +21,5 @@ export const KEYS = {
   decks: 'optcg.decks.v1',
   theme: 'optcg.theme.v1',
   marketplace: 'optcg.marketplace.v1',
+  quickBuyOnlyMissing: 'optcg.quickBuyOnlyMissing.v1',
 } as const;

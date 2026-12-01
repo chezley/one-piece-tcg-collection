@@ -28,6 +28,8 @@ struct CatalogCardDTO: Decodable {
     let products: [String]?
     /// Rarity code of each alt art (`OP01-016_p4` → "SP").
     let variantRarities: [String: String]?
+    /// Product each reprint was reprinted in (`OP01-120_r1` → "PRB-01").
+    let reprintSets: [String: String]?
 }
 
 struct CatalogSetDTO: Decodable {
@@ -60,7 +62,7 @@ enum CatalogLoader {
     /// Bundle subdirectory (folder reference) holding the set files.
     static let catalogSubdirectory = "CatalogData"
     /// JSON resources that are bundled but are not set files.
-    static let nonCatalogResources: Set<String> = [PlayRateStore.resourceName]
+    static let nonCatalogResources: Set<String> = [PlayRateStore.resourceName, PriceStore.resourceName]
 
     /// Base names (without extension) of every catalog-set JSON file bundled
     /// in `bundle` (in `CatalogData/` or at the bundle root), sorted for a
@@ -150,7 +152,8 @@ enum CatalogLoader {
                     trigger: dto.trigger,
                     variants: dto.variants ?? [],
                     products: dto.products ?? [],
-                    variantRarities: dto.variantRarities ?? [:]
+                    variantRarities: dto.variantRarities ?? [:],
+                    reprintSets: dto.reprintSets ?? [:]
                 )
                 context.insert(card)
                 index.cards[dto.id] = card
@@ -184,5 +187,6 @@ enum CatalogLoader {
         if let variants = dto.variants { set(\.variantsRaw, variants.joined(separator: "/")) }
         if let products = dto.products { set(\.productsRaw, products.joined(separator: "/")) }
         set(\.variantRaritiesRaw, Printings.encodeRarities(dto.variantRarities ?? [:]))
+        set(\.reprintSetsRaw, Printings.encodeRarities(dto.reprintSets ?? [:]))
     }
 }

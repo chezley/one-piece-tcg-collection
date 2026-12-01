@@ -151,6 +151,9 @@
    "variantRarities": {
     "ST10-005_p2": "C",
     "ST10-005_p1": "UP"
+   },
+   "reprintSets": {
+    "ST10-005_r1": "PRB-02"
    }
   },
   {
@@ -255,6 +258,9 @@
     "ST10-008_p3": "C",
     "ST10-008_p1": "STP",
     "ST10-008_p2": "STP"
+   },
+   "reprintSets": {
+    "ST10-008_r1": "PRB-02"
    }
   },
   {

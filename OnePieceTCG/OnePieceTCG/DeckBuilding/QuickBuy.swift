@@ -15,6 +15,9 @@ import Foundation
 /// - TCGplayer: Mass Entry, which can be pre-filled from the URL
 ///   (`c=` lines separated by `||`). From there the user adds the matches to
 ///   their cart or saves them to a list.
+///
+/// The marketplace is chosen in Settings; the deck builder's Quick buy opens
+/// it straight away (`QuickBuy.url`).
 enum Marketplace: String, CaseIterable, Identifiable {
     case cardmarket, tcgplayer
 
@@ -33,6 +36,13 @@ enum Marketplace: String, CaseIterable, Identifiable {
         case .tcgplayer: "North America"
         }
     }
+
+    /// Marketplace Quick buy uses until the player picks one in Settings.
+    static let `default`: Marketplace = .cardmarket
+    /// `@AppStorage` key of the marketplace chosen in Settings.
+    static let storageKey = "quickBuyMarketplace"
+    /// `@AppStorage` key of "Only cards I don't own yet".
+    static let onlyMissingKey = "quickBuyOnlyMissing"
 }
 
 /// Copies of one card to buy, in the printing the deck uses.
@@ -46,13 +56,15 @@ struct BuyLine: Equatable, Identifiable {
     /// The card's printings and their rarities, to name the art.
     var variants: [String] = []
     var variantRarities: [String: String] = [:]
+    var reprintSets: [String: String] = [:]
 
     var id: String { cardID }
 
     /// "SP", "SR Alt Art" etc. for display; nil for the standard art.
     var artNote: String? {
         printingID == cardID ? nil
-            : Printings.label(printingID, id: cardID, variants: variants, rarities: variantRarities)
+            : Printings.label(printingID, id: cardID, variants: variants, rarities: variantRarities,
+                              reprintSets: reprintSets)
     }
 }
 
@@ -97,6 +109,12 @@ enum QuickBuy {
         return URL(string: "\(tcgplayerMassEntryBase)?productline=\(encode(tcgplayerProductLine))&c=\(encode(cards))")
     }
 
+    /// The page Quick buy opens: TCGplayer Mass Entry pre-filled with the
+    /// lines, or the Cardmarket Wants page (the list goes on the clipboard).
+    static func url(_ market: Marketplace, _ lines: [BuyLine]) -> URL? {
+        market == .tcgplayer ? tcgplayerMassEntryURL(lines) : cardmarketWantsURL
+    }
+
     /// The lines to buy for a deck: the Leader plus every main-deck card in
     /// the printing the player chose. With `owned` (card ID → copies), copies
     /// already in the collection are subtracted (any printing counts: the art
@@ -114,7 +132,8 @@ enum QuickBuy {
             guard quantity > 0 else { return nil }
             return BuyLine(cardID: item.card.id, name: item.card.name, setCode: item.card.setCode,
                            printingID: item.printingID, quantity: quantity,
-                           variants: item.card.variants, variantRarities: item.card.variantRarities)
+                           variants: item.card.variants, variantRarities: item.card.variantRarities,
+                           reprintSets: item.card.reprintSets)
         }
     }
 }

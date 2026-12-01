@@ -10,7 +10,8 @@ prefix (OP01.json, ST21.json, EB02.json, PRB01.json, P.json, ...) in the shape
 Cards are de-duplicated on their base card ID: parallel/alt-art printings
 (`OP01-001_p1`) and reprints that appear in later products (e.g. PRB-01) are
 folded into the original card, and listed under `variants` / `products`.
-Each alt art's rarity goes in `variantRarities` (see `printing_rarity`).
+Each alt art's rarity goes in `variantRarities` (see `printing_rarity`), and
+the product each reprint was reprinted in goes in `reprintSets` ("PRB-01").
 Bandai's list doesn't mark manga rares, so those come from the community
 OPTCG API (optcgapi.com), which names them "… (Manga)" (see `manga_printings`).
 
@@ -152,20 +153,48 @@ PROMO_RULES = [
 ]
 
 
-def manga_printings(cache_dir: str | None) -> set[str]:
-    """Print IDs of manga rares (`OP05-119_p2`, `OP05-119_r2`), from the OPTCG
-    API's card lists. Returns what it could get; a list that fails to load is
-    skipped with a warning so the catalog still builds from Bandai's data."""
-    out: set[str] = set()
+def optcg_cards(cache_dir: str | None) -> list[dict]:
+    """Every printing in the OPTCG API's card lists. A list that fails to
+    load is skipped with a warning so the catalog still builds from Bandai's data."""
+    out: list[dict] = []
     for name in OPTCG_API_LISTS:
         try:
-            cards = json.loads(fetch(OPTCG_API + name + "/", cache_dir))
+            out += json.loads(fetch(OPTCG_API + name + "/", cache_dir))
         except Exception as exc:
-            print(f"  warning: no manga rares from {name}: {exc}", file=sys.stderr)
-            continue
-        for c in cards:
-            if re.search(r"\(manga\)", c.get("card_name") or "", re.I) and c.get("card_image_id"):
-                out.add(c["card_image_id"])
+            print(f"  warning: no OPTCG API {name}: {exc}", file=sys.stderr)
+    return out
+
+
+def manga_printings(api_cards: list[dict]) -> set[str]:
+    """Print IDs of manga rares (`OP05-119_p2`, `OP05-119_r2`): the OPTCG API
+    names them "… (Manga)"."""
+    return {
+        c["card_image_id"] for c in api_cards
+        if re.search(r"\(manga\)", c.get("card_name") or "", re.I) and c.get("card_image_id")
+    }
+
+
+def api_reprint_sets(api_cards: list[dict]) -> dict[str, str]:
+    """Product each reprint (`OP01-120_r1`) was reprinted in ("PRB-01",
+    "ST-23"), from the OPTCG API's `set_id`. Fallback for reprints whose
+    Bandai product is a promo / other list.
+
+    The API doesn't always number reprints like Bandai, so when a card's
+    reprints all come from one product the base card ID maps to it too.
+
+    >>> api_reprint_sets([{"card_image_id": "OP01-120_r1", "set_id": "PRB-01"}, {"card_image_id": "OP01-120", "set_id": "OP-01"}])
+    {'OP01-120_r1': 'PRB-01', 'OP01-120': 'PRB-01'}
+    """
+    out: dict[str, str] = {}
+    by_card: dict[str, set[str]] = {}
+    for c in api_cards:
+        m = re.match(r"(.+)_r\d+$", c.get("card_image_id") or "")
+        if m and c.get("set_id"):
+            out[c["card_image_id"]] = c["set_id"]
+            by_card.setdefault(m.group(1), set()).add(c["set_id"])
+    for card_id, sets in by_card.items():
+        if len(sets) == 1:
+            out[card_id] = next(iter(sets))
     return out
 
 
@@ -238,22 +267,32 @@ def main() -> int:
                 base["variants"] = []
                 base["variantRarities"] = {}
                 base["products"] = []
+                base["reprintSets"] = {}
                 cards[c["id"]] = existing = base
             if c["printId"] != c["id"] and c["printId"] not in existing["variants"]:
                 existing["variants"].append(c["printId"])
                 if re.search(r"_p\d+$", c["printId"]):
                     existing["variantRarities"][c["printId"]] = printing_rarity(c["rarity"], c["obtained"], code)
+                elif code not in ("PROMO", "OTHER"):
+                    # A reprint (`_rN`) is named after the product it was reprinted in.
+                    existing["reprintSets"][c["printId"]] = code
             if code not in existing["products"]:
                 existing["products"].append(code)
         print(f"  {code:<10} {n:4d} printings  {label}", file=sys.stderr)
         time.sleep(0.3)
 
-    manga = manga_printings(args.cache)
-    print(f"{len(manga)} manga rares from the OPTCG API", file=sys.stderr)
+    api_cards = optcg_cards(args.cache)
+    manga = manga_printings(api_cards)
+    reprints = api_reprint_sets(api_cards)
+    print(f"{len(manga)} manga rares, {len(reprints)} reprint sets from the OPTCG API", file=sys.stderr)
     for c in cards.values():
         for v in c["variants"]:
             if v in manga and c["variantRarities"].get(v) not in ("SP", "TR"):
                 c["variantRarities"][v] = "MR"
+            if re.search(r"_r\d+$", v) and v not in c["reprintSets"]:
+                product = reprints.get(v) or reprints.get(c["id"])
+                if product:
+                    c["reprintSets"][v] = product
 
     by_set: dict[str, list[dict]] = {}
     for c in cards.values():
@@ -276,6 +315,7 @@ def main() -> int:
                     "trigger": c["trigger"], "blockIcon": c["blockIcon"], "imageURL": c["imageURL"],
                     "variants": c["variants"], "products": c["products"],
                     **({"variantRarities": c["variantRarities"]} if c["variantRarities"] else {}),
+                    **({"reprintSets": c["reprintSets"]} if c["reprintSets"] else {}),
                 }
                 for c in set_cards
             ],

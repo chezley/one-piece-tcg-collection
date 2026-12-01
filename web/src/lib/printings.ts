@@ -10,7 +10,8 @@
 //
 // Alt arts are named by their rarity (`Card.variantRarities`, from
 // tools/fetch_catalog.py): "SP", "TR", "STP", "UP", "Manga Rare"… or "SR Alt Art" for a
-// plain parallel of the card's own rarity. Port: OnePieceTCG/OnePieceTCG/
+// plain parallel of the card's own rarity. Reprints are named after the
+// product they were reprinted in (`Card.reprintSets`): "PRB-01 Reprint". Port: OnePieceTCG/OnePieceTCG/
 // DeckBuilding/Printings.swift — change them together.
 
 import type { Card, Deck } from './types';
@@ -47,28 +48,36 @@ export const ALT_ART_RARITIES: Record<string, string> = {
 /** Rarities shown by their full name rather than their code. */
 const SPELLED_OUT = new Set(['MR']);
 
-type Printable = Pick<Card, 'id' | 'variants'> & Partial<Pick<Card, 'variantRarities'>>;
+type Printable = Pick<Card, 'id' | 'variants'> & Partial<Pick<Card, 'variantRarities' | 'reprintSets'>>;
 
-/** "SP", "Manga Rare" or "SR Alt Art"; null when the catalog has no rarity for it. */
-function rarityName(card: Printable | undefined, printingId: string): string | null {
+/**
+ * "SP", "Manga Rare" or "SR Alt Art" by rarity; a reprint without a special
+ * rarity is named after its product, "PRB-01 Reprint". Null when the catalog
+ * knows neither.
+ */
+function printingName(card: Printable | undefined, printingId: string): string | null {
   const code = card?.variantRarities?.[printingId];
-  if (!code) return null;
-  if (SPELLED_OUT.has(code)) return ALT_ART_RARITIES[code];
-  return code in ALT_ART_RARITIES ? code : `${code} Alt Art`;
+  if (code) {
+    if (SPELLED_OUT.has(code)) return ALT_ART_RARITIES[code];
+    return code in ALT_ART_RARITIES ? code : `${code} Alt Art`;
+  }
+  const product = /_r\d+$/.test(printingId) ? card?.reprintSets?.[printingId] : undefined;
+  return product ? `${product} Reprint` : null;
 }
 
 /**
- * "Standard", "SP", "STP 2", "Manga Rare", "SR Alt Art", "Reprint 1". Alt arts
- * (and manga reprints) are named by
- * their rarity, numbered when a card has several of one rarity ("UP",
- * "UP 2"…, in printing order). Without a known rarity: "Parallel 2".
+ * "Standard", "SP", "STP 2", "Manga Rare", "SR Alt Art", "PRB-01 Reprint".
+ * Alt arts (and manga reprints) are named by their rarity, other reprints by
+ * the product they were reprinted in; numbered when a card has several of one
+ * name ("UP", "UP 2"…, in printing order). Without either: "Parallel 2" /
+ * "Reprint 1".
  */
 export function printingLabel(printingId: string, card?: Printable): string {
   const m = SUFFIX.exec(printingId);
   if (!m) return 'Standard';
-  const name = rarityName(card, printingId);
+  const name = printingName(card, printingId);
   if (!name || !card) return `${m[1] === 'p' ? 'Parallel' : 'Reprint'} ${m[2]}`;
-  const same = printingsOf(card).filter((p) => rarityName(card, p) === name);
+  const same = printingsOf(card).filter((p) => printingName(card, p) === name);
   const n = same.indexOf(printingId) + 1;
   return n > 1 ? `${name} ${n}` : name;
 }

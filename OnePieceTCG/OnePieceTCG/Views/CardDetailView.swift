@@ -99,6 +99,7 @@ struct CardDetailView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            PriceLinesView(printingID: printing)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
@@ -244,8 +245,7 @@ struct CardDetailView: View {
                         } label: {
                             VStack(spacing: 4) {
                                 CardThumbnail(urlString: card.printingImageURL(p), width: 80)
-                                Text(card.printingLabel(p)).font(.caption2.weight(.semibold))
-                                Text(p).font(.caption2).foregroundStyle(.secondary)
+                                PrintingCaption(card: card, printingID: p)
                                 if count > 0 {
                                     Text("Owned \(count)").font(.caption2.weight(.semibold)).foregroundStyle(.green)
                                 }

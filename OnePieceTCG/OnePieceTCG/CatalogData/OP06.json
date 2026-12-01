@@ -101,6 +101,9 @@
    "variantRarities": {
     "OP06-003_p2": "UC",
     "OP06-003_p3": "UC"
+   },
+   "reprintSets": {
+    "OP06-003_r1": "PRB-01"
    }
   },
   {
@@ -224,6 +227,9 @@
    "variantRarities": {
     "OP06-007_p2": "SP",
     "OP06-007_p1": "SR"
+   },
+   "reprintSets": {
+    "OP06-007_r1": "PRB-02"
    }
   },
   {
@@ -726,6 +732,9 @@
     "OP06-023_p2": "R",
     "OP06-023_p3": "R",
     "OP06-023_p4": "R"
+   },
+   "reprintSets": {
+    "OP06-023_r1": "PRB-01"
    }
   },
   {
@@ -1072,6 +1081,9 @@
    "variantRarities": {
     "OP06-035_p3": "SR",
     "OP06-035_p1": "SR"
+   },
+   "reprintSets": {
+    "OP06-035_r1": "PRB-01"
    }
   },
   {
@@ -1111,6 +1123,9 @@
     "OP06-036_p2": "R",
     "OP06-036_p3": "R",
     "OP06-036_p4": "R"
+   },
+   "reprintSets": {
+    "OP06-036_r1": "PRB-01"
    }
   },
   {
@@ -1176,6 +1191,9 @@
    "variantRarities": {
     "OP06-038_p2": "UC",
     "OP06-038_p3": "UC"
+   },
+   "reprintSets": {
+    "OP06-038_r1": "PRB-01"
    }
   },
   {
@@ -1361,6 +1379,9 @@
    ],
    "variantRarities": {
     "OP06-044_p1": "UC"
+   },
+   "reprintSets": {
+    "OP06-044_r1": "PRB-02"
    }
   },
   {
@@ -1452,6 +1473,9 @@
    "variantRarities": {
     "OP06-047_p2": "SP",
     "OP06-047_p1": "CS"
+   },
+   "reprintSets": {
+    "OP06-047_r1": "PRB-02"
    }
   },
   {
@@ -1513,6 +1537,9 @@
    ],
    "variantRarities": {
     "OP06-049_p1": "C"
+   },
+   "reprintSets": {
+    "OP06-049_r1": "PRB-02"
    }
   },
   {
@@ -1732,6 +1759,10 @@
     "OP06-056_p4": "UC",
     "OP06-056_p2": "UC",
     "OP06-056_p3": "UC"
+   },
+   "reprintSets": {
+    "OP06-056_r2": "PRB-02",
+    "OP06-056_r1": "PRB-01"
    }
   },
   {
@@ -1794,6 +1825,9 @@
    ],
    "variantRarities": {
     "OP06-058_p1": "R"
+   },
+   "reprintSets": {
+    "OP06-058_r1": "PRB-02"
    }
   },
   {
@@ -1828,6 +1862,9 @@
    ],
    "variantRarities": {
     "OP06-059_p1": "UC"
+   },
+   "reprintSets": {
+    "OP06-059_r1": "PRB-02"
    }
   },
   {
@@ -1865,6 +1902,9 @@
    "variantRarities": {
     "OP06-060_p2": "C",
     "OP06-060_p3": "C"
+   },
+   "reprintSets": {
+    "OP06-060_r1": "PRB-01"
    }
   },
   {
@@ -1973,6 +2013,9 @@
     "OP06-063_p2": "CS",
     "OP06-063_p3": "CS",
     "OP06-063_p4": "CS"
+   },
+   "reprintSets": {
+    "OP06-063_r1": "PRB-02"
    }
   },
   {
@@ -2010,6 +2053,9 @@
    "variantRarities": {
     "OP06-064_p2": "C",
     "OP06-064_p3": "C"
+   },
+   "reprintSets": {
+    "OP06-064_r1": "PRB-01"
    }
   },
   {
@@ -2049,6 +2095,9 @@
     "OP06-065_p2": "R",
     "OP06-065_p3": "R",
     "OP06-065_p4": "R"
+   },
+   "reprintSets": {
+    "OP06-065_r1": "PRB-01"
    }
   },
   {
@@ -2086,6 +2135,9 @@
    "variantRarities": {
     "OP06-066_p2": "C",
     "OP06-066_p3": "C"
+   },
+   "reprintSets": {
+    "OP06-066_r1": "PRB-01"
    }
   },
   {
@@ -2125,6 +2177,9 @@
     "OP06-067_p2": "R",
     "OP06-067_p3": "R",
     "OP06-067_p4": "R"
+   },
+   "reprintSets": {
+    "OP06-067_r1": "PRB-01"
    }
   },
   {
@@ -2162,6 +2217,9 @@
    "variantRarities": {
     "OP06-068_p2": "C",
     "OP06-068_p3": "C"
+   },
+   "reprintSets": {
+    "OP06-068_r1": "PRB-01"
    }
   },
   {
@@ -2202,6 +2260,9 @@
     "OP06-069_p4": "SR",
     "OP06-069_p1": "SR",
     "OP06-069_p2": "STP"
+   },
+   "reprintSets": {
+    "OP06-069_r1": "PRB-01"
    }
   },
   {
@@ -2320,6 +2381,9 @@
    ],
    "variantRarities": {
     "OP06-073_p1": "UC"
+   },
+   "reprintSets": {
+    "OP06-073_r1": "PRB-02"
    }
   },
   {
@@ -2415,6 +2479,9 @@
    "variantRarities": {
     "OP06-076_p2": "UC",
     "OP06-076_p1": "CS"
+   },
+   "reprintSets": {
+    "OP06-076_r1": "PRB-02"
    }
   },
   {
@@ -2478,6 +2545,9 @@
    ],
    "variantRarities": {
     "OP06-078_p1": "UC"
+   },
+   "reprintSets": {
+    "OP06-078_r1": "PRB-02"
    }
   },
   {
@@ -2516,6 +2586,9 @@
     "OP06-079_p2": "C",
     "OP06-079_p3": "C",
     "OP06-079_p4": "C"
+   },
+   "reprintSets": {
+    "OP06-079_r1": "PRB-01"
    }
   },
   {
@@ -2730,6 +2803,9 @@
    "variantRarities": {
     "OP06-086_p3": "SR",
     "OP06-086_p1": "SR"
+   },
+   "reprintSets": {
+    "OP06-086_r1": "PRB-01"
    }
   },
   {
@@ -2881,6 +2957,9 @@
    "variantRarities": {
     "OP06-091_p2": "UC",
     "OP06-091_p3": "UC"
+   },
+   "reprintSets": {
+    "OP06-091_r1": "PRB-01"
    }
   },
   {
@@ -3151,6 +3230,10 @@
    "variantRarities": {
     "OP06-100_p2": "UC",
     "OP06-100_p3": "UC"
+   },
+   "reprintSets": {
+    "OP06-100_r1": "PRB-01",
+    "OP06-100_r2": "ST-28"
    }
   },
   {
@@ -3253,7 +3336,10 @@
    "products": [
     "OP-06",
     "ST-28"
-   ]
+   ],
+   "reprintSets": {
+    "OP06-103_r1": "ST-28"
+   }
   },
   {
    "id": "OP06-104",
@@ -3284,7 +3370,10 @@
    "products": [
     "OP-06",
     "ST-28"
-   ]
+   ],
+   "reprintSets": {
+    "OP06-104_r1": "ST-28"
+   }
   },
   {
    "id": "OP06-105",
@@ -3349,6 +3438,9 @@
    "variantRarities": {
     "OP06-106_p3": "SR",
     "OP06-106_p1": "SR"
+   },
+   "reprintSets": {
+    "OP06-106_r1": "PRB-01"
    }
   },
   {
@@ -3384,6 +3476,9 @@
    ],
    "variantRarities": {
     "OP06-107_p1": "SR"
+   },
+   "reprintSets": {
+    "OP06-107_r1": "PRB-02"
    }
   },
   {
@@ -3443,7 +3538,10 @@
    "products": [
     "OP-06",
     "ST-28"
-   ]
+   ],
+   "reprintSets": {
+    "OP06-109_r1": "ST-28"
+   }
   },
   {
    "id": "OP06-110",
@@ -3486,6 +3584,10 @@
     "OP06-110_p3": "UC",
     "OP06-110_p4": "UC",
     "OP06-110_p1": "CS"
+   },
+   "reprintSets": {
+    "OP06-110_r1": "PRB-01",
+    "OP06-110_r2": "ST-28"
    }
   },
   {
@@ -3545,7 +3647,10 @@
    "products": [
     "OP-06",
     "ST-28"
-   ]
+   ],
+   "reprintSets": {
+    "OP06-112_r1": "ST-28"
+   }
   },
   {
    "id": "OP06-113",
@@ -3610,6 +3715,9 @@
    "variantRarities": {
     "OP06-114_p2": "UC",
     "OP06-114_p3": "UC"
+   },
+   "reprintSets": {
+    "OP06-114_r1": "PRB-01"
    }
   },
   {
@@ -3644,6 +3752,9 @@
    ],
    "variantRarities": {
     "OP06-115_p1": "R"
+   },
+   "reprintSets": {
+    "OP06-115_r1": "PRB-02"
    }
   },
   {
@@ -3741,6 +3852,10 @@
     "OP06-118_p2": "MR",
     "OP06-118_p4": "UP",
     "OP06-118_r1": "MR"
+   },
+   "reprintSets": {
+    "OP06-118_r2": "PRB-02",
+    "OP06-118_r1": "PRB-01"
    }
   },
   {
@@ -3780,6 +3895,9 @@
     "OP06-119_p3": "MR",
     "OP06-119_p2": "SP",
     "OP06-119_p1": "SEC"
+   },
+   "reprintSets": {
+    "OP06-119_r1": "PRB-02"
    }
   }
  ]

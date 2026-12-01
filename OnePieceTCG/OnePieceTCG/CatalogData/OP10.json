@@ -341,6 +341,9 @@
    ],
    "variantRarities": {
     "OP10-011_p1": "R"
+   },
+   "reprintSets": {
+    "OP10-011_r1": "PRB-02"
    }
   },
   {
@@ -548,6 +551,9 @@
    ],
    "variantRarities": {
     "OP10-018_p2": "C"
+   },
+   "reprintSets": {
+    "OP10-018_r1": "PRB-02"
    }
   },
   {
@@ -976,6 +982,9 @@
    ],
    "variantRarities": {
     "OP10-032_p1": "SR"
+   },
+   "reprintSets": {
+    "OP10-032_r1": "PRB-02"
    }
   },
   {
@@ -1100,7 +1109,10 @@
    "products": [
     "OP-10",
     "ST-32"
-   ]
+   ],
+   "reprintSets": {
+    "OP10-036_r1": "ST-32"
+   }
   },
   {
    "id": "OP10-037",
@@ -1411,6 +1423,9 @@
    ],
    "variantRarities": {
     "OP10-046_p1": "SR"
+   },
+   "reprintSets": {
+    "OP10-046_r1": "PRB-02"
    }
   },
   {
@@ -2370,6 +2385,9 @@
    ],
    "variantRarities": {
     "OP10-079_p1": "UC"
+   },
+   "reprintSets": {
+    "OP10-079_r1": "PRB-02"
    }
   },
   {
@@ -2521,7 +2539,10 @@
    "products": [
     "OP-10",
     "ST-27"
-   ]
+   ],
+   "reprintSets": {
+    "OP10-084_r1": "ST-27"
+   }
   },
   {
    "id": "OP10-085",
@@ -2851,6 +2872,9 @@
    ],
    "variantRarities": {
     "OP10-095_p1": "R"
+   },
+   "reprintSets": {
+    "OP10-095_r1": "PRB-02"
    }
   },
   {
@@ -3028,7 +3052,10 @@
    "products": [
     "OP-10",
     "ST-36"
-   ]
+   ],
+   "reprintSets": {
+    "OP10-101_r1": "ST-36"
+   }
   },
   {
    "id": "OP10-102",
@@ -3086,7 +3113,10 @@
    "products": [
     "OP-10",
     "ST-36"
-   ]
+   ],
+   "reprintSets": {
+    "OP10-103_r1": "ST-36"
+   }
   },
   {
    "id": "OP10-104",
@@ -3150,6 +3180,9 @@
    ],
    "variantRarities": {
     "OP10-105_p1": "C"
+   },
+   "reprintSets": {
+    "OP10-105_r1": "PRB-02"
    }
   },
   {
@@ -3254,6 +3287,9 @@
    "variantRarities": {
     "OP10-108_p1": "C",
     "OP10-108_p2": "UP"
+   },
+   "reprintSets": {
+    "OP10-108_r1": "PRB-02"
    }
   },
   {
@@ -3291,6 +3327,9 @@
    ],
    "variantRarities": {
     "OP10-109_p1": "R"
+   },
+   "reprintSets": {
+    "OP10-109_r1": "ST-36"
    }
   },
   {
@@ -3353,6 +3392,9 @@
    ],
    "variantRarities": {
     "OP10-111_p1": "R"
+   },
+   "reprintSets": {
+    "OP10-111_r1": "ST-36"
    }
   },
   {
@@ -3388,6 +3430,9 @@
    ],
    "variantRarities": {
     "OP10-112_p1": "SR"
+   },
+   "reprintSets": {
+    "OP10-112_r1": "PRB-02"
    }
   },
   {
@@ -3456,6 +3501,10 @@
    "variantRarities": {
     "OP10-114_p1": "UC",
     "OP10-114_p2": "UC"
+   },
+   "reprintSets": {
+    "OP10-114_r1": "PRB-02",
+    "OP10-114_r2": "ST-36"
    }
   },
   {
@@ -3614,6 +3663,9 @@
     "OP10-119_p3": "SP",
     "OP10-119_p1": "SEC",
     "OP10-119_p2": "MR"
+   },
+   "reprintSets": {
+    "OP10-119_r1": "PRB-02"
    }
   }
  ]

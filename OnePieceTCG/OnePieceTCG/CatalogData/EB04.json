@@ -773,7 +773,10 @@
    "products": [
     "OP14-EB04",
     "ST-33"
-   ]
+   ],
+   "reprintSets": {
+    "EB04-026_r1": "ST-33"
+   }
   },
   {
    "id": "EB04-027",

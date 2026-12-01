@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { setOwnedQuantity, totalsByCard } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { withArt } from '../lib/printings';
-import type { Marketplace } from '../lib/quickBuy';
+import { EMPTY_PRICES, type PriceDataset } from '../lib/prices';
+import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import {
   EMPTY_PLAY_RATES,
   type Card,
@@ -20,6 +21,8 @@ interface DataState {
   catalog: Catalog;
   cardsById: Map<string, Card>;
   playRates: PlayRateDataset;
+  /** Lowest and 7-day average price per printing (empty when unavailable). */
+  prices: PriceDataset;
   /** Card IDs with mirrored art in `art/<ID>.webp` (see tools/fetch_card_art.py). */
   artIds: Set<string>;
 }
@@ -47,9 +50,12 @@ interface StoreValue extends DataState {
   theme: Theme;
   setTheme: (theme: Theme) => void;
 
-  /** Marketplace Quick buy last used (null until the user picks one). */
-  marketplace: Marketplace | null;
+  /** Marketplace Quick buy opens, chosen in Settings. */
+  marketplace: Marketplace;
   setMarketplace: (market: Marketplace) => void;
+  /** Quick buy leaves out copies already in the collection. */
+  quickBuyOnlyMissing: boolean;
+  setQuickBuyOnlyMissing: (on: boolean) => void;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
@@ -68,12 +74,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     catalog: EMPTY_CATALOG,
     cardsById: new Map(),
     playRates: EMPTY_PLAY_RATES,
+    prices: EMPTY_PRICES,
     artIds: new Set(),
   });
   const [owned, setOwned] = useState<OwnedCard[]>(() => load(KEYS.collection, []));
   const [decks, setDecks] = useState<Deck[]>(() => load(KEYS.decks, []));
   const [theme, setTheme] = useState<Theme>(() => load(KEYS.theme, 'system'));
-  const [marketplace, setMarketplace] = useState<Marketplace | null>(() => load(KEYS.marketplace, null));
+  const [marketplace, setMarketplace] = useState<Marketplace>(() => {
+    const saved = load<string | null>(KEYS.marketplace, null);
+    return saved && saved in MARKETPLACES ? (saved as Marketplace) : DEFAULT_MARKETPLACE;
+  });
+  const [quickBuyOnlyMissing, setQuickBuyOnlyMissing] = useState<boolean>(() => load(KEYS.quickBuyOnlyMissing, false));
 
   useEffect(() => {
     let cancelled = false;
@@ -83,18 +94,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       fetch('data/playrates.json')
         .then((r) => (r.ok ? (r.json() as Promise<PlayRateDataset>) : EMPTY_PLAY_RATES))
         .catch(() => EMPTY_PLAY_RATES),
+      // Prices are optional too: cards just show none.
+      fetch('data/prices.json')
+        .then((r) => (r.ok ? (r.json() as Promise<PriceDataset>) : EMPTY_PRICES))
+        .catch(() => EMPTY_PRICES),
       // Card art is optional: without it (e.g. local dev) cards show as colored tiles.
       fetch('art/index.json')
         .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
         .catch(() => [] as string[]),
     ])
-      .then(([catalog, playRates, art]) => {
+      .then(([catalog, playRates, prices, art]) => {
         if (cancelled) return;
         setData({
           status: 'ready',
           catalog,
           cardsById: new Map(catalog.cards.map((c) => [c.id, c])),
           playRates,
+          prices: prices && typeof prices.prices === 'object' ? prices : EMPTY_PRICES,
           artIds: new Set(Array.isArray(art) ? art : []),
         });
       })
@@ -111,8 +127,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     save(KEYS.decks, decks);
   }, [decks]);
   useEffect(() => {
-    if (marketplace) save(KEYS.marketplace, marketplace);
+    save(KEYS.marketplace, marketplace);
   }, [marketplace]);
+  useEffect(() => {
+    save(KEYS.quickBuyOnlyMissing, quickBuyOnlyMissing);
+  }, [quickBuyOnlyMissing]);
   useEffect(() => {
     save(KEYS.theme, theme);
     if (theme === 'system') document.documentElement.removeAttribute('data-theme');
@@ -195,8 +214,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setTheme,
       marketplace,
       setMarketplace,
+      quickBuyOnlyMissing,
+      setQuickBuyOnlyMissing,
     }),
-    [data, owned, decks, theme, marketplace, createDeck, updateDeck, setDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, decks, theme, marketplace, quickBuyOnlyMissing, createDeck, updateDeck, setDeckArt, deleteDeck, addToDeck, removeFromDeck],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
