@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CardImage, Chip, COLOR_SWATCH, Empty, PageHeader, useIncremental } from '../components/ui';
+import { totalsByPrinting } from '../lib/collection';
+import { BULK_COPIES } from '../lib/deckRules';
 import { EMPTY_FILTERS, filterCards, RARITY_LABELS, RARITY_ORDER, type CardFilters } from '../lib/search';
 import { CATEGORIES, COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
@@ -43,7 +45,9 @@ function useFilters(): [CardFilters, (change: Partial<CardFilters>) => void] {
 }
 
 export function BrowsePage() {
-  const { catalog, ownedTotals } = useStore();
+  const { catalog, owned: ownedCards, ownedTotals, addOwnedCopies } = useStore();
+  // Standard-art copies: what Browse's -4 / +4 change.
+  const byPrinting = useMemo(() => totalsByPrinting(ownedCards), [ownedCards]);
   const [filters, setFilters] = useFilters();
   const [showFilters, setShowFilters] = useState(false);
   const results = useMemo(() => filterCards(catalog.cards, filters, ownedTotals), [catalog.cards, filters, ownedTotals]);
@@ -141,15 +145,37 @@ export function BrowsePage() {
         <div className="card-grid">
           {visible.map((card) => {
             const owned = ownedTotals.get(card.id) ?? 0;
+            const standard = byPrinting.get(card.id) ?? 0;
             return (
-              <Link key={card.id} to={`/card/${card.id}`} className="grid-card">
-                <CardImage card={card} />
-                {owned > 0 && <span className="owned-badge">×{owned}</span>}
-                <span className="grid-name">{card.name}</span>
-                <span className="grid-meta">
-                  {card.id} · {card.rarity}
-                </span>
-              </Link>
+              <div key={card.id} className="grid-cell">
+                <Link to={`/card/${card.id}`} className="grid-card">
+                  <CardImage card={card} />
+                  {owned > 0 && <span className="owned-badge">×{owned}</span>}
+                  <span className="grid-name">{card.name}</span>
+                  <span className="grid-meta">
+                    {card.id} · {card.rarity}
+                  </span>
+                </Link>
+                <div className="bulk-steps" role="group" aria-label={`${card.name} in your collection, ${BULK_COPIES} at a time`}>
+                  <button
+                    type="button"
+                    className="btn ghost small"
+                    onClick={() => addOwnedCopies(card.id, -BULK_COPIES)}
+                    disabled={standard === 0}
+                    aria-label={`Remove ${BULK_COPIES} ${card.name} from your collection`}
+                  >
+                    −{BULK_COPIES}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn ghost small"
+                    onClick={() => addOwnedCopies(card.id, BULK_COPIES)}
+                    aria-label={`Add ${BULK_COPIES} ${card.name} to your collection`}
+                  >
+                    +{BULK_COPIES}
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>

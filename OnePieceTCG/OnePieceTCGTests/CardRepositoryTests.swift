@@ -122,6 +122,28 @@ final class CardRepositoryTests: XCTestCase {
         XCTAssertEqual(try repository.ownedQuantitiesByPrinting(of: card), ["OP01-001": 1, "OP01-001_p1": 3])
     }
 
+    /// Mirrors 'adds and removes copies four at a time, per printing' in web/src/lib/collection.test.ts.
+    func testAddsAndRemovesCopiesFourAtATimePerPrinting() throws {
+        let card = makeCard()
+        context.insert(card)
+
+        try repository.addOwnedCopies(4, of: card)
+        try repository.addOwnedCopies(4, of: card, printingID: "OP01-001")
+        try repository.addOwnedCopies(1, of: card, printingID: "OP01-001_p1")
+        XCTAssertEqual(try repository.ownedQuantity(of: card, printingID: nil), 8)
+        XCTAssertEqual(try repository.ownedQuantity(of: card, printingID: "OP01-001_p1"), 1)
+
+        try repository.addOwnedCopies(-4, of: card)
+        XCTAssertEqual(try repository.ownedQuantity(of: card, printingID: nil), 4)
+        try repository.addOwnedCopies(-4, of: card)
+        try repository.addOwnedCopies(-4, of: card) // nothing left to remove
+        try repository.addOwnedCopies(0, of: card)
+
+        let owned = try repository.fetchOwnedCards()
+        XCTAssertEqual(owned.map(\.printingID), ["OP01-001_p1"])
+        XCTAssertEqual(owned.first?.quantity, 1)
+    }
+
     func testRemovesAPrintingWhenSetToZero() throws {
         let card = makeCard()
         context.insert(card)

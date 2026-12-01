@@ -38,6 +38,18 @@ protocol CardRepository {
 }
 
 @MainActor
+extension CardRepository {
+    /// Adds `delta` copies of one printing (standard art when `printingID`
+    /// is nil); a negative delta removes copies, stopping at none. Browse's
+    /// -4 / +4 buttons use it. Same as `addOwnedCopies` in
+    /// web/src/lib/collection.ts.
+    func addOwnedCopies(_ delta: Int, of card: Card, printingID: String? = nil) throws {
+        guard delta != 0 else { return }
+        let current = try ownedQuantity(of: card, printingID: printingID)
+        try setOwnedQuantity(max(0, current + delta), of: card, printingID: printingID)
+    }
+}
+
 final class SwiftDataCardRepository: CardRepository {
     private let modelContext: ModelContext
 

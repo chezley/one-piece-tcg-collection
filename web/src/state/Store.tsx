@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
+import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, type PriceDataset } from '../lib/prices';
@@ -34,6 +34,8 @@ interface StoreValue extends DataState {
   ownedByPrinting: Map<string, number>;
   /** Sets the copies of one printing of a card (`printing`: printing ID; omit for the standard art). */
   setOwnedQuantity: (cardId: string, quantity: number, printing?: string) => void;
+  /** Adds (or, when negative, removes) copies of one printing, standard art by default. */
+  addOwnedCopies: (cardId: string, delta: number, printing?: string) => void;
   replaceCollection: (owned: OwnedCard[]) => void;
 
   decks: Deck[];
@@ -218,6 +220,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ownedTotals: totalsByCard(owned),
       ownedByPrinting: totalsByPrinting(owned),
       setOwnedQuantity: (cardId, quantity, printing) => setOwned((o) => setOwnedQuantity(o, cardId, quantity, printing)),
+      addOwnedCopies: (cardId, delta, printing) => setOwned((o) => addOwnedCopies(o, cardId, delta, printing)),
       replaceCollection: setOwned,
       decks,
       createDeck,

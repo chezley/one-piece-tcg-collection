@@ -53,6 +53,22 @@ export function setOwnedQuantity(
   return owned.flatMap((o) => (o === existing[0] ? [entry] : isPrinting(o, cardId, printing) ? [] : [o]));
 }
 
+/**
+ * Adds `delta` copies of one printing (standard art by default); a negative
+ * delta removes copies, stopping at none. Browse's -4 / +4 buttons use it.
+ * Same as `CardRepository.addOwnedCopies` on iOS.
+ */
+export function addOwnedCopies(
+  owned: OwnedCard[],
+  cardId: string,
+  delta: number,
+  printing: string = cardId,
+  now = new Date().toISOString(),
+): OwnedCard[] {
+  if (!delta) return owned;
+  return setOwnedQuantity(owned, cardId, Math.max(0, quantityOf(owned, cardId, printing) + delta), printing, now);
+}
+
 /** Card ID -> total copies across printings. */
 export function totalsByCard(owned: OwnedCard[]): Map<string, number> {
   const totals = new Map<string, number>();
