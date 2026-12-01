@@ -1,0 +1,94 @@
+name: Deploy website to Cloudflare
+
+# Builds web/ and deploys it to the Cloudflare Worker for the branch's stage
+# (config: web/wrangler.jsonc):
+#
+#   testing    -> https://optcg-testing.chezley-1997.workers.dev  (private)
+#   staging    -> https://optcg-staging.chezley-1997.workers.dev  (private)
+#   main       -> https://optcg.chezley-1997.workers.dev          (public, Production)
+#
+# Changes flow testing -> staging -> main through pull requests (see CLAUDE.md
+# "Testing, Staging, Production"). Testing and Staging are locked with
+# Cloudflare Access in the Cloudflare dashboard.
+#
+# Needs the repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# playrates.yml starts this workflow after refreshing data, because its own
+# pushes (made with GITHUB_TOKEN) don't trigger other workflows.
+
+on:
+  push:
+    branches: [testing, staging, main]
+    paths:
+      - web/**
+      - VERSION
+      - OnePieceTCG/OnePieceTCG/CatalogData/**
+      - OnePieceTCG/OnePieceTCG/PlayRates/**
+      - OnePieceTCG/OnePieceTCG/Prices/**
+      - tools/fetch_card_art.py
+      - .github/workflows/deploy.yml
+  workflow_dispatch: # deploys the branch it is run on
+
+permissions:
+  contents: read
+
+# One deploy per stage at a time; never cancel one halfway.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: contains(fromJSON('["testing", "staging", "main"]'), github.ref_name)
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
+      url: ${{ steps.stage.outputs.url }}
+    steps:
+      - id: stage
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          case "$BRANCH" in
+            main)    env="";        worker=optcg ;;
+            staging) env=staging;   worker=optcg-staging ;;
+            testing) env=testing;   worker=optcg-testing ;;
+          esac
+          echo "env=$env" >> "$GITHUB_OUTPUT"
+          echo "url=https://$worker.chezley-1997.workers.dev" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # Don't publish a website whose version disagrees with the apps.
+      - run: python3 tools/version.py check
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      # Card art: Bandai's image server blocks its images on other sites, so
+      # we mirror small WebP copies onto our own site (see pages.yml). The
+      # cache keeps already-converted images between deploys.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: card-art
+          key: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-${{ hashFiles('OnePieceTCG/OnePieceTCG/CatalogData/**') }}
+          restore-keys: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==11.0.0
+      - run: python3 tools/fetch_card_art.py --out card-art --workers 4
+      - run: cp -r card-art web/dist/art && du -sh web/dist/art
+      - name: Deploy to Cloudflare
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          STAGE_ENV: ${{ steps.stage.outputs.env }}
+        run: npx --yes wrangler@4.162.0 deploy --env="$STAGE_ENV"

@@ -21,7 +21,10 @@ jobs:
       - run: python3 tools/version.py check
       # Every PR that changes the app must bump VERSION one step (patch,
       # minor or major; see CLAUDE.md), so each update gets its own version.
-      - if: github.event_name == 'pull_request'
+      # Promotion PRs (testing -> staging -> main) are exempt: they carry
+      # changes that were already bumped one step each on their way into
+      # testing, so they can jump several versions at once.
+      - if: github.event_name == 'pull_request' && github.head_ref != 'testing' && github.head_ref != 'staging'
         run: python3 tools/version.py require-bump "origin/$BASE_REF"
         env:
           BASE_REF: ${{ github.base_ref }}

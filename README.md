@@ -75,8 +75,17 @@ for build/run/test instructions. The Android shell lives in `android/` — see
 [`android/README.md`](android/README.md) for build/run/test instructions.
 
 The website lives in `web/` — see [`web/README.md`](web/README.md)
-(`cd web && npm install && npm run dev`). It is published to
-**https://chezley.github.io/one-piece-tcg-collection/** on every merge to `main`.
+(`cd web && npm install && npm run dev`). It is published to Cloudflare in
+three stages (see `CLAUDE.md` "Testing, Staging, Production"):
+
+- **Testing** (private): https://optcg-testing.chezley-1997.workers.dev, from `testing`. Every PR lands here first.
+- **Staging** (private): https://optcg-staging.chezley-1997.workers.dev, from `staging`.
+- **Production** (public): **https://optcg.chezley-1997.workers.dev**, from `main`.
+
+To promote, open a PR [testing → staging](https://github.com/chezley/one-piece-tcg-collection/compare/staging...testing?expand=1)
+or [staging → main](https://github.com/chezley/one-piece-tcg-collection/compare/main...staging?expand=1)
+and merge it with "Create a merge commit". Until the move is finished, `main`
+is also still published to https://chezley.github.io/one-piece-tcg-collection/.
 
 To try the UI on a physical phone without Xcode or Android Studio, there is an
 Expo Go preview in `expo-preview/` — `cd expo-preview && npm install && npm start`,
