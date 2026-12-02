@@ -25,7 +25,7 @@ Each run adds that day's price to a per-marketplace history
 (tools/data/price_history.json and price_history_cardmarket.json, keeping 7
 days) and the apps show the latest one. If a source is down, its history keeps
 the earlier days and the other still updates; prices not updated in the last 7
-days are left out rather than shown as current. Run daily (the play-rate
+days are left out rather than shown as current. Run every 6 hours (the play-rate
 workflow does).
 
 It also records where each matched art is sold (printing ID → Cardmarket
