@@ -42,7 +42,7 @@ struct TournamentsView: View {
                             }
                         }
                     } footer: {
-                        Text("Results from Limitless TCG and OPTCG.GG: official events, store-run Regionals and community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import one into your decks.")
+                        Text("Results from Limitless TCG, OPTCG.GG and Bandai TCG+: official events (Japan's included), store-run Regionals and community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import one into your decks.")
                     }
                 }
             }

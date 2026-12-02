@@ -1,7 +1,7 @@
 // Tournament results for the Tournaments tab: official Bandai events (World
 // Finals, Championships, Regionals, Treasure Cups), ChinoizeCups, big online
-// events and community events, built daily by tools/fetch_tournaments.py from
-// Limitless TCG and OPTCG.GG.
+// events, community events and Japan's official events, built by
+// tools/fetch_tournaments.py from Limitless TCG, OPTCG.GG and Bandai TCG+.
 // Port: OnePieceTCG/OnePieceTCG/Tournaments/Tournaments.swift — keep the two in
 // step. Tests: tournaments.test.ts ↔ OnePieceTCGTests/TournamentsTests.swift.
 import { additionViolation, type DeckCard } from './deckRules';
@@ -98,6 +98,7 @@ export function sourceName(url: string): string {
   const host = /^https?:\/\/([^/?#]+)/i.exec(url)?.[1]?.toLowerCase() ?? '';
   if (host.endsWith('limitlesstcg.com')) return 'Limitless TCG';
   if (host.endsWith('optcg.gg')) return 'OPTCG.GG';
+  if (host.endsWith('bandai-tcg-plus.com')) return 'Bandai TCG+';
   return host.replace(/^www\./, '');
 }
 

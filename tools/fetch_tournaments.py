@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the tournament results the apps' Tournaments tab shows.
 
-Three sources, two from Limitless TCG and one from OPTCG.GG:
+Four sources: two from Limitless TCG, OPTCG.GG and Bandai TCG+D:
 
 * **Official Bandai events** (World Finals, Championship Finals, Regionals,
   Treasure Cups and the ChinoizeCup season qualifiers) from
@@ -18,6 +18,13 @@ Three sources, two from Limitless TCG and one from OPTCG.GG:
   /api/deck-lists/<id>, the JSON the decklist page itself loads. ChinoizeCups
   (Limitless has them) and Egman Events' own cups are left out, and so is any
   event Limitless already has.
+* **Japanese official events** (Championship area events and finals, the
+  Mera Mera Fruit tournament) from Bandai's own results site
+  https://d.bandai-tcg-plus.com/opja/tournament, which publishes each event's
+  top 8 with full decklists. Its robots.txt doesn't restrict any path. The
+  event list and each event page are HTML that embed their data as JSON. Only
+  single-player Standard events are kept; names are rendered in English and
+  the country is JP.
 
 Events are kept for --days (default 365). Responses of events older than
 3 days never change, so --cache keeps them between runs and a scheduled run
@@ -64,15 +71,16 @@ import urllib.request
 OFFICIAL = "https://onepiece.limitlesstcg.com"
 API = "https://play.limitlesstcg.com/api"
 GG = "https://www.optcg.gg"
+BTD = "https://d.bandai-tcg-plus.com/opja"
 UA = "OnePieceTCG-tournament-builder/1.0"
-SPACING = {"official": 1.5, "api": 6.5, "gg": 1.5}  # seconds between requests (API: 50 / 5 min)
+SPACING = {"official": 1.5, "api": 6.5, "gg": 1.5, "btd": 1.5}  # seconds between requests (API: 50 / 5 min)
 CACHE_SAFE_AGE = dt.timedelta(days=3)
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CARD_ID = re.compile(r"^(?:(?:OP|ST|EB|PRB)\d{2}-\d{3}|P-\d{3})$")
 # Online events other than ChinoizeCups with at least this many players.
 ONLINE_MIN_PLAYERS = 128
 
-_last = {"official": 0.0, "api": 0.0, "gg": 0.0}
+_last = {"official": 0.0, "api": 0.0, "gg": 0.0, "btd": 0.0}
 
 
 def fetch(url: str, kind: str, cache_dir: str | None) -> str:
@@ -541,6 +549,190 @@ def gg_events(args, since: dt.date, now: dt.datetime, known: list[dict]) -> list
     return events
 
 
+# MARK: d.bandai-tcg-plus.com (Japan)
+
+JST = dt.timezone(dt.timedelta(hours=9))
+BTD_STANDARD = 3  # regulationType: 1 Official Rule (team), 2 Extra, 3 Standard
+
+JP_PLACES = {
+    "北海道": "Hokkaido", "宮城": "Miyagi", "東京": "Tokyo", "愛知": "Aichi", "大阪": "Osaka",
+    "広島": "Hiroshima", "福岡": "Fukuoka", "熊本": "Kumamoto", "新潟": "Niigata", "香川": "Kagawa",
+    "石川": "Ishikawa", "静岡": "Shizuoka", "岡山": "Okayama", "沖縄": "Okinawa", "千葉": "Chiba",
+    "埼玉": "Saitama", "神奈川": "Kanagawa", "京都": "Kyoto", "兵庫": "Hyogo", "長野": "Nagano",
+}
+JP_PHRASES = [
+    ("エクストラチャンピオンシップ", "Extra Championship "), ("チャンピオンシップ", "Championship "),
+    ("エリア決勝大会", "Area Final"), ("エリア大会", "Area Event"), ("予選大会", "Qualifier"),
+    ("メラメラの実 争奪戦", "Mera Mera Fruit Battle"), ("決勝トーナメント", "Final"),
+    ("トレジャーカップ", "Treasure Cup"), ("世界大会", "World Championship"),
+]
+
+
+def btd_name(title: str) -> str:
+    """An English name for a Japanese event title; unknown words stay as they are.
+
+    >>> btd_name("チャンピオンシップ26-27 Season 2 エリア大会 大阪会場")
+    'Championship 26-27 Season 2 Area Event – Osaka'
+    >>> btd_name("メラメラの実 争奪戦 Aブロック"), btd_name("メラメラの実 争奪戦 決勝トーナメント ")
+    ('Mera Mera Fruit Battle Block A', 'Mera Mera Fruit Battle Final')
+    >>> btd_name("チャンピオンシップ26-27 Season 1 エリア決勝大会")
+    'Championship 26-27 Season 1 Area Final'
+    """
+    name = title.strip()
+    venue = re.search(r"\s*(\S+?)会場$", name)
+    if venue:
+        name = name[: venue.start()]
+    for ja, en in JP_PHRASES:
+        name = name.replace(ja, en)
+    name = re.sub(r"([A-Z])ブロック", r"Block \1", name)
+    name = re.sub(r"\s+", " ", name).strip()
+    if venue:
+        name += " – " + JP_PLACES.get(venue[1], venue[1])
+    return name
+
+
+def btd_kind(title: str) -> str:
+    """
+    >>> btd_kind("チャンピオンシップ26-27 Season 2 エリア大会 大阪会場"), btd_kind("チャンピオンシップ26-27 Season 1 エリア決勝大会")
+    ('regional', 'championship')
+    >>> btd_kind("メラメラの実 争奪戦 Bブロック"), btd_kind("メラメラの実 争奪戦 決勝トーナメント"), btd_kind("世界大会")
+    ('regional', 'championship', 'worlds')
+    """
+    if "世界" in title:
+        return "worlds"
+    if "決勝" in title:
+        return "championship"
+    if "トレジャー" in title:
+        return "treasure"
+    return "regional"
+
+
+def btd_json(page: str, key: str):
+    r"""The JSON value after `"key":` in a page's embedded Next.js data, or None.
+
+    >>> btd_json('<script>self.__next_f.push([1,"x:[{\\"tournamentList\\":{\\"a\\":[1,2]}}]"])</script>', "tournamentList")
+    {'a': [1, 2]}
+    """
+    chunks = []
+    for m in re.finditer(r"self\.__next_f\.push\((\[.*?\])\)</script>", page + "</script>", re.S):
+        try:
+            a = json.loads(m[1])
+        except ValueError:
+            continue
+        if len(a) > 1 and isinstance(a[1], str):
+            chunks.append(a[1])
+    text = "".join(chunks)
+    i = text.find(f'"{key}":')
+    if i < 0:
+        return None
+    try:
+        return json.JSONDecoder().raw_decode(text[i + len(key) + 3:])[0]
+    except ValueError:
+        return None
+
+
+def btd_day(ms: int) -> str:
+    """
+    >>> btd_day(1795878000000)
+    '2026-11-29'
+    """
+    return dt.datetime.fromtimestamp(ms / 1000, JST).date().isoformat()
+
+
+def btd_leader(url: str) -> str | None:
+    """The Leader's card number from its image file name.
+
+    >>> btd_leader("https://files.bandai-tcg-plus.com/card_image/OP-JA/OP18/batch_OP18-021_p1.png")
+    'OP18-021'
+    >>> btd_leader("https://x/OP09-042p_d.png"), btd_leader("https://x/back.png")
+    ('OP09-042', None)
+    """
+    m = re.search(r"((?:OP|ST|EB|PRB)\d{2}-\d{3}|P-\d{3})", (url or "").rsplit("/", 1)[-1], re.I)
+    return m[1].upper() if m else None
+
+
+def btd_deck(deck: dict, leader: str | None) -> dict[str, int]:
+    """
+    >>> btd_deck({"deckCards": [{"cardNumber": "OP09-056", "cardCount": 4}, {"cardNumber": "op16-051", "cardCount": 2},
+    ...   {"cardNumber": "OP09-042", "cardCount": 1}, {"cardNumber": "??", "cardCount": 4}]}, "OP09-042")
+    {'OP09-056': 4, 'OP16-051': 2}
+    """
+    cards: dict[str, int] = {}
+    for c in deck.get("deckCards") or []:
+        cid = (c.get("cardNumber") or "").upper()
+        if CARD_ID.match(cid) and cid != leader:
+            cards[cid] = cards.get(cid, 0) + int(c.get("cardCount") or 0)
+    return cards
+
+
+def newest_set(standings: list[dict]) -> str | None:
+    """The newest booster set any of the lists plays, as the event's format.
+
+    >>> newest_set([{"cards": {"OP17-001": 4, "EB05-010": 2}}, {"cards": {"OP18-021": 4, "ST33-003": 4}}, {}])
+    'OP18'
+    """
+    sets = [int(m[1]) for s in standings for cid in (s.get("cards") or {}) for m in [re.match(r"OP(\d{2})-", cid)] if m]
+    return f"OP{max(sets):02d}" if sets else None
+
+
+def btd_events(args, since: dt.date, now: dt.datetime) -> list[dict]:
+    listing = btd_json(fetch(f"{BTD}/tournament", "btd", None), "officialTournamentList") or []
+    picked = [
+        t for t in listing
+        if t.get("tournamentType") == "single" and t.get("regulationType") == BTD_STANDARD
+        and t.get("tournamentId") and t.get("date") and dt.date.fromisoformat(btd_day(t["date"])) >= since
+    ]
+    events = []
+    for i, t in enumerate(picked, 1):
+        day = btd_day(t["date"])
+        final = now.date() - dt.date.fromisoformat(day) > CACHE_SAFE_AGE
+        url = f"{BTD}/tournament/single/{t['tournamentId']}"
+        data = btd_json(fetch(url, "btd", args.cache if final else None), "tournamentList") or {}
+        rows = []
+        for d in sorted(data.get("decks") or [], key=lambda d: d.get("rank") or 10**6)[: args.top]:
+            leader = btd_leader(d.get("thumbnailUrl"))
+            if not leader or not d.get("rank"):
+                continue
+            entry = {"place": int(d["rank"]), "player": (d.get("author") or "?").strip(), "leader": leader}
+            cards = btd_deck(d, leader)
+            if cards:
+                entry["cards"] = cards
+            rows.append(entry)
+        if not rows:
+            continue
+        title = t.get("tournamentTitle") or data.get("tournamentTitle") or ""
+        print(f"  btd [{i}/{len(picked)}] {sum(1 for r in rows if 'cards' in r):3d} lists  {title}", file=sys.stderr)
+        events.append({
+            "id": f"bt-{t['tournamentId'].lower()}",
+            "name": btd_name(title),
+            "date": day,
+            "kind": btd_kind(title),
+            "country": "JP",
+            "format": newest_set(rows),
+            "players": None,
+            "url": url,
+            "standings": rows,
+        })
+    carry_formats(events)
+    return events
+
+
+def carry_formats(events: list[dict]) -> None:
+    """A set, once seen, stays the format of later events: an event with few
+    lists may play no card from the newest set.
+
+    >>> ev = [{"date": "2026-07-20", "format": "OP15"}, {"date": "2026-07-18", "format": "OP14"},
+    ...       {"date": "2026-07-25", "format": None}, {"date": "2026-07-12", "format": "OP16"}]
+    >>> carry_formats(ev); [e["format"] for e in ev]
+    ['OP16', 'OP16', 'OP16', 'OP16']
+    """
+    best = None
+    for e in sorted(events, key=lambda e: e["date"]):
+        if e["format"] and (best is None or e["format"] > best):
+            best = e["format"]
+        e["format"] = best or e["format"]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=365, help="keep events from this many days back")
@@ -557,6 +749,10 @@ def main() -> int:
         events += gg_events(args, now.date() - dt.timedelta(days=args.days), now, events)
     except Exception as exc:  # OPTCG.GG down: keep the Limitless events
         print(f"OPTCG.GG skipped: {exc}", file=sys.stderr)
+    try:
+        events += btd_events(args, now.date() - dt.timedelta(days=args.days), now)
+    except Exception as exc:  # Bandai TCG+D down: keep the other events
+        print(f"Bandai TCG+D skipped: {exc}", file=sys.stderr)
     events.sort(key=lambda e: (e["date"], e["players"] or 0), reverse=True)
     if not events:
         print("No events found; keeping the old file", file=sys.stderr)

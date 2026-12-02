@@ -91,6 +91,7 @@ describe('sourceName', () => {
     expect(sourceName('https://onepiece.limitlesstcg.com/tournaments/447')).toBe('Limitless TCG');
     expect(sourceName('https://play.limitlesstcg.com/tournament/abc/standings')).toBe('Limitless TCG');
     expect(sourceName("https://www.optcg.gg/deck-lists/tournaments/X3%20Invitational")).toBe('OPTCG.GG');
+    expect(sourceName('https://d.bandai-tcg-plus.com/opja/tournament/single/01M8')).toBe('Bandai TCG+');
     expect(sourceName('https://www.example.com/results')).toBe('example.com');
     expect(sourceName('not a url')).toBe('');
   });
