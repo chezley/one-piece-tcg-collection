@@ -15,6 +15,10 @@ the product each reprint was reprinted in goes in `reprintSets` ("PRB-01").
 Bandai's list doesn't mark manga rares, so those come from the community
 OPTCG API (optcgapi.com), which names them "… (Manga)" (see `manga_printings`).
 
+It also writes tools/data/printing_sources.json: every printing ID → the
+products it is listed under ([[product code, where obtained], …]), which
+tools/fetch_prices.py uses to pair printings with Limitless's rows.
+
 Stdlib only. Usage:
     python3 tools/fetch_catalog.py [--out OnePieceTCG/OnePieceTCG/CatalogData] [--cache DIR]
 """
@@ -241,9 +245,18 @@ def set_code_for(card_id: str) -> str:
     return prefix if prefix else "OTHER"
 
 
+def write_sources(path: str, sources: dict[str, list[list]]) -> None:
+    """Printing ID → [[product code, where obtained], …] (see the module doc)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(sources.items())), f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "OnePieceTCG", "OnePieceTCG", "CatalogData"))
+    ap.add_argument("--sources", default=os.path.join(os.path.dirname(__file__), "data", "printing_sources.json"))
     ap.add_argument("--cache", default=None, help="cache raw HTML pages here (speeds up re-runs)")
     args = ap.parse_args()
 
@@ -253,6 +266,7 @@ def main() -> int:
 
     cards: "OrderedDict[str, dict]" = OrderedDict()
     set_names: dict[str, str] = {}
+    sources: dict[str, list[list]] = {}
     for series_id, label, code in series:
         page = fetch(f"{BASE}?search=true&series={series_id}", args.cache)
         n = 0
@@ -262,6 +276,9 @@ def main() -> int:
         for c in parse_cards(page):
             n += 1
             set_code = set_code_for(c["id"])
+            origin = [code, c.get("obtained")]
+            if origin not in sources.setdefault(c["printId"], []):
+                sources[c["printId"]].append(origin)
             if set_code == native_prefix or (native_prefix.startswith(set_code) and len(set_code) > 2):
                 set_names.setdefault(set_code, pretty(product_name or label))
             existing = cards.get(c["id"])
@@ -297,6 +314,8 @@ def main() -> int:
                 product = reprints.get(v) or reprints.get(c["id"])
                 if product:
                     c["reprintSets"][v] = product
+
+    write_sources(args.sources, sources)
 
     by_set: dict[str, list[dict]] = {}
     for c in cards.values():

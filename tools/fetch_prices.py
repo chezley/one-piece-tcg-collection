@@ -15,9 +15,11 @@ every Cardmarket product, alternate arts included. Its catalog numbers a
 card's arts V1, V2… per expansion but doesn't say which art each is, so the
 art ↔ product match goes through Limitless TCG's card lists
 (onepiece.limitlesstcg.com/cards/<set>?display=list), which link every art to
-its Cardmarket version. See `art_products` for which arts are matched; the
-apps fall back to TCGplayer for the rest (reprints, promos, arts Limitless
-numbers differently).
+its Cardmarket version. Limitless numbers alternate arts its own way, so its
+rows are paired with the catalog's printings by the product each came from
+(tools/data/printing_sources.json, written by tools/fetch_catalog.py; see
+`match_printings`). The apps fall back to TCGplayer for printings that can't
+be paired.
 
 Each run adds that day's price to a per-marketplace history
 (tools/data/price_history.json and price_history_cardmarket.json, keeping 7
@@ -45,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -141,7 +144,7 @@ def snapshot(api_cards: list[dict]) -> dict[str, dict]:
 
 def limitless_set_slugs(index_html: str) -> list[str]:
     """Set pages linked from Limitless's card index ("op01-romance-dawn").
-    Promo products have their own index (`limitless_promo_slugs`).
+    Promo products have their own index (`limitless_promo_pages`).
 
     >>> limitless_set_slugs('<a href="/cards/op01-romance-dawn"><a href="/cards/advanced"><a href="/cards/promos"><a href="/cards/op01-romance-dawn">')
     ['op01-romance-dawn']
@@ -150,15 +153,21 @@ def limitless_set_slugs(index_html: str) -> list[str]:
     return sorted(s for s in slugs if re.match(r"(op|st|eb|prb)\d+-", s, re.I))
 
 
-def limitless_promo_slugs(promos_html: str) -> list[str]:
-    """Promo product pages linked from Limitless's promo index
-    ("event-pack-01", "championship-2024-top-players-pack").
+def limitless_promo_pages(promos_html: str) -> dict[str, str]:
+    """Promo product pages linked from Limitless's promo index, with their
+    titles ("gift-collection-01" → "Gift Collection 2023"). Set pages it
+    also links are left out (`limitless_set_slugs` has them).
 
-    >>> limitless_promo_slugs('<a href="/cards/event-pack-01"><a href="/cards/advanced"><a href="/cards/event-pack-01"><a href="/decks">')
-    ['event-pack-01']
+    >>> limitless_promo_pages('<a href="/cards/gift-collection-01">Gift <b>Collection</b> 2023</a><a href="/cards/advanced">x</a>'
+    ...                       '<a href="/cards/op01-romance-dawn">OP01</a><a href="/cards/gift-collection-01">GC</a><a href="/cards/the-azure-sea">The Azure Sea&#039;s Seven</a>')
+    {'gift-collection-01': 'Gift Collection 2023', 'the-azure-sea': "The Azure Sea's Seven"}
     """
-    slugs = set(re.findall(r'href="/cards/([a-z0-9][a-z0-9-]*)"', promos_html, re.I))
-    return sorted(slugs - {"advanced", "promos"})
+    out: dict[str, str] = {}
+    for slug, text in re.findall(r'href="/cards/([a-z0-9][a-z0-9-]*)"[^>]*>(.*?)</a>', promos_html, re.I | re.S):
+        if slug in ("advanced", "promos") or slug in out or re.match(r"(op|st|eb|prb)\d+-", slug, re.I):
+            continue
+        out[slug] = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text)).split())
+    return out
 
 
 ROW = re.compile(r'<tr data-hover="[^"]*/([A-Z0-9]+-\d+(?:_p\d+)?)_EN\.\w+">(.*?)</tr>', re.S)
@@ -269,126 +278,177 @@ def expansion_ids(links: list[dict], versions: dict, guide: dict[int, dict]) -> 
     return out
 
 
-def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expansions: dict[str, int],
-                 catalog_arts: dict[str, set[str]], tcgplayer_low: dict[str, float]) -> dict[str, int]:
-    """Printing ID → Cardmarket product. An art's link is taken from its own
-    set's page, or from the only page that links it to one product.
+PROMO_CODES = ("PROMO", "OTHER")
 
-    Limitless names alternate arts by Bandai's numbering for most cards but
-    not all (ST06-010's `_p2` and `_p3` are its `_p1` and `_p2`). A card's
-    alternate arts are taken when every art Limitless lists is one the
-    catalog has (`catalog_arts`: card ID → its standard and `_p` printings);
-    the catalog may have more, e.g. promo arts Limitless doesn't list (right
-    for ~96% of checked arts when the lists match exactly, ~87-90% when
-    Limitless lists fewer). Only the pages the art's link comes from count:
-    other products' pages number arts their own way (Limitless's OP01-120_p4
-    on the PRB-01 page). Promo product pages (links marked `promo`) often
-    number arts their own way and link a promo card's reprints, so any art
-    taken from one (standard art included) needs the TCGplayer check below.
-    Otherwise an alternate art is taken only when TCGplayer confirms it: its
-    Cardmarket low is within 2x of the TCGplayer low of that art and of no
-    other art of the card. Standard arts from set pages are always taken.
 
-    >>> versions = {("OP01-120", 5): [1, 2], ("OP01-120", 7): [9], ("ST06-010", 8): [4, 5, 6]}
-    >>> guide = {1: {"trend": 4.0, "low": 3.0}, 2: {"trend": 80.0, "low": 70.0}, 9: {"trend": 5.0},
-    ...          4: {"trend": 0.1, "low": 0.02}, 5: {"trend": 2.0, "low": 1.0}, 6: {"trend": 30.0, "low": 25.0}}
-    >>> link = lambda art, own, exp, eur: {"art": art, "page": exp, "own": own, "expansion": exp, "eur": eur}
-    >>> links = [link("OP01-120", True, "RD", 4.0), link("OP01-120_p1", True, "RD", 80.0), link("OP01-120", False, "Best", 5.0),
-    ...          link("OP01-120_p4", False, "Best", 5.0),
-    ...          link("ST06-010", True, "ST6", 0.1), link("ST06-010_p1", True, "ST6", 2.0), link("ST06-010_p2", True, "ST6", 30.0)]
-    >>> catalog = {"OP01-120": {"OP01-120", "OP01-120_p1", "OP01-120_p5"}, "ST06-010": {"ST06-010", "ST06-010_p2", "ST06-010_p3"}}
-    >>> art_products(links, versions, guide, {"RD": 5, "Best": 7, "ST6": 8}, catalog, {"ST06-010_p2": 2.5, "ST06-010_p3": 28.0})
-    {'OP01-120': 1, 'OP01-120_p1': 2, 'ST06-010': 4}
-    >>> promo = [dict(l, promo=True) for l in links[:2]]
-    >>> art_products(promo, versions, guide, {"RD": 5}, catalog, {"OP01-120_p1": 60.0})
-    {'OP01-120_p1': 2}
-    >>> art_products(promo, versions, guide, {"RD": 5}, catalog, {"OP01-120": 3.5})
-    {'OP01-120': 1}
+def tokens(text: str) -> set[str]:
+    """Words of a product name, without bracketed codes.
+
+    >>> sorted(tokens("GIFT COLLECTION 2023 [GC-01]")), sorted(tokens("Premium Card Collection -Best Selection Vol.2-"))
+    (['2023', 'collection', 'gift'], ['2', 'best', 'card', 'collection', 'premium', 'selection', 'vol'])
     """
-    by_art: dict[str, list[dict]] = {}
-    for link in links:
-        by_art.setdefault(link["art"], []).append(link)
-    page_arts: dict[tuple[str, str], set[str]] = {}
-    for link in links:
-        page_arts.setdefault((link["art"].split("_")[0], link.get("page", "")), set()).add(link["art"])
-    out = {}
-    for art, found in sorted(by_art.items()):
-        card_id = art.split("_")[0]
-        catalog = catalog_arts.get(card_id, set())
-        if art not in catalog:
-            continue
-        own = [l for l in found if l["own"]] or found
-        listed = set().union(*(page_arts[(card_id, l.get("page", ""))] for l in own))
-        products = {product_of(l, versions, guide, expansions[l["expansion"]]) for l in own if l["expansion"] in expansions}
-        if len(products) != 1 or None in products:
-            continue
-        product = products.pop()
-        if any(l.get("promo") for l in own) or (art != card_id and not listed <= catalog):
-            low = price(guide.get(product, {}).get("low"))
-            near = [a for a in catalog if low and tcgplayer_low.get(a) and 0.5 <= low / tcgplayer_low[a] <= 2]
-            if near != [art]:
-                continue
-        out[art] = product
-    return out
+    return set(re.findall(r"[a-z0-9]+", re.sub(r"\[[^\]]*\]", " ", html.unescape(text).lower())))
 
 
-def art_links(links: list[dict], products: dict[str, int], versions: dict, guide: dict[int, dict],
+def source_page(code: str, obtained: str | None, pages: set[str], titles: dict[str, str]) -> str | None:
+    """The Limitless page (of `pages`, those listing the card) for a product
+    on the official card list: a set or deck by its code ("OP-05",
+    "OP15-EB04" → op15-…), a promo product by its name, which must match one
+    promo page's title clearly (the same numbers, most words shared, ahead
+of the rest).
+
+    >>> pages = {"op05-awakening", "op01-romance-dawn", "gift-collection-01", "premium-card-collection-25th-edition", "event-pack-01"}
+    >>> titles = {"gift-collection-01": "Gift Collection 2023", "premium-card-collection-25th-edition": "Premium Card Collection -25th Edition-",
+    ...           "event-pack-01": "Event Pack Vol.1"}
+    >>> source_page("OP-05", None, pages, titles), source_page("OTHER", "GIFT COLLECTION 2023 [GC-01]", pages, titles)
+    ('op05-awakening', 'gift-collection-01')
+    >>> source_page("OTHER", "Premium Card Collection -25th Edition-", pages, titles), source_page("PROMO", "Event Pack Vol.2", pages, titles)
+    ('premium-card-collection-25th-edition', None)
+    >>> source_page("ST-10", None, pages, titles), source_page("OTHER", None, pages, titles)
+    (None, None)
+    """
+    if code not in PROMO_CODES:
+        m = re.match(r"([A-Z]+)-?(\d+)", code)
+        found = [p for p in pages if m and p.lower().startswith(f"{m.group(1)}{m.group(2)}-".lower())]
+        return found[0] if len(found) == 1 else None
+    if not obtained:
+        return None
+    words = tokens(obtained)
+    numbers = {w for w in words if re.search(r"\d", w)}
+    # Numbers ("Vol.2", "2023", "25th") must agree exactly; then most words shared.
+    scored = sorted(((len(words & tokens(titles[p])) / len(words | tokens(titles[p])), p) for p in pages
+                     if p in titles and {w for w in tokens(titles[p]) if re.search(r"\d", w)} == numbers), reverse=True)
+    if not scored or scored[0][0] < 0.6 or (len(scored) > 1 and scored[1][0] == scored[0][0]):
+        return None
+    return scored[0][1]
+
+
+def suffix_number(print_id: str) -> int:
+    m = re.search(r"_[pr](\d+)$", print_id)
+    return int(m.group(1)) if m else 0
+
+
+def match_printings(links: list[dict], sources: dict[str, list], titles: dict[str, str]) -> list[dict]:
+    """Limitless rows paired with the catalog's printings (Bandai's IDs), as
+    the rows plus `printing`.
+
+    Limitless numbers alternate arts its own way for cards with many (its
+    OP01-016_p7 is the PRB-01 manga art, Bandai's OP01-016_p8), so rows are
+    paired by product instead: each printing goes with the rows of the
+    Limitless page of the product it came from (`sources`: printing ID →
+    [[product code, where obtained], …] from tools/fetch_catalog.py, see
+    `source_page`). On that page, alternate arts (`_p`) pair with its `_p`
+    rows and the standard art or a reprint (`_r`) with its plain rows, in
+    order, when both have as many. The standard art pairs only on its own
+    set's page. Anything else stays unpaired (the apps search instead).
+
+    >>> links = [{"art": a, "page": p} for a, p in [("OP01-016", "op01-rd"), ("OP01-016_p1", "op01-rd"), ("OP01-016_p7", "prb01-best"),
+    ...          ("OP01-016_p6", "anniversary-set"), ("OP01-016_p2", "pcc-25th"), ("OP01-016", "prb01-best")]]
+    >>> sources = {"OP01-016": [["OP-01", "-ROMANCE DAWN- [OP01]"], ["ST-31", "x"]], "OP01-016_p1": [["OP-01", "x"]],
+    ...            "OP01-016_p8": [["PRB-01", "x"]], "OP01-016_p7": [["OTHER", "English Version 1st Anniversary Set"]],
+    ...            "OP01-016_p2": [["OTHER", "Premium Card Collection -25th Edition-"]], "OP01-016_p5": [["OTHER", "GIFT COLLECTION 2023 [GC-01]"]]}
+    >>> titles = {"anniversary-set": "English Version 1st Anniversary Set", "pcc-25th": "Premium Card Collection -25th Edition-"}
+    >>> [(l["printing"], l["art"], l["page"]) for l in match_printings(links, sources, titles)]
+    [('OP01-016', 'OP01-016', 'op01-rd'), ('OP01-016_p1', 'OP01-016_p1', 'op01-rd'), ('OP01-016_p2', 'OP01-016_p2', 'pcc-25th'), ('OP01-016_p7', 'OP01-016_p6', 'anniversary-set'), ('OP01-016_p8', 'OP01-016_p7', 'prb01-best')]
+    """
+    rows: dict[tuple[str, str], list[dict]] = {}
+    for link in links:
+        rows.setdefault((link["art"].split("_")[0], link["page"]), []).append(link)
+    pages_of: dict[str, set[str]] = {}
+    for card, page in rows:
+        pages_of.setdefault(card, set()).add(page)
+    groups: dict[tuple[str, str], list[str]] = {}
+    for printing, origins in sources.items():
+        card = printing.split("_")[0]
+        pages = {source_page(code, obtained, pages_of.get(card, set()), titles) for code, obtained in origins}
+        if printing == card:  # the standard art: only its own set's page
+            pages = {p for p in pages if p and p.lower().startswith(card.split("-")[0].lower() + "-")}
+        pages.discard(None)
+        if len(pages) == 1:
+            groups.setdefault((card, pages.pop()), []).append(printing)
+    out = []
+    for key, printings in groups.items():
+        found = rows.get(key, [])
+        for alt in (False, True):
+            ours = sorted((p for p in printings if ("_p" in p) == alt), key=suffix_number)
+            theirs = sorted((l for l in found if ("_p" in l["art"]) == alt), key=lambda l: suffix_number(l["art"]))
+            if ours and len(ours) == len(theirs):
+                out += [dict(l, printing=p) for p, l in zip(ours, theirs)]
+    return sorted(out, key=lambda l: (l["printing"].split("_")[0], suffix_number(l["printing"]), l["printing"]))
+
+
+def art_products(matched: list[dict], versions: dict, guide: dict[int, dict], expansions: dict[str, int]) -> dict[str, int]:
+    """Printing ID → Cardmarket product, from its paired Limitless rows
+    (`match_printings`): the product their link points to (`product_of`),
+    when that is one product that no other printing also got.
+
+    >>> versions = {("OP01-016", 5): [1, 2], ("OP01-016", 7): [9]}
+    >>> guide = {1: {"trend": 4.0}, 2: {"trend": 80.0}, 9: {"trend": 900.0}}
+    >>> row = lambda printing, exp, eur: {"printing": printing, "art": "OP01-016", "expansion": exp, "eur": eur}
+    >>> art_products([row("OP01-016", "RD", 4.0), row("OP01-016_p1", "RD", 80.0), row("OP01-016_p8", "Best", 900.0)], versions, guide, {"RD": 5, "Best": 7})
+    {'OP01-016': 1, 'OP01-016_p1': 2, 'OP01-016_p8': 9}
+    >>> art_products([row("OP01-016_p2", "RD", 80.0), row("OP01-016_p1", "RD", 80.0), row("OP01-016_p4", "RD", 9.0)], versions, guide, {"RD": 5})
+    {}
+    """
+    found: dict[str, set] = {}
+    for link in matched:
+        if link["expansion"] in expansions:
+            found.setdefault(link["printing"], set()).add(product_of(link, versions, guide, expansions[link["expansion"]]))
+    products = {p: ids.pop() for p, ids in found.items() if len(ids) == 1 and None not in ids}
+    claimed: dict[int, int] = {}
+    for product in products.values():
+        claimed[product] = claimed.get(product, 0) + 1
+    return {p: product for p, product in sorted(products.items()) if claimed[product] == 1}
+
+
+def art_links(matched: list[dict], products: dict[str, int], versions: dict, guide: dict[int, dict],
               expansions: dict[str, int]) -> dict[str, dict]:
     """Printing ID → where it is sold: {"cardmarket": product page path,
-    "tcgplayer": product ID}, from the Limitless row (its own set's page
-    first) that the art's Cardmarket product was matched through, so both
-    links are of the same art. Only arts `art_products` matched.
+    "tcgplayer": product ID}, from the paired Limitless row whose Cardmarket
+    product is the one `art_products` gave the printing, so both links are of
+    the same art.
 
     >>> versions = {("OP15-118", 5): [1, 2]}
     >>> guide = {1: {"trend": 4.0}, 2: {"trend": 480.0}}
-    >>> row = lambda own, eur, path, tcg: {"art": "OP15-118_p2", "own": own, "expansion": "AKI", "eur": eur, "path": path, "tcgplayer": tcg}
-    >>> links = [row(False, 4.0, "AKI/Enel-OP15-118", None), row(True, 480.0, "AKI/Enel-OP15-118-V3", 685479)]
-    >>> art_links(links, {"OP15-118_p2": 2}, versions, guide, {"AKI": 5})
+    >>> row = lambda eur, path, tcg: {"printing": "OP15-118_p2", "art": "OP15-118_p2", "expansion": "AKI", "eur": eur, "path": path, "tcgplayer": tcg}
+    >>> matched = [row(4.0, "AKI/Enel-OP15-118", None), row(480.0, "AKI/Enel-OP15-118-V3", 685479)]
+    >>> art_links(matched, {"OP15-118_p2": 2}, versions, guide, {"AKI": 5})
     {'OP15-118_p2': {'cardmarket': 'AKI/Enel-OP15-118-V3', 'tcgplayer': 685479}}
-    >>> art_links([dict(links[1], tcgplayer=None)], {"OP15-118_p2": 2}, versions, guide, {"AKI": 5})
+    >>> art_links([dict(matched[1], tcgplayer=None)], {"OP15-118_p2": 2}, versions, guide, {"AKI": 5})
     {'OP15-118_p2': {'cardmarket': 'AKI/Enel-OP15-118-V3'}}
     """
     out: dict[str, dict] = {}
-    for link in sorted(links, key=lambda l: not l["own"]):
-        art = link["art"]
-        if art in out or art not in products or link["expansion"] not in expansions:
+    for link in matched:
+        printing = link["printing"]
+        if printing in out or printing not in products or link["expansion"] not in expansions:
             continue
-        if product_of(link, versions, guide, expansions[link["expansion"]]) == products[art]:
-            out[art] = {"cardmarket": link["path"], **({"tcgplayer": link["tcgplayer"]} if link.get("tcgplayer") else {})}
+        if product_of(link, versions, guide, expansions[link["expansion"]]) == products[printing]:
+            out[printing] = {"cardmarket": link["path"], **({"tcgplayer": link["tcgplayer"]} if link.get("tcgplayer") else {})}
     return dict(sorted(out.items()))
 
 
-def catalog_arts(catalog_dir: str) -> dict[str, set[str]]:
-    """Card ID → its standard and alternate-art (`_p`) printing IDs."""
-    out: dict[str, set[str]] = {}
-    for name in sorted(os.listdir(catalog_dir)):
-        if name.endswith(".json"):
-            with open(os.path.join(catalog_dir, name), encoding="utf-8") as f:
-                for c in json.load(f).get("cards", []):
-                    out[c["id"]] = {c["id"], *(v for v in c.get("variants", []) if "_p" in v)}
-    return out
-
-
-def cardmarket_snapshot(today: str, catalog_dir: str, tcgplayer_low: dict[str, float]) -> tuple[dict[str, dict], dict[str, dict]]:
-    """Today's lowest Cardmarket price of every art that can be matched to a
-    Cardmarket product (see `art_products`), and where those arts are sold
-    (see `art_links`)."""
+def cardmarket_snapshot(today: str, sources: dict[str, list]) -> tuple[dict[str, dict], dict[str, dict]]:
+    """Today's lowest Cardmarket price of every printing that can be paired
+    with a Cardmarket product (see `match_printings`, `art_products`), and
+    where those printings are sold (see `art_links`)."""
     links = []
     for slug in limitless_set_slugs(fetch_text(LIMITLESS + "/cards")):
         links += limitless_links(slug, fetch_text(f"{LIMITLESS}/cards/{slug}?display=list"))
         time.sleep(1)  # be gentle with Limitless
-    for slug in limitless_promo_slugs(fetch_text(LIMITLESS + "/cards/promos")):
-        links += [dict(l, promo=True) for l in limitless_links(slug, fetch_text(f"{LIMITLESS}/cards/{slug}?display=list"))]
+    titles = limitless_promo_pages(fetch_text(LIMITLESS + "/cards/promos"))
+    for slug in titles:
+        links += limitless_links(slug, fetch_text(f"{LIMITLESS}/cards/{slug}?display=list"))
         time.sleep(1)
     versions = cardmarket_versions(fetch_json(CM_PRODUCTS)["products"])
     guide = {g["idProduct"]: g for g in fetch_json(CM_PRICE_GUIDE)["priceGuides"]}
     expansions = expansion_ids(links, versions, guide)
-    products = art_products(links, versions, guide, expansions, catalog_arts(catalog_dir), tcgplayer_low)
+    matched = match_printings(links, sources, titles)
+    products = art_products(matched, versions, guide, expansions)
     lows = {art: price(guide.get(pid, {}).get("low")) for art, pid in products.items()}
-    print(f"  Cardmarket: {len(expansions)} expansions, {len(products)} arts matched, "
+    print(f"  Cardmarket: {len(expansions)} expansions, {len(matched)} rows paired, {len(products)} printings matched, "
           f"{sum(v is not None for v in lows.values())} with a listing", file=sys.stderr)
     snap = {art: {"date": today, "low": low, "market": None} for art, low in lows.items() if low is not None}
-    return snap, art_links(links, products, versions, guide, expansions)
+    return snap, art_links(matched, products, versions, guide, expansions)
 
 
 def load_history(path: str) -> dict[str, list]:
@@ -456,7 +516,7 @@ def main() -> int:
     ap.add_argument("--links", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "links.json"))
     ap.add_argument("--history", default=os.path.join(ROOT, "tools", "data", "price_history.json"))
     ap.add_argument("--cardmarket-history", default=os.path.join(ROOT, "tools", "data", "price_history_cardmarket.json"))
-    ap.add_argument("--catalog", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData"))
+    ap.add_argument("--sources", default=os.path.join(ROOT, "tools", "data", "printing_sources.json"))
     ap.add_argument("--today", default=dt.datetime.now(dt.timezone.utc).date().isoformat())
     args = ap.parse_args()
 
@@ -474,10 +534,7 @@ def main() -> int:
     except Exception as exc:
         print(f"  warning: no TCGplayer prices from the OPTCG API: {exc}", file=sys.stderr)
     try:
-        # TCGplayer lows confirm Cardmarket matches (see art_products); the last
-        # known ones when the OPTCG API is down.
-        tcg_low = {k: v["low"] for k, v in summarize(merge_history(load_history(args.history), snaps["tcgplayer"], args.today)).items() if "low" in v}
-        snaps["cardmarket"], new_links = cardmarket_snapshot(args.today, args.catalog, tcg_low)
+        snaps["cardmarket"], new_links = cardmarket_snapshot(args.today, load_history(args.sources))
         links.update(new_links)
     except Exception as exc:
         print(f"  warning: no Cardmarket prices: {exc}", file=sys.stderr)
