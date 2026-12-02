@@ -8,6 +8,7 @@ import { DeckBuilderPage } from './pages/DeckBuilderPage';
 import { DecksPage } from './pages/DecksPage';
 import { MatchupsPage } from './pages/MatchupsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { SpoilerSetPage, SpoilersPage } from './pages/SpoilersPage';
 import { StatsPage } from './pages/StatsPage';
 import { TournamentPage, TournamentsPage } from './pages/TournamentsPage';
 import { StoreProvider, useStore } from './state/Store';
@@ -59,6 +60,8 @@ function Content() {
       <Route path="/decks" element={<DecksPage />} />
       <Route path="/decks/:id" element={<DeckBuilderPage />} />
       <Route path="/matchups" element={<MatchupsPage />} />
+      <Route path="/spoilers" element={<SpoilersPage />} />
+      <Route path="/spoilers/:id" element={<SpoilerSetPage />} />
       <Route path="/tournaments" element={<TournamentsPage />} />
       <Route path="/tournaments/:id" element={<TournamentPage />} />
       <Route path="/collection" element={<CollectionPage />} />

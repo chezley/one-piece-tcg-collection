@@ -1,4 +1,4 @@
-// Copies the card catalog, play-rate, price and tournament data the native apps bundle into
+// Copies the card catalog, play-rate, price, tournament and spoiler data the native apps bundle into
 // web/public/data, so the website always serves the exact same data as the
 // iOS and Android apps. Runs automatically before `npm run dev` / `npm run build`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -45,4 +45,6 @@ writeFileSync(join(out, 'playrates.json'), readFileSync(join(app, 'PlayRates', '
 writeFileSync(join(out, 'prices.json'), readFileSync(join(app, 'Prices', 'prices.json')));
 const tournaments = join(app, 'Tournaments', 'tournaments.json');
 if (existsSync(tournaments)) writeFileSync(join(out, 'tournaments.json'), readFileSync(tournaments));
-console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates + prices + tournaments -> public/data`);
+const spoilers = join(app, 'Spoilers', 'spoilers.json');
+if (existsSync(spoilers)) writeFileSync(join(out, 'spoilers.json'), readFileSync(spoilers));
+console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates + prices + tournaments + spoilers -> public/data`);

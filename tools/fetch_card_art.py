@@ -8,7 +8,10 @@ each card's image once and writes a small WebP copy we can serve ourselves:
     <out>/<CARD-ID>.webp   360 px wide, ~35 KB each, for every printing:
                            the standard art (OP01-001) and each alternate
                            art / reprint in `variants` (OP01-001_p1)
-    <out>/index.json       sorted list of card and printing IDs that have art
+    <out>/spoiler-*.webp   Spoilers: upcoming sets' product / feature art
+                           (720 px wide), named by the `id` tools/fetch_spoilers.py
+                           gives each; their revealed cards go in as <CARD-ID>.webp
+    <out>/index.json       sorted list of card, printing and spoiler image IDs that have art
 
 Images already in <out> are kept, so re-runs only fetch new cards (CI caches
 <out> between deploys). Needs Pillow (`pip install pillow`).
@@ -33,7 +36,9 @@ from PIL import Image
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CATALOG = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData")
+SPOILERS = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Spoilers", "spoilers.json")
 WIDTH = 360
+WIDE = 720  # product / feature art on the Spoilers pages
 QUALITY = 78
 USER_AGENT = "OnePieceTCG-art-mirror/1.0"
 
@@ -55,6 +60,22 @@ def catalog_images() -> dict[str, str]:
     return images
 
 
+def spoiler_images() -> dict[str, str]:
+    """Product art and revealed cards of the upcoming sets (see tools/fetch_spoilers.py)."""
+    if not os.path.exists(SPOILERS):
+        return {}
+    with open(SPOILERS, encoding="utf-8") as f:
+        sets = json.load(f).get("sets", [])
+    images = {}
+    for s in sets:
+        for image in s.get("images", []):
+            images[image["id"]] = image["url"]
+        for card in s.get("cards", []):
+            if card.get("imageURL"):
+                images[card["id"]] = card["imageURL"]
+    return images
+
+
 def fetch(card_id: str, url: str, out: str) -> str | None:
     """Downloads and converts one image; returns an error message or None."""
     target = os.path.join(out, f"{card_id}.webp")
@@ -65,7 +86,8 @@ def fetch(card_id: str, url: str, out: str) -> str | None:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=60) as resp:
                 image = Image.open(io.BytesIO(resp.read())).convert("RGB")
-            image.thumbnail((WIDTH, WIDTH * 2), Image.LANCZOS)
+            width = WIDE if card_id.startswith("spoiler-") else WIDTH
+            image.thumbnail((width, width * 2), Image.LANCZOS)
             tmp = target + ".tmp"
             image.save(tmp, "WEBP", quality=QUALITY, method=6)
             os.replace(tmp, target)  # never leave a half-written file behind
@@ -86,6 +108,8 @@ def main() -> int:
     os.makedirs(args.out, exist_ok=True)
 
     images = catalog_images()
+    for image_id, url in spoiler_images().items():
+        images.setdefault(image_id, url)  # a card already in the catalog keeps its catalog art
     todo = {cid: url for cid, url in images.items() if not os.path.exists(os.path.join(args.out, f"{cid}.webp"))}
     print(f"{len(images)} cards, {len(images) - len(todo)} already mirrored, fetching {len(todo)}", file=sys.stderr)
 
