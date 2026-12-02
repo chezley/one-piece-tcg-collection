@@ -68,6 +68,14 @@ final class PricesTests: XCTestCase {
         XCTAssertEqual(PriceStore.preferred(cached: nil, bundled: older), older)
     }
 
+    func testReadsBuyLinksFromThePriceFile() throws {
+        let json = #"{"source":"TCGplayer","currency":"USD","updated":"2026-12-01","windowDays":7,"prices":{},"links":{"OP15-118_p2":{"cardmarket":"Adventure-on-Kamis-Island/Enel-OP15-118-V3","tcgplayer":685479}}}"#
+        let store = try PriceStore(data: Data(json.utf8))
+        XCTAssertEqual(store.dataset.links?["OP15-118_p2"], PrintingLinks(cardmarket: "Adventure-on-Kamis-Island/Enel-OP15-118-V3", tcgplayer: 685479))
+        XCTAssertEqual(QuickBuy.productURL(.tcgplayer, "OP15-118_p2", links: store.dataset.links)?.absoluteString, "https://www.tcgplayer.com/product/685479")
+        XCTAssertNil(dataset.links)
+    }
+
     func testDownloadsFromProductionWebsite() {
         // GitHub Pages is off; production is the Cloudflare Worker on logposedeck.com.
         XCTAssertEqual(PriceStore.remoteURL.absoluteString, "https://logposedeck.com/data/prices.json")

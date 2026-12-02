@@ -19,6 +19,7 @@ struct CardDetailView: View {
     /// Which printing the big image shows.
     @State private var shownPrinting: String?
     @State private var errorMessage: String?
+    @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
 
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
     private var printing: String {
@@ -124,15 +125,33 @@ struct CardDetailView: View {
                     }
                 }
             }
+            buyLink
             Stepper(value: Binding(get: { owned }, set: { setQuantity($0) }), in: 0...999) {
                 HStack {
-                    Text(hasPrintings ? "Owned · \(card.printingLabel(printing))" : "Owned")
+                    Text(hasPrintings ? "\(card.printingLabel(printing)) copies" : "Copies")
                     Spacer()
                     Text("\(owned)").monospacedDigit().foregroundStyle(.secondary)
                 }
             }
         } header: {
             Text("In your collection · \(total)")
+        }
+    }
+
+    /// Opens the shown art on the marketplace picked in Settings: its own
+    /// product page when the price data links it, else a search for the card.
+    @ViewBuilder private var buyLink: some View {
+        let market = Marketplace(rawValue: marketRaw) ?? .default
+        if let url = QuickBuy.productURL(market, printing, links: PriceStore.shared.dataset.links) {
+            HStack {
+                Spacer()
+                Link(destination: url) {
+                    Label("Buy on \(market.name)", systemImage: "cart")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityHint(card.printings.count > 1 ? "Opens the \(card.printingLabel(printing)) art" : "Opens this card")
+            }
         }
     }
 

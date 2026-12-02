@@ -8,16 +8,21 @@
 //   one card per line: `1x Roronoa Zoro OP01-025 (V.2)`. The card number must
 //   not be in brackets; `(V.n)` picks a version (V.1 = standard art, V.2… the
 //   parallels in release order). Without a version Cardmarket takes any.
+//   In practice (tested 2026-12) the import drops the version and expansion
+//   of One Piece lines, whatever the format, so alt arts must be fixed in
+//   the wants list or added from their product page (`productUrl`).
 //   We copy the list to the clipboard and open the Wants page.
 // - TCGplayer: Mass Entry, which can be pre-filled from the URL
 //   (`c=` lines separated by `||`). From there the user adds the matches to
 //   their cart or saves them to a list.
 //
 // The marketplace is chosen in Settings; the deck builder's Quick buy opens
-// it straight away (`quickBuyUrl`).
+// it straight away (`quickBuyUrl`). A card page's buy button opens the art's
+// own product page there (`productUrl`).
 //
 // Change both formats together with their tests (quickBuy.test.ts).
 
+import type { PrintingLinks } from './prices';
 import { baseIdOf, printingLabel, type ArtCopies } from './printings';
 import type { Card } from './types';
 
@@ -34,6 +39,8 @@ export const DEFAULT_MARKETPLACE: Marketplace = 'cardmarket';
 export const CARDMARKET_WANTS_URL = 'https://www.cardmarket.com/en/OnePiece/Wants';
 export const TCGPLAYER_MASS_ENTRY_URL = 'https://www.tcgplayer.com/massentry';
 const TCGPLAYER_PRODUCT_LINE = 'One Piece Card Game';
+const CARDMARKET_PRODUCTS_URL = 'https://www.cardmarket.com/en/OnePiece/Products';
+const TCGPLAYER_URL = 'https://www.tcgplayer.com';
 
 export interface BuyLine {
   card: Pick<Card, 'id' | 'name' | 'set' | 'variants'> & Partial<Pick<Card, 'variantRarities' | 'reprintSets'>>;
@@ -83,6 +90,24 @@ export function tcgplayerMassEntryUrl(lines: BuyLine[]): string {
  */
 export function quickBuyUrl(market: Marketplace, lines: BuyLine[]): string {
   return market === 'tcgplayer' ? tcgplayerMassEntryUrl(lines) : CARDMARKET_WANTS_URL;
+}
+
+/**
+ * The page to buy one printing on: its own product page when the price
+ * data links it (`links`, from tools/fetch_prices.py), else a search for the
+ * card number, which lists every art.
+ */
+export function productUrl(market: Marketplace, printingId: string, links?: Record<string, PrintingLinks>): string {
+  const link = links?.[printingId];
+  const cardId = encodeURIComponent(baseIdOf(printingId));
+  if (market === 'cardmarket') {
+    return link?.cardmarket
+      ? `${CARDMARKET_PRODUCTS_URL}/Singles/${link.cardmarket.split('/').map(encodeURIComponent).join('/')}`
+      : `${CARDMARKET_PRODUCTS_URL}/Search?searchString=${cardId}`;
+  }
+  return link?.tcgplayer
+    ? `${TCGPLAYER_URL}/product/${link.tcgplayer}`
+    : `${TCGPLAYER_URL}/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=${cardId}`;
 }
 
 /** "SP", "SR Alt Art" etc. for display next to a line; null for the standard art. */

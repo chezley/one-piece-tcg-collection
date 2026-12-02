@@ -26,6 +26,11 @@ the earlier days and the other still updates; prices not updated in the last 7
 days are left out rather than shown as current. Run daily (the play-rate
 workflow does).
 
+It also records where each matched art is sold ("links": printing ID →
+Cardmarket product page and TCGplayer product ID, both from the Limitless row
+the art's Cardmarket product was matched through), for the apps' buy button.
+Links from earlier runs are kept when a source is down.
+
 Writes OnePieceTCG/OnePieceTCG/Prices/prices.json (TCGplayer at the top
 level, Cardmarket under "cardmarket"), which the iOS app bundles
 and downloads daily, and the website serves (web/scripts/sync-data.mjs).
@@ -157,18 +162,22 @@ def limitless_promo_slugs(promos_html: str) -> list[str]:
 ROW = re.compile(r'<tr data-hover="[^"]*/([A-Z0-9]+-\d+(?:_p\d+)?)_EN\.\w+">(.*?)</tr>', re.S)
 CM_LINK = re.compile(r'card-price eur" href="https://www\.cardmarket\.com/\w+/OnePiece/Products/Singles/'
                      r'([^/"]+)/([^"?/]+)[^"]*"[^>]*>\s*([^<]*?)\s*</a>')
+TCG_PRODUCT = re.compile(r'card-price usd" href="[^"]*?tcgplayer\.com(?:%2F|/)product(?:%2F|/)(\d+)')
 CM_NAME = re.compile(r"\(([A-Z]+\d*-\d+)\)$")
 
 
 def limitless_links(slug: str, page: str) -> list[dict]:
     """Each art row of a Limitless set page with its Cardmarket link: the art
     (Limitless's image ID), whether the page is the card's own set, the
-    Cardmarket expansion, the version (`-V3` → 3; none → 1) and the euro
-    price Limitless shows (Cardmarket's trend price).
+    Cardmarket expansion, the version (`-V3` → 3; none → 1), the euro
+    price Limitless shows (Cardmarket's trend price), the Cardmarket product
+    page (`path`, after /Products/Singles/) and the TCGplayer product ID
+    (None when the row has no TCGplayer link).
 
-    >>> row = '<tr data-hover="x/OP01/OP01-120_p1_EN.webp"><td><a class="card-price eur" href="https://www.cardmarket.com/en/OnePiece/Products/Singles/Romance-Dawn/Shanks-OP01-120-V2?u=1">1,204.86€</a></td></tr>'
+    >>> row = ('<tr data-hover="x/OP01/OP01-120_p1_EN.webp"><td><a class="card-price usd" href="https://partner.tcgplayer.com/ONEPIECE?u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F4321%2Fshanks" target="_blank">$9.00</a></td>'
+    ...        '<td><a class="card-price eur" href="https://www.cardmarket.com/en/OnePiece/Products/Singles/Romance-Dawn/Shanks-OP01-120-V2?u=1">1,204.86€</a></td></tr>')
     >>> limitless_links("op01-romance-dawn", row)
-    [{'art': 'OP01-120_p1', 'page': 'op01-romance-dawn', 'own': True, 'expansion': 'Romance-Dawn', 'version': 2, 'eur': 1204.86}]
+    [{'art': 'OP01-120_p1', 'page': 'op01-romance-dawn', 'own': True, 'expansion': 'Romance-Dawn', 'version': 2, 'eur': 1204.86, 'path': 'Romance-Dawn/Shanks-OP01-120-V2', 'tcgplayer': 4321}]
     >>> limitless_links("prb01-the-best", row.replace("-V2", ""))[0]["own"], limitless_links("prb01-the-best", row.replace("-V2", ""))[0]["version"]
     (False, 1)
     """
@@ -178,6 +187,7 @@ def limitless_links(slug: str, page: str) -> list[dict]:
         if not m:
             continue
         v = re.search(r"-V(\d+)$", m.group(2))
+        tcg = TCG_PRODUCT.search(body)
         out.append({
             "art": art,
             "page": slug,
@@ -185,6 +195,8 @@ def limitless_links(slug: str, page: str) -> list[dict]:
             "expansion": m.group(1),
             "version": int(v.group(1)) if v else 1,
             "eur": price(re.sub(r"[^\d.]", "", m.group(3))),
+            "path": f"{m.group(1)}/{m.group(2)}",
+            "tcgplayer": int(tcg.group(1)) if tcg else None,
         })
     return out
 
@@ -318,6 +330,32 @@ def art_products(links: list[dict], versions: dict, guide: dict[int, dict], expa
     return out
 
 
+def art_links(links: list[dict], products: dict[str, int], versions: dict, guide: dict[int, dict],
+              expansions: dict[str, int]) -> dict[str, dict]:
+    """Printing ID → where it is sold: {"cardmarket": product page path,
+    "tcgplayer": product ID}, from the Limitless row (its own set's page
+    first) that the art's Cardmarket product was matched through, so both
+    links are of the same art. Only arts `art_products` matched.
+
+    >>> versions = {("OP15-118", 5): [1, 2]}
+    >>> guide = {1: {"trend": 4.0}, 2: {"trend": 480.0}}
+    >>> row = lambda own, eur, path, tcg: {"art": "OP15-118_p2", "own": own, "expansion": "AKI", "eur": eur, "path": path, "tcgplayer": tcg}
+    >>> links = [row(False, 4.0, "AKI/Enel-OP15-118", None), row(True, 480.0, "AKI/Enel-OP15-118-V3", 685479)]
+    >>> art_links(links, {"OP15-118_p2": 2}, versions, guide, {"AKI": 5})
+    {'OP15-118_p2': {'cardmarket': 'AKI/Enel-OP15-118-V3', 'tcgplayer': 685479}}
+    >>> art_links([dict(links[1], tcgplayer=None)], {"OP15-118_p2": 2}, versions, guide, {"AKI": 5})
+    {'OP15-118_p2': {'cardmarket': 'AKI/Enel-OP15-118-V3'}}
+    """
+    out: dict[str, dict] = {}
+    for link in sorted(links, key=lambda l: not l["own"]):
+        art = link["art"]
+        if art in out or art not in products or link["expansion"] not in expansions:
+            continue
+        if product_of(link, versions, guide, expansions[link["expansion"]]) == products[art]:
+            out[art] = {"cardmarket": link["path"], **({"tcgplayer": link["tcgplayer"]} if link.get("tcgplayer") else {})}
+    return dict(sorted(out.items()))
+
+
 def catalog_arts(catalog_dir: str) -> dict[str, set[str]]:
     """Card ID → its standard and alternate-art (`_p`) printing IDs."""
     out: dict[str, set[str]] = {}
@@ -329,9 +367,10 @@ def catalog_arts(catalog_dir: str) -> dict[str, set[str]]:
     return out
 
 
-def cardmarket_snapshot(today: str, catalog_dir: str, tcgplayer_low: dict[str, float]) -> dict[str, dict]:
+def cardmarket_snapshot(today: str, catalog_dir: str, tcgplayer_low: dict[str, float]) -> tuple[dict[str, dict], dict[str, dict]]:
     """Today's lowest Cardmarket price of every art that can be matched to a
-    Cardmarket product (see `art_products`)."""
+    Cardmarket product (see `art_products`), and where those arts are sold
+    (see `art_links`)."""
     links = []
     for slug in limitless_set_slugs(fetch_text(LIMITLESS + "/cards")):
         links += limitless_links(slug, fetch_text(f"{LIMITLESS}/cards/{slug}?display=list"))
@@ -346,7 +385,8 @@ def cardmarket_snapshot(today: str, catalog_dir: str, tcgplayer_low: dict[str, f
     lows = {art: price(guide.get(pid, {}).get("low")) for art, pid in products.items()}
     print(f"  Cardmarket: {len(expansions)} expansions, {len(products)} arts matched, "
           f"{sum(v is not None for v in lows.values())} with a listing", file=sys.stderr)
-    return {art: {"date": today, "low": low, "market": None} for art, low in lows.items() if low is not None}
+    snap = {art: {"date": today, "low": low, "market": None} for art, low in lows.items() if low is not None}
+    return snap, art_links(links, products, versions, guide, expansions)
 
 
 def load_history(path: str) -> dict[str, list]:
@@ -420,6 +460,9 @@ def main() -> int:
     # Each source updates on its own: when one is down its history keeps the
     # earlier days (and drops days older than the window).
     snaps: dict[str, dict] = {"tcgplayer": {}, "cardmarket": {}}
+    # Buy links: today's where found, else the last file's.
+    old = load_history(args.out)
+    links: dict[str, dict] = dict(old.get("links", {})) if isinstance(old, dict) else {}
     try:
         api_cards: list[dict] = []
         for name in OPTCG_API_LISTS:
@@ -431,7 +474,8 @@ def main() -> int:
         # TCGplayer lows confirm Cardmarket matches (see art_products); the last
         # known ones when the OPTCG API is down.
         tcg_low = {k: v["low"] for k, v in summarize(merge_history(load_history(args.history), snaps["tcgplayer"], args.today)).items() if "low" in v}
-        snaps["cardmarket"] = cardmarket_snapshot(args.today, args.catalog, tcg_low)
+        snaps["cardmarket"], new_links = cardmarket_snapshot(args.today, args.catalog, tcg_low)
+        links.update(new_links)
     except Exception as exc:
         print(f"  warning: no Cardmarket prices: {exc}", file=sys.stderr)
     if not snaps["tcgplayer"] and not snaps["cardmarket"]:
@@ -449,8 +493,9 @@ def main() -> int:
         "source": "TCGplayer", "currency": "USD", "updated": args.today, "windowDays": WINDOW_DAYS,
         "prices": prices,
         "cardmarket": {"source": "Cardmarket", "currency": "EUR", "prices": cardmarket},
+        "links": dict(sorted(links.items())),
     })
-    print(f"wrote {len(prices)} TCGplayer + {len(cardmarket)} Cardmarket prices -> {args.out}", file=sys.stderr)
+    print(f"wrote {len(prices)} TCGplayer + {len(cardmarket)} Cardmarket prices, {len(links)} buy links -> {args.out}", file=sys.stderr)
     return 0
 
 
