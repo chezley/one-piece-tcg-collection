@@ -210,3 +210,20 @@ files are skipped, so re-runs only fetch new cards. The website deploy
 (`deploy.yml`) runs it automatically (with a cache), and fails rather than publishing if more
 than 5% of cards have no art. Needs Pillow. The native apps load art directly
 from Bandai and don't need this.
+
+## `pm` — the agent ticket CLI (GitHub Issues)
+
+```bash
+export PATH="$PWD/tools:$PATH" PM_AGENT=my-agent
+pm list
+```
+
+Not a data tool: the ticket board agents work through (see `CLAUDE.md` for
+the workflow). Tickets are GitHub Issues; status, priority and area are
+`pm:*` / `area:*` labels, and claims, ownership and notes are structured
+`pm-claim` / `pm-owner` / `pm-note` comments. Run `pm --help` for commands.
+
+It calls GitHub only through the REST API (`gh api`), never GraphQL or the
+`gh issue` / `gh label` porcelain, so it works in Claude Code cloud sessions,
+where only REST is allowed. The repo comes from `-R`, `$PM_REPO`, or the
+`origin` remote. `pm init` creates (or updates) the labels.
