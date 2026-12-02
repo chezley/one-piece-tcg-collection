@@ -499,8 +499,32 @@ def is_duplicate(event: dict, others: list[dict]) -> bool:
     return False
 
 
+def merge_gg_seen(listing: list[dict], seen: list[dict], since: dt.date) -> list[dict]:
+    """optcg.gg's list only shows its latest ~50 events, so older ones drop off it. Add the
+    events seen on earlier runs (their pages stay up), newest first, dropping those before `since`.
+
+    >>> merge_gg_seen([{"slug": "B", "name": "B", "date": "2026-12-01"}],
+    ...   [{"slug": "A", "name": "A", "date": "2026-08-29"}, {"slug": "B", "name": "old", "date": "2026-12-01"},
+    ...    {"slug": "Z", "name": "Z", "date": "2025-01-01"}], dt.date(2026, 1, 1))
+    [{'slug': 'B', 'name': 'B', 'date': '2026-12-01'}, {'slug': 'A', 'name': 'A', 'date': '2026-08-29'}]
+    """
+    by_slug = {r["slug"]: r for r in seen}
+    by_slug.update({r["slug"]: r for r in listing})
+    kept = [r for r in by_slug.values() if dt.date.fromisoformat(r["date"]) >= since]
+    return sorted(kept, key=lambda r: (r["date"], r["slug"]), reverse=True)
+
+
 def gg_events(args, since: dt.date, now: dt.datetime, known: list[dict]) -> list[dict]:
     listing = parse_gg_index(fetch(f"{GG}/deck-lists/tournaments", "gg", None))
+    try:
+        with open(args.gg_seen, encoding="utf-8") as f:
+            seen = json.load(f)["events"]
+    except FileNotFoundError:
+        seen = []
+    listing = merge_gg_seen(listing, seen, since)
+    with open(args.gg_seen, "w", encoding="utf-8") as f:
+        json.dump({"events": listing}, f, ensure_ascii=False, indent=1)
+        f.write("\n")
     picked = [
         r for r in listing
         if dt.date.fromisoformat(r["date"]) >= since
@@ -739,6 +763,8 @@ def main() -> int:
     ap.add_argument("--online-days", type=int, default=120, help="keep ChinoizeCups / online events this many days back")
     ap.add_argument("--top", type=int, default=16, help="placings kept per event")
     ap.add_argument("--cache", default=None, help="cache responses of finished events here")
+    ap.add_argument("--gg-seen", default=os.path.join(ROOT, "tools", "data", "gg_events_seen.json"),
+                    help="optcg.gg events seen on earlier runs (its list only shows the latest ~50)")
     ap.add_argument("--out", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Tournaments", "tournaments.json"))
     args = ap.parse_args()
 
