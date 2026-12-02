@@ -66,6 +66,7 @@ final class TournamentsTests: XCTestCase {
         XCTAssertEqual(Tournaments.sourceName("https://onepiece.limitlesstcg.com/tournaments/447"), "Limitless TCG")
         XCTAssertEqual(Tournaments.sourceName("https://play.limitlesstcg.com/tournament/abc/standings"), "Limitless TCG")
         XCTAssertEqual(Tournaments.sourceName("https://www.optcg.gg/deck-lists/tournaments/X3%20Invitational"), "OPTCG.GG")
+        XCTAssertEqual(Tournaments.sourceName("https://d.bandai-tcg-plus.com/opja/tournament/single/01M8"), "Bandai TCG+")
         XCTAssertEqual(Tournaments.sourceName("https://www.example.com/results"), "example.com")
         XCTAssertEqual(Tournaments.sourceName("not a url"), "")
     }
