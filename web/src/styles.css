@@ -201,6 +201,8 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .list-text .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; }
 .row + .row { border-top: 1px solid var(--border); }
+.buy-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+.buy-row .btn { text-decoration: none; }
 
 .stepper { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .stepper button {

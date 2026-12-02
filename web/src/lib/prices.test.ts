@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatPrice, priceLines, priceOf, type PriceDataset } from './prices';
+import { productUrl } from './quickBuy';
 
 // Mirrored by OnePieceTCG/OnePieceTCGTests/PricesTests.swift.
 const dataset: PriceDataset = {
@@ -49,5 +50,14 @@ describe('prices', () => {
     expect(priceLines(dataset, 'EB01-006_p1', 'cardmarket')).toEqual(['Low $28.00', 'TCGplayer']);
     expect(priceLines(dataset, 'EB01-006_r1', 'cardmarket')).toEqual([]);
     expect(priceLines({ ...dataset, cardmarket: undefined }, 'EB01-006', 'cardmarket')).toEqual(['Low $13.25', 'TCGplayer']);
+  });
+  it('reads buy links from the price file', () => {
+    const file: PriceDataset = JSON.parse(
+      '{"source":"TCGplayer","currency":"USD","updated":"2026-12-01","windowDays":7,"prices":{},' +
+        '"links":{"OP15-118_p2":{"cardmarket":"Adventure-on-Kamis-Island/Enel-OP15-118-V3","tcgplayer":685479}}}',
+    );
+    expect(file.links?.['OP15-118_p2']).toEqual({ cardmarket: 'Adventure-on-Kamis-Island/Enel-OP15-118-V3', tcgplayer: 685479 });
+    expect(productUrl('tcgplayer', 'OP15-118_p2', file.links)).toBe('https://www.tcgplayer.com/product/685479');
+    expect(dataset.links).toBeUndefined();
   });
 });

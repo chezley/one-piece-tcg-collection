@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
 import { printingSplits, quantitiesByPrinting, quantityOf, splitSummary } from '../lib/collection';
 import { printingLabel, printingsOf, printingTitle } from '../lib/printings';
+import { MARKETPLACES, productUrl } from '../lib/quickBuy';
 import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
 import { RARITY_LABELS } from '../lib/search';
 import { useStore } from '../state/Store';
@@ -32,7 +33,7 @@ function RateSplit({ rate, tournament, sim, suffix }: { rate: number; tournament
 
 export function CardPage() {
   const { id = '' } = useParams();
-  const { cardsById, catalog, owned, setOwnedQuantity, playRates } = useStore();
+  const { cardsById, catalog, owned, setOwnedQuantity, playRates, prices, marketplace } = useStore();
   const card = cardsById.get(id);
   // The Collection page opens a card on the printing of the row that was tapped.
   const linkedPrinting = (useLocation().state as { printing?: string } | null)?.printing;
@@ -118,8 +119,20 @@ export function CardPage() {
                 </div>
               </>
             )}
+            <div className="buy-row">
+              <a
+                className="btn primary small"
+                href={productUrl(marketplace, shownPrinting, prices.links)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Open ${printings.length > 1 ? `the ${printingLabel(shownPrinting, card)} art` : 'this card'} on ${MARKETPLACES[marketplace].name}. Pick the marketplace in Settings.`}
+              >
+                <Icon name="cart" size={18} />
+                Buy on {MARKETPLACES[marketplace].name}
+              </a>
+            </div>
             <div className="row">
-              <span>{printings.length > 1 ? `Owned · ${printingLabel(shownPrinting, card)}` : 'Owned'}</span>
+              <span>{printings.length > 1 ? `${printingLabel(shownPrinting, card)} copies` : 'Copies'}</span>
               <Stepper
                 label={printings.length > 1 ? `${printingLabel(shownPrinting, card)} copy` : 'copy'}
                 value={shownCopies}

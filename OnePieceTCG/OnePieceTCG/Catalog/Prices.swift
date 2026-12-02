@@ -12,11 +12,22 @@ import Foundation
 ///   matched to a Cardmarket product (standard arts and most alternate arts).
 ///   Other arts fall back to TCGplayer, labelled as such. Older files had
 ///   "Price" (Cardmarket's trend) instead.
+/// - Buy links (`links`): per printing, its Cardmarket product page and
+///   TCGplayer product, for the card page's buy button (`QuickBuy.productURL`).
+///   Absent in older files.
 struct PrintingPrice: Codable, Equatable {
     /// Lowest price the printing is listed for.
     var low: Double?
     /// Cardmarket trend price, in files built before Cardmarket had `low`.
     var price: Double?
+}
+
+/// Where one printing is sold.
+struct PrintingLinks: Codable, Equatable {
+    /// Cardmarket product page after `/Products/Singles/`, e.g. "Adventure-on-Kamis-Island/Enel-OP15-118-V3".
+    var cardmarket: String?
+    /// TCGplayer product ID.
+    var tcgplayer: Int?
 }
 
 /// One marketplace's prices.
@@ -36,6 +47,8 @@ struct PriceDataset: Codable, Equatable {
     var prices: [String: PrintingPrice]
     /// Cardmarket prices; nil in older files.
     var cardmarket: PriceList? = nil
+    /// Buy links per printing ID; nil in older files.
+    var links: [String: PrintingLinks]? = nil
 
     /// The top-level (TCGplayer) prices as a list.
     var tcgplayer: PriceList { PriceList(source: source, currency: currency, prices: prices) }
