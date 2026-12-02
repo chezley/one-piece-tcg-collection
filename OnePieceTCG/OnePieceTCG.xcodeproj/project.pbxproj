@@ -38,6 +38,7 @@
 		14195AA757A8EA2D0EE34C29 /* Prices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338176258F8D6DCC30C08D95 /* Prices.swift */; };
 		9F149EBE3644BE29AC216059 /* PricesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123BDB59266A47664C6839D5 /* PricesTests.swift */; };
 		4233FA35709F83BD9F699CED /* prices.json in Resources */ = {isa = PBXBuildFile; fileRef = EDDEBCFCA0D17E42FD0885F8 /* prices.json */; };
+		AA7AE53D7EE820CDA4391A21 /* links.json in Resources */ = {isa = PBXBuildFile; fileRef = 478BA332087B631D7381C057 /* links.json */; };
 		FB1278E0416BB5844D49D609 /* DeckBuilderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */; };
 		4862340B60F7A57025C869F9 /* DecksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541AF2FBF404E8867998626B /* DecksView.swift */; };
 		58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */; };
@@ -57,6 +58,14 @@
 		D9B0D90BD1EE48E388D7030C /* DeckRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */; };
 		64BCB4B14F0B5F3F3FDFC3D8 /* CatalogData in Resources */ = {isa = PBXBuildFile; fileRef = 9137686C30794ABA6B9799DF /* CatalogData */; };
 		209F2078A1CBFD61E2D425F9 /* DeckBuilderViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71DF08BE6AFACD2963FDCC3 /* DeckBuilderViewModelTests.swift */; };
+		83A454CBA3D52E73BB95DC60 /* Tournaments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FA86BFB23BB6BCCB02B1A7F /* Tournaments.swift */; };
+		08F78183FF6A83743773406D /* Spoilers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FEE3922737D177D41EB62D7 /* Spoilers.swift */; };
+		59C93B2D064D0FC81CB6F124 /* SpoilersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4627BED58E6B28D91B547699 /* SpoilersView.swift */; };
+		06498BA836CE362CBE57C343 /* SpoilersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFAAC34C1B78C6B3148AFEFF /* SpoilersTests.swift */; };
+		29F08042716D7B58D78F3B1C /* spoilers.json in Resources */ = {isa = PBXBuildFile; fileRef = 1BBE09FFD4615EED7B822844 /* spoilers.json */; };
+		BF041255F1596E6450447437 /* TournamentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B310EA3787D2A227B6384BC5 /* TournamentsView.swift */; };
+		E3B2A54A1EEEFF140BB482AE /* TournamentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28A9B9CB9AD1477CAA8EC776 /* TournamentsTests.swift */; };
+		4166FDEC6132976C7BE9BC14 /* tournaments.json in Resources */ = {isa = PBXBuildFile; fileRef = BB18763C70B32FA0B1064C30 /* tournaments.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,6 +112,7 @@
 		338176258F8D6DCC30C08D95 /* Prices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prices.swift; sourceTree = "<group>"; };
 		123BDB59266A47664C6839D5 /* PricesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PricesTests.swift; sourceTree = "<group>"; };
 		EDDEBCFCA0D17E42FD0885F8 /* prices.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = prices.json; sourceTree = "<group>"; };
+		478BA332087B631D7381C057 /* links.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = links.json; sourceTree = "<group>"; };
 		DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderViewModel.swift; sourceTree = "<group>"; };
 		541AF2FBF404E8867998626B /* DecksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecksView.swift; sourceTree = "<group>"; };
 		559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPickerView.swift; sourceTree = "<group>"; };
@@ -122,6 +132,14 @@
 		DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckRepositoryTests.swift; sourceTree = "<group>"; };
 		9137686C30794ABA6B9799DF /* CatalogData */ = {isa = PBXFileReference; lastKnownFileType = folder; path = CatalogData; sourceTree = "<group>"; };
 		A71DF08BE6AFACD2963FDCC3 /* DeckBuilderViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderViewModelTests.swift; sourceTree = "<group>"; };
+		2FA86BFB23BB6BCCB02B1A7F /* Tournaments.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tournaments.swift; sourceTree = "<group>"; };
+		B310EA3787D2A227B6384BC5 /* TournamentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TournamentsView.swift; sourceTree = "<group>"; };
+		28A9B9CB9AD1477CAA8EC776 /* TournamentsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TournamentsTests.swift; sourceTree = "<group>"; };
+		2FEE3922737D177D41EB62D7 /* Spoilers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spoilers.swift; sourceTree = "<group>"; };
+		4627BED58E6B28D91B547699 /* SpoilersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoilersView.swift; sourceTree = "<group>"; };
+		BFAAC34C1B78C6B3148AFEFF /* SpoilersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoilersTests.swift; sourceTree = "<group>"; };
+		1BBE09FFD4615EED7B822844 /* spoilers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = spoilers.json; sourceTree = "<group>"; };
+		BB18763C70B32FA0B1064C30 /* tournaments.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tournaments.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -139,6 +157,8 @@
 				AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */,
 				E1CBEAA097227782B513A3A5 /* CardDetailView.swift */,
 				480D82ACAF7D95CA75B84DD7 /* MatchupsView.swift */,
+				B310EA3787D2A227B6384BC5 /* TournamentsView.swift */,
+				4627BED58E6B28D91B547699 /* SpoilersView.swift */,
 				3AA135763508F0B58318EDFD /* ArtPickerView.swift */,
 				559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */,
 				541AF2FBF404E8867998626B /* DecksView.swift */,
@@ -206,6 +226,8 @@
 				5CC7E8197A0D04EFC58ACB89 /* Persistence */,
 				E0D944D5C0434E34A18B4AA5 /* Catalog */,
 				702CCC846DF203DE56DE228F /* PlayRates */,
+				F6C6F194B47F4FF03FE8ECF1 /* Tournaments */,
+				8E7F450F1D889B4CE76039D0 /* Spoilers */,
 				1B764AEDBBA37619550A6F9F /* Prices */,
 				20EFE1E67C6E13811B8312B5 /* DeckBuilding */,
 			);
@@ -225,6 +247,8 @@
 				A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */,
 				123BDB59266A47664C6839D5 /* PricesTests.swift */,
 				2130343529C161E374B0E1C8 /* MatchupsTests.swift */,
+				28A9B9CB9AD1477CAA8EC776 /* TournamentsTests.swift */,
+				BFAAC34C1B78C6B3148AFEFF /* SpoilersTests.swift */,
 				052369A9DE63186ECC4C3156 /* OnePieceTCGTests.swift */,
 				9A070D51392BCEA657AB8DC6 /* CardRepositoryTests.swift */,
 				67C67300142D464D86EC004F /* CatalogLoaderTests.swift */,
@@ -266,9 +290,28 @@
 		1B764AEDBBA37619550A6F9F /* Prices */ = {
 			isa = PBXGroup;
 			children = (
+				478BA332087B631D7381C057 /* links.json */,
 				EDDEBCFCA0D17E42FD0885F8 /* prices.json */,
 			);
 			path = Prices;
+			sourceTree = "<group>";
+		};
+		F6C6F194B47F4FF03FE8ECF1 /* Tournaments */ = {
+			isa = PBXGroup;
+			children = (
+				2FA86BFB23BB6BCCB02B1A7F /* Tournaments.swift */,
+				BB18763C70B32FA0B1064C30 /* tournaments.json */,
+			);
+			path = Tournaments;
+			sourceTree = "<group>";
+		};
+		8E7F450F1D889B4CE76039D0 /* Spoilers */ = {
+			isa = PBXGroup;
+			children = (
+				2FEE3922737D177D41EB62D7 /* Spoilers.swift */,
+				1BBE09FFD4615EED7B822844 /* spoilers.json */,
+			);
+			path = Spoilers;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -351,7 +394,10 @@
 			files = (
 				64BCB4B14F0B5F3F3FDFC3D8 /* CatalogData in Resources */,
 				D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */,
+				4166FDEC6132976C7BE9BC14 /* tournaments.json in Resources */,
+				29F08042716D7B58D78F3B1C /* spoilers.json in Resources */,
 				4233FA35709F83BD9F699CED /* prices.json in Resources */,
+				AA7AE53D7EE820CDA4391A21 /* links.json in Resources */,
 				4226F4E4044AEC2E24679A5E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -373,6 +419,8 @@
 				6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */,
 				9F149EBE3644BE29AC216059 /* PricesTests.swift in Sources */,
 				67879CBD1B97C20F85777415 /* MatchupsTests.swift in Sources */,
+				E3B2A54A1EEEFF140BB482AE /* TournamentsTests.swift in Sources */,
+				06498BA836CE362CBE57C343 /* SpoilersTests.swift in Sources */,
 				957D2DD56D2ABE90BB652B9B /* OnePieceTCGTests.swift in Sources */,
 				33489B3BABD0B039D4536FBB /* CardRepositoryTests.swift in Sources */,
 				41567F52D9B94B3A9BE6FFB0 /* CatalogLoaderTests.swift in Sources */,
@@ -387,6 +435,10 @@
 				D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */,
 				AB5A9DBEFADEC3870D614C36 /* CardDetailView.swift in Sources */,
 				305BF00475BD45711EEAE2AC /* MatchupsView.swift in Sources */,
+				BF041255F1596E6450447437 /* TournamentsView.swift in Sources */,
+				83A454CBA3D52E73BB95DC60 /* Tournaments.swift in Sources */,
+				59C93B2D064D0FC81CB6F124 /* SpoilersView.swift in Sources */,
+				08F78183FF6A83743773406D /* Spoilers.swift in Sources */,
 				8A64A19B016099765A959444 /* ArtPickerView.swift in Sources */,
 				58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */,
 				4862340B60F7A57025C869F9 /* DecksView.swift in Sources */,
@@ -531,7 +583,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10200;
+				CURRENT_PROJECT_VERSION = 20300;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "One Piece TCG";
@@ -550,7 +602,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -567,7 +619,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10200;
+				CURRENT_PROJECT_VERSION = 20300;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "One Piece TCG";
@@ -586,7 +638,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;

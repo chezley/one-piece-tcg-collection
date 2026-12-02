@@ -161,6 +161,29 @@ final class QuickBuyTests: XCTestCase {
         XCTAssertEqual(Marketplace.default, .cardmarket)
     }
 
+    // MARK: Product links
+
+    private let enelLinks: [String: PrintingLinks] = [
+        "OP15-118_p2": PrintingLinks(cardmarket: "Adventure-on-Kamis-Island/Enel-OP15-118-V3", tcgplayer: 685479),
+        "OP15-118": PrintingLinks(cardmarket: "Adventure-on-Kamis-Island/Enel-OP15-118-V1"),
+    ]
+
+    func testProductURLOpensTheArtsOwnProductPageWhenThePriceDataLinksIt() {
+        XCTAssertEqual(QuickBuy.productURL(.cardmarket, "OP15-118_p2", links: enelLinks)?.absoluteString,
+                       "https://www.cardmarket.com/en/OnePiece/Products/Singles/Adventure-on-Kamis-Island/Enel-OP15-118-V3")
+        XCTAssertEqual(QuickBuy.productURL(.tcgplayer, "OP15-118_p2", links: enelLinks)?.absoluteString,
+                       "https://www.tcgplayer.com/product/685479")
+    }
+
+    func testProductURLSearchesForTheCardNumberOtherwise() {
+        XCTAssertEqual(QuickBuy.productURL(.tcgplayer, "OP15-118", links: enelLinks)?.absoluteString,
+                       "https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=OP15-118")
+        XCTAssertEqual(QuickBuy.productURL(.cardmarket, "OP15-118_p1", links: enelLinks)?.absoluteString,
+                       "https://www.cardmarket.com/en/OnePiece/Products/Search?searchString=OP15-118")
+        XCTAssertEqual(QuickBuy.productURL(.cardmarket, "OP01-025_r1")?.absoluteString,
+                       "https://www.cardmarket.com/en/OnePiece/Products/Search?searchString=OP01-025")
+    }
+
     // MARK: Lines
 
     func testLinesIncludeLeaderAndChosenArt() {

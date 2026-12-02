@@ -52,7 +52,9 @@ Runs **daily** in `.github/workflows/playrates.yml`, which commits the new
 `playrates.json` to `main` and redeploys the website, but only when the stats
 changed (`tools/data_changed.py` ignores the run time, window end and X search
 cursor, which change every day); the iOS app downloads
-the same file from the website (used from its next launch).
+the same file from the production website,
+`https://logposedeck.com/data/playrates.json` (and `/data/prices.json`), and
+uses it from its next launch.
 
 Pulls One Piece tournaments from the public [Limitless TCG API](https://docs.limitlesstcg.com/developer.html)
 (no key, ≤ 50 requests / 5 min; the script spaces requests ~6.5 s apart;
@@ -117,6 +119,69 @@ the repository secret `X_BEARER_TOKEN`; without it the daily job skips X.
 Play rates refresh themselves; still re-run `fetch_catalog.py` after each set
 release so new Leaders and cards have names and art in the apps.
 
+## `fetch_spoilers.py` — upcoming sets for Spoilers
+
+```bash
+python3 tools/fetch_spoilers.py --cache /tmp/opcg-spoilers
+python3 -m doctest tools/fetch_spoilers.py   # parser tests
+```
+
+Runs **daily** in `playrates.yml` and writes
+`OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json` for the apps' Spoilers
+screen (the banner at the top of Browse). From Bandai's official English site:
+
+- **Upcoming sets**: every booster / extra / premium booster and starter /
+  ultra deck on `en.onepiece-cardgame.com/products/` whose release date is
+  today or later, with its pre-release date, MSRP, contents, blurb, feature
+  highlights and product / feature images (the feature art usually shows
+  the new Leaders). A set drops off the day after its release; run
+  `fetch_catalog.py` then so its cards join the catalog.
+- **Revealed cards**: as soon as the English card list, or the Asia-English
+  one (`asia-en.onepiece-cardgame.com`, same layout), carries an upcoming set,
+  its cards that aren't in the catalog yet are included with full text.
+
+Bandai doesn't put individual card reveals on its English sites before a set
+reaches the card list, so until then a set shows its announcement only.
+`tools/fetch_card_art.py` mirrors the product art (`spoiler-*.webp`) and the
+revealed cards' art for the website.
+
+## `fetch_tournaments.py` — tournament results and decklists
+
+```bash
+python3 tools/fetch_tournaments.py --cache /tmp/opcg-tournaments
+python3 -m doctest tools/fetch_tournaments.py   # parser tests
+```
+
+Builds `OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
+**Tournaments** tab shows (and from which a decklist can be imported into Decks;
+`web/src/lib/tournaments.ts` ↔ `Tournaments/Tournaments.swift`). Runs daily in
+`playrates.yml`; the iOS app downloads the same file from the website.
+
+- **Official Bandai events** (World Finals, Championship Finals, Regionals,
+  Treasure Cups, ChinoizeCup season qualifiers) of the last 12 months come from
+  [onepiece.limitlesstcg.com](https://onepiece.limitlesstcg.com/tournaments),
+  which publishes each event's top 16 with full decklists. It has no API, so the
+  HTML is parsed (requests ~1.5 s apart). Decklist pages never change and are
+  always cached; event pages are cached once 3 days old.
+- **ChinoizeCups** (and other online events with ≥ 128 players) of the last 120
+  days come from the play.limitlesstcg.com API. Most ChinoizeCups publish only
+  each player's Leader and record, so those placings show without a list.
+- **Store-run Regionals and community events** (Victory Road's Alicante
+  Regionals, X3 Invitational, iKailaCup, ...) of the last 12 months come from
+  [OPTCG.GG](https://www.optcg.gg/deck-lists/tournaments), whose robots.txt
+  allows every path. The event list and event pages are HTML; each decklist is
+  read from `/api/deck-lists/<id>`, the JSON its decklist page loads (requests
+  ~1.5 s apart, lists always cached). ChinoizeCups (Limitless has them), Egman
+  Events' own cups and any event Limitless already lists (same day ±1, same
+  city) are skipped. Events that aren't one of Bandai's tiers get the kind
+  `community` (the apps' "Community" chip, with Limitless's online events).
+  OPTCG.GG publishes no player counts or countries. If the site is down, the
+  Limitless events still ship.
+
+Each event keeps its top `--top` (default 16) placings: place, player, Leader,
+record (when published) and main deck (when published). The first run takes
+about 20 minutes; later runs with the cache need only a few requests.
+
 ## `build_demo.py` — web demo of the deck builder
 
 ```bash
@@ -145,3 +210,20 @@ files are skipped, so re-runs only fetch new cards. The website deploy
 (`deploy.yml`) runs it automatically (with a cache), and fails rather than publishing if more
 than 5% of cards have no art. Needs Pillow. The native apps load art directly
 from Bandai and don't need this.
+
+## `pm` — the agent ticket CLI (GitHub Issues)
+
+```bash
+export PATH="$PWD/tools:$PATH" PM_AGENT=my-agent
+pm list
+```
+
+Not a data tool: the ticket board agents work through (see `CLAUDE.md` for
+the workflow). Tickets are GitHub Issues; status, priority and area are
+`pm:*` / `area:*` labels, and claims, ownership and notes are structured
+`pm-claim` / `pm-owner` / `pm-note` comments. Run `pm --help` for commands.
+
+It calls GitHub only through the REST API (`gh api`), never GraphQL or the
+`gh issue` / `gh label` porcelain, so it works in Claude Code cloud sessions,
+where only REST is allowed. The repo comes from `-R`, `$PM_REPO`, or the
+`origin` remote. `pm init` creates (or updates) the labels.

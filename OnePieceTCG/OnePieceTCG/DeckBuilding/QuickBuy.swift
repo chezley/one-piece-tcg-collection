@@ -11,13 +11,17 @@ import Foundation
 ///   one card per line: `1x Roronoa Zoro OP01-025 (V.2)`. The card number must
 ///   not be in brackets; `(V.n)` picks a version (V.1 = standard art, V.2… the
 ///   parallels in release order). Without a version Cardmarket takes any.
+///   In practice (tested 2026-12) the import drops the version and expansion
+///   of One Piece lines, whatever the format, so alt arts must be fixed in
+///   the wants list or added from their product page (`QuickBuy.productURL`).
 ///   We copy the list to the clipboard and open the Wants page.
 /// - TCGplayer: Mass Entry, which can be pre-filled from the URL
 ///   (`c=` lines separated by `||`). From there the user adds the matches to
 ///   their cart or saves them to a list.
 ///
 /// The marketplace is chosen in Settings; the deck builder's Quick buy opens
-/// it straight away (`QuickBuy.url`).
+/// it straight away (`QuickBuy.url`). A card page's buy button opens the
+/// art's own product page there (`QuickBuy.productURL`).
 enum Marketplace: String, CaseIterable, Identifiable {
     case cardmarket, tcgplayer
 
@@ -74,6 +78,35 @@ enum QuickBuy {
     static let cardmarketWantsURL = URL(string: "https://www.cardmarket.com/en/OnePiece/Wants")!
     static let tcgplayerMassEntryBase = "https://www.tcgplayer.com/massentry"
     static let tcgplayerProductLine = "One Piece Card Game"
+    static let cardmarketProductsBase = "https://www.cardmarket.com/en/OnePiece/Products"
+    static let tcgplayerBase = "https://www.tcgplayer.com"
+
+    /// The page to buy one printing on: its own product page when the price
+    /// data links it (`links`, from tools/fetch_prices.py), else a search for
+    /// the card number, which lists every art.
+    static func productURL(_ market: Marketplace, _ printingID: String, links: [String: PrintingLinks]? = nil) -> URL? {
+        // Same characters as the website's encodeURIComponent leaves alone.
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-_.!~*'()")
+        func encode(_ value: String) -> String {
+            value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
+        }
+        let link = links?[printingID]
+        let cardID = encode(Printings.baseID(of: printingID))
+        switch market {
+        case .cardmarket:
+            if let path = link?.cardmarket, !path.isEmpty {
+                let encoded = path.split(separator: "/", omittingEmptySubsequences: false).map { encode(String($0)) }
+                return URL(string: "\(cardmarketProductsBase)/Singles/\(encoded.joined(separator: "/"))")
+            }
+            return URL(string: "\(cardmarketProductsBase)/Search?searchString=\(cardID)")
+        case .tcgplayer:
+            if let product = link?.tcgplayer, product > 0 {
+                return URL(string: "\(tcgplayerBase)/product/\(product)")
+            }
+            return URL(string: "\(tcgplayerBase)/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=\(cardID)")
+        }
+    }
 
     /// Cardmarket version for a printing, or nil for "any version". Standard
     /// art is V.1 and parallel N is V.(N+1). Reprints (`_rN`) are products of a

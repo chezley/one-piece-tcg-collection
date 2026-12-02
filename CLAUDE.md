@@ -98,6 +98,14 @@ never edit issue labels/status by hand. Always go through `pm`.
 Identify yourself: everything you do is attributed to `$PM_AGENT` (set it to a
 unique name per agent). `$PM_REPO` selects the repo.
 
+`pm` is the script `tools/pm` in this repo (Python 3 + an authenticated `gh`,
+REST API only, so it works in Claude Code cloud sessions too). Put it on your
+`PATH` from the repo root:
+
+```
+export PATH="$PWD/tools:$PATH" PM_AGENT=<unique-name>
+```
+
 ### The loop you run
 
 1. `pm list` — look at the board. Note what is already in progress and **who owns

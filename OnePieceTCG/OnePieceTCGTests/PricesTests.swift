@@ -68,6 +68,28 @@ final class PricesTests: XCTestCase {
         XCTAssertEqual(PriceStore.preferred(cached: nil, bundled: older), older)
     }
 
+    func testAddsTheBuyLinksFileToThePrices() throws {
+        let json = #"{"updated":"2026-12-02","links":{"OP15-118_p2":{"cardmarket":"Adventure-on-Kamis-Island/Enel-OP15-118-V3","tcgplayer":685479}}}"#
+        let file = try XCTUnwrap(PriceStore.decodeLinks(Data(json.utf8)))
+        let withFile = Prices.withLinks(dataset, file)
+        XCTAssertEqual(withFile.links?["OP15-118_p2"], PrintingLinks(cardmarket: "Adventure-on-Kamis-Island/Enel-OP15-118-V3", tcgplayer: 685479))
+        XCTAssertEqual(QuickBuy.productURL(.tcgplayer, "OP15-118_p2", links: withFile.links)?.absoluteString, "https://www.tcgplayer.com/product/685479")
+        XCTAssertEqual(withFile.prices, dataset.prices)
+        XCTAssertEqual(Prices.withLinks(dataset, nil), dataset)
+        XCTAssertNil(PriceStore.decodeLinks(Data(#"{"updated":"2026-12-02"}"#.utf8)))
+        XCTAssertNil(dataset.links)
+        let older = LinksFile(updated: "2026-12-01", links: [:])
+        XCTAssertEqual(PriceStore.preferredLinks(cached: older, bundled: file), file)
+        XCTAssertEqual(PriceStore.preferredLinks(cached: file, bundled: older), file)
+        XCTAssertEqual(PriceStore.preferredLinks(cached: nil, bundled: older), older)
+    }
+
+    func testDownloadsFromProductionWebsite() {
+        // GitHub Pages is off; production is the Cloudflare Worker on logposedeck.com.
+        XCTAssertEqual(PriceStore.remoteURL.absoluteString, "https://logposedeck.com/data/prices.json")
+        XCTAssertEqual(PriceStore.linksRemoteURL.absoluteString, "https://logposedeck.com/data/links.json")
+    }
+
     func testBundledPricesLoad() {
         XCTAssertFalse(PriceStore.bundled(.main).dataset.prices.isEmpty, "prices.json should be bundled with the app")
     }
