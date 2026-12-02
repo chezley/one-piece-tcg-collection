@@ -26,7 +26,7 @@ struct SpoilersView: View {
                         }
                     }
                 } footer: {
-                    Text("From Bandai's official product pages. Cards show up here as soon as Bandai's card list carries the set, usually shortly before release.")
+                    Text("From Bandai's official site. Each set links to Bandai's reveal site and card list as soon as they open; the cards they show are listed in the set's card list.")
                 }
             }
         }
@@ -101,7 +101,8 @@ private struct SpoilerSetRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(set.code) · \(set.name)").font(.headline).lineLimit(1)
                 Text("\(set.kind) · \(formatDate(set.releaseDate))").font(.caption).foregroundStyle(.secondary)
-                Text(Spoilers.revealLabel(set)).font(.caption).foregroundStyle(.secondary)
+                Text(Spoilers.revealLabel(set) + (set.revealURL != nil ? " · Bandai's reveal site is open" : ""))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()
             Text(Spoilers.countdownLabel(set.releaseDate, today: today))
@@ -110,19 +111,26 @@ private struct SpoilerSetRow: View {
     }
 }
 
-/// One upcoming set: dates, contents, Bandai's highlights and art, and its revealed cards.
+/// One upcoming set: dates, contents, Bandai's highlights, art and links, and its card list.
 struct SpoilerSetView: View {
     let set: SpoilerSet
 
+    private enum Layout: String, CaseIterable, Identifiable {
+        case list = "List", grid = "Grid"
+        var id: String { rawValue }
+    }
+
     @State private var query = ""
     @State private var color: String? = nil
+    @State private var layout: Layout = .list
 
     private let columns = [GridItem(.adaptive(minimum: 104), spacing: 12)]
     private static let colors = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
 
     var body: some View {
         let today = Spoilers.todayISO()
-        let cards = Spoilers.filterCards(set.cards, query: query, color: color)
+        let entries = Spoilers.cardList(set)
+        let shown = Spoilers.filterCardList(entries, query: query, color: color)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -133,8 +141,17 @@ struct SpoilerSetView: View {
                     if let price = set.price { fact("Price", price) }
                     if let contents = set.contents { fact("Contents", contents) }
                     ForEach(set.highlights, id: \.self) { Text("• \($0)").font(.subheadline) }
-                    if let url = URL(string: set.url) {
-                        Link("Official product page", destination: url).font(.footnote)
+                    ForEach(Spoilers.bandaiLinks(set), id: \.url) { link in
+                        if let url = URL(string: link.url) {
+                            Link(destination: url) {
+                                Label(link.label, systemImage: "arrow.up.right.square")
+                            }
+                            .font(.subheadline)
+                        }
+                    }
+                    if set.revealURL == nil {
+                        Text("Bandai hasn't opened a reveal site for \(set.code) yet; it's linked here once it does.")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding()
@@ -144,14 +161,18 @@ struct SpoilerSetView: View {
                     SpoilerPicture(image: image).clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 
-                Text("Revealed cards").font(.title3.bold())
-                if set.cards.isEmpty {
+                Text("Card list").font(.title3.bold())
+                if entries.isEmpty {
                     ContentUnavailableView(
                         "No cards revealed yet",
                         systemImage: "eye.slash",
-                        description: Text("Cards appear here as soon as Bandai's card list carries \(set.code).")
+                        description: Text("Cards appear here as soon as Bandai shows them on its reveal site or card list for \(set.code).")
                     )
                 } else {
+                    Picker("View", selection: $layout) {
+                        ForEach(Layout.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(Self.colors, id: \.self) { c in
@@ -162,18 +183,41 @@ struct SpoilerSetView: View {
                         }
                     }
                     Text(Spoilers.revealLabel(set)).font(.footnote).foregroundStyle(.secondary)
-                    if cards.isEmpty {
+                    if shown.isEmpty {
                         ContentUnavailableView.search(text: query)
+                    } else if layout == .list {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(shown) { entry in
+                                NavigationLink {
+                                    SpoilerCardView(entry: entry, revealURL: set.revealURL, setCode: set.code)
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        CardThumbnail(urlString: entryImageURL(entry), width: 40)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(entry.name).font(.subheadline.bold()).lineLimit(1)
+                                            Text(Self.summary(entry)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                                    }
+                                    .padding(.vertical, 6)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                Divider()
+                            }
+                        }
                     } else {
                         LazyVGrid(columns: columns, spacing: 16) {
-                            ForEach(cards) { card in
+                            ForEach(shown) { entry in
                                 NavigationLink {
-                                    SpoilerCardView(card: card)
+                                    SpoilerCardView(entry: entry, revealURL: set.revealURL, setCode: set.code)
                                 } label: {
                                     VStack(spacing: 4) {
-                                        CardThumbnail(urlString: card.imageURL, width: 104)
-                                        Text(card.name).font(.caption.bold()).lineLimit(1)
-                                        Text("\(card.id) · \(card.rarity)").font(.caption2).foregroundStyle(.secondary)
+                                        CardThumbnail(urlString: entryImageURL(entry), width: 104)
+                                        Text(entry.name).font(.caption.bold()).lineLimit(1)
+                                        Text(entry.card.map { "\(entry.id) · \($0.rarity)" } ?? entry.id)
+                                            .font(.caption2).foregroundStyle(.secondary)
                                     }
                                 }
                                 .buttonStyle(.plain)
@@ -189,6 +233,17 @@ struct SpoilerSetView: View {
         .searchable(text: $query, prompt: "Name, number, trait or effect")
     }
 
+    /// "OP19-001 · L · Leader · Life 5 · 5000" for full cards, the number and Bandai's caption for reveal-only ones.
+    /// Same as the website's `entrySummary`.
+    static func summary(_ e: SpoilerEntry) -> String {
+        guard let c = e.card else { return [e.id, e.reveal?.caption ?? "On the reveal site"].joined(separator: " · ") }
+        let amount = c.life.map { "Life \($0)" } ?? c.cost.map { "Cost \($0)" }
+        return [e.id, c.rarity, c.category, amount, c.power.map { String($0) }]
+            .compactMap { $0 }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
+
     private func fact(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).font(.caption).foregroundStyle(.secondary).frame(width: 90, alignment: .leading)
@@ -197,47 +252,71 @@ struct SpoilerSetView: View {
     }
 }
 
+/// Card art: the card list's art for full cards, the reveal site's art otherwise.
+private func entryImageURL(_ entry: SpoilerEntry) -> String? {
+    entry.card?.imageURL ?? entry.reveal?.image?.url
+}
+
 private struct CardStat: Identifiable {
     let label: String
     let value: String?
     var id: String { label }
 }
 
-/// A revealed card's art and full text.
+/// A card-list entry's art, Bandai's caption and, once listed, full text.
 struct SpoilerCardView: View {
-    let card: SpoilerCard
+    let entry: SpoilerEntry
+    var revealURL: String? = nil
+    var setCode: String = ""
 
     var body: some View {
-        let stats = [
-            CardStat(label: "Number", value: card.id),
-            CardStat(label: "Rarity", value: card.rarity),
-            CardStat(label: "Category", value: card.category),
-            CardStat(label: "Colors", value: card.colors.joined(separator: " / ")),
-            CardStat(label: card.life != nil ? "Life" : "Cost", value: (card.life ?? card.cost).map { String($0) }),
-            CardStat(label: "Power", value: card.power.map { String($0) }),
-            CardStat(label: "Counter", value: card.counter.map { String($0) }),
-            CardStat(label: "Attribute", value: card.attribute),
-            CardStat(label: "Types", value: card.traits.joined(separator: " / ")),
-        ].filter { !($0.value ?? "").isEmpty }
-        List {
+        let stats: [CardStat]
+        if let card = entry.card {
+            stats = [
+                CardStat(label: "Number", value: card.id),
+                CardStat(label: "Rarity", value: card.rarity),
+                CardStat(label: "Category", value: card.category),
+                CardStat(label: "Colors", value: card.colors.joined(separator: " / ")),
+                CardStat(label: card.life != nil ? "Life" : "Cost", value: (card.life ?? card.cost).map { String($0) }),
+                CardStat(label: "Power", value: card.power.map { String($0) }),
+                CardStat(label: "Counter", value: card.counter.map { String($0) }),
+                CardStat(label: "Attribute", value: card.attribute),
+                CardStat(label: "Types", value: card.traits.joined(separator: " / ")),
+            ].filter { !($0.value ?? "").isEmpty }
+        } else {
+            stats = [CardStat(label: "Number", value: entry.id)]
+        }
+        return List {
             Section {
-                CardThumbnail(urlString: card.imageURL, width: 240)
+                CardThumbnail(urlString: entryImageURL(entry), width: 240)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
+            }
+            if let caption = entry.reveal?.caption {
+                Section { Text(caption).font(.headline) }
             }
             Section {
                 ForEach(stats) { stat in
                     LabeledContent(stat.label, value: stat.value ?? "")
                 }
+            } footer: {
+                if entry.card == nil {
+                    Text("Full card text comes once Bandai adds \(setCode) to its card list.")
+                }
             }
-            if let effect = card.effect {
+            if let effect = entry.card?.effect {
                 Section("Effect") { Text(effect) }
             }
-            if let trigger = card.trigger {
+            if let trigger = entry.card?.trigger {
                 Section("Trigger") { Text(trigger) }
             }
+            if entry.reveal != nil, let revealURL, let url = URL(string: revealURL) {
+                Section {
+                    Link("See it on Bandai's reveal site", destination: url)
+                }
+            }
         }
-        .navigationTitle(card.name)
+        .navigationTitle(entry.name)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

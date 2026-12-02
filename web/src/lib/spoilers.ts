@@ -1,5 +1,6 @@
 // Spoilers: the next sets Bandai has announced (release dates, contents,
-// product and feature art) and, once Bandai lists them, their revealed cards.
+// product and feature art), their card list (cards from Bandai's card list
+// merged with the featured cards on Bandai's reveal site) and links to Bandai.
 // Built daily by tools/fetch_spoilers.py.
 // Shared logic, ported to iOS in OnePieceTCG/OnePieceTCG/Spoilers/Spoilers.swift;
 // tests mirror spoilers.test.ts (OnePieceTCGTests/SpoilersTests.swift).
@@ -28,6 +29,15 @@ export interface SpoilerImage {
   url: string;
 }
 
+/** A card featured on Bandai's reveal site for the set (before it has full card data). */
+export interface SpoilerReveal {
+  id: string;
+  name: string;
+  /** Bandai's line about it ("Now Available as a Super Leader Alt-Art Card!"). */
+  caption: string | null;
+  image: SpoilerImage | null;
+}
+
 export interface SpoilerSet {
   /** Card-ID prefix, `OP19`. */
   id: string;
@@ -47,8 +57,27 @@ export interface SpoilerSet {
   images: SpoilerImage[];
   /** Official product page. */
   url: string;
-  /** Revealed cards not yet in the catalog, by card ID. */
+  /** Bandai's reveal site for the set, once it has one. Absent in older data. */
+  revealURL?: string | null;
+  /** The set on Bandai's card list, once it's listed. Absent in older data. */
+  cardListURL?: string | null;
+  /** Cards from Bandai's card list not yet in the catalog, by card ID. */
   cards: SpoilerCard[];
+  /** Cards featured on the reveal site, in Bandai's order. Absent in older data. */
+  reveals?: SpoilerReveal[];
+}
+
+/** One row of a set's card list: full card data, a reveal-site feature, or both. */
+export interface SpoilerEntry {
+  id: string;
+  name: string;
+  card: SpoilerCard | null;
+  reveal: SpoilerReveal | null;
+}
+
+export interface SpoilerLink {
+  label: string;
+  url: string;
 }
 
 export interface SpoilerDataset {
@@ -97,9 +126,33 @@ export function totalTypes(contents: string | null): number | null {
   return m[1].split('+').reduce((sum, n) => sum + Number(n.trim()), 0);
 }
 
+/**
+ * The set's card list: every card from Bandai's card list plus every card
+ * featured on its reveal site, one row per card number, sorted by number.
+ */
+export function cardList(set: SpoilerSet): SpoilerEntry[] {
+  const byId = new Map<string, SpoilerEntry>();
+  for (const c of set.cards) byId.set(c.id, { id: c.id, name: c.name, card: c, reveal: null });
+  for (const r of set.reveals ?? []) {
+    const entry = byId.get(r.id);
+    if (entry) entry.reveal = r;
+    else byId.set(r.id, { id: r.id, name: r.name, card: null, reveal: r });
+  }
+  return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** Links to Bandai for the set: its reveal site and card list when they exist, and its product page. */
+export function bandaiLinks(set: SpoilerSet): SpoilerLink[] {
+  const links: SpoilerLink[] = [];
+  if (set.revealURL) links.push({ label: "Bandai's reveal site", url: set.revealURL });
+  if (set.cardListURL) links.push({ label: "Bandai's card list", url: set.cardListURL });
+  links.push({ label: 'Official product page', url: set.url });
+  return links;
+}
+
 /** "12 of 127 cards revealed", "3 cards revealed" or "No cards revealed yet". */
 export function revealLabel(set: SpoilerSet): string {
-  const n = set.cards.length;
+  const n = cardList(set).length;
   if (n === 0) return 'No cards revealed yet';
   const total = totalTypes(set.contents);
   const noun = n === 1 ? 'card' : 'cards';
@@ -107,19 +160,22 @@ export function revealLabel(set: SpoilerSet): string {
 }
 
 /**
- * Revealed cards matching every word of `query` (name, ID, category, trait or
- * effect; case-insensitive) and, if given, a color. Sorted by card ID.
+ * Card-list rows matching every word of `query` (name, number, Bandai's
+ * caption, and for full cards category, trait and effect; case-insensitive)
+ * and, if given, a color. Reveal-only rows have no color, so a color filter
+ * leaves them out. Keeps the list's order.
  */
-export function filterSpoilerCards(cards: SpoilerCard[], query: string, color: string | null = null): SpoilerCard[] {
+export function filterCardList(entries: SpoilerEntry[], query: string, color: string | null = null): SpoilerEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return cards
-    .filter((c) => {
-      if (color && !c.colors.includes(color)) return false;
-      if (words.length === 0) return true;
-      const haystack = [c.name, c.id, c.category, ...c.traits, c.effect ?? '', c.trigger ?? ''].join(' ').toLowerCase();
-      return words.every((w) => haystack.includes(w));
-    })
-    .sort((a, b) => a.id.localeCompare(b.id));
+  return entries.filter((e) => {
+    if (color && !e.card?.colors.includes(color)) return false;
+    if (words.length === 0) return true;
+    const c = e.card;
+    const haystack = [e.name, e.id, e.reveal?.caption ?? '', ...(c ? [c.category, ...c.traits, c.effect ?? '', c.trigger ?? ''] : [])]
+      .join(' ')
+      .toLowerCase();
+    return words.every((w) => haystack.includes(w));
+  });
 }
 
 /** A revealed card as a catalog `Card`, so the usual card tiles can show it. */

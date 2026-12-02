@@ -388,3 +388,6 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .spoiler-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
 .spoiler-gallery img { width: 100%; border-radius: var(--radius); display: block; }
 .spoiler-card { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; }
+.chip-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 4px; }
+.spoiler-reveal-art { background: var(--surface-2); }
+.spoiler-reveal-art .card-tile { color: var(--text); text-shadow: none; background: none; }

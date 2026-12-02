@@ -10,9 +10,16 @@ final class SpoilersTests: XCTestCase {
                     cost: 1, power: 2000, counter: 1000, traits: traits, effect: effect)
     }
 
-    private func set(_ code: String, _ releaseDate: String, contents: String? = nil, cards: [SpoilerCard] = []) -> SpoilerSet {
+    private func set(_ code: String, _ releaseDate: String, contents: String? = nil, url: String = "https://example.com",
+                     revealURL: String? = nil, cardListURL: String? = nil,
+                     cards: [SpoilerCard] = [], reveals: [SpoilerReveal]? = nil) -> SpoilerSet {
         SpoilerSet(id: code.replacingOccurrences(of: "-", with: ""), code: code, name: code, kind: "Booster Pack",
-                   releaseDate: releaseDate, contents: contents, url: "https://example.com", cards: cards)
+                   releaseDate: releaseDate, contents: contents, url: url, revealURL: revealURL,
+                   cardListURL: cardListURL, cards: cards, reveals: reveals)
+    }
+
+    private func reveal(_ id: String, _ name: String, _ caption: String? = nil) -> SpoilerReveal {
+        SpoilerReveal(id: id, name: name, caption: caption, image: SpoilerImage(id: "reveal-\(id)", url: "https://x/\(id).webp"))
     }
 
     func testDaysUntilCountsCalendarDays() {
@@ -68,28 +75,67 @@ final class SpoilersTests: XCTestCase {
         XCTAssertEqual(Spoilers.revealLabel(set("ST-37", "2026-12-18", cards: [card("ST37-001")])), "1 card revealed")
     }
 
-    private var cards: [SpoilerCard] {
-        [
+    func testCardListMergesCardListCardsAndRevealsByNumberSorted() {
+        let s = set("OP-19", "2027-03-05",
+                    cards: [card("OP19-010", name: "Lilith"), card("OP19-002", name: "Vegapunk")],
+                    reveals: [reveal("OP19-002", "Vegapunk", "New Leader!"), reveal("OP19-001", "Monkey.D.Luffy")])
+        let list = Spoilers.cardList(s)
+        XCTAssertEqual(list.map(\.id), ["OP19-001", "OP19-002", "OP19-010"])
+        XCTAssertNil(list[0].card)
+        XCTAssertEqual(list[0].reveal?.name, "Monkey.D.Luffy")
+        XCTAssertEqual(list[1].card?.name, "Vegapunk")
+        XCTAssertEqual(list[1].reveal?.caption, "New Leader!")
+        XCTAssertNil(list[2].reveal)
+    }
+
+    func testCardListWorksWithoutReveals() {
+        XCTAssertEqual(Spoilers.cardList(set("OP-19", "2027-03-05", cards: [card("OP19-001")])).map(\.id), ["OP19-001"])
+        XCTAssertEqual(Spoilers.cardList(set("OP-19", "2027-03-05")), [])
+    }
+
+    func testRevealLabelCountsRevealSiteCardsOnceEach() {
+        let s = set("OP-19", "2027-03-05", contents: "126+1 types in total",
+                    cards: [card("OP19-002")], reveals: [reveal("OP19-002", "Vegapunk"), reveal("OP19-001", "Luffy")])
+        XCTAssertEqual(Spoilers.revealLabel(s), "2 of 127 cards revealed")
+    }
+
+    func testBandaiLinksListRevealSiteAndCardListThenProductPage() {
+        let s = set("OP-19", "2027-03-05", url: "https://p", revealURL: "https://r", cardListURL: "https://c")
+        XCTAssertEqual(Spoilers.bandaiLinks(s), [
+            SpoilerLink(label: "Bandai's reveal site", url: "https://r"),
+            SpoilerLink(label: "Bandai's card list", url: "https://c"),
+            SpoilerLink(label: "Official product page", url: "https://p"),
+        ])
+    }
+
+    func testBandaiLinksAlwaysHaveTheProductPage() {
+        XCTAssertEqual(Spoilers.bandaiLinks(set("OP-19", "2027-03-05", url: "https://p")),
+                       [SpoilerLink(label: "Official product page", url: "https://p")])
+    }
+
+    private var entries: [SpoilerEntry] {
+        Spoilers.cardList(set("OP-19", "2027-03-05", cards: [
             card("OP19-002", name: "Vegapunk", colors: ["Blue"], traits: ["Egghead", "Scientist"]),
             card("OP19-001", name: "Monkey.D.Luffy", category: "Leader", colors: ["Red", "Green"], effect: "Give up to 1 rested DON!! card."),
             card("OP19-010", name: "Lilith", colors: ["Red"], traits: ["Egghead"]),
-        ]
+        ], reveals: [reveal("OP19-020", "Sentomaru", "Super Alt-Art Card!")]))
     }
 
-    func testFilterCardsSortsByCardID() {
-        XCTAssertEqual(Spoilers.filterCards(cards, query: "").map(\.id), ["OP19-001", "OP19-002", "OP19-010"])
+    func testFilterCardListKeepsTheListOrder() {
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "").map(\.id), ["OP19-001", "OP19-002", "OP19-010", "OP19-020"])
     }
 
-    func testFilterCardsMatchesEveryWord() {
-        XCTAssertEqual(Spoilers.filterCards(cards, query: "egghead").map(\.id), ["OP19-002", "OP19-010"])
-        XCTAssertEqual(Spoilers.filterCards(cards, query: "EGGHEAD lilith").map(\.id), ["OP19-010"])
-        XCTAssertEqual(Spoilers.filterCards(cards, query: "leader don!!").map(\.id), ["OP19-001"])
-        XCTAssertEqual(Spoilers.filterCards(cards, query: "op19-002").map(\.id), ["OP19-002"])
+    func testFilterCardListMatchesEveryWord() {
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "egghead").map(\.id), ["OP19-002", "OP19-010"])
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "EGGHEAD lilith").map(\.id), ["OP19-010"])
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "leader don!!").map(\.id), ["OP19-001"])
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "op19-002").map(\.id), ["OP19-002"])
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "alt-art").map(\.id), ["OP19-020"])
     }
 
-    func testFilterCardsByColor() {
-        XCTAssertEqual(Spoilers.filterCards(cards, query: "", color: "Red").map(\.id), ["OP19-001", "OP19-010"])
-        XCTAssertEqual(Spoilers.filterCards(cards, query: "egghead", color: "Red").map(\.id), ["OP19-010"])
+    func testFilterCardListByColorLeavesOutRevealOnlyCards() {
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "", color: "Red").map(\.id), ["OP19-001", "OP19-010"])
+        XCTAssertEqual(Spoilers.filterCardList(entries, query: "egghead", color: "Red").map(\.id), ["OP19-010"])
     }
 
     func testDecodesTheBundledFormat() throws {
@@ -97,7 +143,9 @@ final class SpoilersTests: XCTestCase {
         {"generatedAt":"2026-12-02T00:00:00Z","sets":[{"id":"OP19","code":"OP-19","name":"Come In, World","kind":"Booster Pack",
         "releaseDate":"2027-03-05","preReleaseDate":"2027-02-26","price":"USD $4.99 per pack","contents":"126+1 types in total",
         "description":"Egghead!","highlights":["New Leaders"],"images":[{"id":"spoiler-OP19-1","url":"https://x/1.webp"}],
-        "url":"https://x","cards":[{"id":"OP19-001","name":"Vegapunk","rarity":"L","category":"Leader","colors":["Blue"],
+        "url":"https://x","revealURL":"https://r","cardListURL":null,
+        "reveals":[{"id":"OP19-002","name":"Lilith","caption":null,"image":{"id":"reveal-OP19-002","url":"https://x/2.webp"}}],
+        "cards":[{"id":"OP19-001","name":"Vegapunk","rarity":"L","category":"Leader","colors":["Blue"],
         "cost":null,"life":5,"power":5000,"counter":null,"attribute":"Special","traits":["Egghead"],"effect":"Draw 1.",
         "trigger":null,"imageURL":"https://x/OP19-001.png"}]},
         {"id":"ST37","code":"ST-37","name":"Deck","kind":"Starter Deck","releaseDate":"2026-12-18","preReleaseDate":null,
@@ -109,6 +157,11 @@ final class SpoilersTests: XCTestCase {
         XCTAssertNil(store.dataset.sets[0].cards.first?.cost)
         XCTAssertEqual(store.dataset.sets[0].images.first?.id, "spoiler-OP19-1")
         XCTAssertNil(store.dataset.sets[1].preReleaseDate)
+        XCTAssertEqual(store.dataset.sets[0].revealURL, "https://r")
+        XCTAssertEqual(store.dataset.sets[0].reveals?.first?.image?.id, "reveal-OP19-002")
+        // Data from before reveal sites were tracked has no revealURL / cardListURL / reveals.
+        XCTAssertNil(store.dataset.sets[1].revealURL)
+        XCTAssertNil(store.dataset.sets[1].reveals)
     }
 
     func testBundledSpoilersLoad() {

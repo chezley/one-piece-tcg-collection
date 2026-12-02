@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T20:29:38Z",
+ "generatedAt": "2026-12-02T21:43:47Z",
  "sets": [
   {
    "id": "ST37",
@@ -26,7 +26,10 @@
     }
    ],
    "url": "https://en.onepiece-cardgame.com/products/st37.html",
-   "cards": []
+   "revealURL": null,
+   "cardListURL": null,
+   "cards": [],
+   "reveals": []
   },
   {
    "id": "ST38",
@@ -53,7 +56,10 @@
     }
    ],
    "url": "https://en.onepiece-cardgame.com/products/st38.html",
-   "cards": []
+   "revealURL": null,
+   "cardListURL": null,
+   "cards": [],
+   "reveals": []
   },
   {
    "id": "EB06",
@@ -84,7 +90,10 @@
     }
    ],
    "url": "https://en.onepiece-cardgame.com/products/eb06.html",
-   "cards": []
+   "revealURL": null,
+   "cardListURL": null,
+   "cards": [],
+   "reveals": []
   },
   {
    "id": "OP19",
@@ -115,7 +124,10 @@
     }
    ],
    "url": "https://en.onepiece-cardgame.com/products/op19.html",
-   "cards": []
+   "revealURL": null,
+   "cardListURL": null,
+   "cards": [],
+   "reveals": []
   },
   {
    "id": "PEB01",
@@ -135,7 +147,10 @@
     }
    ],
    "url": "https://en.onepiece-cardgame.com/products/peb01.html",
-   "cards": []
+   "revealURL": null,
+   "cardListURL": null,
+   "cards": [],
+   "reveals": []
   }
  ]
 }

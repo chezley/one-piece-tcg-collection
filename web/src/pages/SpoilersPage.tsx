@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CardImage, Chip, COLOR_SWATCH, Empty, Modal, PageHeader } from '../components/ui';
+import { CardImage, Chip, COLOR_SWATCH, ColorDots, Empty, Modal, PageHeader } from '../components/ui';
 import {
+  bandaiLinks,
+  cardList,
   countdownLabel,
-  filterSpoilerCards,
+  filterCardList,
   revealLabel,
   spoilerAsCard,
   todayISO,
   upcomingSets,
-  type SpoilerCard,
+  type SpoilerEntry,
   type SpoilerImage,
   type SpoilerSet,
 } from '../lib/spoilers';
@@ -25,7 +27,7 @@ function formatDate(day: string): string {
  * Product art, mirrored onto our own host at deploy time (Bandai's server
  * blocks its images on other sites); nothing is shown until it's mirrored.
  */
-function SpoilerPicture({ image, alt, className }: { image: SpoilerImage | undefined; alt: string; className?: string }) {
+function SpoilerPicture({ image, alt, className }: { image: SpoilerImage | null | undefined; alt: string; className?: string }) {
   const { artIds } = useStore();
   const [failed, setFailed] = useState(false);
   if (!image || !artIds.has(image.id) || failed) return null;
@@ -88,7 +90,10 @@ export function SpoilersPage() {
                       <span className="muted small">
                         {s.kind} · {formatDate(s.releaseDate)}
                       </span>
-                      <span className="muted small">{revealLabel(s)}</span>
+                      <span className="muted small">
+                        {revealLabel(s)}
+                        {s.revealURL ? " · Bandai's reveal site is open" : ''}
+                      </span>
                     </span>
                   </span>
                   <span className="spoiler-countdown">{countdownLabel(s.releaseDate, today)}</span>
@@ -97,8 +102,8 @@ export function SpoilersPage() {
             ))}
           </ul>
           <p className="muted small">
-            From Bandai's official product pages. Cards show up here as soon as Bandai's card list carries the set, usually shortly
-            before release.
+            From Bandai's official site. Each set links to Bandai's reveal site and card list as soon as they open; the cards they
+            show are listed in the set's card list.
           </p>
         </>
       )}
@@ -106,15 +111,19 @@ export function SpoilersPage() {
   );
 }
 
-/** One upcoming set: dates, contents, Bandai's highlights and art, and its revealed cards. */
+type CardListView = 'list' | 'grid';
+
+/** One upcoming set: dates, contents, Bandai's highlights, art and links, and its card list. */
 export function SpoilerSetPage() {
   const { id } = useParams();
   const { spoilers } = useStore();
   const set = spoilers.sets.find((s) => s.id === id);
   const [query, setQuery] = useState('');
   const [color, setColor] = useState<string | null>(null);
-  const [open, setOpen] = useState<SpoilerCard | null>(null);
-  const cards = useMemo(() => (set ? filterSpoilerCards(set.cards, query, color) : []), [set, query, color]);
+  const [view, setView] = useState<CardListView>('list');
+  const [open, setOpen] = useState<SpoilerEntry | null>(null);
+  const entries = useMemo(() => (set ? cardList(set) : []), [set]);
+  const shown = useMemo(() => filterCardList(entries, query, color), [entries, query, color]);
 
   if (!set) {
     return (
@@ -155,11 +164,14 @@ export function SpoilerSetPage() {
             ))}
           </ul>
         )}
-        <p className="muted small">
-          <a href={set.url} target="_blank" rel="noreferrer">
-            Official product page ↗
-          </a>
-        </p>
+        <div className="button-row">
+          {bandaiLinks(set).map((l, i) => (
+            <a key={l.url} className={`btn small${i === 0 ? ' primary' : ''}`} href={l.url} target="_blank" rel="noreferrer">
+              {l.label} ↗
+            </a>
+          ))}
+        </div>
+        {!set.revealURL && <p className="muted small">Bandai hasn't opened a reveal site for {set.code} yet; it's linked here once it does.</p>}
       </section>
 
       {set.images.length > 0 && (
@@ -170,9 +182,11 @@ export function SpoilerSetPage() {
         </div>
       )}
 
-      <h2>Revealed cards</h2>
-      {set.cards.length === 0 ? (
-        <Empty title="No cards revealed yet">Cards appear here as soon as Bandai's card list carries {set.code}.</Empty>
+      <h2>Card list</h2>
+      {entries.length === 0 ? (
+        <Empty title="No cards revealed yet">
+          Cards appear here as soon as Bandai shows them on its reveal site or card list for {set.code}.
+        </Empty>
       ) : (
         <>
           <div className="toolbar">
@@ -182,10 +196,17 @@ export function SpoilerSetPage() {
               placeholder="Name, number, trait or effect"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search revealed cards"
+              aria-label="Search the card list"
             />
           </div>
           <div className="chips">
+            <Chip active={view === 'list'} onClick={() => setView('list')}>
+              List
+            </Chip>
+            <Chip active={view === 'grid'} onClick={() => setView('grid')}>
+              Grid
+            </Chip>
+            <span className="chip-sep" aria-hidden="true" />
             {COLORS.map((c) => (
               <Chip key={c} tint={COLOR_SWATCH[c]} active={color === c} onClick={() => setColor(color === c ? null : c)}>
                 {c}
@@ -193,16 +214,34 @@ export function SpoilerSetPage() {
             ))}
           </div>
           <p className="muted count">{revealLabel(set)}</p>
-          {cards.length === 0 ? (
+          {shown.length === 0 ? (
             <Empty title="No cards match">Try a different search or color.</Empty>
+          ) : view === 'list' ? (
+            <ul className="list">
+              {shown.map((e) => (
+                <li key={e.id}>
+                  <button type="button" className="list-row list-button" onClick={() => setOpen(e)}>
+                    <span className="list-main">
+                      <EntryArt entry={e} set={set} size="sm" />
+                      <span className="list-text">
+                        <strong>{e.name}</strong>
+                        <span className="muted small">{entrySummary(e)}</span>
+                      </span>
+                    </span>
+                    {e.card && <ColorDots colors={e.card.colors} />}
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : (
             <div className="card-grid">
-              {cards.map((c) => (
-                <button key={c.id} type="button" className="grid-card spoiler-card" onClick={() => setOpen(c)}>
-                  <CardImage card={spoilerAsCard(c, set)} />
-                  <span className="grid-name">{c.name}</span>
+              {shown.map((e) => (
+                <button key={e.id} type="button" className="grid-card spoiler-card" onClick={() => setOpen(e)}>
+                  <EntryArt entry={e} set={set} size="md" />
+                  <span className="grid-name">{e.name}</span>
                   <span className="grid-meta">
-                    {c.id} · {c.rarity}
+                    {e.id}
+                    {e.card ? ` · ${e.card.rarity}` : ''}
                   </span>
                 </button>
               ))}
@@ -210,30 +249,63 @@ export function SpoilerSetPage() {
           )}
         </>
       )}
-      {open && <SpoilerCardModal card={open} set={set} onClose={() => setOpen(null)} />}
+      {open && <SpoilerCardModal entry={open} set={set} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
-function SpoilerCardModal({ card, set, onClose }: { card: SpoilerCard; set: SpoilerSet; onClose: () => void }) {
-  const stats: [string, string | number | null][] = [
-    ['Number', card.id],
-    ['Rarity', card.rarity],
-    ['Category', card.category],
-    ['Colors', card.colors.join(' / ')],
-    [card.life !== null ? 'Life' : 'Cost', card.life ?? card.cost],
-    ['Power', card.power],
-    ['Counter', card.counter],
-    ['Attribute', card.attribute],
-    ['Types', card.traits.join(' / ')],
-  ];
+/** "OP19-001 · L · Leader · Life 5 · 5000" for full cards, the number and Bandai's caption for reveal-only ones. */
+function entrySummary(e: SpoilerEntry): string {
+  const c = e.card;
+  if (!c) return [e.id, e.reveal?.caption ?? 'On the reveal site'].join(' · ');
+  return [e.id, c.rarity, c.category, c.life !== null ? `Life ${c.life}` : c.cost !== null ? `Cost ${c.cost}` : null, c.power]
+    .filter((x) => x !== null && x !== '')
+    .join(' · ');
+}
+
+/** Card art: the card list's art for full cards, the reveal site's art otherwise. */
+function EntryArt({ entry, set, size }: { entry: SpoilerEntry; set: SpoilerSet; size: 'sm' | 'md' | 'lg' }) {
+  const { artIds } = useStore();
+  if (entry.card && (artIds.has(entry.card.id) || !entry.reveal?.image)) return <CardImage card={spoilerAsCard(entry.card, set)} size={size} />;
+  const image = entry.reveal?.image;
   return (
-    <Modal title={card.name} onClose={onClose}>
+    <div className={`card-img card-img-${size} spoiler-reveal-art`}>
+      {image && artIds.has(image.id) ? (
+        <img src={`art/${image.id}.webp`} alt={entry.name} loading="lazy" />
+      ) : (
+        <div className="card-tile" role="img" aria-label={entry.name}>
+          <span />
+          {size !== 'sm' && <span className="tile-name">{entry.name}</span>}
+          <span />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SpoilerCardModal({ entry, set, onClose }: { entry: SpoilerEntry; set: SpoilerSet; onClose: () => void }) {
+  const card = entry.card;
+  const stats: [string, string | number | null][] = card
+    ? [
+        ['Number', card.id],
+        ['Rarity', card.rarity],
+        ['Category', card.category],
+        ['Colors', card.colors.join(' / ')],
+        [card.life !== null ? 'Life' : 'Cost', card.life ?? card.cost],
+        ['Power', card.power],
+        ['Counter', card.counter],
+        ['Attribute', card.attribute],
+        ['Types', card.traits.join(' / ')],
+      ]
+    : [['Number', entry.id]];
+  return (
+    <Modal title={entry.name} onClose={onClose}>
       <div className="detail">
         <div className="detail-art">
-          <CardImage card={spoilerAsCard(card, set)} size="lg" />
+          <EntryArt entry={entry} set={set} size="lg" />
         </div>
         <div className="detail-info">
+          {entry.reveal?.caption && <p className="spoiler-description">{entry.reveal.caption}</p>}
           <dl className="stats">
             {stats
               .filter(([, v]) => v !== null && v !== '')
@@ -244,17 +316,25 @@ function SpoilerCardModal({ card, set, onClose }: { card: SpoilerCard; set: Spoi
                 </div>
               ))}
           </dl>
-          {card.effect && (
+          {card?.effect && (
             <>
               <h2>Effect</h2>
               <p className="effect">{card.effect}</p>
             </>
           )}
-          {card.trigger && (
+          {card?.trigger && (
             <>
               <h2>Trigger</h2>
               <p className="effect">{card.trigger}</p>
             </>
+          )}
+          {!card && <p className="muted small">Full card text comes once Bandai adds {set.code} to its card list.</p>}
+          {entry.reveal && set.revealURL && (
+            <p className="small">
+              <a href={set.revealURL} target="_blank" rel="noreferrer">
+                See it on Bandai's reveal site ↗
+              </a>
+            </p>
           )}
         </div>
       </div>

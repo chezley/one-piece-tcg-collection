@@ -139,11 +139,18 @@ screen (the banner at the top of Browse). From Bandai's official English site:
 - **Revealed cards**: as soon as the English card list, or the Asia-English
   one (`asia-en.onepiece-cardgame.com`, same layout), carries an upcoming set,
   its cards that aren't in the catalog yet are included with full text.
+  `cardListURL` links that card list.
+- **Bandai's reveal site**: for some sets Bandai opens a special page
+  (e.g. `en.onepiece-cardgame.com/products/boosters/op17/`) showing off
+  featured cards. When an upcoming set has one (linked from its product page,
+  or at `/products/boosters|decks/<id>/`), it's linked as `revealURL` and its
+  featured cards (number, name, caption, art) go in `reveals`. The apps merge
+  both into each set's **card list** (list or grid) and link Bandai's reveal
+  site, card list and product page.
 
-Bandai doesn't put individual card reveals on its English sites before a set
-reaches the card list, so until then a set shows its announcement only.
-`tools/fetch_card_art.py` mirrors the product art (`spoiler-*.webp`) and the
-revealed cards' art for the website.
+Until Bandai opens a reveal site or lists the set, it shows its announcement only.
+`tools/fetch_card_art.py` mirrors the product art (`spoiler-*.webp`), the
+card-list cards' art and the reveal-site art (`reveal-*.webp`) for the website.
 
 ## `fetch_tournaments.py` — tournament results and decklists
 

@@ -1,7 +1,8 @@
 import Foundation
 
 // Spoilers: the next sets Bandai has announced (release dates, contents,
-// product and feature art) and, once Bandai lists them, their revealed cards.
+// product and feature art), their card list (cards from Bandai's card list
+// merged with the featured cards on Bandai's reveal site) and links to Bandai.
 // Built daily by tools/fetch_spoilers.py.
 // Port of web/src/lib/spoilers.ts; tests mirror web/src/lib/spoilers.test.ts
 // (OnePieceTCGTests/SpoilersTests.swift). Foundation-only.
@@ -29,6 +30,15 @@ struct SpoilerImage: Codable, Equatable, Hashable {
     let url: String
 }
 
+/// A card featured on Bandai's reveal site for the set (before it has full card data).
+struct SpoilerReveal: Codable, Equatable, Hashable {
+    let id: String
+    let name: String
+    /// Bandai's line about it ("Now Available as a Super Leader Alt-Art Card!").
+    var caption: String? = nil
+    var image: SpoilerImage? = nil
+}
+
 struct SpoilerSet: Codable, Equatable, Identifiable, Hashable {
     /// Card-ID prefix, `OP19`.
     let id: String
@@ -48,8 +58,27 @@ struct SpoilerSet: Codable, Equatable, Identifiable, Hashable {
     var images: [SpoilerImage] = []
     /// Official product page.
     let url: String
-    /// Revealed cards not yet in the catalog, by card ID.
+    /// Bandai's reveal site for the set, once it has one. Absent in older data.
+    var revealURL: String? = nil
+    /// The set on Bandai's card list, once it's listed. Absent in older data.
+    var cardListURL: String? = nil
+    /// Cards from Bandai's card list not yet in the catalog, by card ID.
     var cards: [SpoilerCard] = []
+    /// Cards featured on the reveal site, in Bandai's order. Absent in older data.
+    var reveals: [SpoilerReveal]? = nil
+}
+
+/// One row of a set's card list: full card data, a reveal-site feature, or both.
+struct SpoilerEntry: Equatable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    var card: SpoilerCard? = nil
+    var reveal: SpoilerReveal? = nil
+}
+
+struct SpoilerLink: Equatable {
+    let label: String
+    let url: String
 }
 
 struct SpoilerDataset: Codable, Equatable {
@@ -108,28 +137,49 @@ enum Spoilers {
         return contents[range].split(separator: "+").reduce(0) { $0 + (Int($1.trimmingCharacters(in: .whitespaces)) ?? 0) }
     }
 
+    /// The set's card list: every card from Bandai's card list plus every card
+    /// featured on its reveal site, one row per card number, sorted by number.
+    static func cardList(_ set: SpoilerSet) -> [SpoilerEntry] {
+        var byID: [String: SpoilerEntry] = [:]
+        for c in set.cards { byID[c.id] = SpoilerEntry(id: c.id, name: c.name, card: c) }
+        for r in set.reveals ?? [] {
+            if byID[r.id] != nil { byID[r.id]?.reveal = r } else { byID[r.id] = SpoilerEntry(id: r.id, name: r.name, reveal: r) }
+        }
+        return byID.values.sorted { $0.id < $1.id }
+    }
+
+    /// Links to Bandai for the set: its reveal site and card list when they exist, and its product page.
+    static func bandaiLinks(_ set: SpoilerSet) -> [SpoilerLink] {
+        var links: [SpoilerLink] = []
+        if let url = set.revealURL, !url.isEmpty { links.append(SpoilerLink(label: "Bandai's reveal site", url: url)) }
+        if let url = set.cardListURL, !url.isEmpty { links.append(SpoilerLink(label: "Bandai's card list", url: url)) }
+        links.append(SpoilerLink(label: "Official product page", url: set.url))
+        return links
+    }
+
     /// "12 of 127 cards revealed", "3 cards revealed" or "No cards revealed yet".
     static func revealLabel(_ set: SpoilerSet) -> String {
-        let n = set.cards.count
+        let n = cardList(set).count
         if n == 0 { return "No cards revealed yet" }
         let noun = n == 1 ? "card" : "cards"
         if let total = totalTypes(set.contents), total >= n { return "\(n) of \(total) \(noun) revealed" }
         return "\(n) \(noun) revealed"
     }
 
-    /// Revealed cards matching every word of `query` (name, ID, category, trait
-    /// or effect; case-insensitive) and, if given, a color. Sorted by card ID.
-    static func filterCards(_ cards: [SpoilerCard], query: String, color: String? = nil) -> [SpoilerCard] {
+    /// Card-list rows matching every word of `query` (name, number, Bandai's
+    /// caption, and for full cards category, trait and effect; case-insensitive)
+    /// and, if given, a color. Reveal-only rows have no color, so a color filter
+    /// leaves them out. Keeps the list's order.
+    static func filterCardList(_ entries: [SpoilerEntry], query: String, color: String? = nil) -> [SpoilerEntry] {
         let words = query.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
-        return cards.filter { c in
-            if let color, !c.colors.contains(color) { return false }
+        return entries.filter { e in
+            if let color, !(e.card?.colors.contains(color) ?? false) { return false }
             if words.isEmpty { return true }
-            let haystack = ([c.name, c.id, c.category] + c.traits + [c.effect ?? "", c.trigger ?? ""])
-                .joined(separator: " ")
-                .lowercased()
+            var parts = [e.name, e.id, e.reveal?.caption ?? ""]
+            if let c = e.card { parts += [c.category] + c.traits + [c.effect ?? "", c.trigger ?? ""] }
+            let haystack = parts.joined(separator: " ").lowercased()
             return words.allSatisfy { haystack.contains($0) }
         }
-        .sorted { $0.id < $1.id }
     }
 }
 
