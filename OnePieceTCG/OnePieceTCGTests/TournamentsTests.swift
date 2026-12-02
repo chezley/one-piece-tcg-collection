@@ -95,6 +95,25 @@ final class TournamentsTests: XCTestCase {
         XCTAssertEqual(Tournaments.filter(events, group: .all, query: "luffy chinoize", leaderName: name), [])
     }
 
+    private func ev(_ id: String, _ format: String?) -> TournamentEvent {
+        TournamentEvent(id: id, name: "Treasure Cup Sofia", date: "2026-07-26", kind: "treasure",
+                        country: "BG", format: format, players: 253, url: "https://example.com/447", standings: [])
+    }
+
+    func testCurrentFormatPicksTheNewestOPSet() {
+        XCTAssertEqual(Tournaments.currentFormat(events), "OP18")
+        XCTAssertEqual(Tournaments.currentFormat([ev("a", "OP17"), ev("b", "op17.5"), ev("c", nil), ev("d", "EB99")]), "OP17.5")
+        XCTAssertEqual(Tournaments.currentFormat([ev("a", "OP9"), ev("b", "OP10")]), "OP10")
+        XCTAssertNil(Tournaments.currentFormat([ev("a", nil)]))
+        XCTAssertNil(Tournaments.currentFormat([]))
+    }
+
+    func testEventsInFormatKeepsOnlyThatFormat() {
+        XCTAssertEqual(Tournaments.events(events, inFormat: "OP18").map(\.id), ["lp-1", "lp-2"])
+        XCTAssertEqual(Tournaments.events([ev("a", "op18"), ev("b", nil)], inFormat: "OP18").map(\.id), ["a"])
+        XCTAssertEqual(Tournaments.events(events, inFormat: nil).map(\.id), ["lo-447", "lp-1", "lp-2"])
+    }
+
     func testImportCopiesALegalList() {
         XCTAssertEqual(Tournaments.deckImport(sofia.standings[1], lookup: lookup),
                        DeckImport(leaderID: "L", cards: ["A": 4, "B": 2], skipped: [:]))
