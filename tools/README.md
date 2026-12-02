@@ -119,6 +119,32 @@ the repository secret `X_BEARER_TOKEN`; without it the daily job skips X.
 Play rates refresh themselves; still re-run `fetch_catalog.py` after each set
 release so new Leaders and cards have names and art in the apps.
 
+## `fetch_spoilers.py` — upcoming sets for Spoilers
+
+```bash
+python3 tools/fetch_spoilers.py --cache /tmp/opcg-spoilers
+python3 -m doctest tools/fetch_spoilers.py   # parser tests
+```
+
+Runs **daily** in `playrates.yml` and writes
+`OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json` for the apps' Spoilers
+screen (the banner at the top of Browse). From Bandai's official English site:
+
+- **Upcoming sets**: every booster / extra / premium booster and starter /
+  ultra deck on `en.onepiece-cardgame.com/products/` whose release date is
+  today or later, with its pre-release date, MSRP, contents, blurb, feature
+  highlights and product / feature images (the feature art usually shows
+  the new Leaders). A set drops off the day after its release; run
+  `fetch_catalog.py` then so its cards join the catalog.
+- **Revealed cards**: as soon as the English card list, or the Asia-English
+  one (`asia-en.onepiece-cardgame.com`, same layout), carries an upcoming set,
+  its cards that aren't in the catalog yet are included with full text.
+
+Bandai doesn't put individual card reveals on its English sites before a set
+reaches the card list, so until then a set shows its announcement only.
+`tools/fetch_card_art.py` mirrors the product art (`spoiler-*.webp`) and the
+revealed cards' art for the website.
+
 ## `fetch_tournaments.py` — tournament results and decklists
 
 ```bash

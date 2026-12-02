@@ -1,0 +1,141 @@
+{
+ "generatedAt": "2026-12-02T08:47:31Z",
+ "sets": [
+  {
+   "id": "ST37",
+   "code": "ST-37",
+   "name": "The Desert Princess and the Pirates",
+   "kind": "Starter Deck",
+   "releaseDate": "2026-12-18",
+   "preReleaseDate": null,
+   "price": "USD $16.99",
+   "contents": "Constructed Deck x 1 (51 cards), DON!! Cards x 10, Bonus Pack x 1 (3 cards), Playsheet x 1",
+   "description": null,
+   "highlights": [
+    "Stand against your enemies alongside Luffy!",
+    "Includes everything you need to start playing the ONE PIECE CARD GAME!"
+   ],
+   "images": [
+    {
+     "id": "spoiler-ST37-1",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/10/15/4NyHw2khCpCxeClG/img_item01.webp"
+    },
+    {
+     "id": "spoiler-ST37-2",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/10/15/LAKp5m0BaTzuz2IJ/img_features_01.webp"
+    }
+   ],
+   "url": "https://en.onepiece-cardgame.com/products/st37.html",
+   "cards": []
+  },
+  {
+   "id": "ST38",
+   "code": "ST-38",
+   "name": "Baroque Works",
+   "kind": "Starter Deck",
+   "releaseDate": "2026-12-18",
+   "preReleaseDate": null,
+   "price": "USD $16.99",
+   "contents": "Constructed Deck x 1 (51 cards), DON!! Cards x 10, Bonus Pack x 1 (3 cards), Playsheet x 1",
+   "description": null,
+   "highlights": [
+    "A must-have Starter Deck for Baroque Works fans!",
+    "Includes everything you need to start playing the ONE PIECE CARD GAME!"
+   ],
+   "images": [
+    {
+     "id": "spoiler-ST38-1",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/10/15/hNJ01Pw6KQ8KZ7X3/img_item01.webp"
+    },
+    {
+     "id": "spoiler-ST38-2",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/10/15/6Br0XriuiJ24ivb0/img_features_01.webp"
+    }
+   ],
+   "url": "https://en.onepiece-cardgame.com/products/st38.html",
+   "cards": []
+  },
+  {
+   "id": "EB06",
+   "code": "EB-06",
+   "name": "East Blue",
+   "kind": "Extra Booster",
+   "releaseDate": "2027-01-29",
+   "preReleaseDate": null,
+   "price": "USD $4.99 per pack",
+   "contents": "67+1 types in total",
+   "description": "The 6th Extra Booster is themed around the East Blue! Power up a variety of decks with characters from the sea where the adventure began!",
+   "highlights": [
+    "An Extra Booster themed around the East Blue is coming!",
+    "Featuring many beloved characters from the early days!"
+   ],
+   "images": [
+    {
+     "id": "spoiler-EB06-1",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/11/04/nK1ANsuWFN2olLJr/img_item01.webp"
+    },
+    {
+     "id": "spoiler-EB06-2",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/11/04/RjgERpEk6RgnoiIo/img_item02.webp"
+    },
+    {
+     "id": "spoiler-EB06-3",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/11/04/eC6tB8EVcztTXKNj/img_features_01.webp"
+    }
+   ],
+   "url": "https://en.onepiece-cardgame.com/products/eb06.html",
+   "cards": []
+  },
+  {
+   "id": "OP19",
+   "code": "OP-19",
+   "name": "Come In, World",
+   "kind": "Booster Pack",
+   "releaseDate": "2027-03-05",
+   "preReleaseDate": "2027-02-26",
+   "price": "USD $4.99 per pack",
+   "contents": "126+1 types in total",
+   "description": "What will the genius scientist Vegapunk reveal...? Respond, world! The 19th Booster Pack is themed around Egghead!",
+   "highlights": [
+    "The 19th Booster Pack is themed around Egghead!",
+    "Don't miss the new Leaders introduced in Egghead!"
+   ],
+   "images": [
+    {
+     "id": "spoiler-OP19-1",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/11/04/8I5hGxqbJG7Ji9gT/img_item01.webp"
+    },
+    {
+     "id": "spoiler-OP19-2",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/11/04/hvtQk908FANlUS4Q/img_item02.webp"
+    },
+    {
+     "id": "spoiler-OP19-3",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/11/04/gtgsrTbGZA5LvykL/img_features_01.webp"
+    }
+   ],
+   "url": "https://en.onepiece-cardgame.com/products/op19.html",
+   "cards": []
+  },
+  {
+   "id": "PEB01",
+   "code": "PEB-01",
+   "name": "The Drawing of Your Dreams",
+   "kind": "Premium Extra Booster",
+   "releaseDate": "2027-04-23",
+   "preReleaseDate": null,
+   "price": "USD $7.99 per pack",
+   "contents": "16-Cards Booster Pack 88+30 types in total",
+   "description": "Your dream illustration is now a card you can hold in your hands! An all-holo premium pack! The first release in the new Premium Extra Booster series!",
+   "highlights": [],
+   "images": [
+    {
+     "id": "spoiler-PEB01-1",
+     "url": "https://en.onepiece-cardgame.com/onepiececg/bccard/en/products/2026/11/04/geWzKZK85JFuwPnc/img_noimage_booster_en-fr.webp"
+    }
+   ],
+   "url": "https://en.onepiece-cardgame.com/products/peb01.html",
+   "cards": []
+  }
+ ]
+}

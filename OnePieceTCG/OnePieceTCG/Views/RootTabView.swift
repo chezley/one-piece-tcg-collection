@@ -25,11 +25,12 @@ struct RootTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .preferredColorScheme(theme.colorScheme)
-        // Fetch the daily play-rate / matchup, price and tournament refresh for the next launch.
+        // Fetch the daily play-rate / matchup, price, tournament and spoiler refresh for the next launch.
         .task {
             await PlayRateStore.refreshCache()
             await PriceStore.refreshCache()
             await TournamentStore.refreshCache()
+            await SpoilerStore.refreshCache()
         }
     }
 }

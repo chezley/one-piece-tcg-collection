@@ -4,6 +4,7 @@ import { addableCopies, additionViolation, describeViolation } from '../lib/deck
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
+import { EMPTY_SPOILERS, type SpoilerDataset } from '../lib/spoilers';
 import { EMPTY_TOURNAMENTS, type TournamentDataset } from '../lib/tournaments';
 import {
   EMPTY_PLAY_RATES,
@@ -26,6 +27,8 @@ interface DataState {
   prices: PriceDataset;
   /** Tournament results for the Tournaments tab (empty when unavailable). */
   tournaments: TournamentDataset;
+  /** Upcoming sets and their revealed cards for Spoilers (empty when unavailable). */
+  spoilers: SpoilerDataset;
   /** Card IDs with mirrored art in `art/<ID>.webp` (see tools/fetch_card_art.py). */
   artIds: Set<string>;
 }
@@ -87,6 +90,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     playRates: EMPTY_PLAY_RATES,
     prices: EMPTY_PRICES,
     tournaments: EMPTY_TOURNAMENTS,
+    spoilers: EMPTY_SPOILERS,
     artIds: new Set(),
   });
   const [owned, setOwned] = useState<OwnedCard[]>(() => load(KEYS.collection, []));
@@ -114,12 +118,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       fetch('data/tournaments.json')
         .then((r) => (r.ok ? (r.json() as Promise<TournamentDataset>) : EMPTY_TOURNAMENTS))
         .catch(() => EMPTY_TOURNAMENTS),
+      // Spoilers are optional too: the page says nothing is announced yet.
+      fetch('data/spoilers.json')
+        .then((r) => (r.ok ? (r.json() as Promise<SpoilerDataset>) : EMPTY_SPOILERS))
+        .catch(() => EMPTY_SPOILERS),
       // Card art is optional: without it (e.g. local dev) cards show as colored tiles.
       fetch('art/index.json')
         .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
         .catch(() => [] as string[]),
     ])
-      .then(([catalog, playRates, prices, tournaments, art]) => {
+      .then(([catalog, playRates, prices, tournaments, spoilers, art]) => {
         if (cancelled) return;
         setData({
           status: 'ready',
@@ -128,6 +136,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           playRates,
           prices: prices && typeof prices.prices === 'object' ? prices : EMPTY_PRICES,
           tournaments: tournaments && Array.isArray(tournaments.events) ? tournaments : EMPTY_TOURNAMENTS,
+          spoilers: spoilers && Array.isArray(spoilers.sets) ? spoilers : EMPTY_SPOILERS,
           artIds: new Set(Array.isArray(art) ? art : []),
         });
       })

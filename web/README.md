@@ -43,6 +43,11 @@ version. See the root `README.md` for promoting a release.
   and ChinoizeCups from `public/data/tournaments.json` (synced from
   `OnePieceTCG/OnePieceTCG/Tournaments/`, built by `tools/fetch_tournaments.py`);
   a published decklist can be imported into Decks with one tap.
+- **Spoilers** (`src/pages/SpoilersPage.tsx`, linked from the banner at the top
+  of Browse) lists the next sets Bandai has announced, with a countdown, and
+  each set's revealed cards, from `public/data/spoilers.json` (synced from
+  `OnePieceTCG/OnePieceTCG/Spoilers/`, built by `tools/fetch_spoilers.py`).
+  `src/lib/spoilers.ts` is the port of the Swift `Spoilers`; change them together.
 
 ## Alternate art and Quick buy
 

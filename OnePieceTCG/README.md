@@ -33,6 +33,11 @@ SwiftUI iOS app (iOS 17+) for logging a One Piece TCG collection.
     `tools/fetch_tournaments.py`, also refreshed from the website) and
     `Tournaments.swift` (filtering and decklist import, port of
     `web/src/lib/tournaments.ts`).
+  - `Spoilers/` — `spoilers.json` (upcoming sets from Bandai's product pages
+    and their revealed cards, generated daily by `tools/fetch_spoilers.py`,
+    also refreshed from the website) and `Spoilers.swift` (countdowns,
+    filtering; port of `web/src/lib/spoilers.ts`). Shown by `SpoilersView`,
+    reached from the banner at the top of Browse.
   - `DeckBuilding/` — `DeckRules` (50-card main deck + Leader, ≤4 copies,
     colors must match the Leader; Foundation-only), `PlayRateStore`, and
     `DeckBuilderViewModel`. `Printings` (alternate-art printings of a card,

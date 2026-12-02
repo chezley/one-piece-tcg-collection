@@ -366,3 +366,23 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .tourney-count { width: 2em; flex: none; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tourney-card { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .tourney-card:hover .list-text > span:first-child { text-decoration: underline; }
+
+/* ---------- Spoilers ---------- */
+.spoiler-banner {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.spoiler-banner:hover { background: var(--surface-2); }
+.spoiler-banner .list-text { flex: 1; }
+.spoiler-banner-tag {
+  flex: none; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  background: var(--accent); color: var(--accent-ink);
+}
+.spoiler-thumb { width: 56px; height: 56px; flex: none; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.spoiler-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.spoiler-countdown { flex: none; font-weight: 700; font-size: 0.85rem; color: var(--accent); white-space: nowrap; }
+.spoiler-description { margin: 0 0 12px; }
+.spoiler-highlights { margin: 12px 0 0; padding-left: 1.2em; }
+.spoiler-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.spoiler-gallery img { width: 100%; border-radius: var(--radius); display: block; }
+.spoiler-card { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; }
