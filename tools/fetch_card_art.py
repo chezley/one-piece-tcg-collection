@@ -10,7 +10,8 @@ each card's image once and writes a small WebP copy we can serve ourselves:
                            art / reprint in `variants` (OP01-001_p1)
     <out>/spoiler-*.webp   Spoilers: upcoming sets' product / feature art
                            (720 px wide), named by the `id` tools/fetch_spoilers.py
-                           gives each; their revealed cards go in as <CARD-ID>.webp
+                           gives each; their card-list cards go in as <CARD-ID>.webp
+    <out>/reveal-*.webp    cards featured on Bandai's reveal site for an upcoming set
     <out>/index.json       sorted list of card, printing and spoiler image IDs that have art
 
 Images already in <out> are kept, so re-runs only fetch new cards (CI caches
@@ -61,7 +62,7 @@ def catalog_images() -> dict[str, str]:
 
 
 def spoiler_images() -> dict[str, str]:
-    """Product art and revealed cards of the upcoming sets (see tools/fetch_spoilers.py)."""
+    """Product art, card-list cards and reveal-site art of the upcoming sets (see tools/fetch_spoilers.py)."""
     if not os.path.exists(SPOILERS):
         return {}
     with open(SPOILERS, encoding="utf-8") as f:
@@ -73,6 +74,9 @@ def spoiler_images() -> dict[str, str]:
         for card in s.get("cards", []):
             if card.get("imageURL"):
                 images[card["id"]] = card["imageURL"]
+        for reveal in s.get("reveals") or []:
+            if reveal.get("image"):
+                images[reveal["image"]["id"]] = reveal["image"]["url"]
     return images
 
 
