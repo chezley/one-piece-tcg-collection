@@ -63,7 +63,8 @@ jobs:
           python3 -m doctest tools/fetch_prices.py
           python3 tools/fetch_prices.py
       # Tournament results and decklists for the apps' Tournaments tab
-      # (official Bandai events and ChinoizeCups). Not fatal: yesterday's
+      # (official Bandai events and ChinoizeCups from Limitless; store-run
+      # Regionals and community events from OPTCG.GG). Not fatal: yesterday's
       # results stay if Limitless is down.
       - name: Tournament results
         continue-on-error: true

@@ -9,6 +9,7 @@ import {
   GROUPS,
   importedDeckName,
   kindLabel,
+  sourceName,
   listCount,
   placeLabel,
   recordLabel,
@@ -26,7 +27,7 @@ function formatDate(day: string): string {
   return Number.isNaN(d.getTime()) ? day : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** "Tournaments" tab: recent official Bandai events, ChinoizeCups and big online events. */
+/** "Tournaments" tab: recent official Bandai events, ChinoizeCups, big online events and community events. */
 export function TournamentsPage() {
   const { tournaments, cardsById } = useStore();
   const [params, setParams] = useSearchParams();
@@ -80,8 +81,9 @@ export function TournamentsPage() {
           </ul>
           {more && <div ref={sentinel} className="sentinel" />}
           <p className="muted small">
-            Results from Limitless TCG: official events with the top players' decklists; ChinoizeCups often publish only each player's
-            Leader. Open an event to see its decklists and import one into your decks.
+            Results from Limitless TCG and OPTCG.GG: official events, store-run Regionals and community events with the top
+            players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import
+            one into your decks.
           </p>
         </>
       )}
@@ -142,7 +144,7 @@ export function TournamentPage() {
         {event.format ? ` · ${event.format}` : ''}
         {event.players ? ` · ${event.players} players` : ''} ·{' '}
         <a href={event.url} target="_blank" rel="noreferrer">
-          Full results ↗
+          Full results on {sourceName(event.url)} ↗
         </a>
       </p>
       <ol className="list">

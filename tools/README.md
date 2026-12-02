@@ -166,6 +166,17 @@ Builds `OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
 - **ChinoizeCups** (and other online events with ≥ 128 players) of the last 120
   days come from the play.limitlesstcg.com API. Most ChinoizeCups publish only
   each player's Leader and record, so those placings show without a list.
+- **Store-run Regionals and community events** (Victory Road's Alicante
+  Regionals, X3 Invitational, iKailaCup, ...) of the last 12 months come from
+  [OPTCG.GG](https://www.optcg.gg/deck-lists/tournaments), whose robots.txt
+  allows every path. The event list and event pages are HTML; each decklist is
+  read from `/api/deck-lists/<id>`, the JSON its decklist page loads (requests
+  ~1.5 s apart, lists always cached). ChinoizeCups (Limitless has them), Egman
+  Events' own cups and any event Limitless already lists (same day ±1, same
+  city) are skipped. Events that aren't one of Bandai's tiers get the kind
+  `community` (the apps' "Community" chip, with Limitless's online events).
+  OPTCG.GG publishes no player counts or countries. If the site is down, the
+  Limitless events still ship.
 
 Each event keeps its top `--top` (default 16) placings: place, player, Leader,
 record (when published) and main deck (when published). The first run takes

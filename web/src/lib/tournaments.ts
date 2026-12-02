@@ -1,11 +1,20 @@
 // Tournament results for the Tournaments tab: official Bandai events (World
-// Finals, Championships, Regionals, Treasure Cups), ChinoizeCups and big
-// online events, built daily by tools/fetch_tournaments.py.
+// Finals, Championships, Regionals, Treasure Cups), ChinoizeCups, big online
+// events and community events, built daily by tools/fetch_tournaments.py from
+// Limitless TCG and OPTCG.GG.
 // Port: OnePieceTCG/OnePieceTCG/Tournaments/Tournaments.swift — keep the two in
 // step. Tests: tournaments.test.ts ↔ OnePieceTCGTests/TournamentsTests.swift.
 import { additionViolation, type DeckCard } from './deckRules';
 
-export type TournamentKind = 'worlds' | 'championship' | 'regional' | 'treasure' | 'qualifier' | 'chinoize' | 'online';
+export type TournamentKind =
+  | 'worlds'
+  | 'championship'
+  | 'regional'
+  | 'treasure'
+  | 'qualifier'
+  | 'chinoize'
+  | 'online'
+  | 'community';
 
 export interface TournamentRecord {
   wins: number;
@@ -56,6 +65,7 @@ export const KIND_LABELS: Record<TournamentKind, string> = {
   qualifier: 'ChinoizeCup Qualifier',
   chinoize: 'ChinoizeCup',
   online: 'Online',
+  community: 'Community',
 };
 
 export function kindLabel(kind: string): string {
@@ -69,14 +79,26 @@ export const GROUPS: Array<{ id: TournamentGroup; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'official', label: 'Official' },
   { id: 'chinoize', label: 'ChinoizeCup' },
-  { id: 'online', label: 'Online' },
+  { id: 'online', label: 'Community' },
 ];
 
-/** Which chip an event belongs to: Bandai's own events, ChinoizeCups (incl. their qualifiers) or other online events. */
+/**
+ * Which chip an event belongs to: Bandai's own events, ChinoizeCups (incl. their
+ * qualifiers) or other online and community events (the "Community" chip; its
+ * id stays `online` so old links keep working).
+ */
 export function groupOf(kind: string): Exclude<TournamentGroup, 'all'> {
   if (kind === 'chinoize' || kind === 'qualifier') return 'chinoize';
-  if (kind === 'online') return 'online';
+  if (kind === 'online' || kind === 'community') return 'online';
   return 'official';
+}
+
+/** The site an event's results come from, for its "Full results on …" link. */
+export function sourceName(url: string): string {
+  const host = /^https?:\/\/([^/?#]+)/i.exec(url)?.[1]?.toLowerCase() ?? '';
+  if (host.endsWith('limitlesstcg.com')) return 'Limitless TCG';
+  if (host.endsWith('optcg.gg')) return 'OPTCG.GG';
+  return host.replace(/^www\./, '');
 }
 
 /** "1st", "2nd", "3rd", "4th", "11th", "21st"… */

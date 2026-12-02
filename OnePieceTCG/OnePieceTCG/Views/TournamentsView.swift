@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// "Tournaments" tab: recent official Bandai events, ChinoizeCups and big
-/// online events; each published decklist can be imported into Decks.
+/// "Tournaments" tab: recent official Bandai events, ChinoizeCups, big online
+/// events and community events; each published decklist can be imported into Decks.
 /// Same screens as web/src/pages/TournamentsPage.tsx.
 struct TournamentsView: View {
     @Environment(\.modelContext) private var modelContext
@@ -42,7 +42,7 @@ struct TournamentsView: View {
                             }
                         }
                     } footer: {
-                        Text("Results from Limitless TCG: official events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import one into your decks.")
+                        Text("Results from Limitless TCG and OPTCG.GG: official events, store-run Regionals and community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import one into your decks.")
                     }
                 }
             }
@@ -123,7 +123,7 @@ struct TournamentDetailView: View {
                 Text("\(Tournaments.flagEmoji(event.country)) \(eventSummary(event))")
             } footer: {
                 if let url = URL(string: event.url) {
-                    Link("Full results on Limitless TCG", destination: url)
+                    Link("Full results on \(Tournaments.sourceName(event.url))", destination: url)
                 }
             }
         }
