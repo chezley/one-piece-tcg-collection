@@ -1,6 +1,6 @@
 name: Refresh play rates, matchups, prices, tournaments & spoilers
 
-# Daily: pulls the current set's tournament and OPTCGSim results from
+# Every 6 hours: pulls the current set's tournament and OPTCGSim results from
 # Limitless (and decklists posted on X, when the X_BEARER_TOKEN secret is
 # set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json and the card
 # prices (OnePieceTCG/OnePieceTCG/Prices/prices.json) and the tournament
@@ -16,7 +16,10 @@ name: Refresh play rates, matchups, prices, tournaments & spoilers
 
 on:
   schedule:
-    - cron: '17 5 * * *' # 05:17 UTC daily, after the European/US evening events finish
+    # 05:17, 11:17, 17:17 and 23:17 UTC; the 05:17 run comes after the
+    # European/US evening events finish. Finished events and decklists are
+    # cached, so most runs fetch only what's new and commit nothing.
+    - cron: '17 5,11,17,23 * * *'
   workflow_dispatch:
 
 permissions:
