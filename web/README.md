@@ -42,7 +42,8 @@ version. See the root `README.md` for promoting a release.
 - **Tournaments** (`src/pages/TournamentsPage.tsx`) lists official Bandai events,
   store-run Regionals, community events and ChinoizeCups from `public/data/tournaments.json` (synced from
   `OnePieceTCG/OnePieceTCG/Tournaments/`, built by `tools/fetch_tournaments.py`);
-  a published decklist can be imported into Decks with one tap.
+  only events of the current format (the newest `OPnn` in the data, `currentFormat`)
+  are shown, and a published decklist can be imported into Decks with one tap.
 - **Spoilers** (`src/pages/SpoilersPage.tsx`, linked from the banner at the top
   of Browse) lists the next sets Bandai has announced, with a countdown, and
   each set's revealed cards, from `public/data/spoilers.json` (synced from

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { DeckCard } from './deckRules';
 import {
   buildDeckImport,
+  currentFormat,
+  eventsInFormat,
   filterEvents,
   flagEmoji,
   groupOf,
@@ -121,6 +123,22 @@ describe('filterEvents', () => {
     expect(filterEvents(events, 'all', 'MIRKO', name).map((e) => e.id)).toEqual(['lp-1']);
     expect(filterEvents(events, 'all', 'luffy treasure', name).map((e) => e.id)).toEqual(['lo-447']);
     expect(filterEvents(events, 'all', 'luffy chinoize', name)).toEqual([]);
+  });
+});
+
+describe('currentFormat / eventsInFormat', () => {
+  const ev = (id: string, format: string | null): TournamentEvent => ({ ...sofia, id, format });
+  it('picks the newest OP set, .5 sets included', () => {
+    expect(currentFormat(events)).toBe('OP18');
+    expect(currentFormat([ev('a', 'OP17'), ev('b', 'op17.5'), ev('c', null), ev('d', 'EB99')])).toBe('OP17.5');
+    expect(currentFormat([ev('a', 'OP9'), ev('b', 'OP10')])).toBe('OP10');
+    expect(currentFormat([ev('a', null)])).toBeNull();
+    expect(currentFormat([])).toBeNull();
+  });
+  it('keeps only events of that format', () => {
+    expect(eventsInFormat(events, 'OP18').map((e) => e.id)).toEqual(['lp-1', 'lp-2']);
+    expect(eventsInFormat([ev('a', 'op18'), ev('b', null)], 'OP18').map((e) => e.id)).toEqual(['a']);
+    expect(eventsInFormat(events, null).map((e) => e.id)).toEqual(['lo-447', 'lp-1', 'lp-2']);
   });
 });
 
