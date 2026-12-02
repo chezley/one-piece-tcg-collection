@@ -10,6 +10,7 @@ are ignored:
 - x_posts.json:   sinceId (the X search cursor)
 - prices.json:    updated (the run date; price_history.json gains a day only
                   when the price API has new prices)
+- links.json:     updated (the run date)
 
 Compares the working-tree file with its committed version (git HEAD). A file
 that is new or that git doesn't track counts as changed.

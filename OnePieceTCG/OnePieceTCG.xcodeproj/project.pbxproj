@@ -38,6 +38,7 @@
 		14195AA757A8EA2D0EE34C29 /* Prices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338176258F8D6DCC30C08D95 /* Prices.swift */; };
 		9F149EBE3644BE29AC216059 /* PricesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123BDB59266A47664C6839D5 /* PricesTests.swift */; };
 		4233FA35709F83BD9F699CED /* prices.json in Resources */ = {isa = PBXBuildFile; fileRef = EDDEBCFCA0D17E42FD0885F8 /* prices.json */; };
+		AA7AE53D7EE820CDA4391A21 /* links.json in Resources */ = {isa = PBXBuildFile; fileRef = 478BA332087B631D7381C057 /* links.json */; };
 		FB1278E0416BB5844D49D609 /* DeckBuilderViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */; };
 		4862340B60F7A57025C869F9 /* DecksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 541AF2FBF404E8867998626B /* DecksView.swift */; };
 		58A4C8A28FC89B82A616CA0A /* LeaderPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */; };
@@ -111,6 +112,7 @@
 		338176258F8D6DCC30C08D95 /* Prices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Prices.swift; sourceTree = "<group>"; };
 		123BDB59266A47664C6839D5 /* PricesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PricesTests.swift; sourceTree = "<group>"; };
 		EDDEBCFCA0D17E42FD0885F8 /* prices.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = prices.json; sourceTree = "<group>"; };
+		478BA332087B631D7381C057 /* links.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = links.json; sourceTree = "<group>"; };
 		DD23E38F79B32FE7F916897E /* DeckBuilderViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckBuilderViewModel.swift; sourceTree = "<group>"; };
 		541AF2FBF404E8867998626B /* DecksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecksView.swift; sourceTree = "<group>"; };
 		559DA9B2D9F38AC71EEFA6AD /* LeaderPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderPickerView.swift; sourceTree = "<group>"; };
@@ -288,6 +290,7 @@
 		1B764AEDBBA37619550A6F9F /* Prices */ = {
 			isa = PBXGroup;
 			children = (
+				478BA332087B631D7381C057 /* links.json */,
 				EDDEBCFCA0D17E42FD0885F8 /* prices.json */,
 			);
 			path = Prices;
@@ -394,6 +397,7 @@
 				4166FDEC6132976C7BE9BC14 /* tournaments.json in Resources */,
 				29F08042716D7B58D78F3B1C /* spoilers.json in Resources */,
 				4233FA35709F83BD9F699CED /* prices.json in Resources */,
+				AA7AE53D7EE820CDA4391A21 /* links.json in Resources */,
 				4226F4E4044AEC2E24679A5E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -579,7 +583,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20200;
+				CURRENT_PROJECT_VERSION = 20201;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "One Piece TCG";
@@ -598,7 +602,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -615,7 +619,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20200;
+				CURRENT_PROJECT_VERSION = 20201;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "One Piece TCG";
@@ -634,7 +638,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.2.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
