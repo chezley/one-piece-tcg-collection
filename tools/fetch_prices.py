@@ -339,8 +339,9 @@ def match_printings(links: list[dict], sources: dict[str, list], titles: dict[st
     [[product code, where obtained], …] from tools/fetch_catalog.py, see
     `source_page`). On that page, alternate arts (`_p`) pair with its `_p`
     rows and the standard art or a reprint (`_r`) with its plain rows, in
-    order, when both have as many. The standard art pairs only on its own
-    set's page. Anything else stays unpaired (the apps search instead).
+    order, when both have as many. The standard art pairs on its own set's
+    page when it has one (EB04 cards came out in OP-14 and OP-15, P- cards in
+    promo products). Anything else stays unpaired (the apps search instead).
 
     >>> links = [{"art": a, "page": p} for a, p in [("OP01-016", "op01-rd"), ("OP01-016_p1", "op01-rd"), ("OP01-016_p7", "prb01-best"),
     ...          ("OP01-016_p6", "anniversary-set"), ("OP01-016_p2", "pcc-25th"), ("OP01-016", "prb01-best")]]
@@ -350,6 +351,8 @@ def match_printings(links: list[dict], sources: dict[str, list], titles: dict[st
     >>> titles = {"anniversary-set": "English Version 1st Anniversary Set", "pcc-25th": "Premium Card Collection -25th Edition-"}
     >>> [(l["printing"], l["art"], l["page"]) for l in match_printings(links, sources, titles)]
     [('OP01-016', 'OP01-016', 'op01-rd'), ('OP01-016_p1', 'OP01-016_p1', 'op01-rd'), ('OP01-016_p2', 'OP01-016_p2', 'pcc-25th'), ('OP01-016_p7', 'OP01-016_p6', 'anniversary-set'), ('OP01-016_p8', 'OP01-016_p7', 'prb01-best')]
+    >>> [l["page"] for l in match_printings([{"art": "EB04-001", "page": "op15-kami"}], {"EB04-001": [["OP15-EB04", "x"]]}, {})]
+    ['op15-kami']
     """
     rows: dict[tuple[str, str], list[dict]] = {}
     for link in links:
@@ -361,9 +364,10 @@ def match_printings(links: list[dict], sources: dict[str, list], titles: dict[st
     for printing, origins in sources.items():
         card = printing.split("_")[0]
         pages = {source_page(code, obtained, pages_of.get(card, set()), titles) for code, obtained in origins}
-        if printing == card:  # the standard art: only its own set's page
-            pages = {p for p in pages if p and p.lower().startswith(card.split("-")[0].lower() + "-")}
         pages.discard(None)
+        own = {p for p in pages if p.lower().startswith(card.split("-")[0].lower() + "-")}
+        if printing == card and own:  # the standard art: its own set's page when it has one
+            pages = own
         if len(pages) == 1:
             groups.setdefault((card, pages.pop()), []).append(printing)
     out = []
