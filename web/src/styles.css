@@ -79,7 +79,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 .brand, .nav-version { display: none; }
 .nav-item {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font-size: 0.7rem; color: var(--muted);
 }
 .nav-item.active { color: var(--accent); }
@@ -201,6 +201,8 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .list-text .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; }
 .row + .row { border-top: 1px solid var(--border); }
+.buy-row { display: flex; justify-content: flex-end; margin-top: 10px; }
+.buy-row .btn { text-decoration: none; }
 
 .stepper { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .stepper button {
@@ -353,3 +355,36 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .mu-cell.bad strong { color: var(--danger); }
 .mu-cell.low { opacity: 0.5; }
 .mu-note { margin: 8px 0 0; }
+
+/* ---------- Tournaments ---------- */
+.tourney-lists { flex: none; white-space: nowrap; }
+.tourney-place { width: 2.6em; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+.list-button:disabled { cursor: default; color: inherit; }
+.list-button:disabled:hover { background: none; }
+.tourney-import { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; }
+.tourney-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px 16px; }
+@media (min-width: 900px) { .tourney-cards { grid-template-columns: 1fr 1fr; } }
+.tourney-cards li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tourney-count { width: 2em; flex: none; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tourney-card { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.tourney-card:hover .list-text > span:first-child { text-decoration: underline; }
+
+/* ---------- Spoilers ---------- */
+.spoiler-banner {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.spoiler-banner:hover { background: var(--surface-2); }
+.spoiler-banner .list-text { flex: 1; }
+.spoiler-banner-tag {
+  flex: none; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  background: var(--accent); color: var(--accent-ink);
+}
+.spoiler-thumb { width: 56px; height: 56px; flex: none; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.spoiler-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.spoiler-countdown { flex: none; font-weight: 700; font-size: 0.85rem; color: var(--accent); white-space: nowrap; }
+.spoiler-description { margin: 0 0 12px; }
+.spoiler-highlights { margin: 12px 0 0; padding-left: 1.2em; }
+.spoiler-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.spoiler-gallery img { width: 100%; border-radius: var(--radius); display: block; }
+.spoiler-card { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; }

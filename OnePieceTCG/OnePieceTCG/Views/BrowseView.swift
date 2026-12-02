@@ -21,6 +21,8 @@ struct BrowseView: View {
         let results = CardSearch.filter(cards, filters, owned: owned)
         NavigationStack {
             ScrollView {
+                SpoilersBanner()
+                    .padding(.horizontal)
                 Text("\(results.count) cards")
                     .font(.footnote)
                     .foregroundStyle(.secondary)

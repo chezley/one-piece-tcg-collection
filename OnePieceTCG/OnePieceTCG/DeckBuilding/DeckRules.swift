@@ -26,6 +26,8 @@ struct DeckCard: Hashable {
     let id: String
     let category: CardCategory?
     let colors: [String]
+    /// Card text; only read for "any number of this card" (see `DeckRules.copyLimit`).
+    var effect: String? = nil
 }
 
 enum DeckRuleViolation: Equatable, CustomStringConvertible {
@@ -56,10 +58,21 @@ enum DeckRuleViolation: Equatable, CustomStringConvertible {
 /// - exactly 1 Leader, plus a main deck of exactly 50 cards (51 with the Leader);
 /// - the main deck holds Characters, Events and Stages only;
 /// - every main-deck card must share at least one color with the Leader;
-/// - at most 4 copies of any card number.
+/// - at most 4 copies of any card number, except cards whose text says "you
+///   may have any number of this card in your deck" (Pacifista, Biscuit Warrior…).
 enum DeckRules {
     static let mainDeckSize = 50
     static let maxCopies = 4
+
+    /// Whether the card's text lifts the 4-copy limit ("you may have any number of this card in your deck").
+    static func allowsAnyNumber(_ card: DeckCard) -> Bool {
+        card.effect?.range(of: "any number of this card in your deck", options: .caseInsensitive) != nil
+    }
+
+    /// Most copies of `card` a deck may run: 4, or the whole main deck for "any number" cards.
+    static func copyLimit(_ card: DeckCard) -> Int {
+        allowsAnyNumber(card) ? mainDeckSize : maxCopies
+    }
 
     /// Whether `card` may appear in a deck led by `leader`, ignoring counts.
     static func isEligible(_ card: DeckCard, for leader: DeckCard) -> Bool {
@@ -80,7 +93,7 @@ enum DeckRules {
     static func additionViolation(adding card: DeckCard, to counts: [String: Int], leader: DeckCard?) -> DeckRuleViolation? {
         guard let leader else { return .noLeader }
         if let violation = eligibilityViolation(card, for: leader) { return violation }
-        if counts[card.id, default: 0] >= maxCopies { return .tooManyCopies(card.id, maxCopies) }
+        if counts[card.id, default: 0] >= copyLimit(card) { return .tooManyCopies(card.id, copyLimit(card)) }
         if totalCards(counts) >= mainDeckSize { return .deckFull }
         return nil
     }
@@ -94,7 +107,7 @@ enum DeckRules {
     /// web/src/lib/deckRules.ts.
     static func addableCopies(of card: DeckCard, to counts: [String: Int], leader: DeckCard?, wanted: Int = bulkCopies) -> Int {
         guard wanted > 0, additionViolation(adding: card, to: counts, leader: leader) == nil else { return 0 }
-        return min(wanted, maxCopies - counts[card.id, default: 0], mainDeckSize - totalCards(counts))
+        return min(wanted, copyLimit(card) - counts[card.id, default: 0], mainDeckSize - totalCards(counts))
     }
 
     static func totalCards(_ counts: [String: Int]) -> Int {
@@ -109,7 +122,7 @@ enum DeckRules {
         if leader.category != .leader { violations.append(.notALeader(leader.id)) }
         for (card, count) in cards.sorted(by: { $0.key.id < $1.key.id }) where count > 0 {
             if let violation = eligibilityViolation(card, for: leader) { violations.append(violation) }
-            if count > maxCopies { violations.append(.tooManyCopies(card.id, maxCopies)) }
+            if count > copyLimit(card) { violations.append(.tooManyCopies(card.id, copyLimit(card))) }
         }
         let total = cards.values.reduce(0, +)
         if total != mainDeckSize { violations.append(.wrongDeckSize(total)) }

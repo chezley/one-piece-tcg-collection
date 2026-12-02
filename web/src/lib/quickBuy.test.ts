@@ -19,6 +19,7 @@ import {
   cardmarketLine,
   DEFAULT_MARKETPLACE,
   cardmarketVersion,
+  productUrl,
   quickBuyUrl,
   tcgplayerLine,
   tcgplayerMassEntryUrl,
@@ -209,6 +210,28 @@ describe('quickBuyUrl', () => {
     expect(quickBuyUrl('cardmarket', lines)).toBe(CARDMARKET_WANTS_URL);
     expect(quickBuyUrl('tcgplayer', lines)).toBe(tcgplayerMassEntryUrl(lines));
     expect(DEFAULT_MARKETPLACE).toBe('cardmarket');
+  });
+});
+
+describe('productUrl', () => {
+  const links = {
+    'OP15-118_p2': { cardmarket: 'Adventure-on-Kamis-Island/Enel-OP15-118-V3', tcgplayer: 685479 },
+    'OP15-118': { cardmarket: 'Adventure-on-Kamis-Island/Enel-OP15-118-V1' },
+  };
+  it("opens the art's own product page when the price data links it", () => {
+    expect(productUrl('cardmarket', 'OP15-118_p2', links)).toBe(
+      'https://www.cardmarket.com/en/OnePiece/Products/Singles/Adventure-on-Kamis-Island/Enel-OP15-118-V3',
+    );
+    expect(productUrl('tcgplayer', 'OP15-118_p2', links)).toBe('https://www.tcgplayer.com/product/685479');
+  });
+  it('searches for the card number otherwise', () => {
+    expect(productUrl('tcgplayer', 'OP15-118', links)).toBe(
+      'https://www.tcgplayer.com/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=OP15-118',
+    );
+    expect(productUrl('cardmarket', 'OP15-118_p1', links)).toBe(
+      'https://www.cardmarket.com/en/OnePiece/Products/Search?searchString=OP15-118',
+    );
+    expect(productUrl('cardmarket', 'OP01-025_r1')).toBe('https://www.cardmarket.com/en/OnePiece/Products/Search?searchString=OP01-025');
   });
 });
 

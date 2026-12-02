@@ -1080,7 +1080,7 @@
    "colors": [
     "Green"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,
@@ -1583,7 +1583,7 @@
    "colors": [
     "Blue"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,
@@ -1610,7 +1610,7 @@
    "colors": [
     "Blue"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,
@@ -2193,7 +2193,7 @@
    "colors": [
     "Purple"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,

@@ -2,8 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
-import { EMPTY_PRICES, type PriceDataset } from '../lib/prices';
+import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
+import { EMPTY_SPOILERS, type SpoilerDataset } from '../lib/spoilers';
+import { EMPTY_TOURNAMENTS, type TournamentDataset } from '../lib/tournaments';
 import {
   EMPTY_PLAY_RATES,
   type Card,
@@ -23,6 +25,10 @@ interface DataState {
   playRates: PlayRateDataset;
   /** Minimum price per printing (empty when unavailable). */
   prices: PriceDataset;
+  /** Tournament results for the Tournaments tab (empty when unavailable). */
+  tournaments: TournamentDataset;
+  /** Upcoming sets and their revealed cards for Spoilers (empty when unavailable). */
+  spoilers: SpoilerDataset;
   /** Card IDs with mirrored art in `art/<ID>.webp` (see tools/fetch_card_art.py). */
   artIds: Set<string>;
 }
@@ -40,6 +46,8 @@ interface StoreValue extends DataState {
 
   decks: Deck[];
   createDeck: (leader: Card) => Deck;
+  /** Saves a new deck with these main-deck cards (already checked against the rules, see `buildDeckImport`). */
+  importDeck: (name: string, leaderId: string, cards: Record<string, number>) => Deck;
   updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards' | 'art' | 'artCopies'>>) => void;
   /** Picks the art (printing) the deck uses for every copy of one of its cards. */
   setDeckArt: (deckId: string, cardId: string, printingId: string) => void;
@@ -81,6 +89,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     cardsById: new Map(),
     playRates: EMPTY_PLAY_RATES,
     prices: EMPTY_PRICES,
+    tournaments: EMPTY_TOURNAMENTS,
+    spoilers: EMPTY_SPOILERS,
     artIds: new Set(),
   });
   const [owned, setOwned] = useState<OwnedCard[]>(() => load(KEYS.collection, []));
@@ -104,19 +114,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       fetch('data/prices.json')
         .then((r) => (r.ok ? (r.json() as Promise<PriceDataset>) : EMPTY_PRICES))
         .catch(() => EMPTY_PRICES),
+      // Buy links per art are optional: the buy button searches instead.
+      fetch('data/links.json')
+        .then((r) => (r.ok ? (r.json() as Promise<LinksFile>) : null))
+        .catch(() => null),
+      // Tournament results are optional: the tab says there are none yet.
+      fetch('data/tournaments.json')
+        .then((r) => (r.ok ? (r.json() as Promise<TournamentDataset>) : EMPTY_TOURNAMENTS))
+        .catch(() => EMPTY_TOURNAMENTS),
+      // Spoilers are optional too: the page says nothing is announced yet.
+      fetch('data/spoilers.json')
+        .then((r) => (r.ok ? (r.json() as Promise<SpoilerDataset>) : EMPTY_SPOILERS))
+        .catch(() => EMPTY_SPOILERS),
       // Card art is optional: without it (e.g. local dev) cards show as colored tiles.
       fetch('art/index.json')
         .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
         .catch(() => [] as string[]),
     ])
-      .then(([catalog, playRates, prices, art]) => {
+      .then(([catalog, playRates, prices, links, tournaments, spoilers, art]) => {
         if (cancelled) return;
         setData({
           status: 'ready',
           catalog,
           cardsById: new Map(catalog.cards.map((c) => [c.id, c])),
           playRates,
-          prices: prices && typeof prices.prices === 'object' ? prices : EMPTY_PRICES,
+          prices: withLinks(prices && typeof prices.prices === 'object' ? prices : EMPTY_PRICES, links),
+          tournaments: tournaments && Array.isArray(tournaments.events) ? tournaments : EMPTY_TOURNAMENTS,
+          spoilers: spoilers && Array.isArray(spoilers.sets) ? spoilers : EMPTY_SPOILERS,
           artIds: new Set(Array.isArray(art) ? art : []),
         });
       })
@@ -159,6 +183,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const createDeck = useCallback((leader: Card) => {
     const now = new Date().toISOString();
     const deck: Deck = { id: newId(), name: leader.name, leaderId: leader.id, cards: {}, createdAt: now, updatedAt: now };
+    setDecks((ds) => [deck, ...ds]);
+    return deck;
+  }, []);
+
+  const importDeck = useCallback<StoreValue['importDeck']>((name, leaderId, cards) => {
+    const now = new Date().toISOString();
+    const deck: Deck = { id: newId(), name, leaderId, cards: { ...cards }, createdAt: now, updatedAt: now };
     setDecks((ds) => [deck, ...ds]);
     return deck;
   }, []);
@@ -224,6 +255,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       replaceCollection: setOwned,
       decks,
       createDeck,
+      importDeck,
       updateDeck,
       setDeckArt,
       stepDeckArt,
@@ -238,7 +270,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       quickBuyOnlyMissing,
       setQuickBuyOnlyMissing,
     }),
-    [data, owned, decks, theme, marketplace, quickBuyOnlyMissing, createDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, decks, theme, marketplace, quickBuyOnlyMissing, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

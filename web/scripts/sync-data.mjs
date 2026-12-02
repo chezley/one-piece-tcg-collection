@@ -1,7 +1,7 @@
-// Copies the card catalog, play-rate and price data the native apps bundle into
+// Copies the card catalog, play-rate, price, tournament and spoiler data the native apps bundle into
 // web/public/data, so the website always serves the exact same data as the
 // iOS and Android apps. Runs automatically before `npm run dev` / `npm run build`.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,4 +43,12 @@ for (const file of readdirSync(join(app, 'CatalogData')).filter((f) => f.endsWit
 writeFileSync(join(out, 'catalog.json'), JSON.stringify({ sets, cards }));
 writeFileSync(join(out, 'playrates.json'), readFileSync(join(app, 'PlayRates', 'playrates.json')));
 writeFileSync(join(out, 'prices.json'), readFileSync(join(app, 'Prices', 'prices.json')));
-console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates + prices -> public/data`);
+// Buy links per art (tools/fetch_prices.py); optional, the apps fall back to a search.
+if (existsSync(join(app, 'Prices', 'links.json'))) {
+  writeFileSync(join(out, 'links.json'), readFileSync(join(app, 'Prices', 'links.json')));
+}
+const tournaments = join(app, 'Tournaments', 'tournaments.json');
+if (existsSync(tournaments)) writeFileSync(join(out, 'tournaments.json'), readFileSync(tournaments));
+const spoilers = join(app, 'Spoilers', 'spoilers.json');
+if (existsSync(spoilers)) writeFileSync(join(out, 'spoilers.json'), readFileSync(spoilers));
+console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates + prices + tournaments + spoilers -> public/data`);

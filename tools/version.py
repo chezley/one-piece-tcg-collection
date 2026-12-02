@@ -113,13 +113,16 @@ def check(version: str) -> list[str]:
 
 
 # Files that ship in the apps. Changing any of them needs a version bump.
-# Data refreshed by the daily workflow (catalog, play rates, prices) and tests
+# Data refreshed by the daily workflow (catalog, play rates, prices,
+# tournaments, spoilers) and tests
 # don't: they aren't app updates.
 APP_PATHS = ("web/src/", "web/public/", "web/index.html", "OnePieceTCG/OnePieceTCG/")
 NOT_APP_PATHS = (
     "OnePieceTCG/OnePieceTCG/CatalogData/",
     "OnePieceTCG/OnePieceTCG/PlayRates/",
     "OnePieceTCG/OnePieceTCG/Prices/",
+    "OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json",
+    "OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json",
 )
 TEST_FILE = re.compile(r"\.test\.tsx?$")
 

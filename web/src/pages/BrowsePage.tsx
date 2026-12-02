@@ -6,6 +6,7 @@ import { BULK_COPIES } from '../lib/deckRules';
 import { EMPTY_FILTERS, filterCards, RARITY_LABELS, RARITY_ORDER, type CardFilters } from '../lib/search';
 import { CATEGORIES, COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
+import { SpoilersBanner } from './SpoilersPage';
 
 const COSTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -61,6 +62,7 @@ export function BrowsePage() {
   return (
     <div className="page">
       <PageHeader title="Browse" />
+      <SpoilersBanner />
       <div className="toolbar sticky">
         <input
           className="search"

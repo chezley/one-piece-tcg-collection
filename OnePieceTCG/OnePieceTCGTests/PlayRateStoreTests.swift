@@ -11,6 +11,11 @@ final class PlayRateStoreTests: XCTestCase {
         "OP01-006":{"rate":0.5,"avgCopies":3.5,"tournamentRate":null,"simRate":0.67}}}}}
     """
 
+    func testDownloadsFromProductionWebsite() {
+        // GitHub Pages is off; production is the Cloudflare Worker on logposedeck.com.
+        XCTAssertEqual(PlayRateStore.remoteURL.absoluteString, "https://logposedeck.com/data/playrates.json")
+    }
+
     func testDecodesGeneratedFormat() throws {
         let store = try PlayRateStore(data: Data(json.utf8))
         XCTAssertEqual(store.sampleSize(for: "OP01-001"), 40)

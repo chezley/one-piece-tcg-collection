@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addableCopies, additionViolation, describeViolation, MAIN_DECK_SIZE, validateDeck, type DeckCard } from './deckRules';
+import { addableCopies, additionViolation, copyLimit, describeViolation, MAIN_DECK_SIZE, validateDeck, type DeckCard } from './deckRules';
 
 const leader: DeckCard = { id: 'OP01-001', category: 'Leader', colors: ['Red', 'Green'] };
 const red: DeckCard = { id: 'OP01-004', category: 'Character', colors: ['Red'] };
@@ -62,6 +62,29 @@ describe('validateDeck', () => {
       card: { id: `X-${i}`, category: 'Character', colors: ['Red'] },
       count: i < 12 ? 4 : 2,
     }));
+    expect(validateDeck(leader, cards)).toEqual([]);
+  });
+});
+
+// Same cases as DeckRulesTests.testAnyNumberCards* in OnePieceTCGTests/DeckRulesTests.swift.
+describe('"any number of this card" cards', () => {
+  const pacifista: DeckCard = {
+    id: 'OP01-075',
+    category: 'Character',
+    colors: ['Red'],
+    effect: 'Under the rules of this game, you may have any number of this card in your deck. [Blocker]',
+  };
+  it('lift the 4-copy limit up to the deck size', () => {
+    expect(copyLimit(red)).toBe(4);
+    expect(copyLimit(pacifista)).toBe(MAIN_DECK_SIZE);
+    expect(additionViolation(pacifista, { 'OP01-075': 9 }, leader)).toBeNull();
+    expect(addableCopies(pacifista, { 'OP01-075': 4 }, leader)).toBe(4);
+  });
+  it('are legal with more than 4 copies', () => {
+    const cards = [
+      { card: pacifista, count: 10 },
+      ...Array.from({ length: 10 }, (_, i) => ({ card: { id: `X-${i}`, category: 'Character', colors: ['Red'] }, count: 4 })),
+    ];
     expect(validateDeck(leader, cards)).toEqual([]);
   });
 });

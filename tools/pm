@@ -1,0 +1,681 @@
+#!/usr/bin/env python3
+"""
+pm - a concurrency-safe ticket/PM system for fleets of Claude Code agents,
+backed by GitHub Issues.
+
+GitHub Issues IS the shared memory. Every agent reads the same board, so each
+one always knows what is done, what is in progress, and what is open. State is
+encoded with mutually-exclusive `pm:*` status labels; ownership and working
+notes are recorded as structured issue comments.
+
+No third-party dependencies. Talks to GitHub only through the REST API via
+`gh api` (no GraphQL and no `gh issue` / `gh label` / `gh repo` porcelain), so
+it also works in Claude Code cloud sessions, where only REST is allowed.
+Requires the GitHub CLI (`gh`) to be installed and authenticated.
+
+Commands:
+  pm init                    Create the required labels in the repo.
+  pm create "Title" --area A Open a new ticket (defaults to pm:open).
+  pm area N A                Change a ticket's area (frontend|backend|both).
+  pm list [--status S]       Show the board (open / in-progress / review /
+                             blocked / done).
+  pm status                  Alias for `pm list`.
+  pm next                    Show the next claimable ticket (does NOT claim).
+  pm claim [N]               Atomically claim a ticket for this agent.
+  pm log N "message"         Append a working-note comment to a ticket.
+  pm block N "reason"        Move a ticket to blocked with a reason.
+  pm unblock N               Move a blocked ticket back to open.
+  pm done N ["summary"]      Mark a ticket done and close the issue.
+  pm release N ["reason"]    Give up an in-progress ticket, back to open.
+  pm show N                  Print full ticket detail + history.
+
+Global options:
+  -R, --repo OWNER/REPO      Target repo (default: $PM_REPO, or the GitHub
+                             repo of the current directory's `origin` remote).
+  --agent NAME               This agent's identity (default: $PM_AGENT or
+                             host-pid). Used for claims and ownership.
+
+Environment:
+  PM_REPO           default repo (OWNER/REPO)
+  PM_AGENT          default agent identity
+  PM_CLAIM_SETTLE   seconds to wait for competing claims to settle (default 3)
+  PM_LABEL_PREFIX   status label prefix (default "pm")
+
+Exit codes:
+  0 success · 2 nothing to do (no claimable ticket / lost every race) · 1 error
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+from datetime import datetime, timezone
+from urllib.parse import quote, urlencode
+
+PREFIX = os.environ.get("PM_LABEL_PREFIX", "pm")
+
+# Mutually-exclusive status labels. Exactly one should ever be set on a ticket.
+S_OPEN = f"{PREFIX}:open"
+S_INPROGRESS = f"{PREFIX}:in-progress"
+S_REVIEW = f"{PREFIX}:review"
+S_BLOCKED = f"{PREFIX}:blocked"
+S_DONE = f"{PREFIX}:done"
+STATUS_LABELS = [S_OPEN, S_INPROGRESS, S_REVIEW, S_BLOCKED, S_DONE]
+
+# Priority labels. Lower number = higher priority; claimed first.
+PRIORITIES = [f"{PREFIX}:p0", f"{PREFIX}:p1", f"{PREFIX}:p2", f"{PREFIX}:p3"]
+
+# Area labels: whether a ticket is UI/client work, data/service work, or both.
+AREAS = ["frontend", "backend", "both"]
+AREA_LABELS = [f"area:{a}" for a in AREAS]
+
+# Structured comment markers (machine-readable, greppable, human-visible).
+CLAIM_MARK = f"{PREFIX}-claim"     # a claim attempt (part of the claim race)
+OWNER_MARK = f"{PREFIX}-owner"     # the confirmed owner after winning a claim
+NOTE_MARK = f"{PREFIX}-note"       # a working note / log entry
+
+LABEL_DEFS = [
+    (S_OPEN, "1d76db", "Ticket ready to be picked up by an agent"),
+    (S_INPROGRESS, "fbca04", "Ticket currently being worked by an agent"),
+    (S_REVIEW, "c5def5", "Ticket waiting for review"),
+    (S_BLOCKED, "b60205", "Ticket blocked, needs attention before work continues"),
+    (S_DONE, "0e8a16", "Ticket completed"),
+    (PRIORITIES[0], "5319e7", "Priority 0 - highest, claim first"),
+    (PRIORITIES[1], "8250df", "Priority 1"),
+    (PRIORITIES[2], "a371f7", "Priority 2"),
+    (PRIORITIES[3], "d2b3ff", "Priority 3 - lowest"),
+    (AREA_LABELS[0], "0075ca", "UI / client work"),
+    (AREA_LABELS[1], "006b75", "Data / service work"),
+    (AREA_LABELS[2], "5f4b8b", "Both UI and data / service work"),
+]
+
+PER_PAGE = 100
+
+
+# --------------------------------------------------------------------------- #
+# gh plumbing (REST only)
+# --------------------------------------------------------------------------- #
+
+class PMError(Exception):
+    pass
+
+
+class GHError(PMError):
+    def __init__(self, msg, status=None):
+        super().__init__(msg)
+        self.status = status
+
+
+def gh_api(path, method="GET", body=None, query=None):
+    """Call the GitHub REST API through `gh api`. Returns parsed JSON or None.
+
+    `body` (a dict) is sent as the JSON request body on stdin, so lists and
+    values starting with '@' are passed through untouched.
+    """
+    if query:
+        path += ("&" if "?" in path else "?") + urlencode(query)
+    cmd = ["gh", "api", "-X", method, path,
+           "-H", "Accept: application/vnd.github+json"]
+    stdin = None
+    if body is not None:
+        cmd += ["--input", "-"]
+        stdin = json.dumps(body)
+    try:
+        res = subprocess.run(cmd, input=stdin, text=True, capture_output=True)
+    except FileNotFoundError:
+        raise PMError("`gh` (GitHub CLI) not found. Install it: https://cli.github.com")
+    if res.returncode != 0:
+        msg = (res.stderr or res.stdout or "").strip()
+        m = re.search(r"HTTP (\d{3})", msg)
+        raise GHError(f"{method} {path} failed: {msg}",
+                      status=int(m.group(1)) if m else None)
+    out = res.stdout.strip()
+    return json.loads(out) if out else None
+
+
+def gh_api_pages(path, query=None, limit=None):
+    """GET every page of a list endpoint (page by page; no --paginate)."""
+    items = []
+    page = 1
+    while True:
+        q = dict(query or {}, per_page=PER_PAGE, page=page)
+        batch = gh_api(path, query=q) or []
+        items.extend(batch)
+        if len(batch) < PER_PAGE or (limit and len(items) >= limit):
+            break
+        page += 1
+    return items[:limit] if limit else items
+
+
+def repo_path(repo, *parts):
+    return "/".join([f"repos/{repo}"] + [str(p) for p in parts])
+
+
+def repo_from_remote():
+    """OWNER/REPO from the `origin` remote URL (any host or proxy form)."""
+    try:
+        url = subprocess.run(["git", "remote", "get-url", "origin"],
+                             text=True, capture_output=True, check=True).stdout.strip()
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        return None
+    m = re.search(r"[/:]([^/:]+)/([^/]+?)(?:\.git)?/?$", url)
+    return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
+def detect_repo(cli_repo):
+    repo = cli_repo or os.environ.get("PM_REPO") or repo_from_remote()
+    if repo:
+        return repo
+    raise PMError(
+        "Could not determine repo. Run inside a git repo with a GitHub remote, "
+        "pass -R OWNER/REPO, or set $PM_REPO."
+    )
+
+
+def agent_id(cli_agent):
+    if cli_agent:
+        return cli_agent
+    env = os.environ.get("PM_AGENT")
+    if env:
+        return env
+    import socket
+    return f"{socket.gethostname()}-{os.getpid()}"
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
+
+# --------------------------------------------------------------------------- #
+# Ticket queries
+# --------------------------------------------------------------------------- #
+
+def list_issues(repo, labels=None, state="open", limit=None):
+    """Issues (not pull requests), newest first, filtered by ALL `labels`."""
+    query = {"state": state}
+    if labels:
+        query["labels"] = ",".join(labels)
+    items = gh_api_pages(repo_path(repo, "issues"), query=query)
+    issues = [i for i in items if "pull_request" not in i]
+    return issues[:limit] if limit else issues
+
+
+def get_issue(repo, number):
+    return gh_api(repo_path(repo, "issues", number))
+
+
+def issue_label_names(issue):
+    return [l["name"] for l in issue.get("labels", [])]
+
+
+def issue_priority_rank(issue):
+    names = issue_label_names(issue)
+    for i, p in enumerate(PRIORITIES):
+        if p in names:
+            return i
+    return len(PRIORITIES)  # unprioritised sorts last
+
+
+def issue_area(issue):
+    names = issue_label_names(issue)
+    return next((a for a, lb in zip(AREAS, AREA_LABELS) if lb in names), None)
+
+
+def issue_comments(repo, number):
+    """Return comments (id, created_at, body), chronological."""
+    return gh_api_pages(repo_path(repo, "issues", number, "comments"))
+
+
+def parse_marker(body, mark):
+    """Extract 'key=value' pairs from a line starting with <mark>. Returns dict or None."""
+    for line in body.splitlines():
+        line = line.strip()
+        if line.startswith(mark):
+            rest = line[len(mark):].strip().lstrip(":").strip()
+            kv = {}
+            for tok in rest.split():
+                if "=" in tok:
+                    k, v = tok.split("=", 1)
+                    kv[k] = v
+            return kv
+    return None
+
+
+def current_owner(repo, number):
+    """Latest confirmed owner (from pm-owner comments). Returns agent or None."""
+    owner = None
+    for c in issue_comments(repo, number):
+        kv = parse_marker(c["body"], OWNER_MARK)
+        if kv is not None:
+            owner = kv.get("agent")
+    if owner in (None, "none", ""):
+        return None
+    return owner
+
+
+# --------------------------------------------------------------------------- #
+# Label transitions
+# --------------------------------------------------------------------------- #
+
+def add_labels(repo, number, labels):
+    gh_api(repo_path(repo, "issues", number, "labels"), method="POST",
+           body={"labels": labels})
+
+
+def remove_label(repo, number, label):
+    try:
+        gh_api(repo_path(repo, "issues", number, "labels", quote(label, safe="")),
+               method="DELETE")
+    except GHError as e:
+        if e.status != 404:  # 404: label wasn't on the issue, nothing to do
+            raise
+
+
+def swap_exclusive_label(repo, number, new, group):
+    """Make `new` the only label from `group` on the issue."""
+    current = issue_label_names(get_issue(repo, number))
+    if new not in current:
+        add_labels(repo, number, [new])
+    for lb in group:
+        if lb != new and lb in current:
+            remove_label(repo, number, lb)
+
+
+def set_status(repo, number, new_status):
+    """Ensure exactly `new_status` among the status labels is present."""
+    swap_exclusive_label(repo, number, new_status, STATUS_LABELS)
+
+
+def add_comment(repo, number, body):
+    gh_api(repo_path(repo, "issues", number, "comments"), method="POST",
+           body={"body": body})
+
+
+# --------------------------------------------------------------------------- #
+# Commands
+# --------------------------------------------------------------------------- #
+
+def cmd_init(args):
+    repo = detect_repo(args.repo)
+    print(f"Creating pm labels in {repo} ...")
+    for name, color, desc in LABEL_DEFS:
+        try:
+            try:
+                gh_api(repo_path(repo, "labels"), method="POST",
+                       body={"name": name, "color": color, "description": desc})
+            except GHError as e:
+                if e.status != 422:  # 422: already exists -> update it
+                    raise
+                gh_api(repo_path(repo, "labels", quote(name, safe="")), method="PATCH",
+                       body={"color": color, "description": desc})
+            print(f"  ok  {name}")
+        except PMError as e:
+            print(f"  !!  {name}: {e}", file=sys.stderr)
+    print('Done. Create your first ticket with:  pm create "My first ticket" --area frontend')
+
+
+def cmd_create(args):
+    repo = detect_repo(args.repo)
+    labels = [S_OPEN, f"area:{args.area}"]
+    if args.priority is not None:
+        labels.append(f"{PREFIX}:p{args.priority}")
+    labels += args.label or []
+    issue = gh_api(repo_path(repo, "issues"), method="POST", body={
+        "title": args.title,
+        "body": args.body or "_Created via pm._",
+        "labels": labels,
+    })
+    print(issue["html_url"])
+
+
+def cmd_area(args):
+    repo = detect_repo(args.repo)
+    swap_exclusive_label(repo, args.number, f"area:{args.area}", AREA_LABELS)
+    print(f"#{args.number} area -> {args.area}.")
+
+
+def _board(repo):
+    issues = list_issues(repo, state="open")
+    # done tickets are closed, so query them separately (recent 30)
+    done = list_issues(repo, labels=[S_DONE], state="closed", limit=30)
+    buckets = {S_INPROGRESS: [], S_REVIEW: [], S_BLOCKED: [], S_OPEN: [], "other": []}
+    for i in issues:
+        names = issue_label_names(i)
+        for s in (S_INPROGRESS, S_REVIEW, S_BLOCKED, S_OPEN):
+            if s in names:
+                buckets[s].append(i)
+                break
+        else:
+            buckets["other"].append(i)
+    return buckets, done
+
+
+def _fmt_line(repo, i, with_owner=False):
+    names = issue_label_names(i)
+    prio = next((p.split(":")[1] for p in PRIORITIES if p in names), "--")
+    area = issue_area(i) or "?"
+    line = f"  #{i['number']:<5} [{prio}] [{area:<8}] {i['title']}"
+    if with_owner:
+        owner = current_owner(repo, i["number"])
+        if owner:
+            line += f"   (@{owner})"
+    return line
+
+
+STATUS_CHOICES = {"open": S_OPEN, "in-progress": S_INPROGRESS, "review": S_REVIEW,
+                  "blocked": S_BLOCKED, "done": S_DONE}
+
+
+def cmd_list(args):
+    repo = detect_repo(args.repo)
+    buckets, done = _board(repo)
+    if args.status:
+        key = STATUS_CHOICES[args.status]
+        if key == S_DONE:
+            print(f"DONE ({len(done)})")
+            for i in sorted(done, key=lambda x: -x["number"]):
+                print(_fmt_line(repo, i))
+        else:
+            items = buckets.get(key, [])
+            print(f"{args.status.upper()} ({len(items)})")
+            for i in items:
+                print(_fmt_line(repo, i, with_owner=(key == S_INPROGRESS)))
+        return
+
+    print(f"Board for {repo}")
+    print(f"  in-progress: {len(buckets[S_INPROGRESS])}   "
+          f"open: {len(buckets[S_OPEN])}   "
+          f"review: {len(buckets[S_REVIEW])}   "
+          f"blocked: {len(buckets[S_BLOCKED])}   "
+          f"done(recent): {len(done)}\n")
+    print("IN PROGRESS")
+    for i in sorted(buckets[S_INPROGRESS], key=issue_priority_rank):
+        print(_fmt_line(repo, i, with_owner=True))
+    print("\nOPEN")
+    for i in sorted(buckets[S_OPEN], key=lambda x: (issue_priority_rank(x), x["number"])):
+        print(_fmt_line(repo, i))
+    for key, title in ((S_REVIEW, "REVIEW"), (S_BLOCKED, "BLOCKED")):
+        if buckets[key]:
+            print(f"\n{title}")
+            for i in buckets[key]:
+                print(_fmt_line(repo, i))
+
+
+def _claimable(repo):
+    issues = list_issues(repo, labels=[S_OPEN], state="open")
+    issues = [i for i in issues
+              if not set(issue_label_names(i)) & {S_INPROGRESS, S_REVIEW, S_BLOCKED}]
+    issues.sort(key=lambda x: (issue_priority_rank(x), x["number"]))
+    return issues
+
+
+def cmd_next(args):
+    repo = detect_repo(args.repo)
+    items = _claimable(repo)
+    if not items:
+        print("No claimable tickets.")
+        sys.exit(2)
+    i = items[0]
+    print(f"Next: #{i['number']}  {i['title']}")
+    print(f"Claim it with:  pm claim {i['number']}")
+
+
+def issue_label_names_now(repo, number):
+    return issue_label_names(get_issue(repo, number))
+
+
+def _attempt_claim(repo, number, agent, settle):
+    """Concurrency-safe claim of a single ticket.
+
+    Protocol (deterministic winner even under a shared GitHub account):
+      1. Post a claim marker comment with a unique nonce.
+      2. Wait `settle` seconds for any competing claims to land.
+      3. Re-read all claim markers; the winner is the earliest comment
+         (by created_at, tie-broken by comment id -> a total order all
+         agents compute identically).
+      4. Winner flips labels open->in-progress and records ownership.
+         Losers back off.
+    Returns True if this agent won the ticket.
+    """
+    # Bail early if it is already taken.
+    if S_INPROGRESS in issue_label_names_now(repo, number):
+        return False
+
+    nonce = uuid.uuid4().hex
+    add_comment(repo, number,
+                f"{CLAIM_MARK}: agent={agent} nonce={nonce} ts={now_iso()}\n"
+                f"_Attempting to claim this ticket._")
+    time.sleep(max(0.0, settle))
+
+    # Only claims made since the ticket was last released/finished count;
+    # an older pm-owner marker resets the race.
+    claims = []
+    for c in issue_comments(repo, number):
+        if parse_marker(c["body"], OWNER_MARK) is not None:
+            claims = []
+            continue
+        kv = parse_marker(c["body"], CLAIM_MARK)
+        if kv and "nonce" in kv:
+            claims.append((c["created_at"], c["id"], kv["nonce"], kv.get("agent")))
+    if not claims:
+        return False
+    claims.sort(key=lambda t: (t[0], t[1]))  # total order: (created_at, comment id)
+    winner_nonce = claims[0][2]
+
+    if winner_nonce != nonce:
+        return False  # lost the race
+
+    # Double-check nobody flipped it to in-progress meanwhile.
+    if S_INPROGRESS in issue_label_names_now(repo, number):
+        return False
+
+    set_status(repo, number, S_INPROGRESS)
+    add_comment(repo, number,
+                f"{OWNER_MARK}: agent={agent} ts={now_iso()}\n"
+                f"**@{agent} is now working on this ticket.**")
+    return True
+
+
+def cmd_claim(args):
+    repo = detect_repo(args.repo)
+    agent = agent_id(args.agent)
+    settle = float(os.environ.get("PM_CLAIM_SETTLE", "3"))
+
+    if args.number:
+        candidates = [{"number": int(args.number)}]
+    else:
+        candidates = _claimable(repo)
+
+    if not candidates:
+        print("No claimable tickets.")
+        sys.exit(2)
+
+    for i in candidates:
+        n = i["number"]
+        if _attempt_claim(repo, n, agent, settle):
+            if args.quiet:
+                # machine-readable: just the ticket number on stdout
+                print(n)
+                return
+            title = get_issue(repo, n)["title"]
+            print(f"Claimed #{n} as @{agent}: {title}")
+            print(f"  work on it, then:  pm log {n} \"...\"   and   pm done {n} \"summary\"")
+            return
+        else:
+            print(f"  #{n} already taken, trying next ...", file=sys.stderr)
+
+    print("Could not claim any ticket (lost all races or none free).")
+    sys.exit(2)
+
+
+def _require_owner_or_warn(repo, number, agent):
+    owner = current_owner(repo, number)
+    if owner and owner != agent:
+        print(f"  note: #{number} is owned by @{owner}, not @{agent}.", file=sys.stderr)
+
+
+def cmd_log(args):
+    repo = detect_repo(args.repo)
+    agent = agent_id(args.agent)
+    add_comment(repo, args.number,
+                f"{NOTE_MARK}: agent={agent} ts={now_iso()}\n{args.message}")
+    print(f"Logged note on #{args.number}.")
+
+
+def cmd_block(args):
+    repo = detect_repo(args.repo)
+    agent = agent_id(args.agent)
+    set_status(repo, args.number, S_BLOCKED)
+    add_comment(repo, args.number,
+                f"{NOTE_MARK}: agent={agent} ts={now_iso()}\n:no_entry: **Blocked:** {args.reason}")
+    print(f"#{args.number} -> blocked.")
+
+
+def cmd_unblock(args):
+    repo = detect_repo(args.repo)
+    set_status(repo, args.number, S_OPEN)
+    add_comment(repo, args.number,
+                f"{OWNER_MARK}: agent=none ts={now_iso()}\nUnblocked and returned to the open pool.")
+    print(f"#{args.number} -> open.")
+
+
+def cmd_release(args):
+    repo = detect_repo(args.repo)
+    agent = agent_id(args.agent)
+    set_status(repo, args.number, S_OPEN)
+    reason = args.reason or "released back to the pool"
+    add_comment(repo, args.number,
+                f"{OWNER_MARK}: agent=none ts={now_iso()}\n@{agent} released this ticket: {reason}")
+    print(f"#{args.number} -> open (released).")
+
+
+def cmd_done(args):
+    repo = detect_repo(args.repo)
+    agent = agent_id(args.agent)
+    _require_owner_or_warn(repo, args.number, agent)
+    set_status(repo, args.number, S_DONE)
+    summary = args.summary or "Completed."
+    add_comment(repo, args.number,
+                f"{OWNER_MARK}: agent=none ts={now_iso()}\n"
+                f":white_check_mark: **Done by @{agent}:** {summary}")
+    gh_api(repo_path(repo, "issues", args.number), method="PATCH",
+           body={"state": "closed", "state_reason": "completed"})
+    print(f"#{args.number} -> done (closed).")
+
+
+def cmd_show(args):
+    repo = detect_repo(args.repo)
+    n = args.number
+    m = get_issue(repo, n)
+    names = issue_label_names(m)
+    status = next((s for s in STATUS_LABELS if s in names), "(no status)")
+    owner = current_owner(repo, n) or "-"
+    print(f"#{m['number']}  {m['title']}")
+    print(f"status: {status}   area: {issue_area(m) or '-'}   owner: @{owner}   "
+          f"state: {m['state'].upper()}")
+    print(f"url: {m['html_url']}")
+    print(f"labels: {', '.join(names) or '-'}")
+    print("\n--- body ---")
+    print(m.get("body") or "(empty)")
+    print("\n--- history ---")
+    for c in issue_comments(repo, n):
+        for mark in (CLAIM_MARK, OWNER_MARK, NOTE_MARK):
+            kv = parse_marker(c["body"], mark)
+            if kv is not None:
+                who = kv.get("agent", "?")
+                ts = kv.get("ts", c["created_at"])
+                tail = c["body"].split("\n", 1)[1].strip() if "\n" in c["body"] else ""
+                print(f"  [{mark:9}] @{who} {ts}  {tail}")
+                break
+
+
+# --------------------------------------------------------------------------- #
+# CLI wiring
+# --------------------------------------------------------------------------- #
+
+def build_parser():
+    p = argparse.ArgumentParser(prog="pm", description="Agent ticket system on GitHub Issues.")
+    p.add_argument("-R", "--repo", help="OWNER/REPO (default: $PM_REPO or origin remote)")
+    p.add_argument("--agent", help="agent identity (default: $PM_AGENT or host-pid)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sp = sub.add_parser("init", help="create pm labels in the repo")
+    sp.set_defaults(func=cmd_init)
+
+    sp = sub.add_parser("create", help="open a new ticket")
+    sp.add_argument("title")
+    sp.add_argument("--area", required=True, choices=AREAS,
+                    help="UI/client work (frontend), data/service work (backend), or both")
+    sp.add_argument("--body", help="ticket description")
+    sp.add_argument("--priority", type=int, choices=[0, 1, 2, 3], help="priority 0(high)-3(low)")
+    sp.add_argument("--label", action="append", help="extra label (repeatable)")
+    sp.set_defaults(func=cmd_create)
+
+    sp = sub.add_parser("area", help="change a ticket's area")
+    sp.add_argument("number")
+    sp.add_argument("area", choices=AREAS)
+    sp.set_defaults(func=cmd_area)
+
+    for name, help_ in (("list", "show the board"), ("status", "show the board (alias for list)")):
+        sp = sub.add_parser(name, help=help_)
+        sp.add_argument("--status", choices=list(STATUS_CHOICES))
+        sp.set_defaults(func=cmd_list)
+
+    sp = sub.add_parser("next", help="show the next claimable ticket")
+    sp.set_defaults(func=cmd_next)
+
+    sp = sub.add_parser("claim", help="atomically claim a ticket")
+    sp.add_argument("number", nargs="?", help="specific ticket (default: auto-pick)")
+    sp.add_argument("--quiet", action="store_true",
+                    help="print only the claimed ticket number (for scripts)")
+    sp.set_defaults(func=cmd_claim)
+
+    sp = sub.add_parser("log", help="append a working note")
+    sp.add_argument("number")
+    sp.add_argument("message")
+    sp.set_defaults(func=cmd_log)
+
+    sp = sub.add_parser("block", help="move ticket to blocked")
+    sp.add_argument("number")
+    sp.add_argument("reason")
+    sp.set_defaults(func=cmd_block)
+
+    sp = sub.add_parser("unblock", help="return blocked ticket to open")
+    sp.add_argument("number")
+    sp.set_defaults(func=cmd_unblock)
+
+    sp = sub.add_parser("release", help="give up an in-progress ticket")
+    sp.add_argument("number")
+    sp.add_argument("reason", nargs="?")
+    sp.set_defaults(func=cmd_release)
+
+    sp = sub.add_parser("done", help="mark ticket done and close")
+    sp.add_argument("number")
+    sp.add_argument("summary", nargs="?")
+    sp.set_defaults(func=cmd_done)
+
+    sp = sub.add_parser("show", help="print full ticket detail + history")
+    sp.add_argument("number")
+    sp.set_defaults(func=cmd_show)
+
+    return p
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    try:
+        args.func(args)
+    except PMError as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()

@@ -76,6 +76,8 @@ final class CatalogLoaderTests: XCTestCase {
         }
         XCTAssertFalse(names.contains(PlayRateStore.resourceName), "play-rate data must not be seeded as a set")
         XCTAssertFalse(names.contains(PriceStore.resourceName), "price data must not be seeded as a set")
+        XCTAssertFalse(names.contains(PriceStore.linksResourceName), "buy links must not be seeded as a set")
+        XCTAssertFalse(names.contains(TournamentStore.resourceName), "tournament data must not be seeded as a set")
     }
 
     func testEveryBundledCardHasAValidColorAndCategory() throws {

@@ -11,6 +11,10 @@
 //   matched to a Cardmarket product (standard arts and most alternate arts).
 //   Other arts fall back to TCGplayer, labelled as such. Older files had
 //   "Price" (Cardmarket's trend) instead.
+// - Buy links (`links`): per printing, its Cardmarket product page and
+//   TCGplayer product, for the card page's buy button (quickBuy.ts
+//   `productUrl`). Built into their own file, Prices/links.json, served at
+//   data/links.json and added to the prices with `withLinks`.
 // Port: OnePieceTCG/OnePieceTCG/Catalog/Prices.swift — change them together
 // (tests: prices.test.ts ↔ PricesTests.swift).
 
@@ -29,6 +33,14 @@ export interface PriceList {
   prices: Record<string, PrintingPrice>;
 }
 
+/** Where one printing is sold. */
+export interface PrintingLinks {
+  /** Cardmarket product page after `/Products/Singles/`, e.g. "Adventure-on-Kamis-Island/Enel-OP15-118-V3". */
+  cardmarket?: string;
+  /** TCGplayer product ID. */
+  tcgplayer?: number;
+}
+
 export interface PriceDataset extends PriceList {
   /** YYYY-MM-DD of the last refresh. */
   updated: string;
@@ -36,6 +48,20 @@ export interface PriceDataset extends PriceList {
   windowDays: number;
   /** Cardmarket prices; absent in older files. */
   cardmarket?: PriceList;
+  /** Buy links per printing ID; absent in older files. */
+  links?: Record<string, PrintingLinks>;
+}
+
+/** Prices/links.json: buy links per printing ID. */
+export interface LinksFile {
+  /** YYYY-MM-DD of the last refresh. */
+  updated: string;
+  links: Record<string, PrintingLinks>;
+}
+
+/** The prices with the buy links of `file` (kept as they are when it has none). */
+export function withLinks(prices: PriceDataset, file: LinksFile | null | undefined): PriceDataset {
+  return file && typeof file.links === 'object' && file.links ? { ...prices, links: file.links } : prices;
 }
 
 export const EMPTY_PRICES: PriceDataset = { source: '', currency: 'USD', updated: '', windowDays: 7, prices: {} };
