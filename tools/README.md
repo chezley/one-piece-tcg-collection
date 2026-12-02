@@ -177,6 +177,18 @@ Builds `OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
   `community` (the apps' "Community" chip, with Limitless's online events).
   OPTCG.GG publishes no player counts or countries. If the site is down, the
   Limitless events still ship.
+- **Japanese official events** (Championship area events and area finals, the
+  Mera Mera Fruit Battle) of the last 12 months come from Bandai's results
+  site [Bandai TCG+D](https://d.bandai-tcg-plus.com/opja/tournament), which
+  shows each event's top 8 with full decklists (robots.txt restricts no path).
+  The list and event pages embed their data as JSON. Only single-player
+  Standard events are kept (no Extra or team events); names are put into
+  English ("Championship 26-27 Season 2 Area Event – Osaka"), the country is
+  `JP`, and the format is the newest booster set the lists play (carried
+  forward, so a small top cut can't show an older set). No player counts. Japan's card pool runs
+  ahead of the English one, so some cards may not be in the catalog yet; deck
+  import skips those. There's no public source for China: its results are
+  only in Bandai China's app, behind a login.
 
 Each event keeps its top `--top` (default 16) placings: place, player, Leader,
 record (when published) and main deck (when published). The first run takes
