@@ -2,8 +2,8 @@ import Foundation
 
 // Tournament results for the Tournaments tab: official Bandai events (World
 // Finals, Championships, Regionals, Treasure Cups), ChinoizeCups, big online
-// events and community events, built daily by tools/fetch_tournaments.py from
-// Limitless TCG and OPTCG.GG.
+// events, community events and Japan's official events, built by
+// tools/fetch_tournaments.py from Limitless TCG, OPTCG.GG and Bandai TCG+.
 // Port of web/src/lib/tournaments.ts; tests mirror web/src/lib/tournaments.test.ts
 // (OnePieceTCGTests/TournamentsTests.swift). Foundation-only.
 
@@ -109,6 +109,7 @@ enum Tournaments {
         let host = url[match].split(separator: "/").last.map { $0.lowercased() } ?? ""
         if host.hasSuffix("limitlesstcg.com") { return "Limitless TCG" }
         if host.hasSuffix("optcg.gg") { return "OPTCG.GG" }
+        if host.hasSuffix("bandai-tcg-plus.com") { return "Bandai TCG+" }
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 
