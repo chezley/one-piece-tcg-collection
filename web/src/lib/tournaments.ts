@@ -158,6 +158,28 @@ export function filterEvents(
   });
 }
 
+/** Set number of an `OPnn` / `OPnn.5` format, or null for anything else. */
+function formatNumber(format: string | null): number | null {
+  const m = /^OP(\d+(?:\.\d+)?)$/i.exec(format ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/** The newest format in the data (`OP18`), the one the tab shows; null when no event has one. */
+export function currentFormat(events: TournamentEvent[]): string | null {
+  let best: string | null = null;
+  for (const e of events) {
+    const n = formatNumber(e.format);
+    if (n !== null && (best === null || n > (formatNumber(best) ?? -1))) best = e.format!.toUpperCase();
+  }
+  return best;
+}
+
+/** Events played in `format` (case-insensitive); every event when `format` is null. */
+export function eventsInFormat(events: TournamentEvent[], format: string | null): TournamentEvent[] {
+  if (format === null) return events;
+  return events.filter((e) => (e.format ?? '').toUpperCase() === format.toUpperCase());
+}
+
 export interface DeckImport {
   leaderId: string;
   /** Main-deck copies that can go in a deck (rules applied). */
