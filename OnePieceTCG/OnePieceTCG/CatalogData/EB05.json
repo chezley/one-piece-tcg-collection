@@ -1156,7 +1156,7 @@
    "colors": [
     "Purple"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,

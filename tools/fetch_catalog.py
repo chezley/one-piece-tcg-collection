@@ -107,6 +107,10 @@ def parse_cards(page: str):
         cost_m = re.search(r'<div class="cost"><h3>(.*?)</h3>(.*?)</div>', block, re.S)
         cost_label = clean(cost_m.group(1)) if cost_m else ""
         cost_value = to_int(clean(cost_m.group(2))) if cost_m else None
+        if cost_value is None and cost_m and cost_label.lower() == "cost":
+            # The official list prints "-" rather than "0" for 0-cost cards
+            # (e.g. OP02-068 Gum-Gum Rain, OP15-078 Mamaragan).
+            cost_value = 0
         attr_m = re.search(r'<div class="attrIcon">.*?<i>(.*?)</i>', block, re.S)
         attribute = clean(attr_m.group(1)) if attr_m else None
         color_raw = field(block, "color") or ""

@@ -3730,7 +3730,7 @@
    "colors": [
     "Yellow"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,
