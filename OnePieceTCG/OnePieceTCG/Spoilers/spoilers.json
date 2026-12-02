@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T21:43:47Z",
+ "generatedAt": "2026-12-02T21:55:57Z",
  "sets": [
   {
    "id": "ST37",
@@ -28,7 +28,143 @@
    "url": "https://en.onepiece-cardgame.com/products/st37.html",
    "revealURL": null,
    "cardListURL": null,
-   "cards": [],
+   "communityURL": "https://www.optcg.gg/spoilers",
+   "cards": [
+    {
+     "id": "ST37-001",
+     "name": "Monkey D. Luffy",
+     "rarity": "?",
+     "category": "Leader",
+     "colors": [
+      "Red",
+      "Blue"
+     ],
+     "cost": null,
+     "life": 3,
+     "power": 5000,
+     "counter": null,
+     "attribute": "Strike",
+     "traits": [
+      "Alabasta",
+      "Straw Hat Crew"
+     ],
+     "effect": "Under the rules of this game, you may only include {Alabasta} type cards in your deck.\n[When Attacking] Draw 2 cards. Then, at the end of your turn, trash cards from your hand until you have 7 cards in your hand.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST37/3961420e-5a99-4b76-969c-9cbe07316f2a.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST37-001"
+    },
+    {
+     "id": "ST37-005",
+     "name": "Name not revealed yet",
+     "rarity": "?",
+     "category": "Unknown",
+     "colors": [],
+     "cost": 1,
+     "life": null,
+     "power": 1000,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST37/9441011a-0cf1-47dd-9dde-ab124bfc5cdd.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST37-005"
+    },
+    {
+     "id": "ST37-006",
+     "name": "Portgas.D.Ace",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": 8,
+     "life": null,
+     "power": 8000,
+     "counter": null,
+     "attribute": "Special",
+     "traits": [
+      "Whitebeard Pirates",
+      "Alabasta"
+     ],
+     "effect": "[Blocker]\n[On play] Give up to 1 of your opponent's characters -3000 power during this turn",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST37/122ed484-c397-4c3c-9873-82691f4f7ccc.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST37-006"
+    },
+    {
+     "id": "ST37-007",
+     "name": "Monkey.D.Luffy",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": 7,
+     "life": null,
+     "power": 9000,
+     "counter": null,
+     "attribute": "Strike",
+     "traits": [
+      "Straw Hat Crew",
+      "Alabasta"
+     ],
+     "effect": "[Rush]\n[Activate Main] [Once Per Turn] You may trash 1 card from your hand: Negate the effects of up to 1 of your opponent's Characters with 10000 power or less during this turn",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST37/4cb8f733-209a-4f34-b133-33680565b511.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST37-007"
+    },
+    {
+     "id": "ST37-013",
+     "name": "Name not revealed yet",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": 3,
+     "life": null,
+     "power": null,
+     "counter": 1000,
+     "attribute": null,
+     "traits": [
+      "Animal",
+      "Alabasta"
+     ],
+     "effect": "[On K.O.] Play up to 1 Character card with a cost of 5 or less from your hand.\n[Activate: Main][Once Per Turn] You may trash 1 card from your hand: Give up to 1 rested DON!! cards to 1 of your Leader or Characters. Then, if your opponent has 5 or more cards in their hand, your opponent trashes 1 card from their hand.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST37/7d9e2d3e-f9af-45cc-bf71-00eb1f112154.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST37-013"
+    },
+    {
+     "id": "ST37-015",
+     "name": "Oh yeah?! You're the one who's a minnow!!",
+     "rarity": "C",
+     "category": "Event",
+     "colors": [
+      "Red"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [
+      "Straw Hat Crew",
+      "Alabasta"
+     ],
+     "effect": "[Counter] If the only Characters on your field are {Alabasta} type Characters, up to 1 of your Leader or Character cards gains +4000 during this battle",
+     "trigger": "Trash up to 1 of your opponent's Characters with 5000 power or less",
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST37/1e8df653-7090-4835-983b-c4973049edb5.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST37-015"
+    }
+   ],
    "reveals": []
   },
   {
@@ -58,7 +194,145 @@
    "url": "https://en.onepiece-cardgame.com/products/st38.html",
    "revealURL": null,
    "cardListURL": null,
-   "cards": [],
+   "communityURL": "https://www.optcg.gg/spoilers",
+   "cards": [
+    {
+     "id": "ST38-001",
+     "name": "Mr. 0 (Crocodile)",
+     "rarity": "?",
+     "category": "Leader",
+     "colors": [
+      "Blue",
+      "Black"
+     ],
+     "cost": null,
+     "life": 4,
+     "power": 5000,
+     "counter": null,
+     "attribute": "Special",
+     "traits": [
+      "Seven Warlords of the Sea",
+      "Baroque Works"
+     ],
+     "effect": "[When Attacking] You may trash 1 card from your hand: Draw 1 card.\n[Activate:Main] [Once Per Turn] You may K.O. 1 of your Characters with a type including ”Baroque Works” and a base cost of 3 or more: Draw 1 card.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST38/9fb9b634-5f36-4740-be50-eea0ebccd445.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST38-001"
+    },
+    {
+     "id": "ST38-003",
+     "name": "Ms. All Sunday",
+     "rarity": "?",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": 5,
+     "life": null,
+     "power": 6000,
+     "counter": null,
+     "attribute": "Strike",
+     "traits": [
+      "Baroque Works"
+     ],
+     "effect": "[On Play] Your opponent trashes 1 card from their hand.\n[On K.O.] Play up to 1 Character card with a type including “Baroque Works” and a cost of 5 or less other than [Ms. All Sunday] from your hand. Then, give up to 1 of your opponent’s Characters -2000 power during this turn.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST38/976ffc8e-04fd-4e68-8915-aaf94a7c885b.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST38-003"
+    },
+    {
+     "id": "ST38-004",
+     "name": "Name not revealed yet",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": 4,
+     "life": null,
+     "power": 5000,
+     "counter": 1000,
+     "attribute": "Wisdom",
+     "traits": [
+      "Baroque Works"
+     ],
+     "effect": "[On Play] [On K.O] Return up to 1 Character with a cost of 2 or less to its owner’s hand.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST38/5f233ed1-d6ff-454f-964d-7bae5abb75ca.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST38-004"
+    },
+    {
+     "id": "ST38-008",
+     "name": "Name not revealed yet",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Black"
+     ],
+     "cost": 7,
+     "life": null,
+     "power": 7000,
+     "counter": null,
+     "attribute": "Special",
+     "traits": [
+      "The Seven Warlords of the Sea",
+      "Baroque Works"
+     ],
+     "effect": "[On Play] [On K.O] Choose one:\n• Play up to 1 Character card with a type including ”Baroque Works” and a cost of 5 or less from your trash.\n• K.O. up to 1 of your opponent’s Characters with a cost of 5 or less.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST38/6513b4dc-2e68-4ef2-aa40-3ae564417578.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST38-008"
+    },
+    {
+     "id": "ST38-011",
+     "name": "Mr. 3 (Galdino)",
+     "rarity": "?",
+     "category": "Character",
+     "colors": [
+      "Black"
+     ],
+     "cost": 3,
+     "life": null,
+     "power": 2000,
+     "counter": 2000,
+     "attribute": "Special",
+     "traits": [
+      "Baroque Works"
+     ],
+     "effect": "[On Play] Draw 1 card and trash 1 card from your hand.\n[On K.O.] K.O. up to 1 of your opponent’s Characters with a cost of 2 or less.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST38/ae57bf92-7aaa-41f2-b99f-f08f6726ad6c.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST38-011"
+    },
+    {
+     "id": "ST38-015",
+     "name": "Name not revealed yet",
+     "rarity": "C",
+     "category": "Event",
+     "colors": [
+      "Blue"
+     ],
+     "cost": 1,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [
+      "The Seven Warlords of the Sea",
+      "Baroque Works"
+     ],
+     "effect": "[Main] If your Leader’s type includes ”Baroque Works”, return up to 1 Character with a cost of 2 or less to its owner’s hand or bottom of their deck.\n[Counter] Your Leader gains +3000 power during this battle.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/ST38/81e0746a-c3f4-410a-97e2-4ba5908bf65e.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/ST38-015"
+    }
+   ],
    "reveals": []
   },
   {
@@ -92,7 +366,93 @@
    "url": "https://en.onepiece-cardgame.com/products/eb06.html",
    "revealURL": null,
    "cardListURL": null,
-   "cards": [],
+   "communityURL": "https://www.optcg.gg/spoilers",
+   "cards": [
+    {
+     "id": "EB06-001",
+     "name": "Monkey.D.Luffy",
+     "rarity": "?",
+     "category": "Leader",
+     "colors": [
+      "Red",
+      "Black"
+     ],
+     "cost": null,
+     "life": 4,
+     "power": 5000,
+     "counter": null,
+     "attribute": "Strike",
+     "traits": [
+      "East Blue",
+      "Straw Hat Crew"
+     ],
+     "effect": "[Activate: Main] You may rest 1 of your DON!! cards: If you have 5 Characters with both the {East Blue} and {Straw Hat Crew} types and different card names, all of your Characters’ base power becomes the same as your opponent's Leader's power during this turn.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/9f0c9512-0297-4062-be23-4e69490df609.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-001"
+    },
+    {
+     "id": "EB06-007",
+     "name": "Yasopp",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/26e0936e-f96b-4666-bffc-755424c28bb6.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-007"
+    },
+    {
+     "id": "EB06-017",
+     "name": "Makino",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Green"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/63b2a575-cd3d-421a-9389-bc11973c0a64.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-017"
+    },
+    {
+     "id": "EB06-024",
+     "name": "Buggy",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/956c4f5b-f099-4855-8ca2-6df5b5bd3e3b.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-024"
+    }
+   ],
    "reveals": []
   },
   {
@@ -126,6 +486,7 @@
    "url": "https://en.onepiece-cardgame.com/products/op19.html",
    "revealURL": null,
    "cardListURL": null,
+   "communityURL": null,
    "cards": [],
    "reveals": []
   },
@@ -149,6 +510,7 @@
    "url": "https://en.onepiece-cardgame.com/products/peb01.html",
    "revealURL": null,
    "cardListURL": null,
+   "communityURL": null,
    "cards": [],
    "reveals": []
   }

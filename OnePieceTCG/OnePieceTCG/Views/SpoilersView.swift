@@ -26,7 +26,7 @@ struct SpoilersView: View {
                         }
                     }
                 } footer: {
-                    Text("From Bandai's official site. Each set links to Bandai's reveal site and card list as soon as they open; the cards they show are listed in the set's card list.")
+                    Text("From Bandai's official site, plus unofficial spoilers tracked by OPTCG.GG (marked \"via OPTCG.GG\"). Each set links to Bandai's reveal site and card list as soon as they open.")
                 }
             }
         }
@@ -141,7 +141,7 @@ struct SpoilerSetView: View {
                     if let price = set.price { fact("Price", price) }
                     if let contents = set.contents { fact("Contents", contents) }
                     ForEach(set.highlights, id: \.self) { Text("• \($0)").font(.subheadline) }
-                    ForEach(Spoilers.bandaiLinks(set), id: \.url) { link in
+                    ForEach(Spoilers.setLinks(set), id: \.url) { link in
                         if let url = URL(string: link.url) {
                             Link(destination: url) {
                                 Label(link.label, systemImage: "arrow.up.right.square")
@@ -238,7 +238,8 @@ struct SpoilerSetView: View {
     static func summary(_ e: SpoilerEntry) -> String {
         guard let c = e.card else { return [e.id, e.reveal?.caption ?? "On the reveal site"].joined(separator: " · ") }
         let amount = c.life.map { "Life \($0)" } ?? c.cost.map { "Cost \($0)" }
-        return [e.id, c.rarity, c.category, amount, c.power.map { String($0) }]
+        let source = Spoilers.sourceName(c).map { "via \($0)" }
+        return [e.id, c.rarity, c.category, amount, c.power.map { String($0) }, source]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
@@ -313,6 +314,15 @@ struct SpoilerCardView: View {
             if entry.reveal != nil, let revealURL, let url = URL(string: revealURL) {
                 Section {
                     Link("See it on Bandai's reveal site", destination: url)
+                }
+            }
+            if let name = Spoilers.sourceName(entry.card) {
+                Section {
+                    if let link = entry.card?.sourceURL, let url = URL(string: link) {
+                        Link("See it on \(name)", destination: url)
+                    }
+                } footer: {
+                    Text("Unofficial spoiler from \(name), mostly from Bandai's Japanese reveals; details can change before release.")
                 }
             }
         }

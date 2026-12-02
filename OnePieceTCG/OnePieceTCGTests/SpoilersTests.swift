@@ -5,17 +5,17 @@ import XCTest
 // the app shows a `SpoilerCard` directly.)
 final class SpoilersTests: XCTestCase {
     private func card(_ id: String, name: String? = nil, category: String = "Character", colors: [String] = ["Red"],
-                      traits: [String] = [], effect: String? = nil) -> SpoilerCard {
+                      traits: [String] = [], effect: String? = nil, source: String? = nil) -> SpoilerCard {
         SpoilerCard(id: id, name: name ?? id, rarity: "C", category: category, colors: colors,
-                    cost: 1, power: 2000, counter: 1000, traits: traits, effect: effect)
+                    cost: 1, power: 2000, counter: 1000, traits: traits, effect: effect, source: source)
     }
 
     private func set(_ code: String, _ releaseDate: String, contents: String? = nil, url: String = "https://example.com",
-                     revealURL: String? = nil, cardListURL: String? = nil,
+                     revealURL: String? = nil, cardListURL: String? = nil, communityURL: String? = nil,
                      cards: [SpoilerCard] = [], reveals: [SpoilerReveal]? = nil) -> SpoilerSet {
         SpoilerSet(id: code.replacingOccurrences(of: "-", with: ""), code: code, name: code, kind: "Booster Pack",
                    releaseDate: releaseDate, contents: contents, url: url, revealURL: revealURL,
-                   cardListURL: cardListURL, cards: cards, reveals: reveals)
+                   cardListURL: cardListURL, communityURL: communityURL, cards: cards, reveals: reveals)
     }
 
     private func reveal(_ id: String, _ name: String, _ caption: String? = nil) -> SpoilerReveal {
@@ -99,18 +99,33 @@ final class SpoilersTests: XCTestCase {
         XCTAssertEqual(Spoilers.revealLabel(s), "2 of 127 cards revealed")
     }
 
-    func testBandaiLinksListRevealSiteAndCardListThenProductPage() {
+    func testSetLinksAddTheCommunitySpoilerPageLastWhenItsCardsAreUsed() {
+        let s = set("ST-37", "2026-12-18", url: "https://p", communityURL: "https://www.optcg.gg/spoilers")
+        XCTAssertEqual(Spoilers.setLinks(s), [
+            SpoilerLink(label: "Official product page", url: "https://p"),
+            SpoilerLink(label: "Spoilers on OPTCG.GG", url: "https://www.optcg.gg/spoilers"),
+        ])
+    }
+
+    func testSetLinksListRevealSiteAndCardListThenProductPage() {
         let s = set("OP-19", "2027-03-05", url: "https://p", revealURL: "https://r", cardListURL: "https://c")
-        XCTAssertEqual(Spoilers.bandaiLinks(s), [
+        XCTAssertEqual(Spoilers.setLinks(s), [
             SpoilerLink(label: "Bandai's reveal site", url: "https://r"),
             SpoilerLink(label: "Bandai's card list", url: "https://c"),
             SpoilerLink(label: "Official product page", url: "https://p"),
         ])
     }
 
-    func testBandaiLinksAlwaysHaveTheProductPage() {
-        XCTAssertEqual(Spoilers.bandaiLinks(set("OP-19", "2027-03-05", url: "https://p")),
+    func testSetLinksAlwaysHaveTheProductPage() {
+        XCTAssertEqual(Spoilers.setLinks(set("OP-19", "2027-03-05", url: "https://p")),
                        [SpoilerLink(label: "Official product page", url: "https://p")])
+    }
+
+    func testSourceNameNamesUnofficialSourcesAndIsNilForBandaiData() {
+        XCTAssertEqual(Spoilers.sourceName(card("ST37-001", source: "optcg.gg")), "OPTCG.GG")
+        XCTAssertEqual(Spoilers.sourceName(card("ST37-001", source: "other.site")), "other.site")
+        XCTAssertNil(Spoilers.sourceName(card("ST37-001")))
+        XCTAssertNil(Spoilers.sourceName(nil))
     }
 
     private var entries: [SpoilerEntry] {
@@ -149,7 +164,11 @@ final class SpoilersTests: XCTestCase {
         "cost":null,"life":5,"power":5000,"counter":null,"attribute":"Special","traits":["Egghead"],"effect":"Draw 1.",
         "trigger":null,"imageURL":"https://x/OP19-001.png"}]},
         {"id":"ST37","code":"ST-37","name":"Deck","kind":"Starter Deck","releaseDate":"2026-12-18","preReleaseDate":null,
-         "price":null,"contents":null,"description":null,"highlights":[],"images":[],"url":"https://y","cards":[]}]}
+         "price":null,"contents":null,"description":null,"highlights":[],"images":[],"url":"https://y",
+         "communityURL":"https://www.optcg.gg/spoilers",
+         "cards":[{"id":"ST37-001","name":"Nami","rarity":"L","category":"Leader","colors":["Blue"],"cost":null,"life":4,
+         "power":5000,"counter":null,"attribute":null,"traits":[],"effect":null,"trigger":null,"imageURL":null,
+         "source":"optcg.gg","sourceURL":"https://www.optcg.gg/products/cards/ST37-001"}]}]}
         """
         let store = try SpoilerStore(data: Data(json.utf8))
         XCTAssertEqual(store.dataset.sets.count, 2)
@@ -162,6 +181,12 @@ final class SpoilersTests: XCTestCase {
         // Data from before reveal sites were tracked has no revealURL / cardListURL / reveals.
         XCTAssertNil(store.dataset.sets[1].revealURL)
         XCTAssertNil(store.dataset.sets[1].reveals)
+        // Unofficial spoilers carry their source; Bandai's cards and older data have none.
+        XCTAssertNil(store.dataset.sets[0].communityURL)
+        XCTAssertNil(store.dataset.sets[0].cards.first?.source)
+        XCTAssertEqual(store.dataset.sets[1].communityURL, "https://www.optcg.gg/spoilers")
+        XCTAssertEqual(store.dataset.sets[1].cards.first?.source, "optcg.gg")
+        XCTAssertEqual(store.dataset.sets[1].cards.first?.sourceURL, "https://www.optcg.gg/products/cards/ST37-001")
     }
 
     func testBundledSpoilersLoad() {

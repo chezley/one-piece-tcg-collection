@@ -147,10 +147,17 @@ screen (the banner at the top of Browse). From Bandai's official English site:
   featured cards (number, name, caption, art) go in `reveals`. The apps merge
   both into each set's **card list** (list or grid) and link Bandai's reveal
   site, card list and product page.
+- **Community spoilers (unofficial)**: Bandai's English sites only list cards
+  near release, so cards already spoiled elsewhere (mostly Bandai Japan's
+  reveals) come from OPTCG.GG (`www.optcg.gg/search`, its `/spoilers` page).
+  Cards of an upcoming set that neither Bandai's card list nor the catalog
+  has are added with `source: "optcg.gg"` and `sourceURL` (the card's OPTCG.GG
+  page); the set gets `communityURL`. The apps mark them "via OPTCG.GG" and
+  link the source. Unknown stats (OPTCG.GG uses 0) become null.
 
 Until Bandai opens a reveal site or lists the set, it shows its announcement only.
 `tools/fetch_card_art.py` mirrors the product art (`spoiler-*.webp`), the
-card-list cards' art and the reveal-site art (`reveal-*.webp`) for the website.
+card-list and OPTCG.GG cards' art and the reveal-site art (`reveal-*.webp`) for the website.
 
 ## `fetch_tournaments.py` — tournament results and decklists
 

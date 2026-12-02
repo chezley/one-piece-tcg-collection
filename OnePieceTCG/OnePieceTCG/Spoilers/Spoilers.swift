@@ -22,6 +22,10 @@ struct SpoilerCard: Codable, Equatable, Identifiable, Hashable {
     var effect: String? = nil
     var trigger: String? = nil
     var imageURL: String? = nil
+    /// Where an unofficial spoiler came from ("optcg.gg"); absent for Bandai's own card list.
+    var source: String? = nil
+    /// The card's page at that source.
+    var sourceURL: String? = nil
 }
 
 struct SpoilerImage: Codable, Equatable, Hashable {
@@ -62,6 +66,8 @@ struct SpoilerSet: Codable, Equatable, Identifiable, Hashable {
     var revealURL: String? = nil
     /// The set on Bandai's card list, once it's listed. Absent in older data.
     var cardListURL: String? = nil
+    /// Community spoiler page, when `cards` includes unofficial spoilers. Absent in older data.
+    var communityURL: String? = nil
     /// Cards from Bandai's card list not yet in the catalog, by card ID.
     var cards: [SpoilerCard] = []
     /// Cards featured on the reveal site, in Bandai's order. Absent in older data.
@@ -148,12 +154,23 @@ enum Spoilers {
         return byID.values.sorted { $0.id < $1.id }
     }
 
-    /// Links to Bandai for the set: its reveal site and card list when they exist, and its product page.
-    static func bandaiLinks(_ set: SpoilerSet) -> [SpoilerLink] {
+    /// Display names of unofficial spoiler sources.
+    static let sourceNames: [String: String] = ["optcg.gg": "OPTCG.GG"]
+
+    /// "OPTCG.GG" for a card from an unofficial source, nil for Bandai's own data.
+    static func sourceName(_ card: SpoilerCard?) -> String? {
+        guard let source = card?.source, !source.isEmpty else { return nil }
+        return sourceNames[source] ?? source
+    }
+
+    /// Links for the set: Bandai's reveal site and card list when they exist, its
+    /// product page, and the community spoiler page when its cards are used.
+    static func setLinks(_ set: SpoilerSet) -> [SpoilerLink] {
         var links: [SpoilerLink] = []
         if let url = set.revealURL, !url.isEmpty { links.append(SpoilerLink(label: "Bandai's reveal site", url: url)) }
         if let url = set.cardListURL, !url.isEmpty { links.append(SpoilerLink(label: "Bandai's card list", url: url)) }
         links.append(SpoilerLink(label: "Official product page", url: set.url))
+        if let url = set.communityURL, !url.isEmpty { links.append(SpoilerLink(label: "Spoilers on OPTCG.GG", url: url)) }
         return links
     }
 

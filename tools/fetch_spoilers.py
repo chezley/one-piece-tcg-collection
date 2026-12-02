@@ -21,6 +21,13 @@ Source: the official English site, the same one tools/fetch_catalog.py reads.
   it's linked as `revealURL` and its featured cards go in `reveals`
   (number, name, Bandai's caption, art). The apps merge `cards` and
   `reveals` into one card list.
+* **Community spoilers (unofficial)**: OPTCG.GG (https://www.optcg.gg/spoilers)
+  tracks card reveals, mostly from Bandai's Japanese announcements, often
+  weeks before the English sites have them. Its spoiler cards for an upcoming
+  set are added to `cards` with `"source": "optcg.gg"` and a link to the card
+  on OPTCG.GG, and the set gets `communityURL`. Bandai's own card list wins
+  for any card it already has. Partly revealed cards ("1 Cost / 1000 Power")
+  keep what's known and are named "Name not revealed yet".
 
 Runs daily in .github/workflows/playrates.yml. Once a set is out it drops
 off the list on its release day + 1, and `fetch_catalog.py` adds it to the catalog.
@@ -38,12 +45,14 @@ Output (default OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json):
      "url": "https://en.onepiece-cardgame.com/products/op19.html",
      "revealURL": "https://en.onepiece-cardgame.com/products/boosters/op19/",   # or null
      "cardListURL": "https://en.onepiece-cardgame.com/cardlist/?series=569119", # or null
+     "communityURL": "https://www.optcg.gg/spoilers",   # when OPTCG.GG cards are included, else null
      "reveals": [{"id": "OP19-001", "name": "Vegapunk", "caption": "New Leader!",
                   "image": {"id": "reveal-OP19-001", "url": "https://en.onepiece-cardgame.com/products/boosters/op19/images/cards/OP19-001.webp"}}],
      "cards": [{"id": "OP19-001", "name": ..., "rarity": "L", "category": "Leader",
                 "colors": [...], "cost": null, "life": 5, "power": 5000, "counter": null,
                 "attribute": ..., "traits": [...], "effect": ..., "trigger": null,
                 "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP19-001.png"}]}
+                # OPTCG.GG cards also have "source": "optcg.gg" and "sourceURL"
   ]
 }
 
@@ -77,6 +86,11 @@ from fetch_catalog import UA, fetch, list_series, parse_cards, pretty  # noqa: E
 SITE = "https://en.onepiece-cardgame.com"
 # English card list first; Asia-English (same page layout) can list a set earlier.
 CARD_LISTS = [SITE, "https://asia-en.onepiece-cardgame.com"]
+# Unofficial: community-tracked reveals. Its search page embeds every card,
+# spoilers included (`"is_spoiler": true`), in its Next.js payload.
+COMMUNITY = "https://www.optcg.gg"
+COMMUNITY_SPOILERS = f"{COMMUNITY}/spoilers"
+COLORS = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CATALOG = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData")
 DEFAULT_OUT = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Spoilers", "spoilers.json")
@@ -340,6 +354,128 @@ def find_reveal_site(product_page: str, sid: str, cache: str | None) -> tuple[st
     return None, []
 
 
+def next_payload(page: str) -> str:
+    r"""The Next.js flight data of a page (the strings pushed to `self.__next_f`), joined.
+
+    >>> next_payload('<script>self.__next_f.push([1,"a:{\\"x\\":1}"])</script><script>self.__next_f.push([1,"\\n"])</script>')
+    'a:{"x":1}\n'
+    """
+    return "".join(json.loads(m.group(1)) for m in re.finditer(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', page))
+
+
+def json_objects_with(text: str, marker: str) -> list[dict]:
+    """Every JSON object in `text` that directly contains `marker`.
+
+    >>> json_objects_with('x[{"id":"A","v":[{"n":1}],"is_spoiler":true},{"id":"B","is_spoiler":false}]', '"is_spoiler":true')
+    [{'id': 'A', 'v': [{'n': 1}], 'is_spoiler': True}]
+    """
+    out, i = [], 0
+    while (j := text.find(marker, i)) >= 0:
+        depth, k = 0, j  # back to the brace that opens the enclosing object
+        while k >= 0:
+            if text[k] == "}":
+                depth += 1
+            elif text[k] == "{":
+                if depth == 0:
+                    break
+                depth -= 1
+            k -= 1
+        depth, in_string, escaped, end = 0, False, False, len(text) - 1
+        for end in range(k, len(text)):  # forward to its closing brace
+            c = text[end]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif c == "\\":
+                    escaped = True
+                elif c == '"':
+                    in_string = False
+            elif c == '"':
+                in_string = True
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+        try:
+            out.append(json.loads(text[k:end + 1]))
+        except ValueError:
+            pass
+        i = max(end + 1, j + 1)
+    return out
+
+
+def community_card(o: dict) -> dict:
+    """An OPTCG.GG spoiler as a spoiler card. Spoilers use 0 for unknown numbers,
+    and partly revealed cards are named after what's known ("1 Cost / 1000 Power").
+
+    >>> c = community_card({"id": "EB06-001", "set": "EB06", "rarity": "", "type": "LEADER", "name": "Monkey.D.Luffy",
+    ...     "cost": 4, "power": 5000, "counter": 0, "attribute": "Strike", "faction": "Straw Hat Crew/East Blue",
+    ...     "color": "Red Black", "text": "[Activate: Main] Draw 1.", "trigger": "-",
+    ...     "image_url_jp": "https://image.optcg.gg/images/spoilers/EB06/x.png", "is_spoiler": True})
+    >>> c["category"], c["life"], c["cost"], c["power"], c["counter"], c["colors"], c["traits"], c["rarity"], c["trigger"]
+    ('Leader', 4, None, 5000, None, ['Red', 'Black'], ['Straw Hat Crew', 'East Blue'], '?', None)
+    >>> c["source"], c["sourceURL"]
+    ('optcg.gg', 'https://www.optcg.gg/products/cards/EB06-001')
+    >>> c = community_card({"id": "ST38-004", "set": "ST38", "rarity": "", "type": "CHARACTER",
+    ...     "name": "4 Cost / 5000 Power (Wisdom)", "cost": 0, "power": 0, "counter": 0, "attribute": None,
+    ...     "faction": "", "color": "Blue", "text": None, "trigger": "-", "image_url_jp": None})
+    >>> c["name"], c["cost"], c["power"], c["attribute"], c["traits"], c["effect"], c["imageURL"]
+    ('Name not revealed yet', 4, 5000, 'Wisdom', [], None, None)
+    >>> community_card({"id": "ST38-015", "type": "EVENT", "name": "1 Cost", "cost": 0, "power": 0,
+    ...     "color": "Blue", "faction": ""})["cost"]
+    1
+    >>> community_card({"id": "ST37-005", "type": "", "name": "1 Cost / 1000 Power", "cost": 0, "power": 0,
+    ...     "color": "", "faction": ""})["category"]
+    'Unknown'
+    >>> community_card({"id": "ST37-013", "type": "CHARACTER", "name": "3 Cost / 0 Power", "cost": 0, "power": 0,
+    ...     "color": "Blue", "faction": ""})["power"] is None
+    True
+    """
+    category = (o.get("type") or "").title() or "Unknown"
+    name = (o.get("name") or "").strip()
+    cost = o.get("cost") or None
+    power = o.get("power") or None
+    attribute = o.get("attribute") if o.get("attribute") not in (None, "", "?", "-") else None
+    known = re.fullmatch(r"(?:(\d+)\s*Cost)?\s*/?\s*(?:(\d+)\s*Power)?\s*(?:\((\w+)\))?", name)
+    if known and (known.group(1) or known.group(2)):
+        # OPTCG.GG writes 0 for unknown here too ("3 Cost / 0 Power").
+        cost = int(known.group(1) or 0) or cost
+        power = int(known.group(2) or 0) or power
+        attribute = known.group(3) or attribute
+        name = "Name not revealed yet"
+    life = None
+    if category == "Leader":
+        life, cost = cost, None
+    trigger = o.get("trigger") if o.get("trigger") not in (None, "", "-") else None
+    return {
+        "id": o["id"], "name": name or "Name not revealed yet", "rarity": o.get("rarity") or "?",
+        "category": category,
+        "colors": [c for c in re.split(r"[/\s]+", o.get("color") or "") if c in COLORS],
+        "cost": cost, "life": life, "power": power, "counter": o.get("counter") or None,
+        "attribute": attribute,
+        "traits": [t.strip() for t in (o.get("faction") or "").split("/") if t.strip()],
+        "effect": o.get("text") or None, "trigger": trigger,
+        "imageURL": o.get("image_url_jp") or None,
+        "source": "optcg.gg", "sourceURL": f"{COMMUNITY}/products/cards/{o['id']}",
+    }
+
+
+def community_spoilers(cache: str | None) -> dict[str, list[dict]]:
+    """OPTCG.GG's spoiler cards by set ID (`EB06`). Empty if the site can't be read."""
+    page = page_if_exists(f"{COMMUNITY}/search", cache)
+    if not page:
+        print(f"  {COMMUNITY}: unavailable, no community spoilers today", file=sys.stderr)
+        return {}
+    by_set: dict[str, dict[str, dict]] = {}
+    for o in json_objects_with(next_payload(page), '"is_spoiler":true'):
+        if not isinstance(o.get("id"), str) or not re.fullmatch(r"[A-Z]+\d*-\d+", o["id"]):
+            continue
+        by_set.setdefault(o["id"].split("-")[0], {})[o["id"]] = community_card(o)
+    return {k: [v[i] for i in sorted(v)] for k, v in by_set.items()}
+
+
 def catalog_ids() -> set[str]:
     ids: set[str] = set()
     for path in glob.glob(os.path.join(CATALOG, "*.json")):
@@ -398,6 +534,7 @@ def main() -> int:
 
     known = catalog_ids()
     series_cache: dict = {}
+    community = community_spoilers(args.cache)
     sets = []
     for p in products.values():
         kind, name, code = split_title(p["title"])  # type: ignore[misc]
@@ -406,6 +543,10 @@ def main() -> int:
         sid = set_id(code)
         cards, card_list_url = revealed_cards(code, known, args.cache, series_cache)
         reveal_url, reveals = find_reveal_site(product_page, sid, args.cache)
+        # Community spoilers fill in what Bandai's card list doesn't have yet.
+        official = {c["id"] for c in cards}
+        extra = [c for c in community.get(sid, []) if c["id"] not in official and c["id"] not in known]
+        cards = sorted(cards + extra, key=lambda c: c["id"])
         sets.append({
             "id": sid,
             "code": code,
@@ -421,11 +562,12 @@ def main() -> int:
             "url": p["url"],
             "revealURL": reveal_url,
             "cardListURL": card_list_url,
+            "communityURL": COMMUNITY_SPOILERS if extra else None,
             "cards": cards,
             "reveals": reveals,
         })
-        print(f"  {code:<8} {sets[-1]['releaseDate']}  {kind}: {name}  ({len(cards)} cards in the card list, "
-              f"{len(reveals)} on the reveal site: {reveal_url or 'not open yet'})", file=sys.stderr)
+        print(f"  {code:<8} {sets[-1]['releaseDate']}  {kind}: {name}  ({len(cards) - len(extra)} from Bandai's card list, "
+              f"{len(extra)} from OPTCG.GG, {len(reveals)} on the reveal site: {reveal_url or 'not open yet'})", file=sys.stderr)
         time.sleep(0.3)
 
     sets.sort(key=lambda s: (s["releaseDate"], s["code"]))

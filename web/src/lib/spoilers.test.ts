@@ -1,12 +1,13 @@
 // Same cases as OnePieceTCG/OnePieceTCGTests/SpoilersTests.swift.
 import { describe, expect, it } from 'vitest';
 import {
-  bandaiLinks,
+  setLinks,
   cardList,
   countdownLabel,
   daysUntil,
   filterCardList,
   revealLabel,
+  sourceName,
   spoilerAsCard,
   todayISO,
   totalTypes,
@@ -147,17 +148,24 @@ describe('revealLabel with reveals', () => {
   });
 });
 
-describe('bandaiLinks', () => {
+describe('setLinks', () => {
+  it('adds the community spoiler page last when its cards are used', () => {
+    const s = set('ST-37', '2026-12-18', { url: 'https://p', communityURL: 'https://www.optcg.gg/spoilers' });
+    expect(setLinks(s)).toEqual([
+      { label: 'Official product page', url: 'https://p' },
+      { label: 'Spoilers on OPTCG.GG', url: 'https://www.optcg.gg/spoilers' },
+    ]);
+  });
   it('lists the reveal site and card list when they exist, then the product page', () => {
     const s = set('OP-19', '2027-03-05', { url: 'https://p', revealURL: 'https://r', cardListURL: 'https://c' });
-    expect(bandaiLinks(s)).toEqual([
+    expect(setLinks(s)).toEqual([
       { label: "Bandai's reveal site", url: 'https://r' },
       { label: "Bandai's card list", url: 'https://c' },
       { label: 'Official product page', url: 'https://p' },
     ]);
   });
   it('always has the product page', () => {
-    expect(bandaiLinks(set('OP-19', '2027-03-05', { url: 'https://p', revealURL: null }))).toEqual([
+    expect(setLinks(set('OP-19', '2027-03-05', { url: 'https://p', revealURL: null }))).toEqual([
       { label: 'Official product page', url: 'https://p' },
     ]);
   });
@@ -187,6 +195,15 @@ describe('filterCardList', () => {
   it('filters by color, leaving out reveal-only cards', () => {
     expect(filterCardList(entries, '', 'Red').map((e) => e.id)).toEqual(['OP19-001', 'OP19-010']);
     expect(filterCardList(entries, 'egghead', 'Red').map((e) => e.id)).toEqual(['OP19-010']);
+  });
+});
+
+describe('sourceName', () => {
+  it('names unofficial sources and is null for Bandai data', () => {
+    expect(sourceName(card('ST37-001', { source: 'optcg.gg' }))).toBe('OPTCG.GG');
+    expect(sourceName(card('ST37-001', { source: 'other.site' }))).toBe('other.site');
+    expect(sourceName(card('ST37-001'))).toBeNull();
+    expect(sourceName(null)).toBeNull();
   });
 });
 

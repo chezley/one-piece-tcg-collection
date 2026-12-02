@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CardImage, Chip, COLOR_SWATCH, ColorDots, Empty, Modal, PageHeader } from '../components/ui';
 import {
-  bandaiLinks,
+  setLinks,
+  sourceName,
   cardList,
   countdownLabel,
   filterCardList,
@@ -102,8 +103,8 @@ export function SpoilersPage() {
             ))}
           </ul>
           <p className="muted small">
-            From Bandai's official site. Each set links to Bandai's reveal site and card list as soon as they open; the cards they
-            show are listed in the set's card list.
+            From Bandai's official site, plus unofficial spoilers tracked by OPTCG.GG (marked "via OPTCG.GG"). Each set links to
+            Bandai's reveal site and card list as soon as they open.
           </p>
         </>
       )}
@@ -165,7 +166,7 @@ export function SpoilerSetPage() {
           </ul>
         )}
         <div className="button-row">
-          {bandaiLinks(set).map((l, i) => (
+          {setLinks(set).map((l, i) => (
             <a key={l.url} className={`btn small${i === 0 ? ' primary' : ''}`} href={l.url} target="_blank" rel="noreferrer">
               {l.label} ↗
             </a>
@@ -258,7 +259,8 @@ export function SpoilerSetPage() {
 function entrySummary(e: SpoilerEntry): string {
   const c = e.card;
   if (!c) return [e.id, e.reveal?.caption ?? 'On the reveal site'].join(' · ');
-  return [e.id, c.rarity, c.category, c.life !== null ? `Life ${c.life}` : c.cost !== null ? `Cost ${c.cost}` : null, c.power]
+  const source = sourceName(c);
+  return [e.id, c.rarity, c.category, c.life !== null ? `Life ${c.life}` : c.cost !== null ? `Cost ${c.cost}` : null, c.power, source && `via ${source}`]
     .filter((x) => x !== null && x !== '')
     .join(' · ');
 }
@@ -329,6 +331,16 @@ function SpoilerCardModal({ entry, set, onClose }: { entry: SpoilerEntry; set: S
             </>
           )}
           {!card && <p className="muted small">Full card text comes once Bandai adds {set.code} to its card list.</p>}
+          {card?.source && (
+            <p className="muted small">
+              Unofficial spoiler from {sourceName(card)}, mostly from Bandai's Japanese reveals; details can change before release.{' '}
+              {card.sourceURL && (
+                <a href={card.sourceURL} target="_blank" rel="noreferrer">
+                  See it on {sourceName(card)} ↗
+                </a>
+              )}
+            </p>
+          )}
           {entry.reveal && set.revealURL && (
             <p className="small">
               <a href={set.revealURL} target="_blank" rel="noreferrer">
