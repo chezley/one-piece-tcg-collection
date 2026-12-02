@@ -169,6 +169,27 @@ enum Tournaments {
         }
     }
 
+    /// Set number of an `OPnn` / `OPnn.5` format, or nil for anything else.
+    private static func formatNumber(_ format: String?) -> Double? {
+        guard let format, format.range(of: #"^[Oo][Pp]\d+(\.\d+)?$"#, options: .regularExpression) != nil else { return nil }
+        return Double(format.dropFirst(2))
+    }
+
+    /// The newest format in the data (`OP18`), the one the tab shows; nil when no event has one.
+    static func currentFormat(_ events: [TournamentEvent]) -> String? {
+        var best: (format: String, number: Double)?
+        for e in events {
+            if let n = formatNumber(e.format), best == nil || n > best!.number { best = (e.format!.uppercased(), n) }
+        }
+        return best?.format
+    }
+
+    /// Events played in `format` (case-insensitive); every event when `format` is nil.
+    static func events(_ events: [TournamentEvent], inFormat format: String?) -> [TournamentEvent] {
+        guard let format else { return events }
+        return events.filter { ($0.format ?? "").uppercased() == format.uppercased() }
+    }
+
     /// Turns a published decklist into a deck the app can save. Cards are
     /// added in ID order under the normal deck rules (colors, 4 copies, 50
     /// cards); anything unknown or illegal is reported in `skipped` instead.

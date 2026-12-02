@@ -75,7 +75,8 @@ xcodebuild -project OnePieceTCG.xcodeproj -scheme OnePieceTCG \
 A tab-based app with Browse, Decks, Tournaments, Collection, Stats and Settings
 tabs (on iPhone, Stats and Settings sit under More). **Tournaments**
 (`TournamentsView`) lists recent official Bandai events, store-run Regionals,
-community events and ChinoizeCups by type, searchable by event, country, player or Leader; an event shows its top
+community events and ChinoizeCups of the current format (the newest `OPnn`
+in the data) by type, searchable by event, country, player or Leader; an event shows its top
 placings, and a placing's decklist can be imported into Decks.
 **Stats** (`StatsView`) shows catalog completion overall and per color,
 category, rarity and set (`Catalog/CollectionStats.swift`, port of

@@ -4,6 +4,8 @@ import { CardImage, Chip, ColorDots, Empty, PageHeader, useIncremental } from '.
 import { totalCards } from '../lib/deckRules';
 import {
   buildDeckImport,
+  currentFormat,
+  eventsInFormat,
   filterEvents,
   flagEmoji,
   GROUPS,
@@ -40,9 +42,11 @@ export function TournamentsPage() {
     if (next.group !== 'all') p.set('group', next.group);
     setParams(p, { replace: true });
   };
+  const format = useMemo(() => currentFormat(tournaments.events), [tournaments.events]);
+  const formatEvents = useMemo(() => eventsInFormat(tournaments.events, format), [tournaments.events, format]);
   const events = useMemo(
-    () => filterEvents(tournaments.events, group, query, (id) => cardsById.get(id)?.name),
-    [tournaments.events, group, query, cardsById],
+    () => filterEvents(formatEvents, group, query, (id) => cardsById.get(id)?.name),
+    [formatEvents, group, query, cardsById],
   );
   const { visible, more, sentinel } = useIncremental(events, 40);
 
@@ -66,7 +70,7 @@ export function TournamentsPage() {
           </Chip>
         ))}
       </div>
-      {tournaments.events.length === 0 ? (
+      {formatEvents.length === 0 ? (
         <Empty title="No tournament results yet">The daily refresh adds official Bandai events and ChinoizeCups.</Empty>
       ) : events.length === 0 ? (
         <Empty title="No matching tournaments">Try another search or event type.</Empty>
@@ -81,7 +85,7 @@ export function TournamentsPage() {
           </ul>
           {more && <div ref={sentinel} className="sentinel" />}
           <p className="muted small">
-            Results from Limitless TCG, OPTCG.GG and Bandai TCG+: official events (Japan's included), store-run Regionals and
+            {format ? `Only events played in the current format (${format}) are shown. ` : ''}Results from Limitless TCG, OPTCG.GG and Bandai TCG+: official events (Japan's included), store-run Regionals and
             community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import
             one into your decks.
           </p>

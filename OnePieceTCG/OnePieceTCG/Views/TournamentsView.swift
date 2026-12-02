@@ -15,7 +15,9 @@ struct TournamentsView: View {
     private var repository: DeckRepository { SwiftDataDeckRepository(modelContext: modelContext) }
 
     var body: some View {
-        let events = Tournaments.filter(store.dataset.events, group: group, query: query) { leaderNames[$0] }
+        let format = Tournaments.currentFormat(store.dataset.events)
+        let formatEvents = Tournaments.events(store.dataset.events, inFormat: format)
+        let events = Tournaments.filter(formatEvents, group: group, query: query) { leaderNames[$0] }
         NavigationStack {
             List {
                 Section {
@@ -26,7 +28,7 @@ struct TournamentsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                 }
-                if store.dataset.events.isEmpty {
+                if formatEvents.isEmpty {
                     ContentUnavailableView(
                         "No tournament results yet",
                         systemImage: "trophy",
@@ -42,7 +44,7 @@ struct TournamentsView: View {
                             }
                         }
                     } footer: {
-                        Text("Results from Limitless TCG, OPTCG.GG and Bandai TCG+: official events (Japan's included), store-run Regionals and community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import one into your decks.")
+                        Text((format.map { "Only events played in the current format (\($0)) are shown. " } ?? "") + "Results from Limitless TCG, OPTCG.GG and Bandai TCG+: official events (Japan's included), store-run Regionals and community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import one into your decks.")
                     }
                 }
             }
