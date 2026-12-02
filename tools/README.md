@@ -226,4 +226,4 @@ the workflow). Tickets are GitHub Issues; status, priority and area are
 It calls GitHub only through the REST API (`gh api`), never GraphQL or the
 `gh issue` / `gh label` porcelain, so it works in Claude Code cloud sessions,
 where only REST is allowed. The repo comes from `-R`, `$PM_REPO`, or the
-`origin` remote. `pm init` creates (or updates) the labels.
+`origin` remote. `pm init` creates any missing labels and never changes existing ones. Tickets labelled `pm:review` were reopened because a problem was found, so `pm claim` picks them up like open ones.
