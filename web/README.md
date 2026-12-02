@@ -45,8 +45,10 @@ version. See the root `README.md` for promoting a release.
   only events of the current format (the newest `OPnn` in the data, `currentFormat`)
   are shown, and a published decklist can be imported into Decks with one tap.
 - **Spoilers** (`src/pages/SpoilersPage.tsx`, linked from the banner at the top
-  of Browse) lists the next sets Bandai has announced, with a countdown, and
-  each set's revealed cards, from `public/data/spoilers.json` (synced from
+  of Browse) lists the next sets Bandai has announced, with a countdown; each
+  set has a card list (Bandai's card list merged with the cards on its reveal
+  site and unofficial OPTCG.GG spoilers marked "via OPTCG.GG", list or grid) and links to
+  Bandai's reveal site, card list and product page (and OPTCG.GG's spoilers), from `public/data/spoilers.json` (synced from
   `OnePieceTCG/OnePieceTCG/Spoilers/`, built by `tools/fetch_spoilers.py`).
   `src/lib/spoilers.ts` is the port of the Swift `Spoilers`; change them together.
 
