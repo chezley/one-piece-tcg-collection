@@ -20,7 +20,7 @@ Three sources, two from Limitless TCG and one from OPTCG.GG:
   event Limitless already has.
 
 Events are kept for --days (default 365). Responses of events older than
-3 days never change, so --cache keeps them between runs and a daily run
+3 days never change, so --cache keeps them between runs and a scheduled run
 needs only a handful of requests.
 
 Output (default OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json):
