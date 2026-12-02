@@ -101,7 +101,7 @@ picked in Settings (`src/lib/prices.ts`): TCGplayer shows the lowest listing
 and the 7-day average in US dollars (from the OPTCG API, every printing);
 Cardmarket shows the price and the 7-day average in euros (from Limitless TCG,
 standard arts only; other arts show TCGplayer's, labelled). `tools/fetch_prices.py`
-refreshes `data/prices.json` daily and keeps the week of history the averages need.
+refreshes `data/prices.json` every 6 hours and keeps the week of history the averages need.
 
 ## Storage
 

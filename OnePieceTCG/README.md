@@ -24,17 +24,17 @@ SwiftUI iOS app (iOS 17+) for logging a One Piece TCG collection.
     `tools/fetch_catalog.py`. It's an Xcode *folder reference*, so new files
     are bundled automatically.
   - `PlayRates/playrates.json` — current-set per-Leader card play rates and
-    matchups from tournament and OPTCGSim results, generated daily by
+    matchups from tournament and OPTCGSim results, generated every 6 hours by
     `tools/fetch_playrates.py`. The app also downloads the latest copy from the
     production website (`https://logposedeck.com/data/playrates.json`, and
     `/data/prices.json` for prices) and uses it from the next launch.
   - `Tournaments/` — `tournaments.json` (official Bandai events,
-    store-run Regionals, community events and ChinoizeCups with their top placings and decklists, generated daily by
+    store-run Regionals, community events and ChinoizeCups with their top placings and decklists, generated every 6 hours by
     `tools/fetch_tournaments.py`, also refreshed from the website) and
     `Tournaments.swift` (filtering and decklist import, port of
     `web/src/lib/tournaments.ts`).
   - `Spoilers/` — `spoilers.json` (upcoming sets from Bandai's product pages
-    and their revealed cards, generated daily by `tools/fetch_spoilers.py`,
+    and their revealed cards, generated every 6 hours by `tools/fetch_spoilers.py`,
     also refreshed from the website) and `Spoilers.swift` (countdowns,
     filtering; port of `web/src/lib/spoilers.ts`). Shown by `SpoilersView`,
     reached from the banner at the top of Browse.

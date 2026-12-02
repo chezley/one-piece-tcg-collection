@@ -48,7 +48,7 @@ python3 tools/fetch_playrates.py --cache /tmp/opcg-limitless
 python3 tools/fetch_playrates.py --set OP18 --since 2026-11-16   # override the set detection
 ```
 
-Runs **daily** in `.github/workflows/playrates.yml`, which commits the new
+Runs **every 6 hours** in `.github/workflows/playrates.yml`, which commits the new
 `playrates.json` to `main` and redeploys the website, but only when the stats
 changed (`tools/data_changed.py` ignores the run time, window end and X search
 cursor, which change every day); the iOS app downloads
@@ -126,7 +126,7 @@ python3 tools/fetch_spoilers.py --cache /tmp/opcg-spoilers
 python3 -m doctest tools/fetch_spoilers.py   # parser tests
 ```
 
-Runs **daily** in `playrates.yml` and writes
+Runs **every 6 hours** in `playrates.yml` and writes
 `OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json` for the apps' Spoilers
 screen (the banner at the top of Browse). From Bandai's official English site:
 
@@ -154,7 +154,7 @@ python3 -m doctest tools/fetch_tournaments.py   # parser tests
 
 Builds `OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
 **Tournaments** tab shows (and from which a decklist can be imported into Decks;
-`web/src/lib/tournaments.ts` ↔ `Tournaments/Tournaments.swift`). Runs daily in
+`web/src/lib/tournaments.ts` ↔ `Tournaments/Tournaments.swift`). Runs every 6 hours in
 `playrates.yml`; the iOS app downloads the same file from the website.
 
 - **Official Bandai events** (World Finals, Championship Finals, Regionals,
