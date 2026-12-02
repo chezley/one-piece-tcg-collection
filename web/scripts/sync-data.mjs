@@ -43,6 +43,10 @@ for (const file of readdirSync(join(app, 'CatalogData')).filter((f) => f.endsWit
 writeFileSync(join(out, 'catalog.json'), JSON.stringify({ sets, cards }));
 writeFileSync(join(out, 'playrates.json'), readFileSync(join(app, 'PlayRates', 'playrates.json')));
 writeFileSync(join(out, 'prices.json'), readFileSync(join(app, 'Prices', 'prices.json')));
+// Buy links per art (tools/fetch_prices.py); optional, the apps fall back to a search.
+if (existsSync(join(app, 'Prices', 'links.json'))) {
+  writeFileSync(join(out, 'links.json'), readFileSync(join(app, 'Prices', 'links.json')));
+}
 const tournaments = join(app, 'Tournaments', 'tournaments.json');
 if (existsSync(tournaments)) writeFileSync(join(out, 'tournaments.json'), readFileSync(tournaments));
 const spoilers = join(app, 'Spoilers', 'spoilers.json');

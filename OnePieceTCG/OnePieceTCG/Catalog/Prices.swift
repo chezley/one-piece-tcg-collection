@@ -14,7 +14,8 @@ import Foundation
 ///   "Price" (Cardmarket's trend) instead.
 /// - Buy links (`links`): per printing, its Cardmarket product page and
 ///   TCGplayer product, for the card page's buy button (`QuickBuy.productURL`).
-///   Absent in older files.
+///   Built into their own file, `Prices/links.json`, which the app bundles and
+///   downloads like the prices, added with `Prices.withLinks`.
 struct PrintingPrice: Codable, Equatable {
     /// Lowest price the printing is listed for.
     var low: Double?
@@ -28,6 +29,13 @@ struct PrintingLinks: Codable, Equatable {
     var cardmarket: String?
     /// TCGplayer product ID.
     var tcgplayer: Int?
+}
+
+/// `Prices/links.json`: buy links per printing ID.
+struct LinksFile: Codable, Equatable {
+    /// YYYY-MM-DD of the last refresh.
+    var updated: String
+    var links: [String: PrintingLinks]
 }
 
 /// One marketplace's prices.
@@ -75,6 +83,14 @@ enum Prices {
         return "\(sign)\(amount) \(currency)"
     }
 
+    /// The prices with the buy links of `file` (kept as they are when it has none).
+    static func withLinks(_ dataset: PriceDataset, _ file: LinksFile?) -> PriceDataset {
+        guard let file else { return dataset }
+        var out = dataset
+        out.links = file.links
+        return out
+    }
+
     /// The price of one printing in a list; nil when there is none.
     static func price(_ list: PriceList?, _ printingID: String) -> PrintingPrice? {
         guard let p = list?.prices[printingID], p.low != nil || p.price != nil else { return nil }
@@ -106,6 +122,8 @@ enum Prices {
 struct PriceStore {
     static let resourceName = "prices"
     static let remoteURL = URL(string: "https://logposedeck.com/data/prices.json")!
+    static let linksResourceName = "links"
+    static let linksRemoteURL = URL(string: "https://logposedeck.com/data/links.json")!
     static let shared = PriceStore.cachedOrBundled()
 
     let dataset: PriceDataset
@@ -138,6 +156,29 @@ struct PriceStore {
             .appendingPathComponent("prices.json")
     }
 
+    static var linksCacheURL: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("links.json")
+    }
+
+    static func decodeLinks(_ data: Data) -> LinksFile? {
+        try? JSONDecoder().decode(LinksFile.self, from: data)
+    }
+
+    /// The bundled `links.json`; nil if it's missing or unreadable.
+    static func bundledLinks(_ bundle: Bundle = .main) -> LinksFile? {
+        guard let url = bundle.url(forResource: linksResourceName, withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return decodeLinks(data)
+    }
+
+    /// The newer of the downloaded and the bundled buy links (by `updated`).
+    static func preferredLinks(cached: LinksFile?, bundled: LinksFile?) -> LinksFile? {
+        guard let cached else { return bundled }
+        guard let bundled else { return cached }
+        return cached.updated > bundled.updated ? cached : bundled
+    }
+
     /// The newer of the downloaded and the bundled prices (by `updated`).
     static func preferred(cached: PriceDataset?, bundled: PriceDataset) -> PriceDataset {
         guard let cached, cached.updated > bundled.updated else { return bundled }
@@ -146,16 +187,27 @@ struct PriceStore {
 
     static func cachedOrBundled(_ bundle: Bundle = .main) -> PriceStore {
         let cached = cacheURL.flatMap { try? Data(contentsOf: $0) }.flatMap { try? PriceStore(data: $0).dataset }
-        return PriceStore(dataset: preferred(cached: cached, bundled: bundled(bundle).dataset))
+        let cachedLinks = linksCacheURL.flatMap { try? Data(contentsOf: $0) }.flatMap(decodeLinks)
+        let links = preferredLinks(cached: cachedLinks, bundled: bundledLinks(bundle))
+        return PriceStore(dataset: Prices.withLinks(preferred(cached: cached, bundled: bundled(bundle).dataset), links))
     }
 
-    /// Downloads the latest prices for the next launch. Failures are ignored.
+    /// Downloads the latest prices and buy links for the next launch. Failures are ignored.
     static func refreshCache(session: URLSession = .shared) async {
+        await refreshLinksCache(session: session)
         guard let cacheURL, let result = try? await session.data(from: remoteURL) else { return }
         let (data, response) = result
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               (try? PriceStore(data: data)) != nil else { return }
         try? FileManager.default.createDirectory(at: cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? data.write(to: cacheURL, options: .atomic)
+    }
+
+    private static func refreshLinksCache(session: URLSession) async {
+        guard let url = linksCacheURL, let result = try? await session.data(from: linksRemoteURL) else { return }
+        let (data, response) = result
+        guard (response as? HTTPURLResponse)?.statusCode == 200, decodeLinks(data) != nil else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: url, options: .atomic)
     }
 }

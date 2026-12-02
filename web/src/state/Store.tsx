@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
-import { EMPTY_PRICES, type PriceDataset } from '../lib/prices';
+import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import { EMPTY_SPOILERS, type SpoilerDataset } from '../lib/spoilers';
 import { EMPTY_TOURNAMENTS, type TournamentDataset } from '../lib/tournaments';
@@ -114,6 +114,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       fetch('data/prices.json')
         .then((r) => (r.ok ? (r.json() as Promise<PriceDataset>) : EMPTY_PRICES))
         .catch(() => EMPTY_PRICES),
+      // Buy links per art are optional: the buy button searches instead.
+      fetch('data/links.json')
+        .then((r) => (r.ok ? (r.json() as Promise<LinksFile>) : null))
+        .catch(() => null),
       // Tournament results are optional: the tab says there are none yet.
       fetch('data/tournaments.json')
         .then((r) => (r.ok ? (r.json() as Promise<TournamentDataset>) : EMPTY_TOURNAMENTS))
@@ -127,14 +131,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         .then((r) => (r.ok ? (r.json() as Promise<string[]>) : []))
         .catch(() => [] as string[]),
     ])
-      .then(([catalog, playRates, prices, tournaments, spoilers, art]) => {
+      .then(([catalog, playRates, prices, links, tournaments, spoilers, art]) => {
         if (cancelled) return;
         setData({
           status: 'ready',
           catalog,
           cardsById: new Map(catalog.cards.map((c) => [c.id, c])),
           playRates,
-          prices: prices && typeof prices.prices === 'object' ? prices : EMPTY_PRICES,
+          prices: withLinks(prices && typeof prices.prices === 'object' ? prices : EMPTY_PRICES, links),
           tournaments: tournaments && Array.isArray(tournaments.events) ? tournaments : EMPTY_TOURNAMENTS,
           spoilers: spoilers && Array.isArray(spoilers.sets) ? spoilers : EMPTY_SPOILERS,
           artIds: new Set(Array.isArray(art) ? art : []),

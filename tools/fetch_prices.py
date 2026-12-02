@@ -26,9 +26,11 @@ the earlier days and the other still updates; prices not updated in the last 7
 days are left out rather than shown as current. Run daily (the play-rate
 workflow does).
 
-It also records where each matched art is sold ("links": printing ID →
-Cardmarket product page and TCGplayer product ID, both from the Limitless row
-the art's Cardmarket product was matched through), for the apps' buy button.
+It also records where each matched art is sold (printing ID → Cardmarket
+product page and TCGplayer product ID, both from the Limitless row the art's
+Cardmarket product was matched through), for the apps' buy button. They go in
+their own file, OnePieceTCG/OnePieceTCG/Prices/links.json ({"updated",
+"links"}), read by web/src/lib/prices.ts `withLinks` and Prices.swift.
 Links from earlier runs are kept when a source is down.
 
 Writes OnePieceTCG/OnePieceTCG/Prices/prices.json (TCGplayer at the top
@@ -37,7 +39,7 @@ and downloads daily, and the website serves (web/scripts/sync-data.mjs).
 Read by web/src/lib/prices.ts and OnePieceTCG/OnePieceTCG/Catalog/Prices.swift.
 
 Stdlib only. Usage:
-    python3 tools/fetch_prices.py [--out PATH] [--history PATH] [--cardmarket-history PATH] [--today YYYY-MM-DD]
+    python3 tools/fetch_prices.py [--out PATH] [--links PATH] [--history PATH] [--cardmarket-history PATH] [--today YYYY-MM-DD]
 """
 from __future__ import annotations
 
@@ -451,6 +453,7 @@ def summarize(history: dict[str, list], current: str = "low") -> dict[str, dict]
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "prices.json"))
+    ap.add_argument("--links", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "links.json"))
     ap.add_argument("--history", default=os.path.join(ROOT, "tools", "data", "price_history.json"))
     ap.add_argument("--cardmarket-history", default=os.path.join(ROOT, "tools", "data", "price_history_cardmarket.json"))
     ap.add_argument("--catalog", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData"))
@@ -461,7 +464,7 @@ def main() -> int:
     # earlier days (and drops days older than the window).
     snaps: dict[str, dict] = {"tcgplayer": {}, "cardmarket": {}}
     # Buy links: today's where found, else the last file's.
-    old = load_history(args.out)
+    old = load_history(args.links)
     links: dict[str, dict] = dict(old.get("links", {})) if isinstance(old, dict) else {}
     try:
         api_cards: list[dict] = []
@@ -493,9 +496,10 @@ def main() -> int:
         "source": "TCGplayer", "currency": "USD", "updated": args.today, "windowDays": WINDOW_DAYS,
         "prices": prices,
         "cardmarket": {"source": "Cardmarket", "currency": "EUR", "prices": cardmarket},
-        "links": dict(sorted(links.items())),
     })
-    print(f"wrote {len(prices)} TCGplayer + {len(cardmarket)} Cardmarket prices, {len(links)} buy links -> {args.out}", file=sys.stderr)
+    if links:
+        save_json(args.links, {"updated": args.today, "links": dict(sorted(links.items()))})
+    print(f"wrote {len(prices)} TCGplayer + {len(cardmarket)} Cardmarket prices, {len(links)} buy links -> {args.out}, {args.links}", file=sys.stderr)
     return 0
 
 
