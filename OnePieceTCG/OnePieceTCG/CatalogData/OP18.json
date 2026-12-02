@@ -1692,7 +1692,7 @@
    "colors": [
     "Blue"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,
@@ -3341,7 +3341,7 @@
    "colors": [
     "Yellow"
    ],
-   "cost": null,
+   "cost": 0,
    "life": null,
    "power": null,
    "counter": null,
