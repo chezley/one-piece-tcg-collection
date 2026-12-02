@@ -1,8 +1,9 @@
 import Foundation
 
 // Tournament results for the Tournaments tab: official Bandai events (World
-// Finals, Championships, Regionals, Treasure Cups), ChinoizeCups and big
-// online events, built daily by tools/fetch_tournaments.py.
+// Finals, Championships, Regionals, Treasure Cups), ChinoizeCups, big online
+// events and community events, built daily by tools/fetch_tournaments.py from
+// Limitless TCG and OPTCG.GG.
 // Port of web/src/lib/tournaments.ts; tests mirror web/src/lib/tournaments.test.ts
 // (OnePieceTCGTests/TournamentsTests.swift). Foundation-only.
 
@@ -30,7 +31,7 @@ struct TournamentEvent: Codable, Equatable, Identifiable, Hashable {
     let name: String
     /// Day of the event, `YYYY-MM-DD`.
     let date: String
-    /// worlds | championship | regional | treasure | qualifier | chinoize | online
+    /// worlds | championship | regional | treasure | qualifier | chinoize | online | community
     let kind: String
     /// ISO country code; `nil` for online events.
     var country: String? = nil
@@ -63,7 +64,7 @@ enum TournamentGroup: String, CaseIterable, Identifiable {
         case .all: return "All"
         case .official: return "Official"
         case .chinoize: return "ChinoizeCup"
-        case .online: return "Online"
+        case .online: return "Community"
         }
     }
 }
@@ -86,17 +87,29 @@ enum Tournaments {
         "qualifier": "ChinoizeCup Qualifier",
         "chinoize": "ChinoizeCup",
         "online": "Online",
+        "community": "Community",
     ]
 
     static func kindLabel(_ kind: String) -> String { kindLabels[kind] ?? kind }
 
-    /// Which chip an event belongs to: Bandai's own events, ChinoizeCups (incl. their qualifiers) or other online events.
+    /// Which chip an event belongs to: Bandai's own events, ChinoizeCups (incl. their
+    /// qualifiers) or other online and community events (the "Community" chip; its
+    /// id stays `online` so it matches the web app's links).
     static func group(of kind: String) -> TournamentGroup {
         switch kind {
         case "chinoize", "qualifier": return .chinoize
-        case "online": return .online
+        case "online", "community": return .online
         default: return .official
         }
+    }
+
+    /// The site an event's results come from, for its "Full results on …" link.
+    static func sourceName(_ url: String) -> String {
+        guard let match = url.range(of: #"^https?://[^/?#]+"#, options: [.regularExpression, .caseInsensitive]) else { return "" }
+        let host = url[match].split(separator: "/").last.map { $0.lowercased() } ?? ""
+        if host.hasSuffix("limitlesstcg.com") { return "Limitless TCG" }
+        if host.hasSuffix("optcg.gg") { return "OPTCG.GG" }
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 
     /// "1st", "2nd", "3rd", "4th", "11th", "21st"…

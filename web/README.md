@@ -39,8 +39,8 @@ version. See the root `README.md` for promoting a release.
 - `src/lib/deckRules.ts`, `src/lib/playRates.ts`, `src/lib/matchups.ts` and
   `src/lib/tournaments.ts` are ports of the Swift `DeckRules` / `PlayRateStore` /
   `Matchups` / `Tournaments`. Change them together.
-- **Tournaments** (`src/pages/TournamentsPage.tsx`) lists official Bandai events
-  and ChinoizeCups from `public/data/tournaments.json` (synced from
+- **Tournaments** (`src/pages/TournamentsPage.tsx`) lists official Bandai events,
+  store-run Regionals, community events and ChinoizeCups from `public/data/tournaments.json` (synced from
   `OnePieceTCG/OnePieceTCG/Tournaments/`, built by `tools/fetch_tournaments.py`);
   a published decklist can be imported into Decks with one tap.
 - **Spoilers** (`src/pages/SpoilersPage.tsx`, linked from the banner at the top

@@ -10,6 +10,7 @@ import {
   listCount,
   placeLabel,
   recordLabel,
+  sourceName,
   winnerOf,
   type TournamentEvent,
 } from './tournaments';
@@ -81,6 +82,17 @@ describe('groupOf', () => {
     expect(groupOf('qualifier')).toBe('chinoize');
     expect(groupOf('chinoize')).toBe('chinoize');
     expect(groupOf('online')).toBe('online');
+    expect(groupOf('community')).toBe('online');
+  });
+});
+
+describe('sourceName', () => {
+  it('names the site an event comes from', () => {
+    expect(sourceName('https://onepiece.limitlesstcg.com/tournaments/447')).toBe('Limitless TCG');
+    expect(sourceName('https://play.limitlesstcg.com/tournament/abc/standings')).toBe('Limitless TCG');
+    expect(sourceName("https://www.optcg.gg/deck-lists/tournaments/X3%20Invitational")).toBe('OPTCG.GG');
+    expect(sourceName('https://www.example.com/results')).toBe('example.com');
+    expect(sourceName('not a url')).toBe('');
   });
 });
 
