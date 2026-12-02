@@ -88,7 +88,7 @@ jobs:
         # search cursor and price date change every day and don't count (see
         # tools/data_changed.py).
         run: |
-          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json OnePieceTCG/OnePieceTCG/Prices/links.json tools/data/price_history.json tools/data/price_history_cardmarket.json OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json"
+          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json OnePieceTCG/OnePieceTCG/Prices/links.json tools/data/price_history.json tools/data/price_history_cardmarket.json OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json tools/data/gg_events_seen.json"
           if ! python3 tools/data_changed.py $files; then
             echo "No new data."
             echo "changed=false" >> "$GITHUB_OUTPUT"

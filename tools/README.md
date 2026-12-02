@@ -176,7 +176,10 @@ Builds `OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
   city) are skipped. Events that aren't one of Bandai's tiers get the kind
   `community` (the apps' "Community" chip, with Limitless's online events).
   OPTCG.GG publishes no player counts or countries. If the site is down, the
-  Limitless events still ship.
+  Limitless events still ship. OPTCG.GG's event list only shows its latest ~50
+  events, so every event seen is remembered in `data/gg_events_seen.json`
+  (slug, name, day; committed by the refresh) and its page re-read on later
+  runs until it is older than the 12-month window.
 - **Japanese official events** (Championship area events and area finals, the
   Mera Mera Fruit Battle) of the last 12 months come from Bandai's results
   site [Bandai TCG+D](https://d.bandai-tcg-plus.com/opja/tournament), which
