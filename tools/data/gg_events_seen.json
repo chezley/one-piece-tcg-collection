@@ -1,9 +1,29 @@
 {
  "events": [
   {
+   "slug": "ChinoizeCup%20%23142",
+   "name": "ChinoizeCup #142",
+   "date": "2026-12-01"
+  },
+  {
    "slug": "Victory%20Road's%20Alicante%20Regionals",
    "name": "Victory Road's Alicante Regionals",
    "date": "2026-11-29"
+  },
+  {
+   "slug": "Osaka%20CS",
+   "name": "Osaka CS",
+   "date": "2026-11-29"
+  },
+  {
+   "slug": "ChinoizeCup%20%23141",
+   "name": "ChinoizeCup #141",
+   "date": "2026-11-25"
+  },
+  {
+   "slug": "ChinoizeCup%20%23139",
+   "name": "ChinoizeCup #139",
+   "date": "2026-11-24"
   },
   {
    "slug": "Play!TCG's%20Oklahoma%20City%20Regionals",
@@ -12,8 +32,23 @@
   },
   {
    "slug": "%E3%80%90November%E3%80%91Championship%2026-27%20Regionals%20Season%202%20%5BEU%5D%20OPE%20One%20Piece%20Regional%20Championships%20-%20Bristol%2021st%2F22nd%20November%202026",
-   "name": "Championship 26-27 Regionals Season 2 [EU] OPE One Piece Regional Championships - Bristol 21st/22nd November 2026",
+   "name": "【November】Championship 26-27 Regionals Season 2 [EU] OPE One Piece Regional Championships - Bristol 21st/22nd November 2026",
    "date": "2026-11-20"
+  },
+  {
+   "slug": "ChinoizeCup%20%23138",
+   "name": "ChinoizeCup #138",
+   "date": "2026-11-18"
+  },
+  {
+   "slug": "ChinoizeCup%20%23137",
+   "name": "ChinoizeCup #137",
+   "date": "2026-11-17"
+  },
+  {
+   "slug": "ChinoizeCup%20%23136",
+   "name": "ChinoizeCup #136",
+   "date": "2026-11-16"
   },
   {
    "slug": "PECO%20Bordeaux%20Regionals",
@@ -31,8 +66,18 @@
    "date": "2026-11-08"
   },
   {
+   "slug": "Egman%20Events%20EB05%20Triple%20Win-A-Box",
+   "name": "Egman Events EB05 Triple Win-A-Box",
+   "date": "2026-11-03"
+  },
+  {
    "slug": "iKailaCup%20EB05%20Cup",
    "name": "iKailaCup EB05 Cup",
+   "date": "2026-11-02"
+  },
+  {
+   "slug": "ChinoizeCup%20%23130",
+   "name": "ChinoizeCup #130",
    "date": "2026-11-02"
   },
   {
@@ -41,14 +86,64 @@
    "date": "2026-11-01"
   },
   {
+   "slug": "ChinoizeCup%20%23128",
+   "name": "ChinoizeCup #128",
+   "date": "2026-10-27"
+  },
+  {
+   "slug": "ChinoizeCup%20%23127",
+   "name": "ChinoizeCup #127",
+   "date": "2026-10-26"
+  },
+  {
+   "slug": "ChinoizeCup%20%23125",
+   "name": "ChinoizeCup #125",
+   "date": "2026-10-21"
+  },
+  {
+   "slug": "ChinoizeCup%20%23124",
+   "name": "ChinoizeCup #124",
+   "date": "2026-10-20"
+  },
+  {
+   "slug": "ChinoizeCup%20%23122",
+   "name": "ChinoizeCup #122",
+   "date": "2026-10-13"
+  },
+  {
+   "slug": "ChinoizeCup%20%23121",
+   "name": "ChinoizeCup #121",
+   "date": "2026-10-12"
+  },
+  {
    "slug": "Flame%20Flame%20Fruit%20Coliseum%20JPN%20Block%20A",
    "name": "Flame Flame Fruit Coliseum JPN Block A",
    "date": "2026-10-11"
   },
   {
+   "slug": "ChinoizeCup%20%23119",
+   "name": "ChinoizeCup #119",
+   "date": "2026-10-06"
+  },
+  {
+   "slug": "ChinoizeCup%20%23118",
+   "name": "ChinoizeCup #118",
+   "date": "2026-10-05"
+  },
+  {
    "slug": "Organized%20Play%20Events'%20London%20Regionals",
    "name": "Organized Play Events' London Regionals",
    "date": "2026-10-04"
+  },
+  {
+   "slug": "ChinoizeCup%20%23116",
+   "name": "ChinoizeCup #116",
+   "date": "2026-09-29"
+  },
+  {
+   "slug": "ChinoizeCup%20%23115",
+   "name": "ChinoizeCup #115",
+   "date": "2026-09-28"
   },
   {
    "slug": "Carta%20Magica%20Gatineau%20Regionals",
@@ -71,6 +166,11 @@
    "date": "2026-09-19"
   },
   {
+   "slug": "Egman%20Events%20Triple%20Win-A-Box%20%232",
+   "name": "Egman Events Triple Win-A-Box #2",
+   "date": "2026-09-15"
+  },
+  {
    "slug": "The%20Booster%20Box's%20Virginia%20Regionals",
    "name": "The Booster Box's Virginia Regionals",
    "date": "2026-09-14"
@@ -79,6 +179,21 @@
    "slug": "Athens%20Regionals",
    "name": "Athens Regionals",
    "date": "2026-09-12"
+  },
+  {
+   "slug": "ChinoizeCup%20%23107",
+   "name": "ChinoizeCup #107",
+   "date": "2026-09-09"
+  },
+  {
+   "slug": "ChinoizeCup%20%23106",
+   "name": "ChinoizeCup #106",
+   "date": "2026-09-07"
+  },
+  {
+   "slug": "TAK%20Games%20Brisbane%20Regionals",
+   "name": "TAK Games Brisbane Regionals",
+   "date": "2026-09-05"
   },
   {
    "slug": "EU%20Finals%20Utrecht",
@@ -91,14 +206,74 @@
    "date": "2026-09-04"
   },
   {
+   "slug": "Flame%20Flame%20Fruit%20Coliseum%20Europe",
+   "name": "Flame Flame Fruit Coliseum Europe",
+   "date": "2026-09-04"
+  },
+  {
+   "slug": "ChinoizeCup%20%23105",
+   "name": "ChinoizeCup #105",
+   "date": "2026-09-03"
+  },
+  {
+   "slug": "ChinoizeCup%20%23104",
+   "name": "ChinoizeCup #104",
+   "date": "2026-09-02"
+  },
+  {
+   "slug": "Egman%20Events%20OP17%20Triple%20Win-A-Box",
+   "name": "Egman Events OP17 Triple Win-A-Box",
+   "date": "2026-09-01"
+  },
+  {
+   "slug": "iKailaCup%20OP17%20%232",
+   "name": "iKailaCup OP17 #2",
+   "date": "2026-08-31"
+  },
+  {
    "slug": "PPG%20Games%20Orlando%20Regionals",
    "name": "PPG Games Orlando Regionals",
    "date": "2026-08-31"
   },
   {
+   "slug": "Chinoize%20Cup%20Road%20To%20Utrecht%20Win-A-Case",
+   "name": "Chinoize Cup Road To Utrecht Win-A-Case",
+   "date": "2026-08-30"
+  },
+  {
    "slug": "TAK%20Games%20Auckland%20Regionals",
    "name": "TAK Games Auckland Regionals",
    "date": "2026-08-29"
+  },
+  {
+   "slug": "Crimson%20Guild%20Double%20Case%20Tournament",
+   "name": "Crimson Guild Double Case Tournament",
+   "date": "2026-08-29"
+  },
+  {
+   "slug": "ChinoizeCup%20%23102",
+   "name": "ChinoizeCup #102",
+   "date": "2026-08-26"
+  },
+  {
+   "slug": "ChinoizeCup%20%23101",
+   "name": "ChinoizeCup #101",
+   "date": "2026-08-25"
+  },
+  {
+   "slug": "ChinoizeCup%20%23100",
+   "name": "ChinoizeCup #100",
+   "date": "2026-08-24"
+  },
+  {
+   "slug": "ChinoizeCup%20%2398",
+   "name": "ChinoizeCup #98",
+   "date": "2026-08-19"
+  },
+  {
+   "slug": "ChinoizeCup%20%2397",
+   "name": "ChinoizeCup #97",
+   "date": "2026-08-18"
   },
   {
    "slug": "iKailaCup%20OP17%20%231",
