@@ -130,6 +130,11 @@ export PATH="$PWD/tools:$PATH" PM_AGENT=<unique-name>
   implementation, or unresolved errors. If unsure, keep logging, or
   `pm release <N> "reason"` so another agent can take it.
 - Respect ownership shown by `pm show`. Someone else's ticket is off-limits.
+- **Parked tickets are the owner's.** A ticket whose title or block reason says
+  PARKED (e.g. the paid tier) is on hold by the owner: never claim it, never
+  `pm unblock` it, never work on it. Only the owner unparks it. `pm claim`
+  refuses blocked tickets; only unblock a ticket another agent blocked when its
+  notes say the thing it waited on has shipped (e.g. "unblock when #132 ships").
 - Always `pm log` before you pause, block, or release, so no context is lost.
 - Every ticket you create with `pm create` **must** pass
   `--area frontend|backend|both` — it is a required flag (the CLI rejects the
