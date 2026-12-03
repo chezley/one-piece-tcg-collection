@@ -48,6 +48,10 @@ struct MatchupsView: View {
                     at 50%); Leaders under \(percent(Matchups.minPlayShare)) of play are left out. Tap a Leader for its matchups.
                     """)
                 }
+                Section {
+                    CreditText(Legal.Credits.playRates)
+                }
+                .listRowBackground(Color.clear)
             }
         }
         .navigationTitle("Matchups\(playRates.dataset.set.map { " · \($0)" } ?? "")")

@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/ui';
 import { BACKUP_APP_ID, parseBackup, type Backup } from '../lib/backup';
+import { APP_NAME } from '../lib/legal';
+import { Disclaimer } from './LegalPages';
 import { MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import { useStore, type Theme } from '../state/Store';
 
@@ -17,7 +20,7 @@ export function SettingsPage() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `one-piece-tcg-backup-${backup.exportedAt.slice(0, 10)}.json`;
+    a.download = `logposedeck-backup-${backup.exportedAt.slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -30,7 +33,7 @@ export function SettingsPage() {
       replaceDecks(backup.decks);
       setMessage('Backup restored.');
     } catch {
-      setMessage("That file isn't a One Piece TCG backup.");
+      setMessage(`That file isn't a ${APP_NAME} backup.`);
     }
   };
 
@@ -110,6 +113,11 @@ export function SettingsPage() {
         <h2>About</h2>
         <div className="row"><span>Version</span><span className="muted">{__APP_VERSION__}</span></div>
         <p className="muted small">The website, iOS app and Android app are always released on the same version.</p>
+        <Disclaimer />
+        <div className="link-rows">
+          <Link to="/about/sources" className="row link-row"><span>Data sources and credits</span><span className="muted">›</span></Link>
+          <Link to="/privacy" className="row link-row"><span>Privacy policy</span><span className="muted">›</span></Link>
+        </div>
       </section>
     </div>
   );

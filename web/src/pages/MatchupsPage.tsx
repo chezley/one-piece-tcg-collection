@@ -4,6 +4,8 @@ import { hasTurnOrderData, LOW_SAMPLE_GAMES, matchupRows, META_SIZE, metaLeaders
 import { percent } from '../lib/playRates';
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
+import { CREDITS } from '../lib/legal';
+import { Credit } from './LegalPages';
 
 /** Green when the row's Leader is favoured, red when it isn't; muted when the sample is small. */
 function WinCell({ split }: { split: MatchupSplit | null }) {
@@ -108,6 +110,7 @@ export function MatchupsPage() {
               );
             })}
           </ol>
+          <Credit>{CREDITS.playRates}</Credit>
         </>
       )}
     </div>

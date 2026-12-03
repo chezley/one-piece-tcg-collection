@@ -9,6 +9,8 @@ import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../l
 import { RARITY_LABELS } from '../lib/search';
 import { useStore } from '../state/Store';
 import { PriceLines, PrintingCaption } from './ArtPicker';
+import { CREDITS } from '../lib/legal';
+import { Credit } from './LegalPages';
 
 export function BackButton() {
   const navigate = useNavigate();
@@ -254,6 +256,9 @@ export function CardPage() {
               <p className="muted">Released in: {card.products.join(', ')}</p>
             </section>
           )}
+          <Credit>{CREDITS.catalog}</Credit>
+          <Credit>{marketplace === 'cardmarket' && prices.cardmarket ? CREDITS.pricesCardmarket : CREDITS.pricesTcgplayer}</Credit>
+          <Credit>{CREDITS.playRates}</Credit>
         </div>
       </div>
     </div>

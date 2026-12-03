@@ -169,6 +169,7 @@ struct DeckBuilderView: View {
         if let stats = model.leaderStats {
             Text("Play rates from \(stats.decks) decklists (\(stats.simDecks) OPTCGSim, \(stats.tournamentDecks) tournament) · \(model.playRates.dataset.from) – \(model.playRates.dataset.to)")
                 .font(.caption2).foregroundStyle(.secondary)
+            CreditText(Legal.Credits.playRates)
         } else {
             Text("No tournament or OPTCGSim decklists for this Leader yet — cards are sorted by number.")
                 .font(.caption2).foregroundStyle(.secondary)

@@ -6,6 +6,8 @@ import SwiftData
 /// other. Matches `Backup` in `web/src/lib/backup.ts` — change them
 /// together. Dates are ISO 8601 strings, card conditions their display names.
 struct Backup: Codable, Equatable {
+    /// Kept from before the app was renamed LogPoseDeck: older backups, and older app versions
+    /// reading new ones, rely on it. Never change it.
     static let appID = "one-piece-tcg"
 
     var app: String = Backup.appID
@@ -43,7 +45,7 @@ struct Backup: Codable, Equatable {
 enum BackupError: Error, LocalizedError {
     case notABackup
 
-    var errorDescription: String? { "That file isn't a One Piece TCG backup." }
+    var errorDescription: String? { "That file isn't a \(Legal.appName) backup." }
 }
 
 enum BackupService {

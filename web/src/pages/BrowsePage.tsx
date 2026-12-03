@@ -7,6 +7,8 @@ import { EMPTY_FILTERS, filterCards, RARITY_LABELS, RARITY_ORDER, type CardFilte
 import { CATEGORIES, COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
 import { SpoilersBanner } from './SpoilersPage';
+import { CREDITS } from '../lib/legal';
+import { Credit } from './LegalPages';
 
 const COSTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -183,6 +185,7 @@ export function BrowsePage() {
         </div>
       )}
       {more && <div ref={sentinel} className="sentinel" />}
+      <Credit>{CREDITS.catalog}</Credit>
     </div>
   );
 }

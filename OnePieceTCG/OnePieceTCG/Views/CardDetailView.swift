@@ -72,6 +72,16 @@ struct CardDetailView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    CreditText(Legal.Credits.catalog)
+                    CreditText(marketRaw == Marketplace.cardmarket.rawValue && PriceStore.shared.dataset.cardmarket != nil
+                               ? Legal.Credits.pricesCardmarket : Legal.Credits.pricesTcgplayer)
+                    CreditText(Legal.Credits.playRates)
+                }
+            }
+            .listRowBackground(Color.clear)
         }
         .listStyle(.insetGrouped)
         .navigationTitle(card.name)

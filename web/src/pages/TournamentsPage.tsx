@@ -23,6 +23,8 @@ import {
 import type { Card } from '../lib/types';
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
+import { CREDITS } from '../lib/legal';
+import { Credit } from './LegalPages';
 
 function formatDate(day: string): string {
   const d = new Date(`${day}T12:00:00Z`);
@@ -89,6 +91,7 @@ export function TournamentsPage() {
             community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import
             one into your decks.
           </p>
+          <Credit>{CREDITS.tournaments}</Credit>
         </>
       )}
     </div>

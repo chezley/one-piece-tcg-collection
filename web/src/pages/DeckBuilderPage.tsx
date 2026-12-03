@@ -12,6 +12,8 @@ import { BackButton } from './CardPage';
 import { ArtPicker } from './ArtPicker';
 import { LeaderPicker } from './LeaderPicker';
 import { useQuickBuy } from './QuickBuy';
+import { CREDITS } from '../lib/legal';
+import { Credit } from './LegalPages';
 
 type CategoryFilter = 'All' | 'Character' | 'Event' | 'Stage';
 
@@ -212,6 +214,7 @@ export function DeckBuilderPage() {
                 ? `Play rates from ${stats.decks} decklists (${stats.simDecks} OPTCGSim, ${stats.tournamentDecks} tournament) · ${playRates.from} – ${playRates.to}`
                 : 'No tournament or OPTCGSim decklists for this Leader yet — cards are sorted by number.'}
             </span>
+            <Credit>{CREDITS.playRates}</Credit>
           </div>
         </section>
       ) : (
