@@ -3,9 +3,15 @@ import SwiftData
 
 @main
 struct OnePieceTCGApp: App {
-    private let modelContainer = PersistenceController.makeContainer()
+    private let modelContainer: ModelContainer
+    /// Set when the saved store couldn't be opened and was moved aside (see `PersistenceController.open`).
+    private let storeRecovery: StoreRecovery?
 
     init() {
+        let opened = PersistenceController.open()
+        modelContainer = opened.container
+        storeRecovery = opened.recovery
+
         // Catalog seeding fetches from the store and can touch every
         // discovered set file (see CatalogLoader.seedCatalog); running it
         // synchronously here would block init() — and therefore the first
@@ -24,6 +30,7 @@ struct OnePieceTCGApp: App {
     var body: some Scene {
         WindowGroup {
             RootTabView()
+                .dataRecoveryNotice(storeRecovery)
         }
         .modelContainer(modelContainer)
     }

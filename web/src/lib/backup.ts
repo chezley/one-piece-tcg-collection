@@ -95,6 +95,22 @@ function toDeck(v: Json): Deck {
   return deck;
 }
 
+/**
+ * Validates a saved or imported collection: null if any entry has the wrong
+ * shape; entries the apps skip (no copies, unknown condition) are dropped.
+ * Also used for the collection saved in localStorage (state/migrate.ts).
+ */
+export function parseCollection(value: unknown): OwnedCard[] | null {
+  if (!Array.isArray(value) || !value.every(isOwnedEntry)) return null;
+  return value.filter((o) => o.quantity > 0 && (CONDITIONS as readonly string[]).includes(o.condition)).map(toOwned);
+}
+
+/** Validates saved or imported decks: null if any deck has the wrong shape. */
+export function parseDecks(value: unknown): Deck[] | null {
+  if (!Array.isArray(value) || !value.every(isDeck)) return null;
+  return (value as Json[]).map(toDeck);
+}
+
 /** Parses and validates a backup file's text. Throws NotABackupError if it isn't one. */
 export function parseBackup(text: string): Backup {
   let data: unknown;
@@ -103,26 +119,11 @@ export function parseBackup(text: string): Backup {
   } catch {
     throw new NotABackupError();
   }
-  if (
-    !isObject(data) ||
-    data.app !== BACKUP_APP_ID ||
-    !isString(data.version) ||
-    !isString(data.exportedAt) ||
-    !Array.isArray(data.collection) ||
-    !Array.isArray(data.decks) ||
-    !data.collection.every(isOwnedEntry) ||
-    !data.decks.every(isDeck)
-  ) {
+  if (!isObject(data) || data.app !== BACKUP_APP_ID || !isString(data.version) || !isString(data.exportedAt)) {
     throw new NotABackupError();
   }
-  const collection: OwnedCard[] = data.collection
-    .filter((o) => o.quantity > 0 && (CONDITIONS as readonly string[]).includes(o.condition))
-    .map(toOwned);
-  return {
-    app: BACKUP_APP_ID,
-    version: data.version,
-    exportedAt: data.exportedAt,
-    collection,
-    decks: (data.decks as Json[]).map(toDeck),
-  };
+  const collection = parseCollection(data.collection);
+  const decks = parseDecks(data.decks);
+  if (!collection || !decks) throw new NotABackupError();
+  return { app: BACKUP_APP_ID, version: data.version, exportedAt: data.exportedAt, collection, decks };
 }

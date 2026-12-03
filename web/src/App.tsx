@@ -49,6 +49,44 @@ function ScrollToTop() {
   return null;
 }
 
+const RECOVERED_LABEL = { collection: 'collection', decks: 'decks' } as const;
+
+/** Shown when saved data couldn't be read at startup (see state/migrate.ts): it was kept, not deleted. */
+function RecoveryNotice() {
+  const { recovered, dismissRecovered } = useStore();
+  if (recovered.length === 0) return null;
+  const download = (raw: string, kind: string) => {
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `one-piece-tcg-saved-${kind}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <>
+      {recovered.map((r) => (
+        <div key={r.key} className="recovery-notice" role="alert">
+          <p>
+            <strong>We couldn't read your saved {RECOVERED_LABEL[r.kind]}, so it's empty for now.</strong>{' '}
+            {r.recoveryKey
+              ? 'Nothing was deleted: the original is kept on this device. Download it and keep it safe, or send it to us so we can help restore it.'
+              : "Nothing was deleted, but there wasn't room to keep a copy, so changes won't be saved this visit. Download the original and send it to us so we can help restore it."}
+          </p>
+          <div className="recovery-actions">
+            <button type="button" className="btn primary" onClick={() => download(r.raw, r.kind)}>
+              Download saved {RECOVERED_LABEL[r.kind]}
+            </button>
+            <button type="button" className="btn" onClick={() => dismissRecovered(r.key)}>
+              Dismiss
+            </button>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
 function Content() {
   const { status } = useStore();
   if (status === 'loading') return <div className="loading" role="status">Loading the card catalog…</div>;
@@ -80,6 +118,7 @@ export function App() {
         <div className="shell">
           <Nav />
           <main className="main">
+            <RecoveryNotice />
             <Content />
           </main>
         </div>
