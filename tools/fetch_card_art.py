@@ -89,7 +89,12 @@ def fetch(card_id: str, url: str, out: str) -> str | None:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=60) as resp:
-                image = Image.open(io.BytesIO(resp.read())).convert("RGB")
+                image = Image.open(io.BytesIO(resp.read()))
+            # Product shots (boxes, packs) come cut out on a transparent
+            # background. Keep that alpha: flattening it to RGB turns the
+            # soft, anti-aliased edges into a jagged outline on black.
+            has_alpha = image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info
+            image = image.convert("RGBA" if has_alpha else "RGB")
             width = WIDE if card_id.startswith("spoiler-") else WIDTH
             image.thumbnail((width, width * 2), Image.LANCZOS)
             tmp = target + ".tmp"

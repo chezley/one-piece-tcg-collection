@@ -4,7 +4,7 @@
 // Built daily by tools/fetch_spoilers.py.
 // Shared logic, ported to iOS in OnePieceTCG/OnePieceTCG/Spoilers/Spoilers.swift;
 // tests mirror spoilers.test.ts (OnePieceTCGTests/SpoilersTests.swift).
-import type { Card } from './types';
+import { COLORS, type Card } from './types';
 
 export interface SpoilerCard {
   id: string;
@@ -195,6 +195,17 @@ export function filterCardList(entries: SpoilerEntry[], query: string, color: st
       .toLowerCase();
     return words.every((w) => haystack.includes(w));
   });
+}
+
+/**
+ * The colors to offer as card-list filters. A starter deck only holds cards
+ * in its Leader's colors, so once its Leader is revealed only those are
+ * offered; every other set offers all six. In the usual color order.
+ */
+export function filterColors(set: SpoilerSet): string[] {
+  if (!/starter/i.test(set.kind)) return [...COLORS];
+  const leaderColors = new Set(set.cards.filter((c) => c.category === 'Leader').flatMap((c) => c.colors));
+  return leaderColors.size === 0 ? [...COLORS] : COLORS.filter((c) => leaderColors.has(c));
 }
 
 /** A revealed card as a catalog `Card`, so the usual card tiles can show it. */

@@ -27,8 +27,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chezley.onepiecetcg
         # Managed by tools/version.py from the repo-root VERSION file — do not edit by hand.
-        MARKETING_VERSION: "2.6.0"
-        CURRENT_PROJECT_VERSION: "20600"
+        MARKETING_VERSION: "2.6.1"
+        CURRENT_PROJECT_VERSION: "20601"
         PRODUCT_NAME: OnePieceTCG
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
