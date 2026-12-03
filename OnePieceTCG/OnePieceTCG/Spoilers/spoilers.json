@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-02T21:55:57Z",
+ "generatedAt": "2026-12-03T19:27:03Z",
  "sets": [
   {
    "id": "ST37",
@@ -451,6 +451,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/956c4f5b-f099-4855-8ca2-6df5b5bd3e3b.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-024"
+    },
+    {
+     "id": "EB06-033",
+     "name": "Kaya & Merry",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Purple"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/7a77a626-6f46-47c4-b203-b10792687cf7.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-033"
     }
    ],
    "reveals": []

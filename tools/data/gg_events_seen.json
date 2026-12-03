@@ -1,6 +1,11 @@
 {
  "events": [
   {
+   "slug": "ChinoizeCup%20%23144",
+   "name": "ChinoizeCup #144",
+   "date": "2026-12-02"
+  },
+  {
    "slug": "ChinoizeCup%20%23142",
    "name": "ChinoizeCup #142",
    "date": "2026-12-01"
@@ -66,8 +71,18 @@
    "date": "2026-11-08"
   },
   {
+   "slug": "CoreTCG%20Pomona%20Regionals",
+   "name": "CoreTCG Pomona Regionals",
+   "date": "2026-11-08"
+  },
+  {
    "slug": "Egman%20Events%20EB05%20Triple%20Win-A-Box",
    "name": "Egman Events EB05 Triple Win-A-Box",
+   "date": "2026-11-03"
+  },
+  {
+   "slug": "ChinoizeCup%20%23131",
+   "name": "ChinoizeCup #131",
    "date": "2026-11-03"
   },
   {
@@ -146,6 +161,11 @@
    "date": "2026-09-28"
   },
   {
+   "slug": "LR%20Event%20Management%20UK's%20Prague%20Regionals",
+   "name": "LR Event Management UK's Prague Regionals",
+   "date": "2026-09-27"
+  },
+  {
    "slug": "Carta%20Magica%20Gatineau%20Regionals",
    "name": "Carta Magica Gatineau Regionals",
    "date": "2026-09-27"
@@ -154,6 +174,11 @@
    "slug": "SangSang%20Event's%20Mexico%20Regionals",
    "name": "SangSang Event's Mexico Regionals",
    "date": "2026-09-22"
+  },
+  {
+   "slug": "Flame%20Flame%20Fruit%20Coliseum%20NA%20Block%20B",
+   "name": "Flame Flame Fruit Coliseum NA Block B",
+   "date": "2026-09-20"
   },
   {
    "slug": "Flame%20Flame%20Fruit%20Coliseum%20NA%20Block%20A",
@@ -203,6 +228,11 @@
   {
    "slug": "Flame%20Flame%20Fruit%20Coliseum%20Europe%20Block%20C",
    "name": "Flame Flame Fruit Coliseum Europe Block C",
+   "date": "2026-09-04"
+  },
+  {
+   "slug": "Flame%20Flame%20Fruit%20Coliseum%20Europe%20Block%20A",
+   "name": "Flame Flame Fruit Coliseum Europe Block A",
    "date": "2026-09-04"
   },
   {
