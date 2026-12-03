@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
@@ -14,7 +14,8 @@ import {
   type OwnedCard,
   type PlayRateDataset,
 } from '../lib/types';
-import { KEYS, load, save } from './storage';
+import { loadAllUserData, readUserData, storedSchemaVersion, type KeyValueStorage, type RecoveredData } from './migrate';
+import { KEYS, load, requestPersistentStorage, save } from './storage';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -61,6 +62,10 @@ interface StoreValue extends DataState {
   removeFromDeck: (deckId: string, cardId: string, copies?: number) => void;
   replaceDecks: (decks: Deck[]) => void;
 
+  /** Saved data that couldn't be read at startup and was kept aside (see migrate.ts). */
+  recovered: RecoveredData[];
+  dismissRecovered: (key: string) => void;
+
   theme: Theme;
   setTheme: (theme: Theme) => void;
 
@@ -75,6 +80,32 @@ interface StoreValue extends DataState {
 const StoreContext = createContext<StoreValue | null>(null);
 
 const EMPTY_CATALOG: Catalog = { sets: [], cards: [] };
+
+const THEMES: readonly Theme[] = ['system', 'light', 'dark'];
+
+/** localStorage, or null where the browser blocks it (reading `window.localStorage` itself can throw). */
+function browserStorage(): KeyValueStorage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const NO_STORAGE: KeyValueStorage = { getItem: () => null, setItem: () => {}, length: 0, key: () => null };
+
+/**
+ * Saves `value` under `key` whenever it changes, but never the value it was
+ * loaded with: that is already stored, and when the stored data couldn't be
+ * read the app starts empty, and writing that empty value would replace the
+ * user's data. Nothing is saved at all when `writable` is false.
+ */
+function usePersisted(key: string, value: unknown, writable: boolean) {
+  const loaded = useRef(value);
+  useEffect(() => {
+    if (writable && value !== loaded.current) save(key, value);
+  }, [key, value, writable]);
+}
 
 function newId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -93,14 +124,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     spoilers: EMPTY_SPOILERS,
     artIds: new Set(),
   });
-  const [owned, setOwned] = useState<OwnedCard[]>(() => load(KEYS.collection, []));
-  const [decks, setDecks] = useState<Deck[]>(() => load(KEYS.decks, []));
-  const [theme, setTheme] = useState<Theme>(() => load(KEYS.theme, 'system'));
+  const [userData] = useState(() => loadAllUserData(browserStorage() ?? NO_STORAGE));
+  const [owned, setOwned] = useState<OwnedCard[]>(userData.collection.value);
+  const [decks, setDecks] = useState<Deck[]>(userData.decks.value);
+  const [recovered, setRecovered] = useState<RecoveredData[]>(() =>
+    [userData.collection.recovered, userData.decks.recovered].filter((r): r is RecoveredData => r !== null),
+  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = load<unknown>(KEYS.theme, 'system');
+    return THEMES.includes(saved as Theme) ? (saved as Theme) : 'system';
+  });
   const [marketplace, setMarketplace] = useState<Marketplace>(() => {
     const saved = load<string | null>(KEYS.marketplace, null);
     return saved && saved in MARKETPLACES ? (saved as Marketplace) : DEFAULT_MARKETPLACE;
   });
-  const [quickBuyOnlyMissing, setQuickBuyOnlyMissing] = useState<boolean>(() => load(KEYS.quickBuyOnlyMissing, false));
+  const [quickBuyOnlyMissing, setQuickBuyOnlyMissing] = useState<boolean>(() => load<unknown>(KEYS.quickBuyOnlyMissing, false) === true);
+
+  useEffect(() => {
+    void requestPersistentStorage();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -150,12 +192,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    save(KEYS.collection, owned);
-  }, [owned]);
-  useEffect(() => {
-    save(KEYS.decks, decks);
-  }, [decks]);
+  usePersisted(KEYS.collection, owned, userData.collection.writable);
+  usePersisted(KEYS.decks, decks, userData.decks.writable);
   useEffect(() => {
     save(KEYS.marketplace, marketplace);
   }, [marketplace]);
@@ -169,10 +207,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   // Keep tabs in sync when the collection changes in another window.
+  // Data that doesn't read cleanly is ignored rather than replacing this tab's.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === KEYS.collection) setOwned(load(KEYS.collection, []));
-      if (e.key === KEYS.decks) setDecks(load(KEYS.decks, []));
+      if (e.key !== KEYS.collection && e.key !== KEYS.decks) return;
+      const storage = browserStorage();
+      if (!storage || e.newValue === null) return;
+      const version = storedSchemaVersion(storage);
+      if (e.key === KEYS.collection) {
+        const value = readUserData('collection', version, e.newValue);
+        if (value) setOwned(value);
+      } else {
+        const value = readUserData('decks', version, e.newValue);
+        if (value) setDecks(value);
+      }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -263,6 +311,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addToDeck,
       removeFromDeck,
       replaceDecks: setDecks,
+      recovered,
+      dismissRecovered: (key) => setRecovered((rs) => rs.filter((r) => r.key !== key)),
       theme,
       setTheme,
       marketplace,
@@ -270,7 +320,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       quickBuyOnlyMissing,
       setQuickBuyOnlyMissing,
     }),
-    [data, owned, decks, theme, marketplace, quickBuyOnlyMissing, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, decks, recovered, theme, marketplace, quickBuyOnlyMissing, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

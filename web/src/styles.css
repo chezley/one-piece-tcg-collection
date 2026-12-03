@@ -370,6 +370,12 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .tourney-card:hover .list-text > span:first-child { text-decoration: underline; }
 
 /* ---------- Spoilers ---------- */
+.recovery-notice {
+  padding: 12px 14px; margin-bottom: 12px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--warn); border-left-width: 4px;
+}
+.recovery-notice p { margin: 0 0 10px; }
+.recovery-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .spoiler-banner {
   display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 8px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
