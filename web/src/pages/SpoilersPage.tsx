@@ -7,6 +7,7 @@ import {
   cardList,
   countdownLabel,
   filterCardList,
+  filterColors,
   revealLabel,
   spoilerAsCard,
   todayISO,
@@ -15,7 +16,6 @@ import {
   type SpoilerImage,
   type SpoilerSet,
 } from '../lib/spoilers';
-import { COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
 
@@ -208,7 +208,7 @@ export function SpoilerSetPage() {
               Grid
             </Chip>
             <span className="chip-sep" aria-hidden="true" />
-            {COLORS.map((c) => (
+            {filterColors(set).map((c) => (
               <Chip key={c} tint={COLOR_SWATCH[c]} active={color === c} onClick={() => setColor(color === c ? null : c)}>
                 {c}
               </Chip>

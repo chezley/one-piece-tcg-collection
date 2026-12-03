@@ -6,6 +6,7 @@ import {
   countdownLabel,
   daysUntil,
   filterCardList,
+  filterColors,
   revealLabel,
   sourceName,
   spoilerAsCard,
@@ -195,6 +196,23 @@ describe('filterCardList', () => {
   it('filters by color, leaving out reveal-only cards', () => {
     expect(filterCardList(entries, '', 'Red').map((e) => e.id)).toEqual(['OP19-001', 'OP19-010']);
     expect(filterCardList(entries, 'egghead', 'Red').map((e) => e.id)).toEqual(['OP19-010']);
+  });
+});
+
+describe('filterColors', () => {
+  const all = ['Red', 'Green', 'Blue', 'Purple', 'Black', 'Yellow'];
+  it("offers only a starter deck's Leader colors, in the usual order", () => {
+    const deck = set('ST-38', '2027-01-16', {
+      kind: 'Starter Deck',
+      cards: [card('ST38-002', { colors: ['Blue'] }), card('ST38-001', { category: 'Leader', colors: ['Black', 'Blue'] })],
+    });
+    expect(filterColors(deck)).toEqual(['Blue', 'Black']);
+  });
+  it('offers every color before a starter deck\'s Leader is revealed', () => {
+    expect(filterColors(set('ST-38', '2027-01-16', { kind: 'Starter Deck', cards: [card('ST38-002')] }))).toEqual(all);
+  });
+  it('offers every color for other sets', () => {
+    expect(filterColors(set('EB-06', '2027-02-20', { kind: 'Extra Booster', cards: [card('EB06-001', { category: 'Leader', colors: ['Red', 'Black'] })] }))).toEqual(all);
   });
 });
 

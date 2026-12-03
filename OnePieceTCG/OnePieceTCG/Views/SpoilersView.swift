@@ -125,7 +125,6 @@ struct SpoilerSetView: View {
     @State private var layout: Layout = .list
 
     private let columns = [GridItem(.adaptive(minimum: 104), spacing: 12)]
-    private static let colors = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
 
     var body: some View {
         let today = Spoilers.todayISO()
@@ -175,7 +174,7 @@ struct SpoilerSetView: View {
                     .pickerStyle(.segmented)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
-                            ForEach(Self.colors, id: \.self) { c in
+                            ForEach(Spoilers.filterColors(set), id: \.self) { c in
                                 Button(c) { color = color == c ? nil : c }
                                     .buttonStyle(.bordered)
                                     .tint(color == c ? Color.accentColor : Color.secondary)
