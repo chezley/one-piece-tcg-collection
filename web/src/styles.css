@@ -410,3 +410,18 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .policy-text { margin: 6px 0; line-height: 1.5; }
 .link-rows { margin-top: 8px; }
 .link-row { color: inherit; text-decoration: none; }
+
+/* Test hand (pages/TestHand.tsx): sample hand, then the draw-odds table. */
+.test-hand { margin-bottom: 16px; }
+.hand-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; margin: 8px 0; }
+.hand-card { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hand-card .card-img { width: 100%; height: auto; }
+.hand-card figcaption { display: flex; flex-direction: column; line-height: 1.2; }
+.hand-card figcaption span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand-card figcaption strong { color: var(--accent); }
+.hand-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hand-odds h3 { margin: 0 0 8px; }
+.odds-table { margin: 8px 0 12px; }
+.odds-table thead th:first-child { width: 34%; }
+.custom-group summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.custom-group .toggle { width: 100%; }

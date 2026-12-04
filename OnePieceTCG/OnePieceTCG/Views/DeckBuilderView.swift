@@ -13,6 +13,7 @@ struct DeckBuilderView: View {
     @State private var model: DeckBuilderViewModel
     @State private var tab: Tab = .pool
     @State private var isChangingLeader = false
+    @State private var isTestingHand = false
     @State private var artCard: Card?
     /// Marketplace and option chosen in Settings → Quick buy.
     @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
@@ -55,6 +56,8 @@ struct DeckBuilderView: View {
                 Button("Change Leader") { isChangingLeader = true }
                 Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
+                Button("Test hand") { isTestingHand = true }
+                    .disabled(model.deckCards.isEmpty)
             } label: { Image(systemName: "ellipsis.circle") }
         }
         .sheet(isPresented: $isChangingLeader) {
@@ -63,6 +66,11 @@ struct DeckBuilderView: View {
                     isChangingLeader = false
                     model.changeLeader(to: leader)
                 }
+            }
+        }
+        .sheet(isPresented: $isTestingHand) {
+            NavigationStack {
+                TestHandView(leader: model.leader, lines: model.deckCards)
             }
         }
         .sheet(item: $artCard) { card in

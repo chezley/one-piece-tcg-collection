@@ -2,7 +2,7 @@
   "expo": {
     "name": "One Piece TCG (Preview)",
     "slug": "expo-preview",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
