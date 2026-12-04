@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T19:27:03Z",
+ "generatedAt": "2026-12-04T11:38:08Z",
  "sets": [
   {
    "id": "ST37",
@@ -13,7 +13,11 @@
    "description": null,
    "highlights": [
     "Stand against your enemies alongside Luffy!",
-    "Includes everything you need to start playing the ONE PIECE CARD GAME!"
+    "Includes everything you need to start playing the ONE PIECE CARD GAME!",
+    "The cover of ONE PIECE Volume 22 comes to life as a Leader Card!",
+    "Draw 2 cards when attacking and keep the pressure on with more options!",
+    "Use the extra cards in your hand to launch an all-out attack!",
+    "Make full use of your Character cards' effects to take down your opponent!"
    ],
    "images": [
     {
@@ -179,7 +183,11 @@
    "description": null,
    "highlights": [
     "A must-have Starter Deck for Baroque Works fans!",
-    "Includes everything you need to start playing the ONE PIECE CARD GAME!"
+    "Includes everything you need to start playing the ONE PIECE CARD GAME!",
+    "The cover of ONE PIECE Volume 21 comes to life as a Leader Card!",
+    "Refresh your hand when attacking, then KO your own Characters to corner your opponent!",
+    "Use the Leader effect to proactively trigger [On K.O.] effects!",
+    "Command an array of agents and seize victory!"
    ],
    "images": [
     {
@@ -471,6 +479,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/7a77a626-6f46-47c4-b203-b10792687cf7.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-033"
+    },
+    {
+     "id": "EB06-042",
+     "name": "Usopp's Pirate Crew",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Black"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/879a6e6e-10de-41e6-b820-d029b3a23dab.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-042"
     }
    ],
    "reveals": []
