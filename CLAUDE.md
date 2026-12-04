@@ -67,6 +67,14 @@ set X.Y.Z`). CI (`require-bump` in `web.yml`) fails a PR that changes the app
 without exactly one step up from its base. State the bump and why in the PR
 description and in `pm done`.
 
+## Always tell the owner the version when you finish
+
+Standing instruction from the repo owner (2026-12-04): **at the end of every
+piece of work, tell the owner the app's version number** in your final
+message, even when your work didn't change it. Give the version on your branch
+(`python3 tools/version.py`) and say whether you bumped it (from what, to what,
+and why). If you didn't touch the app, give `testing`'s current version.
+
 ## Testing, Staging, Production: PRs go to `testing`
 
 Standing instruction from the repo owner (2026-12-01): **every change goes to
