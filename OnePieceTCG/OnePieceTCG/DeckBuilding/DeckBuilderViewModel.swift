@@ -113,6 +113,11 @@ final class DeckBuilderViewModel {
         }
     }
 
+    /// A card for the health check: from the pool, else the catalog (tournament lists can play any card).
+    func healthCard(_ id: String) -> DeckHealth.HealthCard? {
+        (cardsByID[id] ?? (try? repository.card(withID: id)))?.healthCard
+    }
+
     var validationIssues: [DeckRuleViolation] {
         let cards = Dictionary(deckCards.map { ($0.card.deckCard, $0.count) }, uniquingKeysWith: +)
         return DeckRules.validate(leader: leader?.deckCard, cards: cards)
