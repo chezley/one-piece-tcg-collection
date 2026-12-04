@@ -41,7 +41,7 @@ final class DeckHealthTests: XCTestCase {
         let m = DeckHealth.metrics(["C1": 4, "C2": 4, "C5": 2, "C12": 1, "E1": 3, "S1": 1, "G1": 2, "XX": 4], lookup: lookup)
         XCTAssertEqual(m.cards, 17) // XX is not in the catalog
         XCTAssertEqual(m.curve, [0, 8, 4, 2, 0, 2, 0, 0, 0, 0, 1])
-        XCTAssertEqual(m.counterTotal, 4 * 1000 + 4 * 2000 + 2 * 1000)
+        XCTAssertEqual(m.counterTotal, 14000) // 4 × 1000 + 4 × 2000 + 2 × 1000
         XCTAssertEqual(m.counter1000, 6)
         XCTAssertEqual(m.counter2000, 4)
         XCTAssertEqual(m.noCounter, 7)
@@ -50,7 +50,8 @@ final class DeckHealthTests: XCTestCase {
         XCTAssertEqual(m.characters, 13)
         XCTAssertEqual(m.events, 3)
         XCTAssertEqual(m.stages, 1)
-        XCTAssertEqual(m.averageCost, Double(4 + 8 + 10 + 12 + 3 + 1 + 6) / 17, accuracy: 1e-9)
+        let costSum: Double = 44 // 4 + 8 + 10 + 12 + 3 + 1 + 6
+        XCTAssertEqual(m.averageCost, costSum / 17, accuracy: 1e-9)
     }
 
     func testEmptyDeckIsAllZeros() {
@@ -86,7 +87,7 @@ final class DeckHealthTests: XCTestCase {
         let b = try XCTUnwrap(DeckHealth.benchmark(events, leaderID: "L1", lookup: lookup))
         XCTAssertEqual(b.lists, 2)
         XCTAssertTrue(b.topCut)
-        XCTAssertEqual(b.metrics.counterTotal, (12000 + 8000) / 2)
+        XCTAssertEqual(b.metrics.counterTotal, 10000) // (12,000 + 8,000) / 2
         XCTAssertEqual(b.metrics.counter1000, 6)
         XCTAssertEqual(b.metrics.counter2000, 2)
         XCTAssertEqual(b.metrics.curve[1], 6)
