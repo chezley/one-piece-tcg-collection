@@ -28,6 +28,10 @@ struct SpoilersView: View {
                 } footer: {
                     Text("From Bandai's official site, plus unofficial spoilers tracked by OPTCG.GG (marked \"via OPTCG.GG\"). Each set links to Bandai's reveal site and card list as soon as they open.")
                 }
+                Section {
+                    CreditText(Legal.Credits.spoilers)
+                }
+                .listRowBackground(Color.clear)
             }
         }
         .navigationTitle("Spoilers")

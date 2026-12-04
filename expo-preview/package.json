@@ -1,6 +1,6 @@
 {
   "name": "expo-preview",
-  "version": "2.6.2",
+  "version": "2.7.0",
   "main": "index.ts",
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

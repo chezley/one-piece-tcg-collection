@@ -8,9 +8,12 @@
 // parseBackup rejects the whole file when any entry has the wrong shape, and
 // skips collection entries the apps skip (no copies, unknown condition).
 
+import { APP_NAME } from './legal';
 import { baseIdOf } from './printings';
 import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
 
+// Kept from before the app was renamed LogPoseDeck: older backups, and older app versions
+// reading new ones, rely on it. Never change it.
 export const BACKUP_APP_ID = 'one-piece-tcg';
 
 export interface Backup {
@@ -23,7 +26,7 @@ export interface Backup {
 
 export class NotABackupError extends Error {
   constructor() {
-    super("That file isn't a One Piece TCG backup.");
+    super(`That file isn't a ${APP_NAME} backup.`);
     this.name = 'NotABackupError';
   }
 }

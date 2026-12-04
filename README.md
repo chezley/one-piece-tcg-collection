@@ -1,4 +1,7 @@
-# One Piece TCG Collection
+# LogPoseDeck (One Piece TCG Collection)
+
+LogPoseDeck is an unofficial, fan-made app, not affiliated with Bandai. See `web/src/lib/legal.ts` for
+the disclaimer, data sources and privacy policy.
 
 An app for One Piece Card Game collectors, on iOS, Android and the web: track what you own, build
 and validate decks, browse the full card catalog, and keep an eye on the

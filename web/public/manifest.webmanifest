@@ -1,6 +1,6 @@
 {
-  "name": "One Piece TCG Collection",
-  "short_name": "One Piece TCG",
+  "name": "LogPoseDeck",
+  "short_name": "LogPoseDeck",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

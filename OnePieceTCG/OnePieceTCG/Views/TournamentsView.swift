@@ -46,6 +46,10 @@ struct TournamentsView: View {
                     } footer: {
                         Text((format.map { "Only events played in the current format (\($0)) are shown. " } ?? "") + "Results from Limitless TCG, OPTCG.GG and Bandai TCG+: official events (Japan's included), store-run Regionals and community events with the top players' decklists; ChinoizeCups often publish only each player's Leader. Open an event to see its decklists and import one into your decks.")
                     }
+                    Section {
+                        CreditText(Legal.Credits.tournaments)
+                    }
+                    .listRowBackground(Color.clear)
                 }
             }
             .navigationTitle("Tournaments")

@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6D0246ADCC3D5BFB734FFB75 /* LegalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A3B27C0CBF92AFC1FA5C14 /* LegalTests.swift */; };
+		E93A3B45810BA501C9EE1BC4 /* LegalViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEABBB94237FA97D0B4269AD /* LegalViews.swift */; };
+		0053E09B70479709CA4C6881 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7E91A01EA24C12D65C93A3F2 /* PrivacyInfo.xcprivacy */; };
+		1421143A26812BBF8F4DA4C7 /* Legal.swift in Sources */ = {isa = PBXBuildFile; fileRef = F03DD425E1DC51D2DB837B12 /* Legal.swift */; };
 		12F183828C8428BA2F11B79B /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 394CBE29F88856747544F507 /* StatsView.swift */; };
 		34B157334892ED86E6B3BD77 /* BrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF34AAA6DB303B369054AEC2 /* BrowseView.swift */; };
 		4226F4E4044AEC2E24679A5E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CAB64DE3894D428F9EEEE60D /* Assets.xcassets */; };
@@ -82,6 +86,10 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		45A3B27C0CBF92AFC1FA5C14 /* LegalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalTests.swift; sourceTree = "<group>"; };
+		EEABBB94237FA97D0B4269AD /* LegalViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalViews.swift; sourceTree = "<group>"; };
+		7E91A01EA24C12D65C93A3F2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F03DD425E1DC51D2DB837B12 /* Legal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Legal.swift; sourceTree = "<group>"; };
 		052369A9DE63186ECC4C3156 /* OnePieceTCGTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePieceTCGTests.swift; sourceTree = "<group>"; };
 		2D2515A7FBF633497E393967 /* OnePieceTCG.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OnePieceTCG.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		394CBE29F88856747544F507 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
@@ -152,6 +160,8 @@
 		105EE2CA5D3673F8A3FBA494 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				7E91A01EA24C12D65C93A3F2 /* PrivacyInfo.xcprivacy */,
+				F03DD425E1DC51D2DB837B12 /* Legal.swift */,
 				A9EA92D50A56FD33142BD037 /* OnePieceTCGApp.swift */,
 			);
 			path = App;
@@ -160,6 +170,7 @@
 		7D255C807E2EED808270ABC9 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				EEABBB94237FA97D0B4269AD /* LegalViews.swift */,
 				AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */,
 				E1CBEAA097227782B513A3A5 /* CardDetailView.swift */,
 				480D82ACAF7D95CA75B84DD7 /* MatchupsView.swift */,
@@ -245,6 +256,7 @@
 		BA207FD318B73AEA6844C1CD /* OnePieceTCGTests */ = {
 			isa = PBXGroup;
 			children = (
+				45A3B27C0CBF92AFC1FA5C14 /* LegalTests.swift */,
 				DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */,
 				BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */,
 				ECB644D010524953B5782DE1 /* DeckRulesTests.swift */,
@@ -401,6 +413,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0053E09B70479709CA4C6881 /* PrivacyInfo.xcprivacy in Resources */,
 				64BCB4B14F0B5F3F3FDFC3D8 /* CatalogData in Resources */,
 				D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */,
 				4166FDEC6132976C7BE9BC14 /* tournaments.json in Resources */,
@@ -418,6 +431,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6D0246ADCC3D5BFB734FFB75 /* LegalTests.swift in Sources */,
 				D9B0D90BD1EE48E388D7030C /* DeckRepositoryTests.swift in Sources */,
 				FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */,
 				91A5DCF827E81E7738918000 /* DeckRulesTests.swift in Sources */,
@@ -442,6 +456,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E93A3B45810BA501C9EE1BC4 /* LegalViews.swift in Sources */,
+				1421143A26812BBF8F4DA4C7 /* Legal.swift in Sources */,
 				D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */,
 				AB5A9DBEFADEC3870D614C36 /* CardDetailView.swift in Sources */,
 				305BF00475BD45711EEAE2AC /* MatchupsView.swift in Sources */,
@@ -595,10 +611,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20602;
+				CURRENT_PROJECT_VERSION = 20700;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "One Piece TCG";
+				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -614,7 +630,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.6.2;
+				MARKETING_VERSION = 2.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -631,10 +647,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 20602;
+				CURRENT_PROJECT_VERSION = 20700;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "One Piece TCG";
+				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -650,7 +666,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.6.2;
+				MARKETING_VERSION = 2.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
