@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T14:25:17Z",
+ "generatedAt": "2026-12-05T23:19:42Z",
  "sets": [
   {
    "id": "ST37",
@@ -830,6 +830,29 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-001"
     },
     {
+     "id": "EB06-003",
+     "name": "Shanks",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": 7,
+     "life": null,
+     "power": 8000,
+     "counter": null,
+     "attribute": "Slash",
+     "traits": [
+      "East Blue",
+      "Red-Haired Pirates"
+     ],
+     "effect": "[On Play] If your Leader has the {Red-Haired Pirates} type, play up to 1 Character card with the {Red-Haired Pirates} and 7000 power from your hand.\n[On Your Opponent's Attack] You may trash 2 card from your hand: The base power of your Leader becomes 7000 during this turn.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/9c070ebf-4d9c-4b67-886c-25a82938592d.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-003"
+    },
+    {
      "id": "EB06-007",
      "name": "Yasopp",
      "rarity": "C",
@@ -850,6 +873,52 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-007"
     },
     {
+     "id": "EB06-009",
+     "name": "Roronoa Zoro",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": 2,
+     "life": null,
+     "power": 1000,
+     "counter": 1000,
+     "attribute": "Slash",
+     "traits": [
+      "East Blue",
+      "Straw Hat Crew"
+     ],
+     "effect": "[Once Per Turn] If your Character would be removed from the field by your opponent's effect, you may trash 2 card from your hand instead.\n[On Play] You may trash 2 Character cards with 2000 power or less from your hand: If your Leader has the {Straw Hat Crew} type, draw 4 cards.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/e2558ecd-2799-4720-ac3b-bf195ab3a49b.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-009"
+    },
+    {
+     "id": "EB06-016",
+     "name": "Kuro",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Green"
+     ],
+     "cost": 5,
+     "life": null,
+     "power": 6000,
+     "counter": 1000,
+     "attribute": "Slash",
+     "traits": [
+      "East Blue",
+      "Black Cat Pirates"
+     ],
+     "effect": "[End of Your Turn] Set up to 1 of your Characters with the {East Blue} type as active.\n[Activate: Main][Once Per Turn] You may give 1 of your opponent's rested DON!! cards to 1 of your opponent's Characters: Set up to 1 of your DON!! cards as active.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/cfb32a43-3ab3-4b21-9ca7-d052ab913194.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-016"
+    },
+    {
      "id": "EB06-017",
      "name": "Makino",
      "rarity": "C",
@@ -868,6 +937,30 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/63b2a575-cd3d-421a-9389-bc11973c0a64.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-017"
+    },
+    {
+     "id": "EB06-022",
+     "name": "Arlong",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": 7,
+     "life": null,
+     "power": 8000,
+     "counter": null,
+     "attribute": "Slash",
+     "traits": [
+      "Fish-Man",
+      "East Blue",
+      "Arlong Pirates"
+     ],
+     "effect": "If your Leader has the {Fish-Man} type, this Character gains <Rush>.\n[On Play] Draw 3 cards and play up to 1 {Fish-Man} type Character card with a cost of 1 from your hand.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/a760b898-b907-4511-a8ae-7629b437e068.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-022"
     },
     {
      "id": "EB06-024",
@@ -910,6 +1003,29 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-033"
     },
     {
+     "id": "EB06-037",
+     "name": "Smoker",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Purple"
+     ],
+     "cost": 4,
+     "life": null,
+     "power": 5000,
+     "counter": 1000,
+     "attribute": "Special",
+     "traits": [
+      "East Blue",
+      "Navy"
+     ],
+     "effect": "[Once Per Turn] If your Character would be K.O.'d by your opponent's effect, you may DON!! −1 instead.\n[On Play] You may trash 1 {Navy} type card from your hand: Draw 2 cards and add up to 1 DON!! card from your DON!! deck and set it as active.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/9dcbc870-7840-4e55-86bf-4fa805ad60b9.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-037"
+    },
+    {
      "id": "EB06-042",
      "name": "Usopp's Pirate Crew",
      "rarity": "C",
@@ -930,6 +1046,29 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-042"
     },
     {
+     "id": "EB06-045",
+     "name": "Nami",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Black"
+     ],
+     "cost": 5,
+     "life": null,
+     "power": 1000,
+     "counter": 1000,
+     "attribute": "Wisdom",
+     "traits": [
+      "East Blue",
+      "Straw Hat Crew"
+     ],
+     "effect": "[On Play] If your leader has the {Straw Hat Crew} type, choose one of the following:\n- Play up to two characters with 1000 power, other than {Nami} from your trash.\n- Add up to 3 characters with a cost of 4 or less from your trash to your hand.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/2151e36c-8ef7-4047-b5f3-9f583c16424a.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-045"
+    },
+    {
      "id": "EB06-052",
      "name": "Ushiano",
      "rarity": "C",
@@ -948,6 +1087,52 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/f424f0db-f51c-4c6a-9983-2a5f74bc5543.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-052"
+    },
+    {
+     "id": "EB06-055",
+     "name": "Dracule Mihawk",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Yellow"
+     ],
+     "cost": 7,
+     "life": null,
+     "power": 8000,
+     "counter": null,
+     "attribute": "Slash",
+     "traits": [
+      "East Blue",
+      "Seven Warlords of The Sea"
+     ],
+     "effect": "[On play] You may reveal 3 cards with a <Trigger> from your hand: Draw 3 Cards.\n<Trigger> K.O. up to one of your opponents characters with a cost of 7 or less and the {Slash} attribute or up to one character with a cost of 5 or less.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/966768e2-6a6b-4b16-ad8e-4f8c88689c57.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-055"
+    },
+    {
+     "id": "EB06-058",
+     "name": "Monkey D. Dragon",
+     "rarity": "SR",
+     "category": "Character",
+     "colors": [
+      "Yellow"
+     ],
+     "cost": 9,
+     "life": null,
+     "power": 11000,
+     "counter": null,
+     "attribute": null,
+     "traits": [
+      "East Blue",
+      "Revolutionary Army"
+     ],
+     "effect": "<Rush: Character>\n[On play] If your leader is {Monkey D. Luffy} or has the {Revolutionary Army} type, give up to 3 rested DON!! to your leader, then trash up to 1 card from the top of your opponent's life cards.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/e76b8e3f-713a-4547-9a5e-9de9c97c2549.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-058"
     }
    ],
    "reveals": []
