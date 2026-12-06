@@ -1,6 +1,11 @@
 {
  "events": [
   {
+   "slug": "%E3%83%81%E3%83%A3%E3%83%B3%E3%83%94%E3%82%AA%E3%83%B3%E3%82%B7%E3%83%83%E3%83%9726-27%20Season%202%20%E3%82%A8%E3%83%AA%E3%82%A2%E5%A4%A7%E4%BC%9A%20%E6%9D%B1%E4%BA%AC%E4%BC%9A%E5%A0%B4%20Day1",
+   "name": "チャンピオンシップ26-27 Season 2 エリア大会 東京会場 Day1",
+   "date": "2026-12-04"
+  },
+  {
    "slug": "ChinoizeCup%20%23144",
    "name": "ChinoizeCup #144",
    "date": "2026-12-02"
@@ -149,6 +154,11 @@
    "slug": "ChinoizeCup%20%23121",
    "name": "ChinoizeCup #121",
    "date": "2026-10-12"
+  },
+  {
+   "slug": "Flame%20Flame%20Fruit%20Colisuem%20JPN",
+   "name": "Flame Flame Fruit Colisuem JPN",
+   "date": "2026-10-11"
   },
   {
    "slug": "Flame%20Flame%20Fruit%20Coliseum%20JPN%20Block%20D",
