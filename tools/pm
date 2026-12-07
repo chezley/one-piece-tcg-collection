@@ -22,6 +22,8 @@ Commands:
   pm status                  Alias for `pm list`.
   pm next                    Show the next claimable ticket (does NOT claim).
   pm claim [N]               Atomically claim a ticket for this agent.
+                             Blocked tickets can't be claimed, even by
+                             number: they must be unblocked first.
   pm log N "message"         Append a working-note comment to a ticket.
   pm block N "reason"        Move a ticket to blocked with a reason.
   pm unblock N               Move a blocked ticket back to open.
@@ -441,8 +443,15 @@ def _attempt_claim(repo, number, agent, settle):
          Losers back off.
     Returns True if this agent won the ticket.
     """
-    # Bail early if it is already taken.
-    if S_INPROGRESS in issue_label_names_now(repo, number):
+    # Bail early if it is already taken, or blocked (e.g. parked by the
+    # owner): a blocked ticket must be unblocked before anyone claims it.
+    labels = issue_label_names_now(repo, number)
+    if S_INPROGRESS in labels:
+        return False
+    if S_BLOCKED in labels:
+        print(f"  #{number} is blocked: it can't be claimed until `pm unblock {number}`"
+              " (read `pm show` first; never unblock a ticket the owner parked).",
+              file=sys.stderr)
         return False
 
     nonce = uuid.uuid4().hex
@@ -506,7 +515,7 @@ def cmd_claim(args):
             print(f"  work on it, then:  pm log {n} \"...\"   and   pm done {n} \"summary\"")
             return
         else:
-            print(f"  #{n} already taken, trying next ...", file=sys.stderr)
+            print(f"  #{n} not available (taken or blocked), trying next ...", file=sys.stderr)
 
     print("Could not claim any ticket (lost all races or none free).")
     sys.exit(2)

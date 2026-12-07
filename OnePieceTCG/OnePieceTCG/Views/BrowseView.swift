@@ -49,6 +49,8 @@ struct BrowseView: View {
                     }
                     .padding(.horizontal)
                 }
+                CreditText(Legal.Credits.catalog)
+                    .padding()
             }
             .navigationTitle("Browse")
             .searchable(text: $filters.query, prompt: "Name, number, trait or effect")

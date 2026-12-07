@@ -10,10 +10,10 @@ final class SpoilersTests: XCTestCase {
                     cost: 1, power: 2000, counter: 1000, traits: traits, effect: effect, source: source)
     }
 
-    private func set(_ code: String, _ releaseDate: String, contents: String? = nil, url: String = "https://example.com",
+    private func set(_ code: String, _ releaseDate: String, kind: String = "Booster Pack", contents: String? = nil, url: String = "https://example.com",
                      revealURL: String? = nil, cardListURL: String? = nil, communityURL: String? = nil,
                      cards: [SpoilerCard] = [], reveals: [SpoilerReveal]? = nil) -> SpoilerSet {
-        SpoilerSet(id: code.replacingOccurrences(of: "-", with: ""), code: code, name: code, kind: "Booster Pack",
+        SpoilerSet(id: code.replacingOccurrences(of: "-", with: ""), code: code, name: code, kind: kind,
                    releaseDate: releaseDate, contents: contents, url: url, revealURL: revealURL,
                    cardListURL: cardListURL, communityURL: communityURL, cards: cards, reveals: reveals)
     }
@@ -151,6 +151,24 @@ final class SpoilersTests: XCTestCase {
     func testFilterCardListByColorLeavesOutRevealOnlyCards() {
         XCTAssertEqual(Spoilers.filterCardList(entries, query: "", color: "Red").map(\.id), ["OP19-001", "OP19-010"])
         XCTAssertEqual(Spoilers.filterCardList(entries, query: "egghead", color: "Red").map(\.id), ["OP19-010"])
+    }
+
+    private let allColors = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
+
+    func testFilterColorsOffersOnlyAStarterDecksLeaderColorsInTheUsualOrder() {
+        let deck = set("ST-38", "2027-01-16", kind: "Starter Deck", cards: [
+            card("ST38-002", colors: ["Blue"]), card("ST38-001", category: "Leader", colors: ["Black", "Blue"]),
+        ])
+        XCTAssertEqual(Spoilers.filterColors(deck), ["Blue", "Black"])
+    }
+
+    func testFilterColorsOffersEveryColorBeforeAStarterDecksLeaderIsRevealed() {
+        XCTAssertEqual(Spoilers.filterColors(set("ST-38", "2027-01-16", kind: "Starter Deck", cards: [card("ST38-002")])), allColors)
+    }
+
+    func testFilterColorsOffersEveryColorForOtherSets() {
+        XCTAssertEqual(Spoilers.filterColors(set("EB-06", "2027-02-20", kind: "Extra Booster",
+                                                 cards: [card("EB06-001", category: "Leader", colors: ["Red", "Black"])])), allColors)
     }
 
     func testDecodesTheBundledFormat() throws {

@@ -1,6 +1,8 @@
 # OnePieceTCG
 
-SwiftUI iOS app (iOS 17+) for logging a One Piece TCG collection.
+SwiftUI iOS app (iOS 17+), shown to users as **LogPoseDeck**, for logging a One Piece Card Game
+collection. The Xcode project, target, bundle ID (`com.chezley.onepiecetcg`) and backup format ID
+(`one-piece-tcg`) keep their old names on purpose: changing them would break updates and old backups.
 
 ## Structure
 
@@ -55,6 +57,29 @@ brew install xcodegen   # once
 cd OnePieceTCG
 xcodegen generate
 ```
+
+## Privacy, App Store answers and legal text
+
+The app collects no data, has no tracking and no accounts. Keep these three in step, and update
+all of them **before** shipping anything that collects data (accounts, sync, analytics, ads, payments):
+
+1. **Privacy policy and disclaimer text**: `OnePieceTCG/App/Legal.swift` (a port of
+   `web/src/lib/legal.ts`; `web/src/lib/legal.test.ts` fails if they differ). Shown in Settings →
+   About (`Views/LegalViews.swift`). The website serves the same policy at
+   `https://logposedeck.com/#/privacy`: use that as the App Store **Privacy Policy URL**.
+2. **Privacy manifest**: `OnePieceTCG/App/PrivacyInfo.xcprivacy`. No tracking, no tracking domains, no
+   collected data types. Required-reason APIs: `UserDefaults` only (`@AppStorage` settings), reason
+   `CA92.1` (the app's own data). Add an entry if the app ever uses file timestamps, system boot
+   time, disk space or active keyboards.
+3. **App Store Connect → App Privacy** answers:
+   - Do you or your third-party partners collect data from this app? **No** → label **Data Not Collected**.
+   - Tracking: **No**.
+   - Network requests go only to `logposedeck.com` (catalog, prices, play rates, tournaments,
+     spoilers). They carry no user data. Marketplace and source links open in Safari.
+
+App Store listing: name **LogPoseDeck**. Keep "One Piece" out of the app name, subtitle and icon (Apple
+guideline 5.2: third-party trademarks). A description saying it's an *unofficial* companion for the
+One Piece Card Game is OK. Put the disclaimer from `Legal.disclaimer` in the description.
 
 ## Build & run
 

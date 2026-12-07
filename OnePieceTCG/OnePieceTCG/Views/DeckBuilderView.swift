@@ -13,6 +13,8 @@ struct DeckBuilderView: View {
     @State private var model: DeckBuilderViewModel
     @State private var tab: Tab = .pool
     @State private var isChangingLeader = false
+    @State private var isTestingHand = false
+    @State private var isCheckingHealth = false
     @State private var artCard: Card?
     /// Marketplace and option chosen in Settings → Quick buy.
     @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
@@ -55,6 +57,10 @@ struct DeckBuilderView: View {
                 Button("Change Leader") { isChangingLeader = true }
                 Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
+                Button("Test hand") { isTestingHand = true }
+                    .disabled(model.deckCards.isEmpty)
+                Button("Health check") { isCheckingHealth = true }
+                    .disabled(model.deckCards.isEmpty)
             } label: { Image(systemName: "ellipsis.circle") }
         }
         .sheet(isPresented: $isChangingLeader) {
@@ -63,6 +69,16 @@ struct DeckBuilderView: View {
                     isChangingLeader = false
                     model.changeLeader(to: leader)
                 }
+            }
+        }
+        .sheet(isPresented: $isTestingHand) {
+            NavigationStack {
+                TestHandView(leader: model.leader, lines: model.deckCards)
+            }
+        }
+        .sheet(isPresented: $isCheckingHealth) {
+            NavigationStack {
+                HealthCheckView(leaderID: model.leader?.id, cards: model.counts, lookup: model.healthCard)
             }
         }
         .sheet(item: $artCard) { card in
@@ -169,6 +185,7 @@ struct DeckBuilderView: View {
         if let stats = model.leaderStats {
             Text("Play rates from \(stats.decks) decklists (\(stats.simDecks) OPTCGSim, \(stats.tournamentDecks) tournament) · \(model.playRates.dataset.from) – \(model.playRates.dataset.to)")
                 .font(.caption2).foregroundStyle(.secondary)
+            CreditText(Legal.Credits.playRates)
         } else {
             Text("No tournament or OPTCGSim decklists for this Leader yet — cards are sorted by number.")
                 .font(.caption2).foregroundStyle(.secondary)

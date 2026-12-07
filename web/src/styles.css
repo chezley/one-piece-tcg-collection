@@ -370,6 +370,12 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .tourney-card:hover .list-text > span:first-child { text-decoration: underline; }
 
 /* ---------- Spoilers ---------- */
+.recovery-notice {
+  padding: 12px 14px; margin-bottom: 12px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--warn); border-left-width: 4px;
+}
+.recovery-notice p { margin: 0 0 10px; }
+.recovery-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .spoiler-banner {
   display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 8px;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -391,3 +397,40 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .chip-sep { width: 1px; align-self: stretch; background: var(--border); margin: 0 4px; }
 .spoiler-reveal-art { background: var(--surface-2); }
 .spoiler-reveal-art .card-tile { color: var(--text); text-shadow: none; background: none; }
+
+/* Unofficial-app notice and legal links (App.tsx Footer, pages/LegalPages.tsx). */
+.site-footer { margin: 32px 0 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.site-footer p { margin: 4px 0; }
+.site-footer a, .source-list a, .policy-text a { color: inherit; text-decoration: underline; }
+.credit { margin: 8px 0; }
+.source-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.source-list li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.source-list li:last-child { border-bottom: 0; }
+.source-list p { margin: 2px 0 0; }
+.policy-text { margin: 6px 0; line-height: 1.5; }
+.link-rows { margin-top: 8px; }
+.link-row { color: inherit; text-decoration: none; }
+
+/* Test hand (pages/TestHand.tsx): sample hand, then the draw-odds table. */
+.test-hand { margin-bottom: 16px; }
+.hand-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; margin: 8px 0; }
+.hand-card { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hand-card .card-img { width: 100%; height: auto; }
+.hand-card figcaption { display: flex; flex-direction: column; line-height: 1.2; }
+.hand-card figcaption span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hand-card figcaption strong { color: var(--accent); }
+.hand-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hand-odds h3 { margin: 0 0 8px; }
+.odds-table { margin: 8px 0 12px; }
+.odds-table thead th:first-child { width: 34%; }
+.custom-group summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.custom-group .toggle { width: 100%; }
+
+/* Health check (pages/HealthCheck.tsx): notes, cost curve, metrics table. */
+.health-notes ul { margin: 8px 0 12px; padding-left: 20px; line-height: 1.4; }
+.curve { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; align-items: end; margin: 8px 0 4px; }
+.curve-col { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.curve-track { position: relative; width: 100%; height: 96px; display: flex; align-items: flex-end; }
+.curve-bar { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 1px; }
+.curve-avg { position: absolute; left: -2px; right: -2px; height: 2px; background: var(--muted); }
+.health-table { margin: 12px 0; }
