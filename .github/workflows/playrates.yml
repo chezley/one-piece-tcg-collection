@@ -3,12 +3,13 @@ name: Refresh play rates, matchups, prices, tournaments & spoilers
 # Every 6 hours: pulls the current set's tournament and OPTCGSim results from
 # Limitless (and decklists posted on X, when the X_BEARER_TOKEN secret is
 # set), rebuilds OnePieceTCG/OnePieceTCG/PlayRates/playrates.json and the card
-# prices (OnePieceTCG/OnePieceTCG/Prices/prices.json) and the tournament
+# prices (OnePieceTCG/OnePieceTCG/Prices/prices.json, with a year of price
+# history in Prices/price-history.json) and the tournament
 # results (OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json) and the
 # upcoming sets for Spoilers (OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json), commits them
 # to main and redeploys the website. The iOS app downloads the same files from
 # the production website (https://logposedeck.com/data/playrates.json,
-# /data/prices.json, /data/tournaments.json and /data/spoilers.json), so it picks up the new data
+# /data/prices.json, /data/price-history.json, /data/tournaments.json and /data/spoilers.json), so it picks up the new data
 # without an app update.
 #
 # Optional secret X_BEARER_TOKEN: an X API v2 app bearer token on a plan that
@@ -88,7 +89,7 @@ jobs:
         # search cursor and price date change every day and don't count (see
         # tools/data_changed.py).
         run: |
-          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json OnePieceTCG/OnePieceTCG/Prices/links.json tools/data/price_history.json tools/data/price_history_cardmarket.json OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json tools/data/gg_events_seen.json"
+          files="OnePieceTCG/OnePieceTCG/PlayRates/playrates.json tools/data/x_posts.json OnePieceTCG/OnePieceTCG/Prices/prices.json OnePieceTCG/OnePieceTCG/Prices/links.json OnePieceTCG/OnePieceTCG/Prices/price-history.json tools/data/price_history.json tools/data/price_history_cardmarket.json OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json tools/data/gg_events_seen.json"
           if ! python3 tools/data_changed.py $files; then
             echo "No new data."
             echo "changed=false" >> "$GITHUB_OUTPUT"

@@ -82,6 +82,10 @@
 		BF041255F1596E6450447437 /* TournamentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B310EA3787D2A227B6384BC5 /* TournamentsView.swift */; };
 		E3B2A54A1EEEFF140BB482AE /* TournamentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28A9B9CB9AD1477CAA8EC776 /* TournamentsTests.swift */; };
 		4166FDEC6132976C7BE9BC14 /* tournaments.json in Resources */ = {isa = PBXBuildFile; fileRef = BB18763C70B32FA0B1064C30 /* tournaments.json */; };
+		CC2B2E7E5C9BAED399E5D32B /* PriceHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8AE06F4B957B68E518AB915 /* PriceHistory.swift */; };
+		B54194E1C363FC680F13604F /* PriceHistoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA8AE9C4E804370B8C24BFA /* PriceHistoryViews.swift */; };
+		AF2020476A1DA7514819F079 /* PriceHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AB64ED73CCC2074B7DE85EB /* PriceHistoryTests.swift */; };
+		94F427B26513D80DC4C29D0C /* price-history.json in Resources */ = {isa = PBXBuildFile; fileRef = 457B5A2F7D827DD2074D4D25 /* price-history.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -172,6 +176,10 @@
 		BFAAC34C1B78C6B3148AFEFF /* SpoilersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpoilersTests.swift; sourceTree = "<group>"; };
 		1BBE09FFD4615EED7B822844 /* spoilers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = spoilers.json; sourceTree = "<group>"; };
 		BB18763C70B32FA0B1064C30 /* tournaments.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = tournaments.json; sourceTree = "<group>"; };
+		A8AE06F4B957B68E518AB915 /* PriceHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceHistory.swift; sourceTree = "<group>"; };
+		4BA8AE9C4E804370B8C24BFA /* PriceHistoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceHistoryViews.swift; sourceTree = "<group>"; };
+		0AB64ED73CCC2074B7DE85EB /* PriceHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceHistoryTests.swift; sourceTree = "<group>"; };
+		457B5A2F7D827DD2074D4D25 /* price-history.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "price-history.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -206,6 +214,7 @@
 				621A300423F1912296AD05FC /* DataRecoveryNotice.swift */,
 				D6CB14B8A2706241641503A7 /* SettingsView.swift */,
 				394CBE29F88856747544F507 /* StatsView.swift */,
+				4BA8AE9C4E804370B8C24BFA /* PriceHistoryViews.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -287,6 +296,7 @@
 				1C9737160B33B84FB787D347 /* CollectionListTests.swift */,
 				A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */,
 				123BDB59266A47664C6839D5 /* PricesTests.swift */,
+				0AB64ED73CCC2074B7DE85EB /* PriceHistoryTests.swift */,
 				2130343529C161E374B0E1C8 /* MatchupsTests.swift */,
 				C4C943BBD1656DCC80F0F71C /* HandOddsTests.swift */,
 				E52674E5D75E0DFE7A7A0694 /* DeckHealthTests.swift */,
@@ -339,6 +349,8 @@
 			isa = PBXGroup;
 			children = (
 				478BA332087B631D7381C057 /* links.json */,
+				457B5A2F7D827DD2074D4D25 /* price-history.json */,
+				A8AE06F4B957B68E518AB915 /* PriceHistory.swift */,
 				EDDEBCFCA0D17E42FD0885F8 /* prices.json */,
 			);
 			path = Prices;
@@ -447,6 +459,7 @@
 				29F08042716D7B58D78F3B1C /* spoilers.json in Resources */,
 				4233FA35709F83BD9F699CED /* prices.json in Resources */,
 				AA7AE53D7EE820CDA4391A21 /* links.json in Resources */,
+				94F427B26513D80DC4C29D0C /* price-history.json in Resources */,
 				4226F4E4044AEC2E24679A5E /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -468,6 +481,7 @@
 				9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */,
 				6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */,
 				9F149EBE3644BE29AC216059 /* PricesTests.swift in Sources */,
+				AF2020476A1DA7514819F079 /* PriceHistoryTests.swift in Sources */,
 				67879CBD1B97C20F85777415 /* MatchupsTests.swift in Sources */,
 				43686DC511512BC8C20A1EFF /* HandOddsTests.swift in Sources */,
 				4743A8BE7D9E164312EEBB3D /* DeckHealthTests.swift in Sources */,
@@ -521,6 +535,8 @@
 				8FFD00C9DD75B02EB40E0A5D /* DataRecoveryNotice.swift in Sources */,
 				85DF7E567C528AF01F194B6D /* SettingsView.swift in Sources */,
 				12F183828C8428BA2F11B79B /* StatsView.swift in Sources */,
+				B54194E1C363FC680F13604F /* PriceHistoryViews.swift in Sources */,
+				CC2B2E7E5C9BAED399E5D32B /* PriceHistory.swift in Sources */,
 				4772B2EFD6E6B712A49EBCC0 /* CardCondition.swift in Sources */,
 				F3F4C1A353EA8DC62FA0F268 /* Card.swift in Sources */,
 				B93E812DCA97F38D3F6637BB /* CardSet.swift in Sources */,
@@ -647,7 +663,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21000;
+				CURRENT_PROJECT_VERSION = 21100;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -662,7 +678,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.10.0;
+				MARKETING_VERSION = 2.11.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -679,7 +695,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21000;
+				CURRENT_PROJECT_VERSION = 21100;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -694,7 +710,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.10.0;
+				MARKETING_VERSION = 2.11.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;

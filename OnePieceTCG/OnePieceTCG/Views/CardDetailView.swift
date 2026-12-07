@@ -111,6 +111,7 @@ struct CardDetailView: View {
                     .foregroundStyle(.secondary)
             }
             PriceLinesView(printingID: printing)
+            CardPriceHistoryView(printingID: printing)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)

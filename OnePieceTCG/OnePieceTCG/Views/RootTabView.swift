@@ -29,6 +29,7 @@ struct RootTabView: View {
         .task {
             await PlayRateStore.refreshCache()
             await PriceStore.refreshCache()
+            await PriceHistoryStore.refreshCache()
             await TournamentStore.refreshCache()
             await SpoilerStore.refreshCache()
         }
