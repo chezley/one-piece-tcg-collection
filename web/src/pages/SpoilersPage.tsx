@@ -304,7 +304,7 @@ function SpoilerCardModal({ entry, set, onClose }: { entry: SpoilerEntry; set: S
       ]
     : [['Number', entry.id]];
   return (
-    <Modal title={entry.name} onClose={onClose}>
+    <Modal title={entry.name} onClose={onClose} wide>
       <div className="detail">
         <div className="detail-art">
           <EntryArt entry={entry} set={set} size="lg" />
@@ -315,7 +315,8 @@ function SpoilerCardModal({ entry, set, onClose }: { entry: SpoilerEntry; set: S
             {stats
               .filter(([, v]) => v !== null && v !== '')
               .map(([k, v]) => (
-                <div key={k}>
+                // Types can be long ("Fish-Man / East Blue / Arlong Pirates"): give it a full row so it reads in one line.
+                <div key={k} className={k === 'Types' ? 'stat-wide' : undefined}>
                   <dt>{k}</dt>
                   <dd>{v}</dd>
                 </div>
