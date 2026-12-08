@@ -126,6 +126,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn.back { padding: 6px; margin-left: -6px; }
 .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .notice { margin: 12px 0 0; color: var(--ok); }
+.error-text { margin: 12px 0 0; color: var(--danger); }
 
 .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .toolbar.sticky { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 8px 0; }

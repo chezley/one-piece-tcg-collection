@@ -1,0 +1,164 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { PageHeader } from '../components/ui';
+import { BackButton } from './CardPage';
+import {
+  AUTH_PROVIDERS, accountTitle, authErrorMessage, canRemoveIdentity, linkableProviders, parseAuthResult, providerName,
+  type AuthProvider,
+} from '../lib/account';
+import { APP_NAME } from '../lib/legal';
+import { ApiError, accountApi, linkProvider, signIn, useAccount, type AccountState } from '../state/account';
+
+const errorText = (e: unknown) => authErrorMessage(e instanceof ApiError ? e.code : 'failed');
+
+/** The message for a sign-in that just came back to the page (…?signed_in=google), once. */
+function useAuthResultMessage(): [string | null, (m: string | null) => void, boolean] {
+  const { search, pathname } = useLocation();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
+  useEffect(() => {
+    const result = parseAuthResult(search);
+    if (!result || result.kind === 'code') return;
+    setIsError(result.kind === 'error');
+    setMessage(result.kind === 'error' ? result.message
+      : result.kind === 'linked' ? `${providerName(result.provider)} sign-in added.`
+        : `Signed in with ${providerName(result.provider)}.`);
+    navigate(pathname, { replace: true });
+  }, [search, pathname, navigate]);
+  return [message, (m) => { setIsError(false); setMessage(m); }, isError];
+}
+
+/** Settings → Account: sign in, or who is signed in with a link to the account page. */
+export function AccountPanel() {
+  const { state } = useAccount();
+  const [message, , isError] = useAuthResultMessage();
+  if (state.status === 'loading' || state.status === 'unavailable') {
+    return message ? <section className="panel"><h2>Account</h2><p className={isError ? 'error-text' : 'notice'} role="status">{message}</p></section> : null;
+  }
+  return (
+    <section className="panel">
+      <h2>Account</h2>
+      {state.status === 'signedOut' ? (
+        <>
+          <p className="muted small">
+            Signing in is optional: everything works without an account, and your collection and decks stay in this browser.
+            An account is the first step towards syncing them across your devices.
+          </p>
+          <SignInButtons providers={state.config.providers} />
+        </>
+      ) : (
+        <div className="link-rows">
+          <Link to="/account" className="row link-row">
+            <span>{accountTitle(state.account)}</span>
+            <span className="muted">{state.account.identities.map((i) => providerName(i.provider)).join(', ')} ›</span>
+          </Link>
+        </div>
+      )}
+      {message && <p className={isError ? 'error-text' : 'notice'} role="status">{message}</p>}
+    </section>
+  );
+}
+
+function SignInButtons({ providers }: { providers: AuthProvider[] }) {
+  return (
+    <div className="button-row">
+      {AUTH_PROVIDERS.filter((p) => providers.includes(p.id)).map((p) => (
+        <button key={p.id} type="button" className={`btn signin-${p.id}`} onClick={() => signIn(p.id)}>
+          Sign in with {p.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** #/account: linked sign-in methods, export, sign out, delete. */
+export function AccountPage() {
+  const { state, reload } = useAccount();
+  const navigate = useNavigate();
+  const [message, setMessage, isError] = useAuthResultMessage();
+  const [error, setError] = useState<string | null>(null);
+
+  const run = async (action: () => Promise<unknown>, done?: string) => {
+    setError(null);
+    try {
+      await action();
+      if (done) setMessage(done);
+      await reload();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  if (state.status !== 'signedIn') return <AccountFallback state={state} />;
+  const { account, config } = state;
+  const addable = linkableProviders(config.providers, account.identities);
+
+  const remove = (p: AuthProvider) => {
+    if (window.confirm(`Stop signing in with ${providerName(p)}?`)) void run(() => accountApi.removeIdentity(p), `${providerName(p)} sign-in removed.`);
+  };
+  const signOut = async (everywhere: boolean) => {
+    await run(() => accountApi.signOut(everywhere));
+    navigate('/settings');
+  };
+  const deleteAccount = async () => {
+    if (!window.confirm(`Delete your ${APP_NAME} account? This deletes everything stored with it and can't be undone. Your collection and decks in this browser are kept.`)) return;
+    await run(() => accountApi.deleteAccount());
+    navigate('/settings');
+  };
+
+  return (
+    <div className="page narrow">
+      <PageHeader title="Account" back={<BackButton />} />
+      <section className="panel">
+        <h2>{accountTitle(account)}</h2>
+        {account.user.email && <div className="row"><span>Email</span><span className="muted">{account.user.email}</span></div>}
+        <div className="row"><span>Member since</span><span className="muted">{account.user.createdAt.slice(0, 10)}</span></div>
+      </section>
+      <section className="panel">
+        <h2>Linked sign-in methods</h2>
+        <p className="muted small">Sign in with any of these. Methods that share a verified email are linked automatically.</p>
+        {account.identities.map((i) => (
+          <div key={i.provider} className="row">
+            <span>{providerName(i.provider)}{i.email && <span className="muted small"> · {i.email}</span>}</span>
+            <button type="button" className="btn small danger" disabled={!canRemoveIdentity(account.identities, i.provider)}
+              title={canRemoveIdentity(account.identities, i.provider) ? undefined : authErrorMessage('last_identity')}
+              onClick={() => remove(i.provider)}>Remove</button>
+          </div>
+        ))}
+        {addable.length > 0 && (
+          <div className="button-row">
+            {addable.map((p) => (
+              <button key={p} type="button" className="btn" onClick={() => void run(() => linkProvider(p))}>Add {providerName(p)}</button>
+            ))}
+          </div>
+        )}
+      </section>
+      <section className="panel">
+        <h2>Your account data</h2>
+        <p className="muted small">Download everything we store about your account (a JSON file), sign out, or delete the account and all its data.</p>
+        <div className="button-row">
+          <a className="btn" href={accountApi.exportUrl} download>Export account data</a>
+          <button type="button" className="btn" onClick={() => void signOut(false)}>Sign out</button>
+          <button type="button" className="btn" onClick={() => void signOut(true)}>Sign out everywhere</button>
+          <button type="button" className="btn danger" onClick={() => void deleteAccount()}>Delete account</button>
+        </div>
+      </section>
+      {(error || message) && <p className={error || isError ? 'error-text' : 'notice'} role="status">{error ?? message}</p>}
+    </div>
+  );
+}
+
+function AccountFallback({ state }: { state: AccountState }) {
+  return (
+    <div className="page narrow">
+      <PageHeader title="Account" back={<BackButton />} />
+      <section className="panel">
+        <p className="muted">
+          {state.status === 'loading' ? 'Loading…' : state.status === 'unavailable' ? authErrorMessage('unavailable') : 'You’re signed out.'}
+        </p>
+        {state.status !== 'loading' && <Link to="/settings" className="btn">Back to Settings</Link>}
+      </section>
+    </div>
+  );
+}

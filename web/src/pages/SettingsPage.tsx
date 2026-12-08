@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/ui';
 import { BACKUP_APP_ID, parseBackup, type Backup } from '../lib/backup';
 import { APP_NAME } from '../lib/legal';
+import { AccountPanel } from './AccountPage';
 import { Disclaimer } from './LegalPages';
 import { MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import { useStore, type Theme } from '../state/Store';
@@ -48,6 +49,7 @@ export function SettingsPage() {
   return (
     <div className="page narrow">
       <PageHeader title="Settings" />
+      <AccountPanel />
       <section className="panel">
         <h2>Appearance</h2>
         <div className="row">

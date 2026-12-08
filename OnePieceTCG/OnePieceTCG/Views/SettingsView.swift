@@ -52,6 +52,8 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                AccountSection()
+
                 Section("Appearance") {
                     Picker("Theme", selection: $theme) {
                         ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
@@ -111,6 +113,7 @@ struct SettingsView: View {
             }
             .navigationTitle("Settings")
             .onAppear(perform: reload)
+            .task { await AccountStore.shared.reload() }
             .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
             .fileExporter(isPresented: $isExporting, document: exportDocument, contentType: .json,
                           defaultFilename: "logposedeck-backup-\(BackupService.string(from: Date()).prefix(10))") { result in

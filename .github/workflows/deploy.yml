@@ -86,6 +86,22 @@ jobs:
       - run: pip install pillow==11.0.0
       - run: python3 tools/fetch_card_art.py --out card-art --workers 4
       - run: cp -r card-art web/dist/art && du -sh web/dist/art
+      # Accounts (web/worker): bind the stage's D1 database and bring its schema up to date. The
+      # database ID is the variable D1_DATABASE_ID of this GitHub environment (testing, staging,
+      # production); until the owner sets it, the stage deploys with accounts off. See web/README.md.
+      - name: Bind D1 and apply migrations
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          STAGE_ENV: ${{ steps.stage.outputs.env }}
+        run: |
+          if [ "$(node scripts/stage-config.mjs "${STAGE_ENV:-production}")" = bound ]; then
+            npx --yes wrangler@4.162.0 d1 migrations apply DB --remote --env="$STAGE_ENV"
+          else
+            echo "No D1_DATABASE_ID for this stage: deploying with accounts off."
+          fi
       - name: Deploy to Cloudflare
         working-directory: web
         env:
