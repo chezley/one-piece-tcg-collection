@@ -292,14 +292,14 @@ struct SpoilerCardView: View {
         }
         return List {
             Section {
-                // As large as the screen allows (up to 440pt, like the website's card popup) so every detail is readable.
+                // As large as the screen allows (up to 500pt, like the website's card popup) so every detail is readable.
                 AsyncImage(url: entryImageURL(entry).flatMap(URL.init(string:))) { image in
                     image.resizable().scaledToFit()
                 } placeholder: {
                     RoundedRectangle(cornerRadius: 8).fill(.quaternary).aspectRatio(1 / 1.4, contentMode: .fit)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                .frame(maxWidth: 440)
+                .frame(maxWidth: 500)
                 .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
             }

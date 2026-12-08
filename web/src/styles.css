@@ -309,8 +309,9 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   .modal.wide { width: min(1100px, calc(100vw - 48px)); max-height: 92vh; }
   .modal.wide .modal-head h2 { font-size: 1.25rem; }
   .modal.wide .modal-body { padding: 20px 24px 24px; }
-  .modal.wide .detail { grid-template-columns: minmax(0, 440px) 1fr; gap: 28px; }
-  .modal.wide .detail-art .card-img-lg { max-width: 440px; }
+  .modal.wide .detail { grid-template-columns: min(500px, calc((92vh - 120px) / 1.4)) 1fr; gap: 28px; }
+  /* As big as fits the sheet's height (92vh minus header and padding), up to 500px. */
+  .modal.wide .detail-art .card-img-lg { max-width: min(500px, calc((92vh - 120px) / 1.4)); }
   .modal.wide .detail-info { font-size: 1.05rem; }
   .modal.wide .stats dt { font-size: 0.85rem; }
   .modal.wide .stats dd { font-size: 1.1rem; }
