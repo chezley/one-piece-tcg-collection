@@ -53,7 +53,8 @@ Runs **every 6 hours** in `.github/workflows/playrates.yml`, which commits the n
 changed (`tools/data_changed.py` ignores the run time, window end and X search
 cursor, which change every day); the iOS app downloads
 the same file from the production website,
-`https://logposedeck.com/data/playrates.json` (and `/data/prices.json`), and
+`https://logposedeck.com/data/playrates.json` (and `/data/prices.json`,
+`/data/price-history.json`), and
 uses it from its next launch.
 
 Pulls One Piece tournaments from the public [Limitless TCG API](https://docs.limitlesstcg.com/developer.html)

@@ -47,6 +47,10 @@ writeFileSync(join(out, 'prices.json'), readFileSync(join(app, 'Prices', 'prices
 if (existsSync(join(app, 'Prices', 'links.json'))) {
   writeFileSync(join(out, 'links.json'), readFileSync(join(app, 'Prices', 'links.json')));
 }
+// A year of daily prices (tools/fetch_prices.py) for the value charts; optional.
+if (existsSync(join(app, 'Prices', 'price-history.json'))) {
+  writeFileSync(join(out, 'price-history.json'), readFileSync(join(app, 'Prices', 'price-history.json')));
+}
 const tournaments = join(app, 'Tournaments', 'tournaments.json');
 if (existsSync(tournaments)) writeFileSync(join(out, 'tournaments.json'), readFileSync(tournaments));
 const spoilers = join(app, 'Spoilers', 'spoilers.json');
