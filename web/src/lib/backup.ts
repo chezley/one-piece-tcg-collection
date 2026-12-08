@@ -8,9 +8,12 @@
 // parseBackup rejects the whole file when any entry has the wrong shape, and
 // skips collection entries the apps skip (no copies, unknown condition).
 
+import { APP_NAME } from './legal';
 import { baseIdOf } from './printings';
 import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
 
+// Kept from before the app was renamed LogPoseDeck: older backups, and older app versions
+// reading new ones, rely on it. Never change it.
 export const BACKUP_APP_ID = 'one-piece-tcg';
 
 export interface Backup {
@@ -23,7 +26,7 @@ export interface Backup {
 
 export class NotABackupError extends Error {
   constructor() {
-    super("That file isn't a One Piece TCG backup.");
+    super(`That file isn't a ${APP_NAME} backup.`);
     this.name = 'NotABackupError';
   }
 }
@@ -95,6 +98,22 @@ function toDeck(v: Json): Deck {
   return deck;
 }
 
+/**
+ * Validates a saved or imported collection: null if any entry has the wrong
+ * shape; entries the apps skip (no copies, unknown condition) are dropped.
+ * Also used for the collection saved in localStorage (state/migrate.ts).
+ */
+export function parseCollection(value: unknown): OwnedCard[] | null {
+  if (!Array.isArray(value) || !value.every(isOwnedEntry)) return null;
+  return value.filter((o) => o.quantity > 0 && (CONDITIONS as readonly string[]).includes(o.condition)).map(toOwned);
+}
+
+/** Validates saved or imported decks: null if any deck has the wrong shape. */
+export function parseDecks(value: unknown): Deck[] | null {
+  if (!Array.isArray(value) || !value.every(isDeck)) return null;
+  return (value as Json[]).map(toDeck);
+}
+
 /** Parses and validates a backup file's text. Throws NotABackupError if it isn't one. */
 export function parseBackup(text: string): Backup {
   let data: unknown;
@@ -103,26 +122,11 @@ export function parseBackup(text: string): Backup {
   } catch {
     throw new NotABackupError();
   }
-  if (
-    !isObject(data) ||
-    data.app !== BACKUP_APP_ID ||
-    !isString(data.version) ||
-    !isString(data.exportedAt) ||
-    !Array.isArray(data.collection) ||
-    !Array.isArray(data.decks) ||
-    !data.collection.every(isOwnedEntry) ||
-    !data.decks.every(isDeck)
-  ) {
+  if (!isObject(data) || data.app !== BACKUP_APP_ID || !isString(data.version) || !isString(data.exportedAt)) {
     throw new NotABackupError();
   }
-  const collection: OwnedCard[] = data.collection
-    .filter((o) => o.quantity > 0 && (CONDITIONS as readonly string[]).includes(o.condition))
-    .map(toOwned);
-  return {
-    app: BACKUP_APP_ID,
-    version: data.version,
-    exportedAt: data.exportedAt,
-    collection,
-    decks: (data.decks as Json[]).map(toDeck),
-  };
+  const collection = parseCollection(data.collection);
+  const decks = parseDecks(data.decks);
+  if (!collection || !decks) throw new NotABackupError();
+  return { app: BACKUP_APP_ID, version: data.version, exportedAt: data.exportedAt, collection, decks };
 }

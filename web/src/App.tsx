@@ -1,17 +1,19 @@
 import { useEffect } from 'react';
-import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Icon } from './components/Icon';
 import { BrowsePage } from './pages/BrowsePage';
 import { CardPage } from './pages/CardPage';
 import { CollectionPage } from './pages/CollectionPage';
 import { DeckBuilderPage } from './pages/DeckBuilderPage';
 import { DecksPage } from './pages/DecksPage';
+import { DataSourcesPage, PrivacyPage } from './pages/LegalPages';
 import { MatchupsPage } from './pages/MatchupsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SpoilerSetPage, SpoilersPage } from './pages/SpoilersPage';
 import { StatsPage } from './pages/StatsPage';
 import { TournamentPage, TournamentsPage } from './pages/TournamentsPage';
 import { StoreProvider, useStore } from './state/Store';
+import { APP_NAME, COPYRIGHT } from './lib/legal';
 
 // Same tabs, same order as the iOS and Android apps.
 const TABS = [
@@ -28,7 +30,7 @@ function Nav() {
     <nav className="nav" aria-label="Main">
       <div className="brand">
         <img src="icon-192.png" alt="" width={32} height={32} />
-        <span>One Piece TCG</span>
+        <span>{APP_NAME}</span>
       </div>
       {TABS.map((t) => (
         <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
@@ -49,8 +51,69 @@ function ScrollToTop() {
   return null;
 }
 
+const RECOVERED_LABEL = { collection: 'collection', decks: 'decks' } as const;
+
+/** Shown when saved data couldn't be read at startup (see state/migrate.ts): it was kept, not deleted. */
+function RecoveryNotice() {
+  const { recovered, dismissRecovered } = useStore();
+  if (recovered.length === 0) return null;
+  const download = (raw: string, kind: string) => {
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `logposedeck-saved-${kind}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <>
+      {recovered.map((r) => (
+        <div key={r.key} className="recovery-notice" role="alert">
+          <p>
+            <strong>We couldn't read your saved {RECOVERED_LABEL[r.kind]}, so it's empty for now.</strong>{' '}
+            {r.recoveryKey
+              ? 'Nothing was deleted: the original is kept on this device. Download it and keep it safe, or send it to us so we can help restore it.'
+              : "Nothing was deleted, but there wasn't room to keep a copy, so changes won't be saved this visit. Download the original and send it to us so we can help restore it."}
+          </p>
+          <div className="recovery-actions">
+            <button type="button" className="btn primary" onClick={() => download(r.raw, r.kind)}>
+              Download saved {RECOVERED_LABEL[r.kind]}
+            </button>
+            <button type="button" className="btn" onClick={() => dismissRecovered(r.key)}>
+              Dismiss
+            </button>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Unofficial-app notice and legal links on every page. */
+function Footer() {
+  return (
+    <footer className="site-footer faint small">
+      <p>
+        {APP_NAME} is an unofficial fan-made app, not affiliated with Bandai. One Piece card images and text {COPYRIGHT}.
+      </p>
+      <p>
+        <Link to="/about/sources">Data sources and credits</Link> · <Link to="/privacy">Privacy policy</Link>
+      </p>
+    </footer>
+  );
+}
+
+/** Pages that don't need the card catalog, so they show even while it loads or if it fails. */
+const STATIC_ROUTES: Record<string, () => JSX.Element> = {
+  '/privacy': PrivacyPage,
+  '/about/sources': DataSourcesPage,
+};
+
 function Content() {
   const { status } = useStore();
+  const { pathname } = useLocation();
+  const Static = STATIC_ROUTES[pathname];
+  if (Static) return <Static />;
   if (status === 'loading') return <div className="loading" role="status">Loading the card catalog…</div>;
   if (status === 'error') return <div className="loading" role="alert">Couldn't load the card catalog. Check your connection and reload.</div>;
   return (
@@ -80,7 +143,9 @@ export function App() {
         <div className="shell">
           <Nav />
           <main className="main">
+            <RecoveryNotice />
             <Content />
+            <Footer />
           </main>
         </div>
       </HashRouter>

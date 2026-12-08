@@ -183,6 +183,16 @@ enum Spoilers {
         return "\(n) \(noun) revealed"
     }
 
+    /// The colors to offer as card-list filters. A starter deck only holds cards
+    /// in its Leader's colors, so once its Leader is revealed only those are
+    /// offered; every other set offers all six. In the usual color order.
+    static func filterColors(_ set: SpoilerSet) -> [String] {
+        let all = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
+        guard set.kind.localizedCaseInsensitiveContains("starter") else { return all }
+        let leaderColors = Set(set.cards.filter { $0.category == "Leader" }.flatMap(\.colors))
+        return leaderColors.isEmpty ? all : all.filter(leaderColors.contains)
+    }
+
     /// Card-list rows matching every word of `query` (name, number, Bandai's
     /// caption, and for full cards category, trait and effect; case-insensitive)
     /// and, if given, a color. Reveal-only rows have no color, so a color filter

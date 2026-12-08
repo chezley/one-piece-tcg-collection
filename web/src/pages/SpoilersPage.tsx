@@ -7,6 +7,7 @@ import {
   cardList,
   countdownLabel,
   filterCardList,
+  filterColors,
   revealLabel,
   spoilerAsCard,
   todayISO,
@@ -15,9 +16,10 @@ import {
   type SpoilerImage,
   type SpoilerSet,
 } from '../lib/spoilers';
-import { COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
+import { CREDITS } from '../lib/legal';
+import { Credit } from './LegalPages';
 
 function formatDate(day: string): string {
   const d = new Date(`${day}T12:00:00Z`);
@@ -106,6 +108,7 @@ export function SpoilersPage() {
             From Bandai's official site, plus unofficial spoilers tracked by OPTCG.GG (marked "via OPTCG.GG"). Each set links to
             Bandai's reveal site and card list as soon as they open.
           </p>
+          <Credit>{CREDITS.spoilers}</Credit>
         </>
       )}
     </div>
@@ -208,7 +211,7 @@ export function SpoilerSetPage() {
               Grid
             </Chip>
             <span className="chip-sep" aria-hidden="true" />
-            {COLORS.map((c) => (
+            {filterColors(set).map((c) => (
               <Chip key={c} tint={COLOR_SWATCH[c]} active={color === c} onClick={() => setColor(color === c ? null : c)}>
                 {c}
               </Chip>

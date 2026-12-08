@@ -1,0 +1,57 @@
+import XCTest
+@testable import OnePieceTCG
+
+/// Same cases as `web/src/lib/legal.test.ts`. That test also checks that `Legal.swift` has the
+/// website's strings word for word, so the two platforms show the same text.
+final class LegalTests: XCTestCase {
+    func testNamesTheAppAndSaysItIsUnofficialAndUnaffiliated() {
+        XCTAssertEqual(Legal.appName, "LogPoseDeck")
+        XCTAssertTrue(Legal.disclaimer.contains("unofficial, fan-made app"))
+        for owner in ["Bandai", "Bandai Namco", "Shueisha", "Toei Animation", "Eiichiro Oda"] {
+            XCTAssertTrue(Legal.disclaimer.contains(owner), owner)
+        }
+        XCTAssertEqual(Legal.copyright, "©Eiichiro Oda/Shueisha, Toei Animation")
+    }
+
+    func testListsEveryDataSourceOnceWithAnHTTPSLink() {
+        XCTAssertEqual(Legal.dataSources.map(\.id), [
+            "bandai", "bandai-tcg-plus", "limitless", "optcg-gg", "optcgapi", "tcgplayer", "cardmarket", "x",
+        ])
+        for source in Legal.dataSources {
+            XCTAssertEqual(source.url.scheme, "https", source.id)
+        }
+    }
+
+    func testCreditsTheSourcesOnThePagesThatShowTheirData() {
+        XCTAssertTrue(Legal.Credits.tournaments.contains("Limitless TCG"))
+        XCTAssertTrue(Legal.Credits.playRates.contains("Limitless TCG"))
+        XCTAssertTrue(Legal.Credits.pricesTcgplayer.contains("TCGplayer"))
+        XCTAssertTrue(Legal.Credits.pricesCardmarket.contains("Cardmarket"))
+        XCTAssertTrue(Legal.Credits.catalog.contains(Legal.copyright))
+    }
+
+    func testHasADatedPrivacyPolicyThatSaysNoDataIsCollected() {
+        XCTAssertNotNil(Legal.privacyUpdated.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression))
+        XCTAssertEqual(Legal.privacyPolicy.first?.title, "The short version")
+        XCTAssertTrue(Legal.privacyPolicy.first?.paragraphs.first?.contains("We do not collect, sell or share any personal data.") ?? false)
+        XCTAssertTrue(Legal.privacyPolicy.map(\.title).contains("Contact"))
+        XCTAssertEqual(Legal.contactURL.scheme, "https")
+    }
+
+    func testPolicyLinksAreTappable() {
+        let hosting = Legal.privacyPolicy.first { $0.title == "Hosting" }!.paragraphs[0]
+        let linked = PrivacyPolicyView.linked(hosting)
+        let links = linked.runs.compactMap { $0.link }
+        XCTAssertEqual(links, [URL(string: "https://www.cloudflare.com/privacypolicy/")!])
+    }
+
+    func testBundlesAPrivacyManifestWithNoTrackingOrCollectedData() throws {
+        // The tests run inside the app, so its bundle is Bundle.main.
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
+        XCTAssertEqual((plist["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
+        let apis = plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []
+        XCTAssertEqual(apis.first?["NSPrivacyAccessedAPIType"] as? String, "NSPrivacyAccessedAPICategoryUserDefaults")
+    }
+}

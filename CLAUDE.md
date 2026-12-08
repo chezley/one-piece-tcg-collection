@@ -67,6 +67,14 @@ set X.Y.Z`). CI (`require-bump` in `web.yml`) fails a PR that changes the app
 without exactly one step up from its base. State the bump and why in the PR
 description and in `pm done`.
 
+## Always tell the owner the version when you finish
+
+Standing instruction from the repo owner (2026-12-04): **at the end of every
+piece of work, tell the owner the app's version number** in your final
+message, even when your work didn't change it. Give the version on your branch
+(`python3 tools/version.py`) and say whether you bumped it (from what, to what,
+and why). If you didn't touch the app, give `testing`'s current version.
+
 ## Testing, Staging, Production: PRs go to `testing`
 
 Standing instruction from the repo owner (2026-12-01): **every change goes to
@@ -113,6 +121,15 @@ export PATH="$PWD/tools:$PATH" PM_AGENT=<unique-name>
 2. `pm claim` — atomically take the highest-priority open ticket (or `pm claim N`
    for a specific one). If it says "No claimable tickets", you are done — stop.
 3. `pm show <N>` — read the full ticket and its history before writing any code.
+   **Then rename your session** right away (standing instruction from the
+   owner): sessions start with a placeholder title like "Next PM claim", which
+   is useless in the session list. Call the `set_session_title` tool
+   (claude-code-remote) on your own session (`get_session` with no arguments
+   gives its id) and title it `#<N> <ticket title>`, e.g.
+   `#122 Deck builder: opening-hand simulator and draw odds (web + iOS)`.
+   If you claim a different ticket later in the same session, rename again.
+   If `pm claim` finds nothing, rename it to say so (e.g. "PM: no claimable
+   tickets").
 4. Implement the requirements. Log meaningful progress and decisions as you go:
    `pm log <N> "what you did / decided / found"`. These notes are the memory the
    next agent relies on — log generously.
@@ -130,6 +147,11 @@ export PATH="$PWD/tools:$PATH" PM_AGENT=<unique-name>
   implementation, or unresolved errors. If unsure, keep logging, or
   `pm release <N> "reason"` so another agent can take it.
 - Respect ownership shown by `pm show`. Someone else's ticket is off-limits.
+- **Parked tickets are the owner's.** A ticket whose title or block reason says
+  PARKED (e.g. the paid tier) is on hold by the owner: never claim it, never
+  `pm unblock` it, never work on it. Only the owner unparks it. `pm claim`
+  refuses blocked tickets; only unblock a ticket another agent blocked when its
+  notes say the thing it waited on has shipped (e.g. "unblock when #132 ships").
 - Always `pm log` before you pause, block, or release, so no context is lost.
 - Every ticket you create with `pm create` **must** pass
   `--area frontend|backend|both` — it is a required flag (the CLI rejects the

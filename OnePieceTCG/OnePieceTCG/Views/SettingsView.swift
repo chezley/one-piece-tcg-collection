@@ -98,17 +98,22 @@ struct SettingsView: View {
 
                 Section {
                     LabeledContent("Version", value: version)
+                    NavigationLink("Data sources and credits") { DataSourcesView() }
+                    NavigationLink("Privacy policy") { PrivacyPolicyView() }
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("The website, iOS app and Android app are always released on the same version.")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("The website, iOS app and Android app are always released on the same version.")
+                        DisclaimerText()
+                    }
                 }
             }
             .navigationTitle("Settings")
             .onAppear(perform: reload)
             .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
             .fileExporter(isPresented: $isExporting, document: exportDocument, contentType: .json,
-                          defaultFilename: "one-piece-tcg-backup-\(BackupService.string(from: Date()).prefix(10))") { result in
+                          defaultFilename: "logposedeck-backup-\(BackupService.string(from: Date()).prefix(10))") { result in
                 if case .failure(let error) = result { message = error.localizedDescription }
             }
             .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { result in
