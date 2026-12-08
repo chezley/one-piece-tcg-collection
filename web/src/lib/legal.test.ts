@@ -32,10 +32,15 @@ describe('legal text', () => {
     expect(CREDITS.catalog).toContain(COPYRIGHT);
   });
 
-  it('has a dated privacy policy that says no data is collected', () => {
+  it('has a dated privacy policy that covers optional accounts', () => {
     expect(PRIVACY_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(PRIVACY_POLICY[0].title).toBe('The short version');
-    expect(PRIVACY_POLICY[0].paragraphs[0]).toContain('We do not collect, sell or share any personal data.');
+    expect(PRIVACY_POLICY[0].paragraphs[0]).toContain('Signing in is optional.');
+    expect(PRIVACY_POLICY[0].paragraphs[0]).toContain('we never sell or share your personal data.');
+    const accounts = PRIVACY_POLICY.find((s) => s.title === 'Accounts')!.paragraphs.join(' ');
+    for (const s of ['Apple, Google or Discord', 'never see or store a password', 'Export account data', 'Delete account', 'Cloudflare D1']) {
+      expect(accounts).toContain(s);
+    }
     expect(PRIVACY_POLICY.map((s) => s.title)).toContain('Contact');
     expect(CONTACT_URL).toMatch(/^https:\/\//);
   });
