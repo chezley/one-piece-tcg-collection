@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, useIncremental } from '../components/ui';
+import { importFormat } from '../lib/banList';
 import { totalCards } from '../lib/deckRules';
 import {
   buildDeckImport,
@@ -220,7 +221,9 @@ function Decklist({ event, standing }: { event: TournamentEvent; standing: Tourn
 
   const onImport = () => {
     if (!result || !leader) return;
-    const deck = importDeck(importedDeckName(event, standing, leader.name), result.leaderId, result.cards);
+    // Lists from before a ban (or from anything-goes events) go in Casual, so nothing is dropped.
+    const format = importFormat(result.leaderId, Object.keys(result.cards));
+    const deck = importDeck(importedDeckName(event, standing, leader.name), result.leaderId, result.cards, format);
     navigate(`/decks/${deck.id}`);
   };
 

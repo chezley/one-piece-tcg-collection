@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
+import { banRefusal, deckFormat, describeRefusal } from '../lib/banList';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
@@ -11,6 +12,7 @@ import {
   type Card,
   type Catalog,
   type Deck,
+  type DeckFormat,
   type OwnedCard,
   type PlayRateDataset,
 } from '../lib/types';
@@ -46,17 +48,17 @@ interface StoreValue extends DataState {
   replaceCollection: (owned: OwnedCard[]) => void;
 
   decks: Deck[];
-  createDeck: (leader: Card) => Deck;
+  /** New deck in `format` (default tournament); callers check the Leader against the ban list first (`banRefusal`). */
+  createDeck: (leader: Card, format?: DeckFormat) => Deck;
   /** Saves a new deck with these main-deck cards (already checked against the rules, see `buildDeckImport`). */
-  importDeck: (name: string, leaderId: string, cards: Record<string, number>) => Deck;
-  updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards' | 'art' | 'artCopies'>>) => void;
+  importDeck: (name: string, leaderId: string, cards: Record<string, number>, format?: DeckFormat) => Deck;
+  updateDeck: (id: string, change: Partial<Pick<Deck, 'name' | 'leaderId' | 'cards' | 'art' | 'artCopies' | 'format'>>) => void;
   /** Picks the art (printing) the deck uses for every copy of one of its cards. */
   setDeckArt: (deckId: string, cardId: string, printingId: string) => void;
   /** Moves one copy of a deck card from its main art to `printingId` (delta 1) or back (-1). */
   stepDeckArt: (deckId: string, card: Card, printingId: string, delta: 1 | -1) => void;
   deleteDeck: (id: string) => void;
-  /** Adds one copy; returns an error message if a deck rule forbids it. */
-  /** Adds up to `copies` (default 1), as many as the rules allow; returns why none could be added, or null. */
+  /** Adds up to `copies` (default 1), as many as the rules (and, in tournament decks, the ban list) allow; returns why none could be added, or null. */
   addToDeck: (deckId: string, card: Card, copies?: number) => string | null;
   /** Removes up to `copies` (default 1). */
   removeFromDeck: (deckId: string, cardId: string, copies?: number) => void;
@@ -228,16 +230,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const touch = (deck: Deck, change: Partial<Deck>): Deck => ({ ...deck, ...change, updatedAt: new Date().toISOString() });
 
-  const createDeck = useCallback((leader: Card) => {
+  const createDeck = useCallback((leader: Card, format: DeckFormat = 'tournament') => {
     const now = new Date().toISOString();
     const deck: Deck = { id: newId(), name: leader.name, leaderId: leader.id, cards: {}, createdAt: now, updatedAt: now };
+    if (format === 'casual') deck.format = 'casual';
     setDecks((ds) => [deck, ...ds]);
     return deck;
   }, []);
 
-  const importDeck = useCallback<StoreValue['importDeck']>((name, leaderId, cards) => {
+  const importDeck = useCallback<StoreValue['importDeck']>((name, leaderId, cards, format = 'tournament') => {
     const now = new Date().toISOString();
     const deck: Deck = { id: newId(), name, leaderId, cards: { ...cards }, createdAt: now, updatedAt: now };
+    if (format === 'casual') deck.format = 'casual';
     setDecks((ds) => [deck, ...ds]);
     return deck;
   }, []);
@@ -271,6 +275,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const leader = deck.leaderId ? data.cardsById.get(deck.leaderId) ?? null : null;
       const violation = additionViolation(card, deck.cards, leader);
       if (violation) return describeViolation(violation);
+      const banned = banRefusal(deckFormat(deck), card.id, deck.leaderId, Object.keys(deck.cards));
+      if (banned) return describeRefusal(banned, (id) => data.cardsById.get(id)?.name);
       const n = addableCopies(card, deck.cards, leader, copies);
       if (n <= 0) return null;
       setDecks((ds) =>

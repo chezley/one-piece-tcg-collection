@@ -14,6 +14,13 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(Account.providerName("github"), "github")
     }
 
+    func testLabelsSignInButtonsAndButtonsThatAddASignInMethod() {
+        XCTAssertEqual(Account.signInLabel(.google), "Sign in with Google")
+        XCTAssertEqual(Account.signInLabel(.discord), "Sign in with Discord")
+        XCTAssertEqual(Account.signInLabel(.apple, linking: true), "Continue with Apple")
+        XCTAssertEqual(Account.signInLabel(.discord, linking: true), "Continue with Discord")
+    }
+
     func testReadsSignInResultsFromTheWebsiteAndTheIOSCallback() {
         XCTAssertEqual(Account.parseAuthResult("?signed_in=google"), .signedIn(.google))
         XCTAssertEqual(Account.parseAuthResult("linked=discord"), .linked(.discord))
