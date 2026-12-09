@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   AUTH_ERROR_FALLBACK, AUTH_PROVIDERS, accountTitle, authErrorMessage, canRemoveIdentity, linkableProviders,
-  parseAuthResult, providerName, startPath, type AccountInfo, type LinkedIdentity,
+  parseAuthResult, providerName, signInLabel, startPath, type AccountInfo, type LinkedIdentity,
 } from './account';
 
 // Same cases as OnePieceTCGTests/AccountTests.swift.
@@ -14,6 +14,13 @@ describe('account', () => {
     expect(AUTH_PROVIDERS.map((p) => p.id)).toEqual(['apple', 'google', 'discord']);
     expect(providerName('google')).toBe('Google');
     expect(providerName('github')).toBe('github');
+  });
+
+  it('labels sign-in buttons, and buttons that add a sign-in method', () => {
+    expect(signInLabel('google')).toBe('Sign in with Google');
+    expect(signInLabel('discord')).toBe('Sign in with Discord');
+    expect(signInLabel('apple', true)).toBe('Continue with Apple');
+    expect(signInLabel('discord', true)).toBe('Continue with Discord');
   });
 
   it('reads sign-in results from the website and the iOS callback', () => {
