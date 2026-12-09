@@ -12,7 +12,6 @@ struct DeckBuilderView: View {
 
     @State private var model: DeckBuilderViewModel
     @State private var tab: Tab = .pool
-    @State private var isChangingLeader = false
     @State private var isTestingHand = false
     @State private var isCheckingHealth = false
     @State private var isComparing = false
@@ -56,25 +55,19 @@ struct DeckBuilderView: View {
         .searchable(text: $model.searchText, prompt: "Name, number or type")
         .toolbar {
             Menu {
-                Button("Change Leader") { isChangingLeader = true }
                 Button("Move to \(model.format.other.name)") { model.switchFormat() }
                 Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
                 Button("Test hand") { isTestingHand = true }
                     .disabled(model.deckCards.isEmpty)
-                Button("Health check") { isCheckingHealth = true }
-                    .disabled(model.deckCards.isEmpty)
-                Button("Compare with tournament lists") { isComparing = true }
-                    .disabled(model.leader == nil)
-            } label: { Image(systemName: "ellipsis.circle") }
-        }
-        .sheet(isPresented: $isChangingLeader) {
-            NavigationStack {
-                LeaderPickerView(repository: repository, playRates: model.playRates, refusal: model.leaderRefusal) { leader in
-                    isChangingLeader = false
-                    model.changeLeader(to: leader)
+                // Health check and tournament comparison are for Competitive decks only (owner's call), as on the website.
+                if model.format == .tournament {
+                    Button("Health check") { isCheckingHealth = true }
+                        .disabled(model.deckCards.isEmpty)
+                    Button("Compare with tournament lists") { isComparing = true }
+                        .disabled(model.leader == nil)
                 }
-            }
+            } label: { Image(systemName: "ellipsis.circle") }
         }
         .sheet(isPresented: $isTestingHand) {
             NavigationStack {

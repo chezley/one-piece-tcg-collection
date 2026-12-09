@@ -113,14 +113,6 @@ final class DeckBuilderViewModel {
         if errorMessage == nil, format == target { errorMessage = "Moved to \(target.name) decks." }
     }
 
-    /// Why the Leader picker refuses `newLeader` for this deck (a tournament
-    /// deck and a banned Leader, or one banned with a card the deck keeps).
-    func leaderRefusal(_ newLeader: Card) -> String? {
-        let kept = counts.keys.filter { id in card(id).map { DeckRules.isEligible($0.deckCard, for: newLeader.deckCard) } ?? false }
-        return BanList.refusal(format: format, adding: newLeader.id, leaderID: nil, cardIDs: kept)
-            .map { BanList.describeRefusal($0, names: { self.card($0)?.name }) }
-    }
-
     struct DeckLine: Identifiable {
         let card: Card
         let count: Int
@@ -216,14 +208,6 @@ final class DeckBuilderViewModel {
             cards: deckCards.map { (card: $0.card, split: artSplit(of: $0.card)) },
             owned: owned
         )
-    }
-
-    func changeLeader(to newLeader: Card) {
-        perform { try repository.setLeader(newLeader, for: deck) }
-        reload()
-        if errorMessage == nil {
-            errorMessage = banNotice(BanList.bansAdded(by: newLeader.id, leaderID: nil, cardIDs: Array(counts.keys)))
-        }
     }
 
     private func perform(_ action: () throws -> Void) {
