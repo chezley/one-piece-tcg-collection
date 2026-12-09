@@ -206,18 +206,32 @@ against Production, or temporarily change `Account.apiOrigin`.
      domains `logposedeck.com` (+ stages) and return URL
      `https://logposedeck.com/api/auth/apple/callback` (+ stages).
    - A **Key** with Sign in with Apple: download the `.p8` once, note its Key ID and your Team ID.
-5. **Worker secrets**, per stage (`--env testing` / `--env staging`; none for Production), with
-   `npx wrangler secret put NAME`:
+5. **OAuth keys in the Cloudflare Secrets Store** (shared by all three stages, dashboard only):
+   - Cloudflare dashboard → **Secrets Store** (under *Account*/*Security*) → create the store if
+     there is none, then **Create secret** for each key below. Name it exactly as listed, scope
+     **Workers**, paste the value.
 
-   | secret | value |
-   |---|---|
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from step 2 |
-   | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | from step 3 |
-   | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_SERVICES_ID` | from step 4 |
-   | `APPLE_PRIVATE_KEY` | the whole `.p8` file (`npx wrangler secret put APPLE_PRIVATE_KEY < AuthKey_XXXX.p8`) |
-   | `APPLE_APP_ID` (optional) | the iOS bundle ID, default `com.chezley.onepiecetcg` |
-   | `AUTH_ORIGIN` (optional) | pin the redirect origin, e.g. `https://logposedeck.com`, if the stage is also opened on `workers.dev` |
+     | name | value |
+     |---|---|
+     | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from step 2 |
+     | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | from step 3 |
+     | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_SERVICES_ID` | from step 4 |
+     | `APPLE_PRIVATE_KEY` | the whole `.p8` file, `-----BEGIN…` and `-----END…` lines included |
 
-   A provider turns on once all of its secrets are set. Never commit any of them.
+   - Copy the store's **ID** from the Secrets Store page. In GitHub → Settings → Secrets and
+     variables → Actions → **Variables** (repository level, not an environment), add
+     `SECRETS_STORE_ID` with that ID. Add it **after** all 8 secrets exist. The next deploy of each
+     stage binds them as `STORE_<NAME>` (`scripts/stage-config.mjs`, read in `worker/secrets.ts`).
+   - The Cloudflare API token (`CLOUDFLARE_API_TOKEN`) needs **Secrets Store** read access (Edit if
+     Read isn't offered) next to Workers and D1.
+   - A key in the store wins over a per-Worker secret of the same name (Workers → *worker* →
+     Settings → Variables and Secrets), which still works as a fallback or a per-stage override.
+     Once the store works on a stage, its per-Worker copies of these 8 can be deleted.
+   - Per-Worker only, optional: `APPLE_APP_ID` (the iOS bundle ID, default
+     `com.chezley.onepiecetcg`) and `AUTH_ORIGIN` (pin the redirect origin; set
+     `https://logposedeck.com` on `optcg` so visitors on `www.` or `workers.dev` come back to the
+     main address).
+
+   A provider turns on once all of its keys are present. Never commit any of them.
 6. **App Store Connect**: update the App Privacy answers (see `OnePieceTCG/README.md`) before
    submitting a build with accounts.

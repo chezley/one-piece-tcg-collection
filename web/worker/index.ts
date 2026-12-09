@@ -3,12 +3,14 @@
 
 import { accountsUnavailable, handleApi } from './api';
 import { configuredProviders, makeNativeApple, makeProviders } from './providers';
+import { resolveSecrets } from './secrets';
 import type { Env } from './env';
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, rawEnv: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith('/api/')) return rawEnv.ASSETS.fetch(request);
+    const env = await resolveSecrets(rawEnv);
     if (!env.DB || configuredProviders(env).length === 0) return accountsUnavailable(request);
     const origin = env.AUTH_ORIGIN || url.origin;
     try {

@@ -1,10 +1,14 @@
 import type { Db } from './db';
+import type { StoreSecret, StoreSecretName } from './secrets';
 
 /**
- * Bindings and secrets of the stage Workers (web/wrangler.jsonc). Set the secrets with
- * `npx wrangler secret put NAME --env testing|staging` (no --env for production); see web/README.md.
+ * Bindings and secrets of the stage Workers (web/wrangler.jsonc). The OAuth keys come from the
+ * Cloudflare Secrets Store (STORE_* bindings, see secrets.ts) or from per-Worker secrets; see
+ * web/README.md → Accounts.
  */
-export interface Env {
+export type Env = EnvBase & { [K in StoreSecretName as `STORE_${K}`]?: StoreSecret };
+
+interface EnvBase {
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** D1, bound by .github/workflows/deploy.yml once the stage's database exists. */
   DB?: Db;
