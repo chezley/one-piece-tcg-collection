@@ -44,7 +44,7 @@ export function DecksPage() {
       </div>
       <p className="muted small">
         {format === 'tournament'
-          ? 'Tournament decks follow the official ban list: banned cards and banned pairs can\'t be added.'
+          ? 'Competitive decks follow the official ban list: banned cards and banned pairs can\'t be added.'
           : 'Casual decks are for fun: anything goes, and banned cards only show a warning.'}
       </p>
       {sorted.length === 0 ? (

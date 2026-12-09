@@ -38,7 +38,7 @@ struct Backup: Codable, Equatable {
         /// art. Optional, like on the website.
         var artCopies: [String: Int]?
         /// "casual" for a Casual deck; absent (or anything else) means a
-        /// Tournament deck. Optional, like `Deck.format` on the website.
+        /// Competitive deck (`DeckFormat.tournament`). Optional, like `Deck.format` on the website.
         var format: String?
         var createdAt: String
         var updatedAt: String

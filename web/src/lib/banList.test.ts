@@ -84,7 +84,7 @@ describe('ban list', () => {
 
   it('explains a refusal', () => {
     expect(describeRefusal({ kind: 'banned', id: 'OP06-116' })).toBe(
-      "Reject (OP06-116) is banned and can't be played in official events. Tournament decks follow the ban list: make it a Casual deck to play it anyway.",
+      "Reject (OP06-116) is banned and can't be played in official events. Competitive decks follow the ban list: make it a Casual deck to play it anyway.",
     );
   });
 
@@ -92,7 +92,7 @@ describe('ban list', () => {
     expect(formatChangeRefusal('casual', 'ST10-001', ['OP06-116'])).toBeNull();
     expect(formatChangeRefusal('tournament', 'OP01-001', ['OP01-004'])).toBeNull();
     expect(formatChangeRefusal('tournament', 'OP01-001', ['OP06-116'])).toBe(
-      'This deck breaks the ban list (1 problem). Remove the banned cards before making it a Tournament deck.',
+      'This deck breaks the ban list (1 problem). Remove the banned cards before making it a Competitive deck.',
     );
     expect(formatChangeRefusal('tournament', 'ST10-001', ['OP06-116'])).toContain('(2 problems)');
   });

@@ -85,7 +85,7 @@ export interface OwnedCard {
   dateAdded: string;
 }
 
-/** Tournament decks follow the ban list; casual (for fun) decks only warn about it. */
+/** Competitive decks (stored as 'tournament') follow the ban list; casual (for fun) decks only warn about it. */
 export type DeckFormat = 'tournament' | 'casual';
 
 export interface Deck {

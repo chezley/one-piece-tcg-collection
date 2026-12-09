@@ -7,7 +7,7 @@
 // plain number check is enough. When Bandai updates the list, update BANNED_CARDS,
 // BANNED_PAIRS and BAN_LIST_EFFECTIVE here and in the Swift file.
 //
-// Decks come in two formats (the two tabs of the Decks page): Tournament decks refuse
+// Decks come in two formats (the two tabs of the Decks page): Competitive decks refuse
 // anything the ban list forbids, Casual decks accept it and show a warning.
 
 import type { DeckFormat } from './types';
@@ -39,7 +39,7 @@ export const BANNED_PAIRS: Array<[string, string]> = [
 
 /** The Decks page tabs, in order, and what each is called. */
 export const DECK_FORMATS: DeckFormat[] = ['tournament', 'casual'];
-export const DECK_FORMAT_NAMES: Record<DeckFormat, string> = { tournament: 'Tournament', casual: 'Casual' };
+export const DECK_FORMAT_NAMES: Record<DeckFormat, string> = { tournament: 'Competitive', casual: 'Casual' };
 
 /** A deck's format; decks saved before formats existed are tournament decks. */
 export function deckFormat(deck: { format?: DeckFormat | null }): DeckFormat {

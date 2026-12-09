@@ -51,7 +51,7 @@ final class BanListTests: XCTestCase {
 
     func testDeckFormatNames() {
         XCTAssertEqual(DeckFormat.allCases, [.tournament, .casual])
-        XCTAssertEqual(DeckFormat.tournament.name, "Tournament")
+        XCTAssertEqual(DeckFormat.tournament.name, "Competitive")
         XCTAssertEqual(DeckFormat.casual.name, "Casual")
     }
 
@@ -67,7 +67,7 @@ final class BanListTests: XCTestCase {
     func testExplainsARefusal() {
         XCTAssertEqual(
             BanList.describeRefusal(.banned("OP06-116")),
-            "Reject (OP06-116) is banned and can't be played in official events. Tournament decks follow the ban list: make it a Casual deck to play it anyway."
+            "Reject (OP06-116) is banned and can't be played in official events. Competitive decks follow the ban list: make it a Casual deck to play it anyway."
         )
     }
 
@@ -76,7 +76,7 @@ final class BanListTests: XCTestCase {
         XCTAssertNil(BanList.formatChangeRefusal(to: .tournament, leaderID: "OP01-001", cardIDs: ["OP01-004"]))
         XCTAssertEqual(
             BanList.formatChangeRefusal(to: .tournament, leaderID: "OP01-001", cardIDs: ["OP06-116"]),
-            "This deck breaks the ban list (1 problem). Remove the banned cards before making it a Tournament deck."
+            "This deck breaks the ban list (1 problem). Remove the banned cards before making it a Competitive deck."
         )
         XCTAssertTrue(BanList.formatChangeRefusal(to: .tournament, leaderID: "ST10-001", cardIDs: ["OP06-116"])?.contains("(2 problems)") ?? false)
     }

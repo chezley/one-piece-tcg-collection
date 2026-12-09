@@ -8,7 +8,7 @@ import Foundation
 // cover every printing of a card (alternate arts included); decks store the
 // base card number, so a plain number check is enough.
 //
-// Decks come in two formats (the two tabs of the Decks screen): Tournament
+// Decks come in two formats (the two tabs of the Decks screen): Competitive
 // decks refuse anything the ban list forbids, Casual decks accept it and show
 // a warning.
 
@@ -23,7 +23,7 @@ enum DeckFormat: String, CaseIterable, Identifiable {
     /// What the tab is called.
     var name: String {
         switch self {
-        case .tournament: return "Tournament"
+        case .tournament: return "Competitive"
         case .casual: return "Casual"
         }
     }

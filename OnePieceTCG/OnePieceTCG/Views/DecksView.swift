@@ -3,7 +3,7 @@ import SwiftData
 
 /// "Decks" tab: the user's decks, and the entry point for building a new one
 /// (pick a Leader first, then fill the 50-card main deck). Decks are split in
-/// two tabs, like the website's Decks page: Tournament decks follow the ban
+/// two tabs, like the website's Decks page: Competitive decks follow the ban
 /// list, Casual decks only warn about it (see `DeckFormat`).
 struct DecksView: View {
     @Environment(\.modelContext) private var modelContext
@@ -28,7 +28,7 @@ struct DecksView: View {
                     .pickerStyle(.segmented)
                 } footer: {
                     Text(format == .tournament
-                         ? "Tournament decks follow the official ban list: banned cards and banned pairs can't be added."
+                         ? "Competitive decks follow the official ban list: banned cards and banned pairs can't be added."
                          : "Casual decks are for fun: anything goes, and banned cards only show a warning.")
                 }
                 if decksInTab.isEmpty {

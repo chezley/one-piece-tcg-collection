@@ -99,9 +99,9 @@ final class DeckBuilderViewModel {
             && BanList.refusal(format: format, adding: card.id, leaderID: leader?.id, cardIDs: Array(counts.keys)) == nil
     }
 
-    // MARK: - Format (Tournament / Casual)
+    // MARK: - Format (Competitive / Casual)
 
-    /// Tournament decks refuse banned cards; casual decks add them with a notice.
+    /// Competitive decks refuse banned cards; casual decks add them with a notice.
     private(set) var format: DeckFormat = .tournament
 
     /// Moves the deck to the other Decks tab (refused for a deck that breaks

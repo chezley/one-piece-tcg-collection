@@ -105,7 +105,7 @@ enum DeckFormatStore {
 }
 
 extension Deck {
-    /// Tournament (follows the ban list) or Casual (for fun). See `DeckFormatStore`.
+    /// Competitive (follows the ban list) or Casual (for fun). See `DeckFormatStore`.
     var format: DeckFormat {
         get { DeckFormatStore.format(of: id) }
         set { DeckFormatStore.set(newValue, for: id) }

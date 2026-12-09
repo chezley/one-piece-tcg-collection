@@ -158,7 +158,7 @@ export function DeckBuilderPage() {
   const cardName = (cid: string) => cardsById.get(cid)?.name;
   const bans = banViolations(deck.leaderId, Object.keys(deck.cards));
   const banNotice = (vs: BanViolation[]) => (vs.length ? `Banned: ${vs.map((v) => describeBan(v, cardName)).join(' ')}` : null);
-  // Tournament decks refuse banned cards (addToDeck says why); casual decks add them with a notice.
+  // Competitive (tournament) decks refuse banned cards (addToDeck says why); casual decks add them with a notice.
   const add = (card: Card, copies = 1) => {
     const newBans = bansAddedBy(card.id, deck.leaderId, Object.keys(deck.cards));
     setError(addToDeck(deck.id, card, copies) ?? banNotice(newBans));
