@@ -29,10 +29,21 @@ function useAuthResultMessage(): [string | null, (m: string | null) => void, boo
   return [message, (m) => { setIsError(false); setMessage(m); }, isError];
 }
 
-/** Settings → Account: sign in, or who is signed in with a link to the account page. */
+/** Settings → Account: sign in, or who is signed in, a link to the account page and Sign out. */
 export function AccountPanel() {
-  const { state } = useAccount();
-  const [message, , isError] = useAuthResultMessage();
+  const { state, reload } = useAccount();
+  const [message, setMessage, isError] = useAuthResultMessage();
+  const [error, setError] = useState<string | null>(null);
+  const signOut = async () => {
+    setError(null);
+    try {
+      await accountApi.signOut();
+      setMessage('Signed out.');
+      await reload();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
   if (state.status === 'loading' || state.status === 'unavailable') {
     return message ? <section className="panel"><h2>Account</h2><p className={isError ? 'error-text' : 'notice'} role="status">{message}</p></section> : null;
   }
@@ -48,14 +59,23 @@ export function AccountPanel() {
           <SignInButtons providers={state.config.providers} />
         </>
       ) : (
-        <div className="link-rows">
-          <Link to="/account" className="row link-row">
-            <span>{accountTitle(state.account)}</span>
-            <span className="muted">{state.account.identities.map((i) => providerName(i.provider)).join(', ')} ›</span>
-          </Link>
-        </div>
+        <>
+          <div className="row">
+            <span>Signed in as <strong>{accountTitle(state.account)}</strong></span>
+            <span className="muted">{state.account.identities.map((i) => providerName(i.provider)).join(', ')}</span>
+          </div>
+          <div className="link-rows">
+            <Link to="/account" className="row link-row">
+              <span>Manage account</span>
+              <span className="muted">Sign-in methods, export, delete ›</span>
+            </Link>
+          </div>
+          <div className="button-row">
+            <button type="button" className="btn" onClick={() => void signOut()}>Sign out</button>
+          </div>
+        </>
       )}
-      {message && <p className={isError ? 'error-text' : 'notice'} role="status">{message}</p>}
+      {(error || message) && <p className={error || isError ? 'error-text' : 'notice'} role="status">{error ?? message}</p>}
     </section>
   );
 }
