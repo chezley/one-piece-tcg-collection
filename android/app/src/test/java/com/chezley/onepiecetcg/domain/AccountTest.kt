@@ -19,6 +19,14 @@ class AccountTest {
     }
 
     @Test
+    fun labelsSignInButtonsAndButtonsThatAddASignInMethod() {
+        assertEquals("Sign in with Google", Account.signInLabel(AuthProvider.GOOGLE))
+        assertEquals("Sign in with Discord", Account.signInLabel(AuthProvider.DISCORD))
+        assertEquals("Continue with Apple", Account.signInLabel(AuthProvider.APPLE, linking = true))
+        assertEquals("Continue with Discord", Account.signInLabel(AuthProvider.DISCORD, linking = true))
+    }
+
+    @Test
     fun readsSignInResultsFromTheWebsiteAndTheAppCallback() {
         assertEquals(AuthResult.SignedIn(AuthProvider.GOOGLE), Account.parseAuthResult("?signed_in=google"))
         assertEquals(AuthResult.Linked(AuthProvider.DISCORD), Account.parseAuthResult("linked=discord"))

@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.db.toEntity
 import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.domain.BanViolation
+import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -144,5 +146,64 @@ class DeckRepositoryTest {
         repository.addCopy(deck.id, red)
         repository.deleteDeck(deck.id)
         assertNull(repository.deck(deck.id))
+    }
+
+    // Tournament (Competitive) / Casual decks and the ban list (same cases as iOS DeckRepositoryTests)
+
+    @Test
+    fun tournamentDecksRefuseBannedCardsAndPairs() = runBlocking {
+        val reject = card("OP06-116") // banned
+        val luffy = card("OP11-040", "Leader") // banned with OP11-067
+        val katakuri = card("OP11-067")
+        insert(redLeader, reject, luffy, katakuri)
+
+        val deck = repository.createDeck(redLeader)
+        assertEquals(DeckFormat.TOURNAMENT, deck.format)
+        val error = assertThrows(DeckBanException::class.java) { runBlocking { repository.addCopies(deck.id, reject, 1) } }
+        assertEquals(BanViolation.Banned("OP06-116"), error.violation)
+        assertEquals(emptyMap<String, Int>(), repository.deck(deck.id)!!.cards)
+
+        repository.addCopies(deck.id, katakuri, 2)
+        val pair = assertThrows(DeckBanException::class.java) { runBlocking { repository.setLeader(deck.id, luffy) } }
+        assertEquals(BanViolation.BannedPair("OP11-040", "OP11-067"), pair.violation)
+        assertEquals("L-RED", repository.deck(deck.id)!!.leaderId)
+    }
+
+    @Test
+    fun tournamentDecksRefuseABannedLeader() = runBlocking {
+        val law = card("ST10-001", "Leader")
+        insert(law)
+        val error = assertThrows(DeckBanException::class.java) { runBlocking { repository.createDeck(law, DeckFormat.TOURNAMENT) } }
+        assertEquals(BanViolation.Banned("ST10-001"), error.violation)
+        val casual = repository.createDeck(law, DeckFormat.CASUAL)
+        assertEquals(DeckFormat.CASUAL, repository.deck(casual.id)!!.format)
+    }
+
+    @Test
+    fun casualDecksAcceptBannedCards() = runBlocking {
+        val reject = card("OP06-116")
+        insert(redLeader, reject)
+        val deck = repository.createDeck(redLeader, DeckFormat.CASUAL)
+        repository.addCopies(deck.id, reject, 4)
+        assertEquals(mapOf("OP06-116" to 4), repository.deck(deck.id)!!.cards)
+
+        // It can't become a tournament deck while it plays a banned card.
+        assertThrows(DeckFormatException::class.java) { runBlocking { repository.setFormat(deck.id, DeckFormat.TOURNAMENT) } }
+        assertEquals(DeckFormat.CASUAL, repository.deck(deck.id)!!.format)
+        repository.removeCopies(deck.id, reject, 4)
+        repository.setFormat(deck.id, DeckFormat.TOURNAMENT)
+        assertEquals(DeckFormat.TOURNAMENT, repository.deck(deck.id)!!.format)
+        repository.setFormat(deck.id, DeckFormat.CASUAL)
+        assertEquals(DeckFormat.CASUAL, repository.deck(deck.id)!!.format)
+    }
+
+    @Test
+    fun importedListsThatBreakTheBanListBecomeCasualDecks() = runBlocking {
+        insert(redLeader, card("RED-1"), card("OP06-116"))
+        val legal = repository.importDeck("Legal", redLeader, mapOf("RED-1" to 4))
+        assertEquals(DeckFormat.TOURNAMENT, legal.format)
+        val banned = repository.importDeck("Old list", redLeader, mapOf("RED-1" to 4, "OP06-116" to 2))
+        assertEquals(DeckFormat.CASUAL, banned.format)
+        assertEquals(mapOf("RED-1" to 4, "OP06-116" to 2), banned.cards)
     }
 }

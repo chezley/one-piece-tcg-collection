@@ -68,7 +68,7 @@ class AppSmokeTest {
     @Test
     fun buildsADeckWithAlternateArtAndQuickBuy() {
         tab("Decks")
-        waitForText("No decks yet")
+        waitForText("No competitive decks yet")
         compose.onNodeWithText("New deck", useUnmergedTree = true).performClick()
         waitForText("Choose a Leader")
         waitForText("OP01-001 · Life 5", substring = true)
@@ -94,7 +94,13 @@ class AppSmokeTest {
             waitForText(shows, substring = true)
             compose.onNodeWithText("Done").performClick()
         }
+        // Competitive → Casual moves the deck to the other Decks tab.
+        compose.onNodeWithContentDescription("Deck actions").performClick()
+        compose.onNodeWithText("Move to Casual").performClick()
+        waitForText("Moved to Casual decks.")
         compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Casual (1)")
+        compose.onNodeWithText("Casual (1)").performClick()
         waitForText("1/50")
         compose.onNodeWithText("Matchups").performClick()
         waitForText("Matchups", substring = true)

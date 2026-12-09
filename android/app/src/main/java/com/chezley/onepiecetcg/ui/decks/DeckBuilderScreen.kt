@@ -2,6 +2,8 @@
 
 package com.chezley.onepiecetcg.ui.decks
 
+import com.chezley.onepiecetcg.domain.DeckFormat
+import com.chezley.onepiecetcg.domain.BanList
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,7 +107,6 @@ fun DeckBuilderScreen(
     var tab by remember { mutableIntStateOf(0) }
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
-    var changingLeader by remember { mutableStateOf(false) }
     val graph = AppGraph.get(context)
     val market by graph.settings.marketplace.collectAsState()
     val onlyMissing by graph.settings.quickBuyOnlyMissing.collectAsState()
@@ -130,7 +131,9 @@ fun DeckBuilderScreen(
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Deck actions") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; renaming = true })
-                            DropdownMenuItem(text = { Text("Change Leader") }, onClick = { menu = false; changingLeader = true })
+                            s.deck?.format?.let { f ->
+                                DropdownMenuItem(text = { Text("Move to ${f.other.title}") }, onClick = { menu = false; vm.switchFormat() })
+                            }
                             DropdownMenuItem(text = { Text("Quick buy · ${market.title}") }, enabled = s.leader != null || s.deck?.cards?.isNotEmpty() == true,
                                 onClick = {
                                     menu = false
@@ -152,10 +155,13 @@ fun DeckBuilderScreen(
                                 })
                             DropdownMenuItem(text = { Text("Test hand") }, enabled = s.deck?.cards?.isNotEmpty() == true,
                                 onClick = { menu = false; tool = "hand" })
-                            DropdownMenuItem(text = { Text("Health check") }, enabled = s.deck?.cards?.isNotEmpty() == true,
-                                onClick = { menu = false; tool = "health" })
-                            DropdownMenuItem(text = { Text("Compare with tournament lists") }, enabled = s.leader != null,
-                                onClick = { menu = false; tool = "compare" })
+                            // Health check and tournament comparison are for Competitive decks only (owner's call), as on web and iOS.
+                            if (s.deck?.format == DeckFormat.TOURNAMENT) {
+                                DropdownMenuItem(text = { Text("Health check") }, enabled = s.deck?.cards?.isNotEmpty() == true,
+                                    onClick = { menu = false; tool = "health" })
+                                DropdownMenuItem(text = { Text("Compare with tournament lists") }, enabled = s.leader != null,
+                                    onClick = { menu = false; tool = "compare" })
+                            }
                             DropdownMenuItem(text = { Text("Copy list") }, enabled = s.deck?.cards?.isNotEmpty() == true, onClick = {
                                 menu = false
                                 clipboard.setText(AnnotatedString(vm.deckListText()))
@@ -179,6 +185,7 @@ fun DeckBuilderScreen(
         val lines = vm.deckLines(s)
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { Header(vm, s, count, onOpenCard, onPickArt = { artFor = it }) }
+            item { BanWarning(vm, s) }
             item {
                 TabRow(selectedTabIndex = tab) {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Card pool") })
@@ -200,7 +207,6 @@ fun DeckBuilderScreen(
         )
     }
     if (renaming) RenameDialog(s.deck?.name.orEmpty(), onDismiss = { renaming = false }) { vm.rename(it); renaming = false }
-    if (changingLeader) LeaderPickerDialog(onDismiss = { changingLeader = false }) { changingLeader = false; vm.changeLeader(it) }
     artFor?.let { card ->
         val copies = s.deck?.copies(card) ?: 0
         ArtPickerDialog(
@@ -233,7 +239,7 @@ private fun Header(vm: DeckBuilderViewModel, s: DeckBuilderUiState, count: Int, 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ColorDots(leader.colors)
                 Spacer(Modifier.width(4.dp))
-                Text("${leader.colors.joinToString("/")} · ${leader.id}", style = MaterialTheme.typography.bodySmall)
+                Text("${leader.colors.joinToString("/")} · ${leader.id} · ${s.deck?.format?.title ?: ""} deck", style = MaterialTheme.typography.bodySmall)
             }
             Text("$count/${DeckRules.MAIN_DECK_SIZE} cards + Leader = ${count + 1}/${DeckRules.MAIN_DECK_SIZE + 1}",
                 color = if (complete) OK_GREEN else MaterialTheme.colorScheme.onSurface)
@@ -412,4 +418,25 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (Stri
         confirmButton = { TextButton(onClick = { onRename(name) }, enabled = name.isNotBlank()) { Text("Rename") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/** Warns when the deck breaks the official ban list (same as the website and iOS). */
+@Composable
+private fun BanWarning(vm: DeckBuilderViewModel, s: DeckBuilderUiState) {
+    val bans = vm.banIssues(s)
+    if (bans.isEmpty()) return
+    val uriHandler = LocalUriHandler.current
+    val competitive = s.deck?.format == DeckFormat.TOURNAMENT
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            if (competitive) "This ${DeckFormat.TOURNAMENT.title} deck breaks the ban list: remove these cards or move it to ${DeckFormat.CASUAL.title}"
+            else "Not tournament legal: this deck breaks the ban list",
+            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error,
+        )
+        bans.forEach { Text("⊘ ${vm.describe(it, s)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp)) }
+        Row {
+            TextButton(onClick = { uriHandler.openUri(BanList.URL) }) { Text("Official banned cards list") }
+            if (competitive) TextButton(onClick = { vm.switchFormat() }) { Text("Move to ${DeckFormat.CASUAL.title}") }
+        }
+    }
 }

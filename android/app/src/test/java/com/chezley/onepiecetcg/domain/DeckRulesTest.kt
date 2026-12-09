@@ -85,4 +85,58 @@ class DeckRulesTest {
         val cards = listOf(pacifista to 10) + (0 until 10).map { card("X-$it", colors = listOf("Red")) to 4 }
         assertEquals(emptyList<DeckRuleViolation>(), DeckRules.validate(redLeader, cards))
     }
+
+    // Leader deckbuilding rules (same cases as iOS DeckRulesTests and web/src/lib/deckRules.test.ts)
+
+    private val nami = card("P-117", type = "Leader", colors = listOf("Blue"),
+        effect = "Under the rules of this game, you can only include {East Blue} type cards in your deck and when your deck is reduced to 0, you win the game instead of losing.")
+    private val rayleigh = card("OP12-001", type = "Leader", colors = listOf("Red"),
+        effect = "Under the rules of this game, you cannot include cards with a cost of 5 or more in your deck.")
+    private val imu = card("OP13-079", type = "Leader", colors = listOf("Black"),
+        effect = "Under the rules of this game, you cannot include Events with a cost of 2 or more in your deck and at the start of the game, play up to 1 {Mary Geoise} type Stage card from your deck.")
+
+    private fun ruleCard(id: String, type: String, color: String, cost: Int?, traits: List<String> = emptyList()) =
+        card(id, type = type, colors = listOf(color), cost = cost, traits = traits)
+
+    @Test
+    fun leaderRulesAreReadFromTheLeaderText() {
+        assertEquals(listOf(LeaderRule.OnlyType("East Blue")), DeckRules.leaderRules(nami))
+        assertEquals(listOf(LeaderRule.Cost(null, 5, true)), DeckRules.leaderRules(rayleigh))
+        assertEquals(listOf(LeaderRule.Cost(CardCategory.EVENT, 2, true)), DeckRules.leaderRules(imu))
+        assertEquals(emptyList<LeaderRule>(), DeckRules.leaderRules(redLeader))
+    }
+
+    @Test
+    fun leaderRulesOnlyEastBlueForPromoNami() {
+        assertNull(DeckRules.eligibilityViolation(ruleCard("A", "Character", "Blue", 3, listOf("East Blue", "Straw Hat Crew")), nami))
+        val violation = DeckRules.eligibilityViolation(ruleCard("B", "Character", "Blue", 3, listOf("Navy")), nami)
+        assertEquals(DeckRuleViolation.LeaderRuleBroken("B", LeaderRule.OnlyType("East Blue")), violation)
+        assertEquals("B isn't allowed by your Leader: only {East Blue} type cards.", violation?.description)
+        assertTrue(DeckRules.eligibilityViolation(ruleCard("C", "Event", "Blue", 1), nami) != null)
+    }
+
+    @Test
+    fun leaderRulesNoCostFiveOrMoreForRayleigh() {
+        assertNull(DeckRules.eligibilityViolation(ruleCard("A", "Character", "Red", 4), rayleigh))
+        assertEquals("B isn't allowed by your Leader: no cards with a cost of 5 or more.",
+            DeckRules.eligibilityViolation(ruleCard("B", "Event", "Red", 5), rayleigh)?.description)
+        assertTrue(DeckRules.eligibilityViolation(ruleCard("C", "Character", "Red", 7), rayleigh) != null)
+    }
+
+    @Test
+    fun leaderRulesNoEventsCostTwoOrMoreForImu() {
+        assertNull(DeckRules.eligibilityViolation(ruleCard("A", "Event", "Black", 1), imu))
+        assertNull(DeckRules.eligibilityViolation(ruleCard("B", "Character", "Black", 9), imu))
+        assertEquals("C isn't allowed by your Leader: no Events with a cost of 2 or more.",
+            DeckRules.eligibilityViolation(ruleCard("C", "Event", "Black", 2), imu)?.description)
+    }
+
+    @Test
+    fun leaderRulesComeAfterColorsAndApplyToAdditionsAndWholeDecks() {
+        assertEquals(DeckRuleViolation.ColorMismatch("A"), DeckRules.eligibilityViolation(ruleCard("A", "Character", "Red", 1, listOf("Navy")), nami))
+        val six = ruleCard("B", "Character", "Red", 6)
+        assertEquals(DeckRuleViolation.LeaderRuleBroken("B", LeaderRule.Cost(null, 5, true)), DeckRules.additionViolation(six, emptyMap(), rayleigh))
+        assertEquals(listOf(DeckRuleViolation.LeaderRuleBroken("B", LeaderRule.Cost(null, 5, true)), DeckRuleViolation.WrongDeckSize(1)),
+            DeckRules.validate(rayleigh, listOf(six to 1)))
+    }
 }

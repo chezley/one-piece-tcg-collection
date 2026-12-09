@@ -50,6 +50,10 @@ data class Backup(
         @OptIn(ExperimentalSerializationApi::class)
         @EncodeDefault(EncodeDefault.Mode.NEVER)
         val artCopies: Map<String, Int>? = null,
+        /** "casual" for a Casual deck; absent (or anything else) means a Competitive deck. Optional, like on the website. */
+        @OptIn(ExperimentalSerializationApi::class)
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val format: String? = null,
         val createdAt: String,
         val updatedAt: String,
     )

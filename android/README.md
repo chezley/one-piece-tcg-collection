@@ -20,13 +20,13 @@ a One Piece TCG collection.
   - `domain/` — plain Kotlin ports of the shared logic, unit-tested on the
     JVM with the same cases as the website and iOS: `DeckRules`, `PlayRates`,
     `Printings` (alternate arts), `QuickBuy` (Cardmarket / TCGplayer lists),
-    `Prices`, `PriceHistory`, `Tournaments`, `Spoilers`, `HandOdds` (test
+    `BanList` (Competitive / Casual decks), `Prices`, `PriceHistory`, `Tournaments`, `Spoilers`, `HandOdds` (test
     hand and draw odds), `DeckHealth`, `Matchups`, `DeckDiff` (compare with
     tournament lists), `Account`, `Legal`, `CardSearch` (Browse filters),
     `CollectionList`, `CollectionStats` and `Backup` (the backup file shared
     with the website and iOS). Each names
     the web / Swift file it mirrors: change them together.
-  - `data/` — Room persistence (`db/`, schema version 4 with `Migrations`
+  - `data/` — Room persistence (`db/`, schema version 5 with `Migrations`
     keeping existing collections; a database that can't be read or migrated
     is moved aside as `.corrupt-<time>`, never deleted, and the user is told:
     `StoreRecovery`), domain models (`model/`), repositories (`repository/`:
@@ -79,10 +79,12 @@ The same features as the website and the iOS app: **Browse** (catalog grid,
 search and filters, ±4 copies, upcoming-set spoilers), **card detail**
 (alternate arts, copies per printing with a standard / alt-art total, stats,
 effect, play rates, prices and a year of price history), **Decks** (Leader
-picker sorted by play rate, 50-card deck builder with tournament / OPTCGSim
-play rates and rule validation, alternate art per card, Quick buy to
-Cardmarket / TCGplayer, copy list, test hand and draw odds, health check,
-compare with tournament lists, Leader matchups), **Events** (recent
+picker sorted by play rate, Competitive and Casual tabs (Competitive decks
+follow the official ban list, Casual decks only warn), 50-card deck builder
+with tournament / OPTCGSim play rates and rule validation (including the
+deckbuilding rules printed on some Leaders), alternate art per card, Quick buy to
+Cardmarket / TCGplayer, copy list, test hand and draw odds, health check and
+compare with tournament lists (Competitive decks), Leader matchups), **Events** (recent
 tournaments, standings and decklists; import a list as a deck),
 **Collection** (one row per card and printing; search, sort, standard /
 alternate-art filter, steppers), **Stats** (completion by color, category,

@@ -7,7 +7,19 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import com.chezley.onepiecetcg.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -64,7 +76,7 @@ fun AccountSection(onOpenAccount: () -> Unit) {
         AccountStore.Status.LOADING, AccountStore.Status.UNAVAILABLE ->
             state.errorMessage?.let { Section("Account") { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) } }
         AccountStore.Status.SIGNED_OUT -> Section("Account") {
-            SignInButtons(store, state, state.providers, verb = "Sign in with")
+            SignInButtons(store, state, state.providers, linking = false)
             AccountMessages(state)
             Text(
                 "Signing in is optional: everything works without an account, and your collection and decks stay on this device. An account is the first step towards syncing them across your devices.",
@@ -84,17 +96,51 @@ fun AccountSection(onOpenAccount: () -> Unit) {
     }
 }
 
-/** One button per sign-in method the server offers; with an account, they add a method. */
+/**
+ * One button per sign-in method the server offers, each in its provider's branding (as the
+ * website's `SignInButtons` and iOS `ProviderButtonStyle`). With [linking], they add a method.
+ */
 @Composable
-private fun SignInButtons(store: AccountStore, state: AccountStore.State, providers: List<AuthProvider>, verb: String) {
+private fun SignInButtons(store: AccountStore, state: AccountStore.State, providers: List<AuthProvider>, linking: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     providers.forEach { provider ->
-        OutlinedButton(
-            onClick = { scope.launch { store.startSignIn(provider)?.let { openInBrowser(context, it) } } },
-            enabled = !state.isWorking,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("$verb ${provider.title}") }
+        ProviderButton(provider, Account.signInLabel(provider, linking), enabled = !state.isWorking) {
+            scope.launch { store.startSignIn(provider)?.let { openInBrowser(context, it) } }
+        }
+    }
+}
+
+/**
+ * Google's white (dark: #131314) button with the four-colour G and an outline, Discord's
+ * blurple #5865F2 with the white logo, Apple black (dark: white). Same colours as
+ * `.signin-btn` in the website's styles.css and iOS `ProviderButtonStyle`.
+ */
+@Composable
+private fun ProviderButton(provider: AuthProvider, label: String, enabled: Boolean, onClick: () -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f // follows the theme chosen in Settings
+    val (background, foreground) = when (provider) {
+        AuthProvider.APPLE -> if (dark) Color.White to Color.Black else Color.Black to Color.White
+        AuthProvider.GOOGLE -> if (dark) Color(0xFF131314) to Color(0xFFE3E3E3) else Color.White to Color(0xFF1F1F1F)
+        AuthProvider.DISCORD -> Color(0xFF5865F2) to Color.White
+    }
+    val outline = if (provider == AuthProvider.GOOGLE) BorderStroke(1.dp, if (dark) Color(0xFF8E918F) else Color(0xFF747775)) else null
+    val logo = when (provider) {
+        AuthProvider.APPLE -> R.drawable.ic_logo_apple
+        AuthProvider.GOOGLE -> R.drawable.ic_logo_google
+        AuthProvider.DISCORD -> R.drawable.ic_logo_discord
+    }
+    Button(
+        onClick = onClick, enabled = enabled, shape = RoundedCornerShape(8.dp), border = outline,
+        colors = ButtonDefaults.buttonColors(containerColor = background, contentColor = foreground),
+        modifier = Modifier.fillMaxWidth().height(44.dp),
+    ) {
+        Icon(
+            painterResource(logo), contentDescription = null, modifier = Modifier.size(18.dp),
+            tint = if (provider == AuthProvider.GOOGLE) Color.Unspecified else foreground,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(label, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -159,7 +205,7 @@ fun AccountScreen(onBack: () -> Unit) {
                             ) { Text("Remove", color = MaterialTheme.colorScheme.error) }
                         }
                     }
-                    SignInButtons(store, state, Account.linkableProviders(state.providers, account.identities), verb = "Add")
+                    SignInButtons(store, state, Account.linkableProviders(state.providers, account.identities), linking = true)
                     Text("Sign in with any of these. Methods that share a verified email are linked automatically.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

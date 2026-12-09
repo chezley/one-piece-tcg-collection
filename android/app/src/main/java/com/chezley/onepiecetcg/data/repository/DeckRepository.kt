@@ -11,6 +11,9 @@ import com.chezley.onepiecetcg.data.db.encodeArtCopies
 import com.chezley.onepiecetcg.data.db.toDomain
 import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.data.model.Deck
+import com.chezley.onepiecetcg.domain.BanList
+import com.chezley.onepiecetcg.domain.BanViolation
+import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
 import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.domain.Printings
@@ -21,10 +24,18 @@ import java.util.UUID
 /** A deck rule forbids the change (see [DeckRules]). */
 class DeckRuleException(val violation: DeckRuleViolation) : IllegalStateException(violation.description)
 
+/** A tournament deck refused a banned card, Leader or pair (see [BanList.refusal]). */
+class DeckBanException(val violation: BanViolation) : IllegalStateException(BanList.describeRefusal(violation))
+
+/** The deck can't become a tournament deck: it breaks the ban list. */
+class DeckFormatException(message: String) : IllegalStateException(message)
+
 /**
  * Decks. Every mutation enforces [DeckRules], so a deck can never hold more
  * than 50 main-deck cards, more than 4 copies of a card, a card outside the
- * Leader's colors, or a Leader in the main deck. Mirrors `DeckRepository` on iOS.
+ * Leader's colors, or a Leader in the main deck. In a tournament (Competitive)
+ * deck, mutations also enforce the ban list ([BanList.refusal]). Mirrors
+ * `DeckRepository` on iOS.
  */
 class DeckRepository(
     private val database: AppDatabase,
@@ -41,16 +52,28 @@ class DeckRepository(
 
     suspend fun leaders(): List<Card> = cards.getLeaders().map { it.toDomain() }
 
-    /** Characters / Events / Stages sharing a color with [leader]. */
+    /** Characters / Events / Stages sharing a color with [leader] and allowed by its deckbuilding rules. */
     suspend fun eligibleCards(leader: Card): List<Card> =
         cards.getMainDeckCards().map { it.toDomain() }.filter { DeckRules.isEligible(it, leader) }
 
-    suspend fun createDeck(leader: Card): Deck {
+    /** @throws DeckBanException for a banned Leader in a tournament deck. */
+    suspend fun createDeck(leader: Card, format: DeckFormat = DeckFormat.TOURNAMENT): Deck {
         if (!leader.isLeader) throw DeckRuleException(DeckRuleViolation.NotALeader(leader.id))
+        BanList.refusal(format, leader.id, null, emptyList())?.let { throw DeckBanException(it) }
         val time = now()
-        val entity = DeckEntity(UUID.randomUUID().toString(), leader.name, leader.id, "{}", time, time)
+        val entity = DeckEntity(UUID.randomUUID().toString(), leader.name, leader.id, "{}", time, time, format = format.raw)
         decks.insert(entity)
-        return Deck(entity.id, entity.name, entity.leaderId, emptyMap(), emptyMap(), time, time, emptyMap())
+        return Deck(entity.id, entity.name, entity.leaderId, emptyMap(), emptyMap(), time, time, emptyMap(), format)
+    }
+
+    /**
+     * Moves the deck to the other Decks tab.
+     * @throws DeckFormatException when a deck that breaks the ban list would become a tournament deck.
+     */
+    suspend fun setFormat(deckId: String, format: DeckFormat) {
+        val current = deck(deckId) ?: return
+        BanList.formatChangeRefusal(format, current.leaderId, current.cards.keys)?.let { throw DeckFormatException(it) }
+        touch(deckId) { it.copy(format = format.raw) }
     }
 
     suspend fun rename(deckId: String, name: String) = touch(deckId) { it.copy(name = name) }
@@ -61,6 +84,8 @@ class DeckRepository(
         val current = decks.get(deckId) ?: return@withTransaction
         val eligible = cards.getByIds(current.entries.map { it.cardId })
             .map { it.toDomain() }.filter { DeckRules.isEligible(it, leader) }.map { it.id }
+        // A tournament deck refuses a Leader that is banned, or banned together with a card it keeps.
+        BanList.refusal(DeckFormat.from(current.deck.format), leader.id, null, eligible)?.let { throw DeckBanException(it) }
         decks.deleteEntriesExcept(deckId, eligible)
         // Keep art choices only for cards still in the deck.
         val art = decodeArt(current.deck.art).filterKeys { it in eligible }
@@ -72,9 +97,12 @@ class DeckRepository(
     /**
      * Saves a new deck holding [cardCounts] (card ID -> copies), e.g. a tournament
      * list. Cards go through the deck rules, so anything unknown or illegal is left out.
+     * The deck is a tournament deck unless the list breaks the ban list
+     * ([BanList.importFormat]), so nothing banned is dropped.
      */
     suspend fun importDeck(name: String, leader: Card, cardCounts: Map<String, Int>): Deck {
-        val created = createDeck(leader)
+        val format = BanList.importFormat(leader.id, cardCounts.filterValues { it > 0 }.keys)
+        val created = createDeck(leader, format)
         rename(created.id, name)
         for (id in cardCounts.keys.sorted()) {
             val count = cardCounts[id] ?: continue
@@ -94,6 +122,7 @@ class DeckRepository(
         val current = decks.get(deckId)?.toDomain() ?: return@withTransaction
         val leader = current.leaderId?.let { cards.getById(it)?.toDomain() }
         DeckRules.additionViolation(card, current.cards, leader)?.let { throw DeckRuleException(it) }
+        BanList.refusal(current.format, card.id, current.leaderId, current.cards.keys)?.let { throw DeckBanException(it) }
         val added = DeckRules.addableCopies(card, current.cards, leader, count)
         decks.upsertEntry(DeckEntryEntity(deckId, card.id, (current.cards[card.id] ?: 0) + added))
         touch(deckId) { it }

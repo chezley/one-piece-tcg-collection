@@ -1,6 +1,7 @@
 package com.chezley.onepiecetcg.data.model
 
 import com.chezley.onepiecetcg.domain.ArtCopies
+import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.Printings
 
 /**
@@ -23,6 +24,8 @@ data class Deck(
      * [Printings.split]. Same as `Deck.artCopies` on the website and iOS.
      */
     val artCopies: Map<String, Int> = emptyMap(),
+    /** Competitive (follows the ban list) or Casual (for fun): the Decks tab it's in. */
+    val format: DeckFormat = DeckFormat.TOURNAMENT,
 ) {
     val mainDeckCount: Int get() = cards.values.sum()
 

@@ -71,6 +71,13 @@ object Account {
 
     fun authErrorMessage(code: String): String = authErrors[code] ?: AUTH_ERROR_FALLBACK
 
+    /**
+     * A sign-in button's label: "Sign in with Google", or "Continue with Google" when adding a
+     * sign-in method to an account (the wordings Google's and Apple's button guidelines allow).
+     */
+    fun signInLabel(provider: AuthProvider, linking: Boolean = false): String =
+        "${if (linking) "Continue" else "Sign in"} with ${provider.title}"
+
     fun providerName(provider: String): String = AuthProvider.from(provider)?.title ?: provider
 
     /**

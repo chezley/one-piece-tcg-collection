@@ -7,6 +7,7 @@ import com.chezley.onepiecetcg.data.db.DeckEntryEntity
 import com.chezley.onepiecetcg.data.db.OwnedCardEntity
 import com.chezley.onepiecetcg.data.db.encodeArt
 import com.chezley.onepiecetcg.data.db.encodeArtCopies
+import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.data.db.toDomain
 import com.chezley.onepiecetcg.data.model.CardCondition
@@ -50,6 +51,7 @@ class BackupRepository(private val database: AppDatabase) {
                     cards = it.cards,
                     art = it.art.ifEmpty { null },
                     artCopies = it.artCopies.ifEmpty { null },
+                    format = if (it.format == DeckFormat.CASUAL) DeckFormat.CASUAL.raw else null,
                     createdAt = BackupCodec.formatDate(it.createdAt),
                     updatedAt = BackupCodec.formatDate(it.updatedAt),
                 )
@@ -109,7 +111,7 @@ class BackupRepository(private val database: AppDatabase) {
             }
             database.deckDao().insert(
                 DeckEntity(id, dto.name, leaderId, encodeArt(art), created, BackupCodec.parseDate(dto.updatedAt) ?: created,
-                           encodeArtCopies(artCopies)),
+                           encodeArtCopies(artCopies), DeckFormat.from(dto.format).raw),
             )
             database.deckDao().insertEntries(cards.map { (cardId, count) -> DeckEntryEntity(id, cardId, count) })
         }

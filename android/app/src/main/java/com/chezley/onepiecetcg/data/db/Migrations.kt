@@ -56,5 +56,15 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    /**
+     * v5: decks are Competitive ("tournament", which follow the ban list) or
+     * Casual. Every existing deck is a tournament deck, as on the website and iOS.
+     */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `decks` ADD COLUMN `format` TEXT NOT NULL DEFAULT 'tournament'")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }

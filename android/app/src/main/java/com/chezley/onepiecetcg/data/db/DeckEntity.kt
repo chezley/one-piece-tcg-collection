@@ -8,6 +8,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.chezley.onepiecetcg.data.model.Deck
+import com.chezley.onepiecetcg.domain.DeckFormat
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -28,6 +29,8 @@ data class DeckEntity(
     val updatedAt: Long,
     /** Copies per alt art when a deck mixes arts (printing ID -> copies), as a JSON object. Schema v4. */
     @ColumnInfo(defaultValue = "{}") val artCopies: String = "{}",
+    /** "tournament" (Competitive) or "casual": the Decks tab it's in ([DeckFormat]). Schema v5. */
+    @ColumnInfo(defaultValue = "tournament") val format: String = "tournament",
 )
 
 /** `quantity` copies of one card in a deck's main deck. */
@@ -72,4 +75,5 @@ fun DeckWithEntries.toDomain(): Deck = Deck(
     createdAt = deck.createdAt,
     updatedAt = deck.updatedAt,
     artCopies = decodeArtCopies(deck.artCopies),
+    format = DeckFormat.from(deck.format),
 )
