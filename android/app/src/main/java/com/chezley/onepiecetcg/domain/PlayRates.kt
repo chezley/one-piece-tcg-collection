@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 
 // Per-leader card play rates computed by tools/fetch_playrates.py from
 // tournament decklists, split into OPTCGSim-hosted events and all other
-// events. Port of DeckBuilding/PlayRates.swift and web/src/lib/playRates.ts.
+// events, and decklists posted on X; plus head-to-head matchups. Port of DeckBuilding/PlayRates.swift and web/src/lib/playRates.ts.
 
 @Serializable
 data class CardPlayRate(
@@ -16,6 +16,8 @@ data class CardPlayRate(
     val avgCopies: Double,
     val tournamentRate: Double? = null,
     val simRate: Double? = null,
+    /** Rate among decklists posted on X (null if none for this leader). */
+    val xRate: Double? = null,
 )
 
 @Serializable
@@ -24,10 +26,13 @@ data class LeaderPlayRates(
     val decks: Int,
     val tournamentDecks: Int,
     val simDecks: Int,
+    /** Full decklists posted on X. */
+    val xDecks: Int? = null,
     /** Every appearance, including events that publish only the Leader. */
     val entries: Int? = null,
     val tournamentEntries: Int? = null,
     val simEntries: Int? = null,
+    val xEntries: Int? = null,
     val wins: Int? = null,
     val losses: Int? = null,
     val ties: Int? = null,
@@ -44,6 +49,20 @@ data class LeaderPlayRates(
         }
 }
 
+/**
+ * One Leader's games against one opponent. The turn-order split is only
+ * present when a source records who went first.
+ */
+@Serializable
+data class MatchupRecord(
+    val games: Int,
+    val wins: Int,
+    val firstGames: Int? = null,
+    val firstWins: Int? = null,
+    val secondGames: Int? = null,
+    val secondWins: Int? = null,
+)
+
 @Serializable
 data class PlayRateDataset(
     val generatedAt: String = "",
@@ -53,6 +72,8 @@ data class PlayRateDataset(
     /** The newest set the window covers (e.g. "OP-13"); null in older files. */
     val set: String? = null,
     val leaders: Map<String, LeaderPlayRates> = emptyMap(),
+    /** Leader -> opponent -> that Leader's games against it. */
+    val matchups: Map<String, Map<String, MatchupRecord>>? = null,
 ) {
     companion object {
         val EMPTY = PlayRateDataset()

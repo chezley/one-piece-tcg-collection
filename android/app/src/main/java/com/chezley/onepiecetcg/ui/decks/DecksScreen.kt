@@ -53,7 +53,7 @@ import kotlinx.coroutines.withContext
 
 /** "Decks" tab: the user's decks and the entry point for a new one (pick a Leader first). */
 @Composable
-fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier, onOpenMatchups: () -> Unit = {}) {
     val graph = AppGraph.get(LocalContext.current)
     val decks by remember { graph.decks.observeDecks() }.collectAsState(initial = null)
     var picking by remember { mutableStateOf(false) }
@@ -62,7 +62,9 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier) {
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Decks") }) },
+        topBar = {
+            TopAppBar(title = { Text("Decks") }, actions = { androidx.compose.material3.TextButton(onClick = onOpenMatchups) { Text("Matchups") } })
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { picking = true },

@@ -87,8 +87,17 @@ class AppSmokeTest {
         waitForText("Cardmarket opened and your list is copied", substring = true)
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
         assertEquals("1x Roronoa Zoro OP01-001 (V.2)\n1x Izo EB01-002 (V.1)", clipboard.primaryClip?.getItemAt(0)?.text?.toString()?.trim())
+        // Deck tools: test hand, health check and the tournament-list comparison.
+        for ((item, shows) in listOf("Test hand" to "Draw odds", "Health check" to "Cost curve", "Compare with tournament lists" to "Closest list (")) {
+            compose.onNodeWithContentDescription("Deck actions").performClick()
+            compose.onNodeWithText(item).performClick()
+            waitForText(shows, substring = true)
+            compose.onNodeWithText("Done").performClick()
+        }
         compose.onNodeWithContentDescription("Back").performClick()
         waitForText("1/50")
+        compose.onNodeWithText("Matchups").performClick()
+        waitForText("Matchups", substring = true)
     }
 
     @Test

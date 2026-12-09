@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.chezley.onepiecetcg.ui.decks.DeckBuilderScreen
 import com.chezley.onepiecetcg.ui.decks.DecksScreen
+import com.chezley.onepiecetcg.ui.decks.MatchupsScreen
 import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
 import com.chezley.onepiecetcg.ui.screens.CollectionScreen
@@ -32,6 +33,9 @@ import com.chezley.onepiecetcg.ui.screens.SpoilersScreen
 import com.chezley.onepiecetcg.ui.screens.TournamentDetailScreen
 import com.chezley.onepiecetcg.ui.screens.TournamentsScreen
 import com.chezley.onepiecetcg.ui.screens.StatsScreen
+
+/** Decks → Matchups. */
+private const val MATCHUPS_ROUTE = "matchups"
 
 @Composable
 fun RootScaffold() {
@@ -113,7 +117,10 @@ fun RootScaffold() {
                     onOpenCard = openCard,
                 )
             }
-            composable(OnePieceDestination.Decks.route) { DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }) }
+            composable(OnePieceDestination.Decks.route) {
+                DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }, onOpenMatchups = { navController.navigate(MATCHUPS_ROUTE) })
+            }
+            composable(MATCHUPS_ROUTE) { MatchupsScreen(onBack = { navController.popBackStack() }) }
             composable(OnePieceDestination.Collection.route) {
                 CollectionScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
             }
@@ -149,7 +156,10 @@ fun RootScaffold() {
                 arguments = listOf(navArgument(DeckRoute.ARG_DECK_ID) { type = NavType.StringType }),
             ) { backStackEntry ->
                 val deckId = backStackEntry.arguments?.getString(DeckRoute.ARG_DECK_ID) ?: return@composable
-                DeckBuilderScreen(deckId = deckId, onBack = { navController.popBackStack() }, onOpenCard = openCard)
+                DeckBuilderScreen(
+                    deckId = deckId, onBack = { navController.popBackStack() }, onOpenCard = openCard,
+                    onOpenDecklist = { eventId, index -> navController.navigate(TournamentRoute.list(eventId, index)) },
+                )
             }
         }
     }

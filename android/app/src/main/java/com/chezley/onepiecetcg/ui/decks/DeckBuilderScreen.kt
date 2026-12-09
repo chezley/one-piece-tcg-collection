@@ -91,7 +91,14 @@ private val OK_GREEN = Color(0xFF1F8A4C)
  * DeckBuilderPage and the iOS DeckBuilderView.
  */
 @Composable
-fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DeckBuilderScreen(
+    deckId: String,
+    onBack: () -> Unit,
+    onOpenCard: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Opens a tournament decklist (event ID, index in its standings). */
+    onOpenDecklist: (String, Int) -> Unit = { _, _ -> },
+) {
     val context = LocalContext.current
     val vm: DeckBuilderViewModel = viewModel(key = deckId, factory = DeckBuilderViewModel.factory(deckId, context))
     val s by vm.state.collectAsState()
@@ -105,6 +112,7 @@ fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     var artFor by remember { mutableStateOf<Card?>(null) }
+    var tool by remember { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val clipboard = LocalClipboardManager.current
 
@@ -142,6 +150,12 @@ fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -
                                         uriHandler.openUri(QuickBuy.url(market, lines))
                                     }
                                 })
+                            DropdownMenuItem(text = { Text("Test hand") }, enabled = s.deck?.cards?.isNotEmpty() == true,
+                                onClick = { menu = false; tool = "hand" })
+                            DropdownMenuItem(text = { Text("Health check") }, enabled = s.deck?.cards?.isNotEmpty() == true,
+                                onClick = { menu = false; tool = "health" })
+                            DropdownMenuItem(text = { Text("Compare with tournament lists") }, enabled = s.leader != null,
+                                onClick = { menu = false; tool = "compare" })
                             DropdownMenuItem(text = { Text("Copy list") }, enabled = s.deck?.cards?.isNotEmpty() == true, onClick = {
                                 menu = false
                                 clipboard.setText(AnnotatedString(vm.deckListText()))
@@ -175,6 +189,16 @@ fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -
         }
     }
 
+    when (tool) {
+        "hand" -> TestHandSheet(s.leader, vm.deckLines(s), onDismiss = { tool = null })
+        "health" -> HealthCheckSheet(s.leader?.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null })
+        "compare" -> DeckDiffSheet(
+            s.leader, s.deck?.cards.orEmpty(),
+            onApply = { card, delta -> if (delta > 0) vm.add(card, delta) else vm.remove(card, -delta) },
+            onOpenList = { event, standing -> tool = null; onOpenDecklist(event.id, event.standings.indexOf(standing)) },
+            onDismiss = { tool = null },
+        )
+    }
     if (renaming) RenameDialog(s.deck?.name.orEmpty(), onDismiss = { renaming = false }) { vm.rename(it); renaming = false }
     if (changingLeader) LeaderPickerDialog(onDismiss = { changingLeader = false }) { changingLeader = false; vm.changeLeader(it) }
     artFor?.let { card ->
