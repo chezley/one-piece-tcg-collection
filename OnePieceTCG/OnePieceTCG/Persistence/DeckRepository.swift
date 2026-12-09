@@ -27,18 +27,18 @@ protocol DeckRepository {
     func fetchDecks() throws -> [Deck]
     func fetchLeaders() throws -> [Card]
     func card(withID id: String) throws -> Card?
-    /// Characters/Events/Stages sharing a color with `leader`.
+    /// Characters/Events/Stages sharing a color with `leader` and allowed by its deckbuilding rules.
     func eligibleCards(for leader: Card) throws -> [Card]
 
-    @discardableResult
     /// Throws `.banned` for a banned Leader in a tournament deck.
+    @discardableResult
     func createDeck(name: String, leader: Card, format: DeckFormat) throws -> Deck
     /// Saves a new deck holding `cards` (card ID -> copies), e.g. a tournament
     /// list from `Tournaments.deckImport`. Cards are added through the deck
     /// rules, so anything unknown or illegal is left out.
-    @discardableResult
     /// The deck is a tournament deck unless the list breaks the ban list
     /// (`BanList.importFormat`), so nothing banned is dropped.
+    @discardableResult
     func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck
     /// Moves the deck to the other Decks tab. Throws `.breaksBanList` when a
     /// deck that breaks the ban list would become a tournament deck.
