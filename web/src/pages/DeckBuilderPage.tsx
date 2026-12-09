@@ -15,6 +15,7 @@ import { useQuickBuy } from './QuickBuy';
 import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
+import { BAN_LIST_URL, bansAddedBy, banViolations, describeBan, type BanViolation } from '../lib/banList';
 import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
@@ -152,7 +153,13 @@ export function DeckBuilderPage() {
     .map(([cat, n]) => `${n} ${cat}s`)
     .join(' · ');
 
-  const add = (card: Card, copies = 1) => setError(addToDeck(deck.id, card, copies));
+  const cardName = (cid: string) => cardsById.get(cid)?.name;
+  const bans = banViolations(deck.leaderId, Object.keys(deck.cards));
+  const banNotice = (vs: BanViolation[]) => (vs.length ? `Banned: ${vs.map((v) => describeBan(v, cardName)).join(' ')}` : null);
+  const add = (card: Card, copies = 1) => {
+    const newBans = bansAddedBy(card.id, deck.leaderId, Object.keys(deck.cards));
+    setError(addToDeck(deck.id, card, copies) ?? banNotice(newBans));
+  };
   const remove = (card: Card, copies = 1) => {
     removeFromDeck(deck.id, card.id, copies);
     setError(null);
@@ -228,6 +235,14 @@ export function DeckBuilderPage() {
         </section>
       ) : (
         <Empty title="This deck has no Leader yet" />
+      )}
+
+      {bans.length > 0 && (
+        <div className="issues banned" role="alert">
+          <strong>Not tournament legal: this deck breaks the ban list</strong>
+          <ul>{bans.map((v) => <li key={describeBan(v)}>{describeBan(v, cardName)}</li>)}</ul>
+          <a className="small" href={BAN_LIST_URL} target="_blank" rel="noreferrer">Official banned cards list</a>
+        </div>
       )}
 
       <div className="segmented phone-only" role="tablist">
@@ -313,6 +328,7 @@ export function DeckBuilderPage() {
             const art = Object.fromEntries(Object.entries(deck.art ?? {}).filter(([cid]) => cid in cards));
             const artCopies = Object.fromEntries(Object.entries(deck.artCopies ?? {}).filter(([p]) => baseIdOf(p) in cards));
             updateDeck(deck.id, { leaderId: l.id, cards, art, artCopies });
+            setError(banNotice(bansAddedBy(l.id, null, Object.keys(cards))));
           }}
         />
       )}

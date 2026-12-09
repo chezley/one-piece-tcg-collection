@@ -35,6 +35,7 @@ struct DeckBuilderView: View {
     var body: some View {
         List {
             Section { header }
+            banSection
             Section {
                 Picker("View", selection: $tab) {
                     ForEach(Tab.allCases) { tab in
@@ -233,6 +234,25 @@ struct DeckBuilderView: View {
                     onRemoveMany: { model.remove(card, copies: DeckRules.bulkCopies) },
                     onOpen: { detailCard = card }
                 )
+            }
+        }
+    }
+
+    // MARK: - Ban list
+
+    /// Warns when the deck breaks the official ban list (same as the website).
+    @ViewBuilder private var banSection: some View {
+        let bans = model.banIssues
+        if !bans.isEmpty {
+            Section {
+                ForEach(bans.map(model.describe), id: \.self) { message in
+                    Label(message, systemImage: "nosign").font(.footnote).foregroundStyle(.red)
+                }
+                if let url = URL(string: BanList.url) {
+                    Link("Official banned cards list", destination: url).font(.footnote)
+                }
+            } header: {
+                Text("Not tournament legal: this deck breaks the ban list").foregroundStyle(.red)
             }
         }
     }

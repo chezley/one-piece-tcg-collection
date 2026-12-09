@@ -128,10 +128,28 @@ final class DeckBuilderViewModel {
         return DeckRules.validate(leader: leader?.deckCard, cards: cards)
     }
 
+    /// Bans the deck breaks (banned cards, banned pairs); shown as a warning
+    /// above the tabs, like the website's deck builder.
+    var banIssues: [BanViolation] {
+        BanList.violations(leaderID: leader?.id, cardIDs: Array(counts.keys))
+    }
+
+    func describe(_ ban: BanViolation) -> String {
+        BanList.describe(ban, names: { self.card($0)?.name })
+    }
+
+    /// The notice shown when a change newly breaks the ban list; nil when it breaks none.
+    private func banNotice(_ bans: [BanViolation]) -> String? {
+        bans.isEmpty ? nil : "Banned: " + bans.map(describe).joined(separator: " ")
+    }
+
     /// Adds `copies` (default 1; the "+4" button passes `DeckRules.bulkCopies`),
-    /// capped by the copy limit and the 50-card deck size.
+    /// capped by the copy limit and the 50-card deck size. Banned cards can
+    /// still be added, with a notice (as on the website).
     func add(_ card: Card, copies: Int = 1) {
+        let newBans = BanList.bansAdded(by: card.id, leaderID: leader?.id, cardIDs: Array(counts.keys))
         perform { try repository.addCopies(copies, of: card, to: deck) }
+        if errorMessage == nil { errorMessage = banNotice(newBans) }
     }
 
     func remove(_ card: Card, copies: Int = 1) {
@@ -179,6 +197,9 @@ final class DeckBuilderViewModel {
     func changeLeader(to newLeader: Card) {
         perform { try repository.setLeader(newLeader, for: deck) }
         reload()
+        if errorMessage == nil {
+            errorMessage = banNotice(BanList.bansAdded(by: newLeader.id, leaderID: nil, cardIDs: Array(counts.keys)))
+        }
     }
 
     private func perform(_ action: () throws -> Void) {
