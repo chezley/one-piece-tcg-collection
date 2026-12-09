@@ -12,7 +12,8 @@
 // accounts API, ticket #132; everything else never reaches the code). Each stage has its own D1
 // database, bound as DB by deploy.yml (scripts/stage-config.mjs) from the GitHub variable
 // D1_DATABASE_ID of the stage's environment; without it the stage deploys with accounts off.
-// Secrets (OAuth keys) are set per Worker with `wrangler secret put`: see web/README.md → Accounts.
+// OAuth keys come from the Cloudflare Secrets Store (bound by deploy.yml when the repository
+// variable SECRETS_STORE_ID is set) or from per-Worker secrets: see web/README.md → Accounts.
 // .github/workflows/deploy.yml builds and deploys:
 //   npx wrangler deploy --env testing | --env staging | (no --env for production)
 // Testing and Staging are locked with Cloudflare Access in the Cloudflare
