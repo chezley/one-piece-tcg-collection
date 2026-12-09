@@ -35,6 +35,7 @@ struct DeckBuilderView: View {
         List {
             Section { header }
             banSection
+            Section { searchField }
             Section {
                 Picker("View", selection: $tab) {
                     ForEach(Tab.allCases) { tab in
@@ -52,7 +53,10 @@ struct DeckBuilderView: View {
         .listStyle(.insetGrouped)
         .navigationTitle(model.deck.name)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $model.searchText, prompt: "Name, number or type")
+        // Searching only filters the card pool, so typing on the Deck tab shows the pool.
+        .onChange(of: model.searchText) { _, text in
+            if !text.isEmpty { tab = .pool }
+        }
         .toolbar {
             Menu {
                 Button("Move to \(model.format.other.name)") { model.switchFormat() }
@@ -196,6 +200,29 @@ struct DeckBuilderView: View {
     }
 
     // MARK: - Pool
+
+    /// Card pool search, in the list between the Leader and the Card pool / Deck
+    /// switch so it is always visible (a `.searchable` bar on a pushed screen
+    /// stays hidden until you pull the list down).
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Name, number or type", text: $model.searchText)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityLabel("Search the card pool")
+            if !model.searchText.isEmpty {
+                Button {
+                    model.searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Clear search")
+            }
+        }
+    }
 
     private var poolFilters: some View {
         VStack(alignment: .leading, spacing: 8) {

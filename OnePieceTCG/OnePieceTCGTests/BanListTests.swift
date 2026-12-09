@@ -86,4 +86,12 @@ final class BanListTests: XCTestCase {
         XCTAssertEqual(BanList.importFormat(leaderID: "OP01-001", cardIDs: ["OP06-116"]), .casual)
         XCTAssertEqual(BanList.importFormat(leaderID: "EB05-001", cardIDs: ["OP13-001"]), .casual)
     }
+
+    func testListsCanBeImportedAsEitherDeckTypeUnlessTheyBreakTheBanList() {
+        XCTAssertNil(BanList.importRefusal(as: .tournament, leaderID: "OP01-001", cardIDs: ["OP01-004"]))
+        XCTAssertNil(BanList.importRefusal(as: .casual, leaderID: "OP01-001", cardIDs: ["OP01-004"]))
+        XCTAssertNil(BanList.importRefusal(as: .casual, leaderID: "OP01-001", cardIDs: ["OP06-116"]))
+        XCTAssertEqual(BanList.importRefusal(as: .tournament, leaderID: "OP01-001", cardIDs: ["OP06-116"]),
+                       "This list breaks the ban list (1 problem), so it can only be a Casual deck.")
+    }
 }

@@ -36,10 +36,12 @@ protocol DeckRepository {
     /// Saves a new deck holding `cards` (card ID -> copies), e.g. a tournament
     /// list from `Tournaments.deckImport`. Cards are added through the deck
     /// rules, so anything unknown or illegal is left out.
-    /// The deck is a tournament deck unless the list breaks the ban list
-    /// (`BanList.importFormat`), so nothing banned is dropped.
+    /// `format` is the Decks tab chosen for it; `nil` picks one: a tournament
+    /// deck unless the list breaks the ban list (`BanList.importFormat`), so
+    /// nothing banned is dropped. Throws `.breaksBanList` when a list that
+    /// breaks the ban list is imported as a tournament deck.
     @discardableResult
-    func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck
+    func importDeck(name: String, leader: Card, cards: [String: Int], format: DeckFormat?) throws -> Deck
     /// Moves the deck to the other Decks tab. Throws `.breaksBanList` when a
     /// deck that breaks the ban list would become a tournament deck.
     func setFormat(_ format: DeckFormat, for deck: Deck) throws
@@ -62,6 +64,12 @@ protocol DeckRepository {
 }
 
 extension DeckRepository {
+    /// Imports into the Decks tab the list fits (`BanList.importFormat`).
+    @discardableResult
+    func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck {
+        try importDeck(name: name, leader: leader, cards: cards, format: nil)
+    }
+
     @discardableResult
     func createDeck(name: String, leader: Card) throws -> Deck { try createDeck(name: name, leader: leader, format: .tournament) }
     func addCopy(of card: Card, to deck: Deck) throws { try addCopies(1, of: card, to: deck) }
@@ -120,8 +128,12 @@ final class SwiftDataDeckRepository: DeckRepository {
     }
 
     @discardableResult
-    func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck {
-        let format = BanList.importFormat(leaderID: leader.id, cardIDs: cards.filter { $0.value > 0 }.map(\.key))
+    func importDeck(name: String, leader: Card, cards: [String: Int], format chosen: DeckFormat?) throws -> Deck {
+        let cardIDs = cards.filter { $0.value > 0 }.map(\.key)
+        if let chosen, let refusal = BanList.importRefusal(as: chosen, leaderID: leader.id, cardIDs: cardIDs) {
+            throw DeckRepositoryError.breaksBanList(refusal)
+        }
+        let format = chosen ?? BanList.importFormat(leaderID: leader.id, cardIDs: cardIDs)
         let deck = try createDeck(name: name, leader: leader, format: format)
         for id in cards.keys.sorted() {
             guard let count = cards[id], count > 0, let card = try card(withID: id) else { continue }

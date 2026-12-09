@@ -53,6 +53,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.domain.BanList
+import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.domain.Legal
 import com.chezley.onepiecetcg.domain.TournamentEvent
@@ -209,7 +211,7 @@ fun TournamentDetailScreen(eventId: String, onBack: () -> Unit, onOpenList: (Int
 
 private val CATEGORY_ORDER = listOf("Character", "Event", "Stage")
 
-/** A placing's decklist, with "Import to my decks". */
+/** A placing's decklist, with "Import to my decks", which asks whether it becomes a Competitive or a Casual deck (same as web and iOS). */
 @Composable
 fun DecklistScreen(eventId: String, standingIndex: Int, onBack: () -> Unit, onOpenDeck: (String) -> Unit, onOpenCard: (String) -> Unit) {
     val graph = AppGraph.get(LocalContext.current)
@@ -218,6 +220,7 @@ fun DecklistScreen(eventId: String, standingIndex: Int, onBack: () -> Unit, onOp
     val catalog = rememberCatalog()
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf<String?>(null) }
+    var choosing by remember { mutableStateOf(false) }
     val leader = catalog[standing.leader]
     val result = if (catalog.isEmpty()) null else Tournaments.deckImport(standing) { catalog[it] }
     val skipped = result?.let { DeckRules.totalCards(it.skipped) } ?: 0
@@ -240,18 +243,8 @@ fun DecklistScreen(eventId: String, standingIndex: Int, onBack: () -> Unit, onOp
             item {
                 Button(
                     enabled = result != null && leader != null,
-                    onClick = {
-                        val l = leader ?: return@Button
-                        val r = result ?: return@Button
-                        scope.launch {
-                            val imported = runCatching { graph.decks.importDeck(Tournaments.importedDeckName(event, standing, l.name), l, r.cards) }
-                            // Navigation must run on the main thread, whichever thread Room resumed on.
-                            withContext(Dispatchers.Main) {
-                                imported.onSuccess { onOpenDeck(it.id) }.onFailure { error = it.message ?: "Something went wrong." }
-                            }
-                        }
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
+                    onClick = { choosing = true },
+                    modifier = Modifier.padding(top = 8.dp).fillMaxWidth(),
                 ) {
                     Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -276,6 +269,34 @@ fun DecklistScreen(eventId: String, standingIndex: Int, onBack: () -> Unit, onOp
                 }
             }
         }
+    }
+    if (choosing && result != null && leader != null) {
+        val cardIds = result.cards.filterValues { it > 0 }.keys
+        fun importAs(format: DeckFormat) {
+            choosing = false
+            scope.launch {
+                val imported = runCatching { graph.decks.importDeck(Tournaments.importedDeckName(event, standing, leader.name), leader, result.cards, format) }
+                // Navigation must run on the main thread, whichever thread Room resumed on.
+                withContext(Dispatchers.Main) {
+                    imported.onSuccess { onOpenDeck(it.id) }.onFailure { error = it.message ?: "Something went wrong." }
+                }
+            }
+        }
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text("Import to which decks?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // A list that breaks the ban list can only be Casual: Competitive is left out and the reason shown.
+                    Text(BanList.importRefusal(DeckFormat.TOURNAMENT, result.leaderId, cardIds) ?: "Competitive follows the ban list. Casual allows anything.")
+                    DeckFormat.entries.filter { BanList.importRefusal(it, result.leaderId, cardIds) == null }.forEach { format ->
+                        Button(onClick = { importAs(format) }, modifier = Modifier.fillMaxWidth()) { Text(format.title) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = { choosing = false }) { Text("Cancel") } },
+        )
     }
     error?.let {
         AlertDialog(onDismissRequest = { error = null }, title = { Text("Couldn't import deck") }, text = { Text(it) },

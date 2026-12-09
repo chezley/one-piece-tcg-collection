@@ -96,4 +96,15 @@ class BanListTest {
         assertEquals(DeckFormat.CASUAL, BanList.importFormat("OP01-001", listOf("OP06-116")))
         assertEquals(DeckFormat.CASUAL, BanList.importFormat("EB05-001", listOf("OP13-001")))
     }
+
+    @Test
+    fun listsCanBeImportedAsEitherDeckTypeUnlessTheyBreakTheBanList() {
+        assertNull(BanList.importRefusal(DeckFormat.TOURNAMENT, "OP01-001", listOf("OP01-004")))
+        assertNull(BanList.importRefusal(DeckFormat.CASUAL, "OP01-001", listOf("OP01-004")))
+        assertNull(BanList.importRefusal(DeckFormat.CASUAL, "OP01-001", listOf("OP06-116")))
+        assertEquals(
+            "This list breaks the ban list (1 problem), so it can only be a Casual deck.",
+            BanList.importRefusal(DeckFormat.TOURNAMENT, "OP01-001", listOf("OP06-116")),
+        )
+    }
 }

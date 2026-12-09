@@ -206,4 +206,18 @@ class DeckRepositoryTest {
         assertEquals(DeckFormat.CASUAL, banned.format)
         assertEquals(mapOf("RED-1" to 4, "OP06-116" to 2), banned.cards)
     }
+
+    @Test
+    fun importedListsGoInTheChosenDecksTab() = runBlocking {
+        insert(redLeader, card("RED-1"), card("OP06-116"))
+        assertEquals(DeckFormat.CASUAL, repository.importDeck("Fun", redLeader, mapOf("RED-1" to 4), DeckFormat.CASUAL).format)
+        assertEquals(DeckFormat.TOURNAMENT, repository.importDeck("Legal", redLeader, mapOf("RED-1" to 4), DeckFormat.TOURNAMENT).format)
+        val bannedCasual = repository.importDeck("Old list", redLeader, mapOf("RED-1" to 4, "OP06-116" to 2), DeckFormat.CASUAL)
+        assertEquals(mapOf("RED-1" to 4, "OP06-116" to 2), bannedCasual.cards)
+        val before = repository.observeDecks().first().size
+        assertThrows(DeckFormatException::class.java) {
+            runBlocking { repository.importDeck("Old list", redLeader, mapOf("RED-1" to 4, "OP06-116" to 2), DeckFormat.TOURNAMENT) }
+        }
+        assertEquals(before, repository.observeDecks().first().size)
+    }
 }

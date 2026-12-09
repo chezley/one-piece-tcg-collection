@@ -158,6 +158,9 @@ class AppSmokeTest {
         val importButton = hasText("Import to my decks") and isEnabled()
         compose.waitUntil(20_000) { compose.onAllNodes(importButton).fetchSemanticsNodes().isNotEmpty() }
         compose.onNode(importButton).performClick()
+        // Asks which Decks tab; Casual always works (Competitive is left out for lists that break the ban list).
+        waitForText("Import to which decks?")
+        compose.onNodeWithText("Casual").performClick()
         waitForText("+ Leader = ", substring = true, timeoutMs = 30_000)
         compose.onNodeWithContentDescription("Back").performClick()
 

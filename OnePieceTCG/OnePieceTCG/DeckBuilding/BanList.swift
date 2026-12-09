@@ -129,7 +129,16 @@ enum BanList {
         return "This deck breaks the ban list (\(n) \(n == 1 ? "problem" : "problems")). Remove the banned cards before making it a \(DeckFormat.tournament.name) deck."
     }
 
-    /// The format an imported list goes in: tournament, unless it breaks the ban list.
+    /// Why a list can't be imported as a `format` deck, or `nil` if it can: a
+    /// list that breaks the ban list can only become a casual deck.
+    static func importRefusal(as format: DeckFormat, leaderID: String, cardIDs: [String]) -> String? {
+        guard format == .tournament else { return nil }
+        let n = violations(leaderID: leaderID, cardIDs: cardIDs).count
+        guard n > 0 else { return nil }
+        return "This list breaks the ban list (\(n) \(n == 1 ? "problem" : "problems")), so it can only be a \(DeckFormat.casual.name) deck."
+    }
+
+    /// The format an imported list goes in when none is chosen: tournament, unless it breaks the ban list.
     static func importFormat(leaderID: String, cardIDs: [String]) -> DeckFormat {
         violations(leaderID: leaderID, cardIDs: cardIDs).isEmpty ? .tournament : .casual
     }

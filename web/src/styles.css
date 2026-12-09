@@ -318,6 +318,15 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   .action-items .btn { width: auto; padding: 6px 10px; font-size: 0.85rem; }
 }
 
+/* ---------- Choice sheet: a few big choices, from the bottom on phones, centered on desktop ---------- */
+.choice-sheet { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+.choice-group { background: var(--surface); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.choice-head { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; text-align: center; }
+.choice { background: var(--surface); border: 0; border-top: 1px solid var(--border); color: var(--accent); font: inherit; font-size: 1.1rem; padding: 14px 16px; min-height: 56px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.choice:hover:not(:disabled) { background: var(--surface-2); }
+.choice:disabled { color: var(--muted); cursor: default; }
+.choice-cancel { border-radius: 14px; border-top: 0; font-weight: 600; }
+
 /* ---------- Modal (full screen on phones, centered sheet on desktop) ---------- */
 .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; justify-content: center; }
 .modal {

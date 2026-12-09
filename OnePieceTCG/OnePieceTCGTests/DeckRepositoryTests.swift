@@ -252,4 +252,19 @@ final class DeckRepositoryTests: XCTestCase {
         XCTAssertEqual(banned.format, .casual)
         XCTAssertEqual(banned.counts, ["RED-1": 4, "OP06-116": 2])
     }
+
+    func testImportedListsGoInTheChosenDecksTab() throws {
+        insert("RED-1"); insert("OP06-116")
+        try context.save()
+        let casual = try repository.importDeck(name: "Fun", leader: redLeader, cards: ["RED-1": 4], format: .casual)
+        XCTAssertEqual(casual.format, .casual)
+        let competitive = try repository.importDeck(name: "Legal", leader: redLeader, cards: ["RED-1": 4], format: .tournament)
+        XCTAssertEqual(competitive.format, .tournament)
+        let bannedCasual = try repository.importDeck(name: "Old list", leader: redLeader, cards: ["RED-1": 4, "OP06-116": 2], format: .casual)
+        XCTAssertEqual(bannedCasual.counts, ["RED-1": 4, "OP06-116": 2])
+        let before = try repository.fetchDecks().count
+        XCTAssertThrowsError(try repository.importDeck(name: "Old list", leader: redLeader,
+                                                       cards: ["RED-1": 4, "OP06-116": 2], format: .tournament))
+        XCTAssertEqual(try repository.fetchDecks().count, before)
+    }
 }
