@@ -36,9 +36,11 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
+      # bundleRelease: the (unsigned) release bundle Google Play gets from
+      # play-internal.yml must keep building too.
+      - run: ./gradlew testDebugUnitTest assembleDebug bundleRelease --stacktrace
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -46,16 +46,25 @@ data class Backup(
         val cards: Map<String, Int> = emptyMap(),
         /** Card ID -> chosen alternate-art print ID. Optional, like on the website. */
         val art: Map<String, String>? = null,
+        /** Printing ID -> copies played in an art other than the card's main art. Optional, like on the website. */
+        @OptIn(ExperimentalSerializationApi::class)
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val artCopies: Map<String, Int>? = null,
+        /** "casual" for a Casual deck; absent (or anything else) means a Competitive deck. Optional, like on the website. */
+        @OptIn(ExperimentalSerializationApi::class)
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val format: String? = null,
         val createdAt: String,
         val updatedAt: String,
     )
 
     companion object {
+        /** Kept from before the app was renamed LogPoseDeck: older backups and app versions rely on it. Never change it. */
         const val APP_ID = "one-piece-tcg"
     }
 }
 
-class NotABackupException : IllegalArgumentException("That file isn't a One Piece TCG backup.")
+class NotABackupException : IllegalArgumentException("That file isn't a ${Legal.APP_NAME} backup.")
 
 object BackupCodec {
     private val json = Json {

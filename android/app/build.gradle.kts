@@ -13,22 +13,46 @@ val appVersionCode: Int = appVersion.split(".").map(String::toInt).let { (major,
     major * 10000 + minor * 100 + patch
 }
 
+// Google Play builds (.github/workflows/play-internal.yml) set
+// ANDROID_VERSION_CODE: Play needs a new, higher versionCode for every upload,
+// also when testing moves on without a version bump (e.g. a data refresh).
+// CI uses 1_000_000 + the commit count of testing, which only grows and stays
+// above any versionCode the formula above can produce (99.99.99 = 999999).
+val playVersionCode: Int? = System.getenv("ANDROID_VERSION_CODE")?.takeIf(String::isNotBlank)?.toInt()
+
+// Release signing with the Play upload key, from environment variables (CI
+// secrets; see android/README.md → Google Play). Never commit the keystore.
+val uploadKeystore: String? = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf(String::isNotBlank)
+
 android {
     namespace = "com.chezley.onepiecetcg"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.chezley.onepiecetcg"
         minSdk = 26
-        targetSdk = 35
-        versionCode = appVersionCode
+        targetSdk = 36
+        versionCode = playVersionCode ?: appVersionCode
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Unsigned without the upload key (local builds); Play only takes signed bundles.
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -96,12 +120,14 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
-// The card catalog and play rates are the iOS app's bundled data (same files
-// the website syncs in web/scripts/sync-data.mjs): copy them into the APK's
-// assets at build time so all three platforms always ship identical data.
+// The card catalog, play rates, prices, buy links, price history, tournaments
+// and spoilers are the iOS app's bundled data (same files the website syncs in
+// web/scripts/sync-data.mjs): copy them into the APK's assets at build time so
+// all three platforms always ship identical data. The app downloads newer
+// copies from logposedeck.com at runtime (RemoteData.kt).
 abstract class SyncCatalogAssets : DefaultTask() {
     @get:InputDirectory abstract val catalogDir: DirectoryProperty
-    @get:InputFile abstract val playRatesFile: RegularFileProperty
+    @get:InputFiles abstract val dataFiles: ConfigurableFileCollection
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     @TaskAction
@@ -112,14 +138,21 @@ abstract class SyncCatalogAssets : DefaultTask() {
         catalogDir.get().asFile.listFiles { f -> f.extension == "json" }!!.forEach {
             it.copyTo(File(catalogOut, it.name), overwrite = true)
         }
-        playRatesFile.get().asFile.copyTo(File(out, "playrates.json"), overwrite = true)
+        dataFiles.files.forEach { it.copyTo(File(out, it.name), overwrite = true) }
     }
 }
 
 val syncCatalogAssets = tasks.register<SyncCatalogAssets>("syncCatalogAssets") {
     val appData = rootProject.layout.projectDirectory.dir("../OnePieceTCG/OnePieceTCG")
     catalogDir.set(appData.dir("CatalogData"))
-    playRatesFile.set(appData.file("PlayRates/playrates.json"))
+    dataFiles.from(
+        appData.file("PlayRates/playrates.json"),
+        appData.file("Prices/prices.json"),
+        appData.file("Prices/links.json"),
+        appData.file("Prices/price-history.json"),
+        appData.file("Tournaments/tournaments.json"),
+        appData.file("Spoilers/spoilers.json"),
+    )
     outputDir.set(layout.buildDirectory.dir("generated/catalogAssets"))
 }
 

@@ -11,6 +11,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import com.chezley.onepiecetcg.domain.DeckFormat
+import com.chezley.onepiecetcg.data.db.toDomain
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -121,6 +124,24 @@ class BackupRepositoryTest {
         assertEquals(0, db.ownedCardDao().getAll().size)
         assertEquals(0, db.deckDao().getAll().size)
         assertEquals(3, db.cardDao().getAll().size)
+    }
+
+    // Same cases as "keeps casual decks; anything else is a tournament deck" (web backup.test.ts, iOS BackupTests).
+    @Test
+    fun deckFormatCasualIsKeptAnythingElseIsTournament() = runBlocking {
+        for ((value, expected) in listOf("casual" to DeckFormat.CASUAL, "tournament" to DeckFormat.TOURNAMENT, "something new" to DeckFormat.TOURNAMENT)) {
+            backups.deleteAll()
+            backups.restore(BackupCodec.decode(websiteBackup.replace("\"name\": \"Zoro\",", "\"name\": \"Zoro\", \"format\": \"$value\",")))
+            val deck = db.deckDao().getAll().single().toDomain()
+            assertEquals(value, expected, deck.format)
+            val exported = backups.makeBackup("1.0.0")
+            assertEquals(value, if (expected == DeckFormat.CASUAL) "casual" else null, exported.decks.single().format)
+        }
+        backups.deleteAll()
+        backups.restore(BackupCodec.decode(websiteBackup))
+        assertEquals(DeckFormat.TOURNAMENT, db.deckDao().getAll().single().toDomain().format)
+        assertThrows(Exception::class.java) { BackupCodec.decode(websiteBackup.replace("\"name\": \"Zoro\",", "\"name\": \"Zoro\", \"format\": 1,")) }
+        Unit
     }
 
     private suspend fun DeckRepository.observeDecksOnce() = db.deckDao().getAll().map { it.deck.id }.mapNotNull { deck(it) }

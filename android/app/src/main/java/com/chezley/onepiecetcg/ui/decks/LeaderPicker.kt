@@ -2,7 +2,11 @@
 
 package com.chezley.onepiecetcg.ui.decks
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -53,7 +57,13 @@ import com.chezley.onepiecetcg.ui.components.swatch
  * search and color filter. Same as the website's LeaderPicker and iOS LeaderPickerView.
  */
 @Composable
-fun LeaderPickerDialog(onDismiss: () -> Unit, onPick: (Card) -> Unit) {
+fun LeaderPickerDialog(
+    onDismiss: () -> Unit,
+    /** Why a Leader can't be picked (e.g. banned in a Competitive deck): it is marked "Banned" and explains why when tapped. */
+    refusal: (Card) -> String? = { null },
+    onPick: (Card) -> Unit,
+) {
+    var refused by remember { mutableStateOf<String?>(null) }
     val graph = AppGraph.get(LocalContext.current)
     // Follows the catalog, so Leaders seeded after the picker opened (first launch) still appear.
     val cards by remember { graph.cards.observeCards() }.collectAsState(initial = emptyList())
@@ -88,14 +98,18 @@ fun LeaderPickerDialog(onDismiss: () -> Unit, onPick: (Card) -> Unit) {
                 LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
                     items(filtered, key = { it.id }) { leader ->
                         val stats = graph.playRates.leader(leader.id)
+                        val why = refusal(leader)
                         Row(
-                            Modifier.fillMaxWidth().clickable { onPick(leader) }.padding(16.dp, 8.dp),
+                            Modifier.fillMaxWidth().clickable { if (why != null) refused = why else onPick(leader) }.padding(16.dp, 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             CardImage(leader, width = 44.dp, contentDescription = null)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(leader.name, fontWeight = FontWeight.SemiBold)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(leader.name, fontWeight = FontWeight.SemiBold)
+                                    if (why != null) { Spacer(Modifier.width(6.dp)); RedBadge("Banned") }
+                                }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     ColorDots(leader.colors)
                                     Spacer(Modifier.width(4.dp))
@@ -116,4 +130,21 @@ fun LeaderPickerDialog(onDismiss: () -> Unit, onPick: (Card) -> Unit) {
             }
         }
     }
+    refused?.let { message ->
+        AlertDialog(
+            onDismissRequest = { refused = null },
+            title = { Text("Can't use this Leader") },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = { refused = null }) { Text("OK") } },
+        )
+    }
+}
+
+/** A small red label: "Banned", "Banned cards". */
+@Composable
+fun RedBadge(text: String) {
+    Text(
+        text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.background(MaterialTheme.colorScheme.error.copy(alpha = 0.14f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp),
+    )
 }

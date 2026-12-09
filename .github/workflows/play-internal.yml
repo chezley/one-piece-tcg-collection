@@ -1,0 +1,116 @@
+name: Google Play (internal testing)
+
+# Ships the Android app built from `testing` to the Google Play internal
+# testing track (Android's TestFlight). Testers get every push to `testing`
+# that changes the Android app, its bundled data or VERSION.
+#
+# One-time setup is in android/README.md → "Google Play (internal testing)".
+# Until the secrets exist this workflow does nothing but say so:
+# - no upload key yet (ANDROID_KEYSTORE_BASE64 …): skipped, nothing built
+# - upload key but no PLAY_SERVICE_ACCOUNT_JSON: builds the signed bundle and
+#   keeps it as a run artifact only. Google requires the very first bundle of
+#   a new app to be uploaded by hand in the Play Console: download it here.
+on:
+  push:
+    branches: [testing]
+    paths:
+      - android/**
+      - OnePieceTCG/OnePieceTCG/CatalogData/**
+      - OnePieceTCG/OnePieceTCG/PlayRates/**
+      - VERSION
+      - .github/workflows/play-internal.yml
+  workflow_dispatch:
+
+# Never cancel an upload half way; queue the next one instead.
+concurrency:
+  group: play-internal
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  internal:
+    # Internal testers always get the testing branch, also on a manual run.
+    if: github.ref == 'refs/heads/testing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HAS_UPLOAD_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      HAS_PLAY_ACCESS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - name: Check setup
+        run: |
+          if [ "$HAS_UPLOAD_KEY" != "true" ]; then
+            echo "::warning::No Android upload key in the repository secrets yet, so nothing was built. See android/README.md → Google Play (internal testing)."
+          elif [ "$HAS_PLAY_ACCESS" != "true" ]; then
+            echo "::notice::No PLAY_SERVICE_ACCOUNT_JSON secret: the signed bundle is kept as a run artifact for a manual upload in the Play Console."
+          fi
+
+      - uses: actions/checkout@v7
+        if: env.HAS_UPLOAD_KEY == 'true'
+        with:
+          # Full history: the versionCode is the commit count of testing.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        if: env.HAS_UPLOAD_KEY == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+        if: env.HAS_UPLOAD_KEY == 'true'
+
+      - name: Version
+        id: version
+        if: env.HAS_UPLOAD_KEY == 'true'
+        run: |
+          # Play needs a higher versionCode for every upload, also when testing
+          # moves on without a version bump. testing is never rewritten, so its
+          # commit count only grows. 1_000_000 keeps it above the plain
+          # major*10000+minor*100+patch codes (see android/app/build.gradle.kts).
+          code=$((1000000 + $(git rev-list --count HEAD)))
+          name=$(cat VERSION)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Building $name (versionCode $code)"
+
+      - name: Build signed bundle
+        if: env.HAS_UPLOAD_KEY == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          ./gradlew bundleRelease --stacktrace
+          rm -f "$ANDROID_KEYSTORE_PATH"
+          # Fail here rather than at Google if the bundle somehow isn't signed.
+          verify=$(jarsigner -verify app/build/outputs/bundle/release/app-release.aab)
+          echo "${verify%%$'\n'*}"
+          case "$verify" in *"jar verified"*) ;; *) echo "::error::app-release.aab is not signed"; exit 1 ;; esac
+
+      - uses: actions/upload-artifact@v7
+        if: env.HAS_UPLOAD_KEY == 'true'
+        with:
+          name: android-release-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload to the internal testing track
+        if: env.HAS_UPLOAD_KEY == 'true' && env.HAS_PLAY_ACCESS == 'true'
+        # v1.1.5, pinned by commit: this step holds the Play credentials.
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.chezley.onepiecetcg
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
+          track: internal
+          # "completed" rolls out to testers right away. A brand-new app whose
+          # setup isn't finished in the Play Console only accepts "draft": set
+          # the repository variable PLAY_RELEASE_STATUS=draft until then.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'completed' }}

@@ -5,17 +5,21 @@
 <!-- Describe your repo, stack, build/test commands here. Example: -->
 <!-- Run tests with `npm test`. Lint with `npm run lint`. Build with `npm run build`. -->
 
-## Android is paused: focus on web and iOS
+## Android: back on, shipped to Google Play internal testing
 
-Standing instruction from the repo owner (2026-11-30): **Android work is on
-hold.** Do not do any Android tasks until the owner says otherwise.
+Standing instruction from the repo owner (2026-12-09): **the Android pause
+(2026-11-30) is lifted.** Android tickets may be claimed and worked again.
 
-- Do not claim, work, or create Android tickets. If `pm claim` hands you one,
-  `pm release <N> "Android paused by repo owner"` and claim another.
-- Do not edit anything under `android/`, and do not port web changes to
-  Android. You do not need Android JVM tests for new work.
-- Leave existing Android code, tickets and `.github/workflows/android.yml`
-  as they are. Don't delete them, because Android work will resume later.
+- The Android app ships to the Google Play **internal testing** track from
+  the `testing` branch (`.github/workflows/play-internal.yml`, setup in
+  `android/README.md` → Google Play). Keep `android/` building and its tests
+  green: CI (`android.yml`) is part of "done" for any PR that touches it.
+- Android is behind web and iOS (no accounts, live prices, tournaments…).
+  The "web changes always ship to iOS too" rule below is still web + iOS only:
+  porting to Android is done through its own tickets, not in every PR, until
+  the owner says otherwise.
+- Google Play requires new apps and updates to target the latest API level
+  (API 36 since 2026-08-31). Keep `targetSdk` current.
 
 ## Web changes always ship to iOS too
 
