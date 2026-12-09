@@ -38,19 +38,20 @@ struct AccountSection: View {
     }
 }
 
-/// One button per sign-in method the server offers. Apple is native Sign in with Apple when the
-/// server can check its tokens, else the web flow like the others. With an account, they add a method.
+/// One button per sign-in method the server offers, each in its provider's branding (as the website's
+/// `SignInButtons` in `AccountPage.tsx`). Apple is native Sign in with Apple when the server can check
+/// its tokens, else the web flow like the others. With `linking`, they add a method to the account.
 private struct SignInButtons: View {
     @ObservedObject var store: AccountStore
     let providers: [AuthProvider]
-    var verb = "Sign in with"
+    var linking = false
     @Environment(\.colorScheme) private var colorScheme
     @State private var nonce = ""
 
     var body: some View {
         ForEach(providers) { provider in
             if provider == .apple && store.nativeApple {
-                SignInWithAppleButton(store.account == nil ? .signIn : .continue) { request in
+                SignInWithAppleButton(linking ? .continue : .signIn) { request in
                     nonce = Account.makeVerifier()
                     request.requestedScopes = [.fullName, .email]
                     request.nonce = Account.sha256Hex(nonce)
@@ -60,14 +61,72 @@ private struct SignInButtons: View {
                 }
                 .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
                 .frame(height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
                 .disabled(store.isWorking)
             } else {
-                Button("\(verb) \(provider.name)") {
+                Button {
                     Task { await store.signIn(with: provider) }
+                } label: {
+                    Text(Account.signInLabel(provider, linking: linking))
                 }
+                .buttonStyle(ProviderButtonStyle(provider: provider, dark: colorScheme == .dark))
                 .disabled(store.isWorking)
             }
         }
+    }
+}
+
+/// A sign-in button in its provider's branding, the same size as the native Sign in with Apple
+/// button: Google's white (dark: #131314) button with the four-colour G, Discord's blurple
+/// #5865F2 with the white logo, and Apple black (dark: white) for the web flow. Same colours as
+/// `.signin-btn` in the website's `styles.css`.
+private struct ProviderButtonStyle: ButtonStyle {
+    let provider: AuthProvider
+    let dark: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    private var background: Color {
+        switch provider {
+        case .apple: dark ? Color.white : Color.black
+        case .google: dark ? Color(red: 0x13 / 255, green: 0x13 / 255, blue: 0x14 / 255) : Color.white
+        case .discord: Color(red: 0x58 / 255, green: 0x65 / 255, blue: 0xF2 / 255)
+        }
+    }
+
+    private var foreground: Color {
+        switch provider {
+        case .apple: dark ? Color.black : Color.white
+        case .google: dark ? Color(red: 0xE3 / 255, green: 0xE3 / 255, blue: 0xE3 / 255)
+            : Color(red: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255)
+        case .discord: Color.white
+        }
+    }
+
+    private var outline: Color {
+        guard provider == .google else { return .clear }
+        return dark ? Color(red: 0x8E / 255, green: 0x91 / 255, blue: 0x8F / 255)
+            : Color(red: 0x74 / 255, green: 0x77 / 255, blue: 0x75 / 255)
+    }
+
+    @ViewBuilder private var logo: some View {
+        switch provider {
+        case .apple: Image(systemName: "apple.logo").font(.system(size: 17, weight: .medium))
+        case .google: Image("GoogleLogo").resizable().scaledToFit().frame(width: 18, height: 18)
+        case .discord: Image("DiscordLogo").renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
+        }
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 8) {
+            logo.accessibilityHidden(true)
+            configuration.label.font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .foregroundStyle(foreground)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(background, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(outline, lineWidth: 1))
+        .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
+        .contentShape(RoundedRectangle(cornerRadius: 8))
     }
 }
 
@@ -116,7 +175,7 @@ struct AccountDetailView: View {
                     }
                     SignInButtons(store: store,
                                   providers: Account.linkableProviders(available: store.providers, identities: account.identities),
-                                  verb: "Add")
+                                  linking: true)
                 } header: {
                     Text("Linked sign-in methods")
                 } footer: {

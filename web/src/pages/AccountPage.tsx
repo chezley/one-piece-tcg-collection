@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PageHeader } from '../components/ui';
+import { ProviderLogo } from '../components/ProviderLogo';
 import { BackButton } from './CardPage';
 import {
-  AUTH_PROVIDERS, accountTitle, authErrorMessage, canRemoveIdentity, linkableProviders, parseAuthResult, providerName,
+  AUTH_PROVIDERS, accountTitle, authErrorMessage, canRemoveIdentity, linkableProviders, parseAuthResult, providerName, signInLabel,
   type AuthProvider,
 } from '../lib/account';
 import { APP_NAME } from '../lib/legal';
@@ -56,7 +57,7 @@ export function AccountPanel() {
             Signing in is optional: everything works without an account, and your collection and decks stay in this browser.
             An account is the first step towards syncing them across your devices.
           </p>
-          <SignInButtons providers={state.config.providers} />
+          <SignInButtons providers={AUTH_PROVIDERS.map((p) => p.id).filter((p) => state.config.providers.includes(p))} onPress={signIn} />
         </>
       ) : (
         <>
@@ -80,12 +81,17 @@ export function AccountPanel() {
   );
 }
 
-function SignInButtons({ providers }: { providers: AuthProvider[] }) {
+/** One branded button per sign-in method (Apple, Google, Discord), as on iOS. With `linking` they
+ * add a method to the signed-in account. */
+function SignInButtons({ providers, onPress, linking = false }: {
+  providers: AuthProvider[]; onPress: (p: AuthProvider) => void; linking?: boolean;
+}) {
   return (
-    <div className="button-row">
-      {AUTH_PROVIDERS.filter((p) => providers.includes(p.id)).map((p) => (
-        <button key={p.id} type="button" className={`btn signin-${p.id}`} onClick={() => signIn(p.id)}>
-          Sign in with {p.name}
+    <div className="signin-buttons">
+      {providers.map((p) => (
+        <button key={p} type="button" className={`signin-btn signin-${p}`} onClick={() => onPress(p)}>
+          <ProviderLogo provider={p} />
+          <span>{signInLabel(p, linking)}</span>
         </button>
       ))}
     </div>
@@ -146,13 +152,7 @@ export function AccountPage() {
               onClick={() => remove(i.provider)}>Remove</button>
           </div>
         ))}
-        {addable.length > 0 && (
-          <div className="button-row">
-            {addable.map((p) => (
-              <button key={p} type="button" className="btn" onClick={() => void run(() => linkProvider(p))}>Add {providerName(p)}</button>
-            ))}
-          </div>
-        )}
+        {addable.length > 0 && <SignInButtons providers={addable} linking onPress={(p) => void run(() => linkProvider(p))} />}
       </section>
       <section className="panel">
         <h2>Your account data</h2>

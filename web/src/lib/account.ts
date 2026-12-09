@@ -54,6 +54,12 @@ export function providerName(provider: string): string {
   return AUTH_PROVIDERS.find((p) => p.id === provider)?.name ?? provider;
 }
 
+/** A sign-in button's label: "Sign in with Google", or "Continue with Google" when adding a
+ * sign-in method to an account (the wordings Google's and Apple's button guidelines allow). */
+export function signInLabel(provider: AuthProvider, linking = false): string {
+  return `${linking ? 'Continue' : 'Sign in'} with ${providerName(provider)}`;
+}
+
 function asProvider(value: string | null): AuthProvider | null {
   return AUTH_PROVIDERS.some((p) => p.id === value) ? (value as AuthProvider) : null;
 }
