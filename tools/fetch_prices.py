@@ -28,6 +28,16 @@ the earlier days and the other still updates; prices not updated in the last 7
 days are left out rather than shown as current. Run every 6 hours (the play-rate
 workflow does).
 
+The same daily lows also go into a year-long history for the apps' value
+charts and movers (OnePieceTCG/OnePieceTCG/Prices/price-history.json, read by
+web/src/lib/priceHistory.ts and Prices/PriceHistory.swift). To keep it small
+it stores, per printing and marketplace, only the days the price moved
+(see `update_long_history`): a flat list [day, cents, day, cents, ...] where
+`day` counts from the file's `start`. A price holds until the next point; 0
+cents means the printing had no price from that day on. History starts when
+this pipeline started recording (2026-11-30); no free source of older prices
+was found.
+
 It also records where each matched art is sold (printing ID → Cardmarket
 product page and TCGplayer product ID, both from the Limitless row the art's
 Cardmarket product was matched through), for the apps' buy button. They go in
@@ -41,7 +51,7 @@ and downloads daily, and the website serves (web/scripts/sync-data.mjs).
 Read by web/src/lib/prices.ts and OnePieceTCG/OnePieceTCG/Catalog/Prices.swift.
 
 Stdlib only. Usage:
-    python3 tools/fetch_prices.py [--out PATH] [--links PATH] [--history PATH] [--cardmarket-history PATH] [--today YYYY-MM-DD]
+    python3 tools/fetch_prices.py [--out PATH] [--links PATH] [--history PATH] [--cardmarket-history PATH] [--long-history PATH] [--today YYYY-MM-DD]
 """
 from __future__ import annotations
 
@@ -63,6 +73,11 @@ CM_PRICE_GUIDE = CM_DOWNLOADS + "priceGuide/price_guide_18.json"  # 18: One Piec
 CM_PRODUCTS = CM_DOWNLOADS + "productList/products_singles_18.json"
 UA = "Mozilla/5.0 (compatible; OnePieceTCG-price-builder/1.0)"
 WINDOW_DAYS = 7
+LONG_DAYS = 365  # days kept in price-history.json
+# A day's price is only recorded when it moved at least this much from the
+# last recorded one (both: 3% and 5 cents), which keeps listing noise out.
+MOVE_RELATIVE = 0.03
+MOVE_CENTS = 5
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
@@ -514,12 +529,132 @@ def summarize(history: dict[str, list], current: str = "low") -> dict[str, dict]
     return out
 
 
+def day_number(iso: str) -> int:
+    return dt.date.fromisoformat(iso).toordinal()
+
+
+def lows_on(history: dict[str, list], day: str) -> dict[str, int]:
+    """Print ID → the price shown on `day`, in cents: its latest low from the
+    7 days up to `day` (as `summarize` would have shown that day).
+
+    >>> lows_on({"A": [["2026-11-28", 1.0, None], ["2026-11-30", 2.5, None]], "B": [["2026-11-20", 3.0, None]]}, "2026-11-29")
+    {'A': 100}
+    """
+    start = (dt.date.fromisoformat(day) - dt.timedelta(days=WINDOW_DAYS - 1)).isoformat()
+    out: dict[str, int] = {}
+    for pid, entries in history.items():
+        lows = [e[1] for e in entries if start <= e[0] <= day and e[1] is not None]
+        if lows:
+            out[pid] = round(lows[-1] * 100)
+    return out
+
+
+def moved(last: int, cents: int) -> bool:
+    """Whether a price moved enough from the last recorded one to record it.
+
+    >>> moved(1000, 1020), moved(1000, 1040), moved(10, 14), moved(10, 15), moved(0, 1), moved(1, 0)
+    (False, True, False, True, True, True)
+    """
+    if last == 0 or cents == 0:
+        return last != cents
+    return abs(cents - last) >= max(MOVE_RELATIVE * last, MOVE_CENTS)
+
+
+def update_long_history(long: dict | None, history: dict[str, list], today: str, currency: str) -> dict:
+    """Adds the days since the long history's last update (up to `today`)
+    from the 7-day history, and drops what is older than a year.
+
+    `long`: {"currency", "points": {print ID: [day, cents, ...]}} with days
+    as absolute day numbers (date.toordinal()); `save` makes them relative.
+
+    >>> d = lambda iso: day_number(iso)
+    >>> h = {"A": [["2026-11-30", 10.0, None], ["2026-12-01", 10.1, None], ["2026-12-02", 12.0, None]]}
+    >>> out = update_long_history(None, h, "2026-12-02", "USD")
+    >>> [(p - d("2026-11-30") if i % 2 == 0 else p) for i, p in enumerate(out["points"]["A"])]
+    [0, 1000, 2, 1200]
+    >>> out["updated"]
+    '2026-12-02'
+    >>> h2 = {"A": [["2026-11-30", 10.0, None]]}
+    >>> out = update_long_history(None, h2, "2026-12-08", "USD")
+    >>> [(p - d("2026-11-30") if i % 2 == 0 else p) for i, p in enumerate(out["points"]["A"])]
+    [0, 1000, 7, 0]
+    """
+    points: dict[str, list[int]] = {k: list(v) for k, v in (long or {}).get("points", {}).items()}
+    last_updated = (long or {}).get("updated")
+    dates = sorted({e[0] for entries in history.values() for e in entries if e[0] <= today} | {today})
+    days = [d for d in dates if last_updated is None or d > last_updated]
+    # Days between recorded dates (a missed run) are filled in too.
+    if days:
+        first = dt.date.fromisoformat(days[0])
+        days = [(first + dt.timedelta(days=i)).isoformat() for i in range(day_number(today) - first.toordinal() + 1)]
+    for day in days:
+        n = day_number(day)
+        lows = lows_on(history, day)
+        for pid in sorted(set(points) | set(lows)):
+            series = points.setdefault(pid, [])
+            cents = lows.get(pid, 0)
+            last = series[-1] if series else 0
+            if (not series and cents) or (series and moved(last, cents)):
+                series += [n, cents]
+    # A year: points before it are dropped, except the last one, which holds
+    # into the window and is moved to its first day.
+    start = day_number(today) - LONG_DAYS + 1
+    kept: dict[str, list[int]] = {}
+    for pid, series in sorted(points.items()):
+        pairs = [series[i:i + 2] for i in range(0, len(series), 2)]
+        before = [p for p in pairs if p[0] < start]
+        inside = [p for p in pairs if p[0] >= start]
+        if before and (not inside or inside[0][0] > start):
+            inside.insert(0, [start, before[-1][1]])
+        while inside and inside[0][1] == 0:  # nothing before a printing's first price
+            inside.pop(0)
+        if inside:
+            kept[pid] = [x for p in inside for x in p]
+    return {"currency": currency, "updated": max(today, last_updated or today), "points": kept}
+
+
+def load_long_history(path: str) -> dict[str, dict]:
+    """price-history.json → per marketplace, `update_long_history`'s form."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    base = day_number(data["start"])
+    out = {}
+    for market in ("tcgplayer", "cardmarket"):
+        m = data.get(market)
+        if m:
+            out[market] = {"currency": m["currency"], "updated": data["updated"],
+                           "points": {pid: [x + base if i % 2 == 0 else x for i, x in enumerate(s)]
+                                      for pid, s in m["prices"].items()}}
+    return out
+
+
+def long_history_file(markets: dict[str, dict], updated: str) -> dict:
+    """The price-history.json written for the apps: days relative to `start`.
+
+    >>> long_history_file({"tcgplayer": {"currency": "USD", "points": {"A": [day_number("2026-12-01"), 100, day_number("2026-12-03"), 120]}}}, "2026-12-03")
+    {'updated': '2026-12-03', 'start': '2026-12-01', 'tcgplayer': {'currency': 'USD', 'prices': {'A': [0, 100, 2, 120]}}}
+    """
+    firsts = [s[0] for m in markets.values() for s in m["points"].values() if s]
+    base = min(firsts) if firsts else day_number(updated)
+    out: dict = {"updated": updated, "start": dt.date.fromordinal(base).isoformat()}
+    for market in ("tcgplayer", "cardmarket"):
+        if market in markets:
+            m = markets[market]
+            out[market] = {"currency": m["currency"],
+                           "prices": {pid: [x - base if i % 2 == 0 else x for i, x in enumerate(s)]
+                                      for pid, s in m["points"].items()}}
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "prices.json"))
     ap.add_argument("--links", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "links.json"))
     ap.add_argument("--history", default=os.path.join(ROOT, "tools", "data", "price_history.json"))
     ap.add_argument("--cardmarket-history", default=os.path.join(ROOT, "tools", "data", "price_history_cardmarket.json"))
+    ap.add_argument("--long-history", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "price-history.json"))
     ap.add_argument("--sources", default=os.path.join(ROOT, "tools", "data", "printing_sources.json"))
     ap.add_argument("--today", default=dt.datetime.now(dt.timezone.utc).date().isoformat())
     args = ap.parse_args()
@@ -558,6 +693,12 @@ def main() -> int:
         "prices": prices,
         "cardmarket": {"source": "Cardmarket", "currency": "EUR", "prices": cardmarket},
     })
+    long = load_long_history(args.long_history)
+    markets = {
+        "tcgplayer": update_long_history(long.get("tcgplayer"), tcg_history, args.today, "USD"),
+        "cardmarket": update_long_history(long.get("cardmarket"), cm_history, args.today, "EUR"),
+    }
+    save_json(args.long_history, long_history_file(markets, args.today))
     if links:
         save_json(args.links, {"updated": args.today, "links": dict(sorted(links.items()))})
     print(f"wrote {len(prices)} TCGplayer + {len(cardmarket)} Cardmarket prices, {len(links)} buy links -> {args.out}, {args.links}", file=sys.stderr)

@@ -110,9 +110,8 @@ refreshes `data/prices.json` every 6 hours and keeps the week of history the ave
 
 The collection and decks are saved in the browser (`localStorage`).
 Settings → Export / Import backup moves them between browsers and the iOS /
-Android apps (same JSON, printings included; `src/lib/backup.ts`). There is no
-account sync with the phone apps yet: that needs the backend that is still
-TBD in the root README.
+Android apps (same JSON, printings included; `src/lib/backup.ts`). Accounts
+(below) don't sync data yet.
 
 ## Card art
 
@@ -134,3 +133,105 @@ needs `pip install pillow`):
 ```bash
 npm run fetch-art   # writes public/art/ (gitignored)
 ```
+
+## Accounts (optional sign-in)
+
+Signing in is optional: everything works signed out. Settings → Account signs in with **Apple,
+Google or Discord** (no passwords, no email codes); `#/account` shows the linked sign-in methods
+(add / remove, never the last one), **Export account data**, **Sign out** (this device or
+everywhere) and **Delete account**. The iOS app has the same (Settings → Account), with native
+Sign in with Apple.
+
+### How it works
+
+The stage Workers (`wrangler.jsonc`) run `worker/index.ts` for `/api/*` only; every other path is
+the static site. Code: `worker/api.ts` (routes), `worker/db.ts` (D1), `worker/providers.ts`
+([Arctic](https://arcticjs.dev) for OAuth 2.0 / OpenID Connect, [jose](https://github.com/panva/jose)
+to check Apple's and Google's ID tokens against their published keys), schema in
+`migrations/`. Client logic: `src/lib/account.ts` ↔ `OnePieceTCG/OnePieceTCG/Account/Account.swift`.
+
+| route | what |
+|---|---|
+| `GET /api/auth/config` | `{accounts, providers, nativeApple}`; the apps hide sign-in when accounts are off |
+| `GET /api/auth/{apple,google,discord}/start` | starts a sign-in (`?platform=ios&challenge=…` from the app, `?ticket=…` to link a method) |
+| `GET/POST /api/auth/{provider}/callback` | the provider's redirect (Apple uses `form_post`) |
+| `POST /api/auth/token` | iOS: swaps the one-time `code` + its `verifier` for a session token |
+| `POST /api/auth/apple/native` | iOS: native Sign in with Apple identity token + nonce |
+| `POST /api/auth/link-ticket` | a 10-minute ticket to add another method to the signed-in account |
+| `POST /api/auth/refresh`, `POST /api/auth/signout[?all=1]` | rotate the token; sign out here / everywhere |
+| `GET /api/account`, `GET /api/account/export`, `DELETE /api/account`, `DELETE /api/account/identities/{provider}` | profile, GDPR export, deletion, unlink |
+
+- **Security**: OAuth `state` (single use, 10 minutes, stored in D1 and bound to the browser by a
+  cookie), PKCE for Google and Discord, OpenID `nonce` for Apple and Google, ID-token signature,
+  issuer, audience and expiry checks. The website's session is an `HttpOnly; Secure; SameSite=Lax`
+  cookie, and cookie-authenticated changes must come from our own origin. The app's session is a
+  bearer token in the Keychain; it gets it by swapping a 2-minute one-time code with a verifier
+  only it knows, so a stolen `logposedeck://` redirect is useless.
+- **Sessions**: 256-bit random tokens, stored only as SHA-256 hashes. 30 days, sliding (using one
+  in its last 15 days extends it), `refresh` rotates it, sign-out revokes it.
+- **Apple's client secret** is a JWT that expires; Arctic signs a fresh one from the `.p8` key for
+  every token request, so nothing needs renewing every 6 months.
+- **Account linking**: a new sign-in whose provider says its email is verified joins the account
+  that already has that verified email. Linking while signed in uses a link ticket.
+- **Rate limits**: 30 requests per IP per 10 minutes on `/api/auth/*`, 300 on the rest (D1 counters).
+- **Data**: only internal user ID, provider + provider user ID, email, display name, dates and
+  hashed sessions. Every user table is keyed by `user_id`, so users can later be spread over
+  several D1 databases (10 GB each). Add new user tables to `deleteUser` and `exportUser` in
+  `worker/db.ts`, and to the privacy policy (`src/lib/legal.ts` + `Legal.swift`).
+
+Without a D1 database or provider keys, a stage serves `{"accounts": false}` and the apps show no
+sign-in, so deploys never break.
+
+### Owner setup checklist
+
+Do this once per stage (Testing, Staging, Production). Testing and Staging sit behind Cloudflare
+Access, so the iOS app always talks to Production (`https://logposedeck.com`); test the app flows
+against Production, or temporarily change `Account.apiOrigin`.
+
+1. **Cloudflare**: switch to the Workers Paid plan ($5/month). Create the databases:
+   `npx wrangler d1 create optcg-testing`, `optcg-staging`, `optcg`. In GitHub → Settings →
+   Environments → `testing` / `staging` / `production`, add the **variable** `D1_DATABASE_ID`
+   with each database's ID. The next deploy binds it and applies `migrations/`.
+   The `CLOUDFLARE_API_TOKEN` secret needs the **D1 Edit** permission as well as Workers.
+2. **Google**: Google Cloud Console → APIs & Services → Credentials → OAuth client ID, type *Web
+   application*. Authorized redirect URIs: `https://logposedeck.com/api/auth/google/callback`
+   (and the `testing.` / `staging.` hosts). Consent screen scopes: `openid`, `email`, `profile`.
+3. **Discord**: discord.com/developers → New Application → OAuth2. Redirect:
+   `https://logposedeck.com/api/auth/discord/callback` (and the other stages). Scopes used:
+   `identify email`.
+4. **Apple** (developer.apple.com → Certificates, Identifiers & Profiles):
+   - App ID `com.chezley.onepiecetcg`: enable **Sign in with Apple** (the app's entitlement is
+     already in `OnePieceTCG.entitlements`).
+   - A **Services ID** (e.g. `com.logposedeck.web`) with Sign in with Apple, primary App ID above,
+     domains `logposedeck.com` (+ stages) and return URL
+     `https://logposedeck.com/api/auth/apple/callback` (+ stages).
+   - A **Key** with Sign in with Apple: download the `.p8` once, note its Key ID and your Team ID.
+5. **OAuth keys in the Cloudflare Secrets Store** (shared by all three stages, dashboard only):
+   - Cloudflare dashboard → **Secrets Store** (under *Account*/*Security*) → create the store if
+     there is none, then **Create secret** for each key below. Name it exactly as listed, scope
+     **Workers**, paste the value.
+
+     | name | value |
+     |---|---|
+     | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | from step 2 |
+     | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | from step 3 |
+     | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_SERVICES_ID` | from step 4 |
+     | `APPLE_PRIVATE_KEY` | the whole `.p8` file, `-----BEGIN…` and `-----END…` lines included |
+
+   - Copy the store's **ID** from the Secrets Store page. In GitHub → Settings → Secrets and
+     variables → Actions → **Variables** (repository level, not an environment), add
+     `SECRETS_STORE_ID` with that ID. Add it **after** all 8 secrets exist. The next deploy of each
+     stage binds them as `STORE_<NAME>` (`scripts/stage-config.mjs`, read in `worker/secrets.ts`).
+   - The Cloudflare API token (`CLOUDFLARE_API_TOKEN`) needs **Secrets Store** read access (Edit if
+     Read isn't offered) next to Workers and D1.
+   - A key in the store wins over a per-Worker secret of the same name (Workers → *worker* →
+     Settings → Variables and Secrets), which still works as a fallback or a per-stage override.
+     Once the store works on a stage, its per-Worker copies of these 8 can be deleted.
+   - Per-Worker only, optional: `APPLE_APP_ID` (the iOS bundle ID, default
+     `com.chezley.onepiecetcg`). `AUTH_ORIGIN` (the address sign-ins return to) is already set
+     for Production in `wrangler.jsonc` (`https://logposedeck.com`); Testing and Staging use the
+     address they were opened on.
+
+   A provider turns on once all of its keys are present. Never commit any of them.
+6. **App Store Connect**: update the App Privacy answers (see `OnePieceTCG/README.md`) before
+   submitting a build with accounts.

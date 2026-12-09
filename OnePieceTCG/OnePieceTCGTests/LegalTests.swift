@@ -30,10 +30,15 @@ final class LegalTests: XCTestCase {
         XCTAssertTrue(Legal.Credits.catalog.contains(Legal.copyright))
     }
 
-    func testHasADatedPrivacyPolicyThatSaysNoDataIsCollected() {
+    func testHasADatedPrivacyPolicyThatCoversOptionalAccounts() {
         XCTAssertNotNil(Legal.privacyUpdated.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression))
         XCTAssertEqual(Legal.privacyPolicy.first?.title, "The short version")
-        XCTAssertTrue(Legal.privacyPolicy.first?.paragraphs.first?.contains("We do not collect, sell or share any personal data.") ?? false)
+        XCTAssertTrue(Legal.privacyPolicy.first?.paragraphs.first?.contains("Signing in is optional.") ?? false)
+        XCTAssertTrue(Legal.privacyPolicy.first?.paragraphs.first?.contains("we never sell or share your personal data.") ?? false)
+        let accounts = Legal.privacyPolicy.first { $0.title == "Accounts" }?.paragraphs.joined(separator: " ") ?? ""
+        for s in ["Apple, Google or Discord", "never see or store a password", "Export account data", "Delete account", "Cloudflare D1"] {
+            XCTAssertTrue(accounts.contains(s), s)
+        }
         XCTAssertTrue(Legal.privacyPolicy.map(\.title).contains("Contact"))
         XCTAssertEqual(Legal.contactURL.scheme, "https")
     }
@@ -45,12 +50,21 @@ final class LegalTests: XCTestCase {
         XCTAssertEqual(links, [URL(string: "https://www.cloudflare.com/privacypolicy/")!])
     }
 
-    func testBundlesAPrivacyManifestWithNoTrackingOrCollectedData() throws {
+    func testBundlesAPrivacyManifestWithNoTrackingAndTheAccountData() throws {
         // The tests run inside the app, so its bundle is Bundle.main.
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
-        XCTAssertEqual((plist["NSPrivacyCollectedDataTypes"] as? [Any])?.count, 0)
+        // Accounts: email, name and user ID, linked to the person, for app functionality only, never tracking.
+        let collected = plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []
+        XCTAssertEqual(Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String }), [
+            "NSPrivacyCollectedDataTypeEmailAddress", "NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypeUserID",
+        ])
+        for type in collected {
+            XCTAssertEqual(type["NSPrivacyCollectedDataTypeLinked"] as? Bool, true)
+            XCTAssertEqual(type["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
+            XCTAssertEqual(type["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
+        }
         let apis = plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]] ?? []
         XCTAssertEqual(apis.first?["NSPrivacyAccessedAPIType"] as? String, "NSPrivacyAccessedAPICategoryUserDefaults")
     }

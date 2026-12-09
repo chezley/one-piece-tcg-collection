@@ -2,12 +2,16 @@ import SwiftUI
 import SwiftData
 import UIKit
 
-/// "Stats" tab: how much of the catalog you own, overall and per color,
+/// "Stats" tab: what the collection is worth over time and the week's
+/// movers, and how much of the catalog you own, overall and per color,
 /// category, rarity and set. Port of the website's `web/src/pages/StatsPage.tsx`.
 struct StatsView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var stats: CollectionStats?
     @State private var sets: [CardSet] = []
+    /// Printing ID -> copies owned, for the collection value.
+    @State private var ownedByPrinting: [String: Int] = [:]
+    @State private var cardsByID: [String: Card] = [:]
 
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
 
@@ -24,6 +28,7 @@ struct StatsView: View {
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                     }
+                    CollectionValueSection(ownedByPrinting: ownedByPrinting, cardsByID: cardsByID)
                     Section("By color") {
                         ForEach(CardColor.allCases) { color in
                             CompletionRow(label: color.rawValue, completion: stats.byColor[color.rawValue] ?? .init(), tint: color.swatch)
@@ -57,9 +62,14 @@ struct StatsView: View {
 
     private func reload() {
         let cards = (try? repository.fetchAllCards()) ?? []
-        let owned = ((try? repository.fetchOwnedCards()) ?? []).reduce(into: [String: Int]()) { totals, entry in
+        let entries = (try? repository.fetchOwnedCards()) ?? []
+        let owned = entries.reduce(into: [String: Int]()) { totals, entry in
             if let id = entry.card?.id { totals[id, default: 0] += entry.quantity }
         }
+        ownedByPrinting = entries.reduce(into: [String: Int]()) { totals, entry in
+            if entry.card != nil { totals[entry.printing, default: 0] += entry.quantity }
+        }
+        cardsByID = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         stats = CollectionStats(cards: cards, owned: owned)
         sets = (try? repository.fetchSets()) ?? []
     }

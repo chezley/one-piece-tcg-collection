@@ -62,7 +62,7 @@ enum CatalogLoader {
     /// Bundle subdirectory (folder reference) holding the set files.
     static let catalogSubdirectory = "CatalogData"
     /// JSON resources that are bundled but are not set files.
-    static let nonCatalogResources: Set<String> = [PlayRateStore.resourceName, PriceStore.resourceName, PriceStore.linksResourceName, TournamentStore.resourceName, SpoilerStore.resourceName]
+    static let nonCatalogResources: Set<String> = [PlayRateStore.resourceName, PriceStore.resourceName, PriceStore.linksResourceName, PriceHistoryStore.resourceName, TournamentStore.resourceName, SpoilerStore.resourceName]
 
     /// Base names (without extension) of every catalog-set JSON file bundled
     /// in `bundle` (in `CatalogData/` or at the bundle root), sorted for a

@@ -11,8 +11,9 @@ market value of your collection.
 > Android app (`android/`) have the same features: Browse, card detail with
 > alternate arts, Decks (deck builder with play rates, alternate art per card
 > and Quick buy to Cardmarket / TCGplayer), Collection, Stats and Settings
-> (with a backup file that moves data between all three). Price tracking and
-> account sync are still planned.
+> (with a backup file that moves data between all three). Optional accounts
+> (sign in with Apple, Google or Discord) are on the website and iOS; syncing
+> data between devices is next.
 
 ## Platform
 
@@ -69,7 +70,7 @@ A feature counts as shipped only once it exists on all three platforms.
 | Android        | Kotlin, Jetpack Compose        |
 | Web            | React, TypeScript, Vite (static site) |
 | Card data      | TBD — evaluating card-database and pricing APIs |
-| Backend/sync   | TBD                            |
+| Backend        | Cloudflare Workers + D1: optional accounts (Apple, Google, Discord sign-in) in `web/worker/`; sync planned |
 
 ## Getting started
 

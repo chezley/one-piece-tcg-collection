@@ -132,7 +132,12 @@ export function TournamentPage() {
   const { id } = useParams();
   const { tournaments, cardsById } = useStore();
   const event = tournaments.events.find((e) => e.id === id);
-  const [open, setOpen] = useState<number | null>(null);
+  // `?list=N` opens placing N's decklist (the deck builder's "Compare with tournament lists" links here).
+  const [params] = useSearchParams();
+  const [open, setOpen] = useState<number | null>(() => {
+    const n = Number(params.get('list') ?? '');
+    return params.get('list') !== null && Number.isInteger(n) && n >= 0 ? n : null;
+  });
 
   if (!event) {
     return (

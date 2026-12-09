@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
@@ -10,7 +10,41 @@ import { RARITY_LABELS } from '../lib/search';
 import { useStore } from '../state/Store';
 import { PriceLines, PrintingCaption } from './ArtPicker';
 import { CREDITS } from '../lib/legal';
+import { PriceChart } from '../components/PriceChart';
+import { formatPercent, printingHistory } from '../lib/priceHistory';
+import { formatPrice } from '../lib/prices';
+import { usePriceHistory } from '../state/usePriceHistory';
 import { Credit } from './LegalPages';
+
+/** Days the card page's price chart covers. */
+const CARD_CHART_DAYS = 90;
+
+/**
+ * The shown art's lowest price over the last 90 days on the marketplace
+ * picked in Settings (TCGplayer when Cardmarket has none). Same as the iOS
+ * app's `CardPriceHistoryView`.
+ */
+function CardPriceHistory({ printing }: { printing: string }) {
+  const { marketplace } = useStore();
+  const file = usePriceHistory();
+  const history = useMemo(() => (file ? printingHistory(file, printing, marketplace, CARD_CHART_DAYS) : null), [file, printing, marketplace]);
+  if (!history) return null;
+  const priced = history.points.filter((p) => p.value !== null);
+  if (priced.length < 2) return null;
+  const from = priced[0];
+  const to = priced[priced.length - 1];
+  const change = to.value! - from.value!;
+  return (
+    <div className="card-price-history">
+      <p className="small muted">
+        Since {from.date}: {formatPrice(from.value!, history.currency)} → {formatPrice(to.value!, history.currency)}
+        {change !== 0 && ` (${formatPercent((change / from.value!) * 100)})`}
+        {history.market !== marketplace && ' · TCGplayer'}
+      </p>
+      <PriceChart points={history.points} currency={history.currency} label="Lowest price" height={100} />
+    </div>
+  );
+}
 
 export function BackButton() {
   const navigate = useNavigate();
@@ -99,6 +133,7 @@ export function CardPage() {
           <CardImage card={card} size="lg" printing={shownPrinting} />
           {printings.length > 1 && <p className="muted small detail-art-label">{printingTitle(shownPrinting, card)} · {shownPrinting}</p>}
           <p className="detail-art-label detail-prices"><PriceLines printing={shownPrinting} /></p>
+          <CardPriceHistory printing={shownPrinting} />
         </div>
         <div className="detail-info">
           <p className="detail-sub">
