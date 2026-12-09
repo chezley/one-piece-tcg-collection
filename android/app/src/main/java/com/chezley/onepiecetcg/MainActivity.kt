@@ -1,6 +1,8 @@
 package com.chezley.onepiecetcg
 
+import android.content.Intent
 import android.os.Bundle
+import com.chezley.onepiecetcg.domain.Account
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.ui.components.DataRecoveryNotice
 import android.util.Log
@@ -34,6 +36,8 @@ class MainActivity : ComponentActivity() {
         }
         // New prices, play rates, tournaments and spoilers arrive without an app update (used from the next launch).
         lifecycleScope.launch { graph.refreshRemoteData() }
+        lifecycleScope.launch { graph.account.reload() }
+        handleSignInCallback(intent)
 
         setContent {
             val theme by graph.settings.theme.collectAsState()
@@ -49,5 +53,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleSignInCallback(intent)
+    }
+
+    /** Finishes a sign-in when the browser returns to logposedeck://auth?…. */
+    private fun handleSignInCallback(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme != Account.CALLBACK_SCHEME || uri.host != "auth") return
+        setIntent(Intent(intent).setData(null))
+        val graph = AppGraph.get(applicationContext)
+        lifecycleScope.launch { graph.account.handleCallback(uri.encodedQuery.orEmpty()) }
     }
 }

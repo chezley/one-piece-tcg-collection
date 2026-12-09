@@ -1,6 +1,7 @@
 package com.chezley.onepiecetcg
 
 import android.content.Context
+import com.chezley.onepiecetcg.data.account.AccountStore
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.repository.BackupRepository
 import com.chezley.onepiecetcg.data.repository.CardRepository
@@ -20,6 +21,8 @@ class AppGraph private constructor(context: Context) {
     val decks: DeckRepository = DeckRepository(database)
     val backups: BackupRepository = BackupRepository(database)
     val settings: AppSettings = AppSettings(context)
+    /** The optional account (sign-in); its session token is kept out of backups. */
+    val account: AccountStore = AccountStore(context.noBackupFilesDir)
 
     private val appContext = context.applicationContext
 

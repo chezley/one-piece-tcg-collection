@@ -1,6 +1,6 @@
 # OnePieceTCG (Android)
 
-Kotlin + Jetpack Compose Android app (minSdk 26 / compileSdk 35) for logging
+Kotlin + Jetpack Compose Android app (minSdk 26 / targetSdk 36) for logging
 a One Piece TCG collection.
 
 ## Structure
@@ -13,19 +13,27 @@ a One Piece TCG collection.
   - `AppGraph.kt` / `AppSettings.kt` — app-wide singletons (database,
     repositories, bundled play rates) and small preferences (theme, Quick
     buy marketplace, Collection sort).
-  - `navigation/` — the five bottom-nav tabs (`OnePieceDestination`: Browse,
-    Decks, Collection, Stats, Settings — same order as the website and iOS)
-    and the `cardDetail/{cardId}` and `deck/{deckId}` routes (`RootScaffold`).
+  - `navigation/` — the six bottom-nav tabs (`OnePieceDestination`: Browse,
+    Decks, Events (tournaments), Collection, Stats, Settings — same order as
+    the website and iOS) and the card, deck, spoiler, tournament, matchups,
+    account and legal routes (`RootScaffold`).
   - `domain/` — plain Kotlin ports of the shared logic, unit-tested on the
     JVM with the same cases as the website and iOS: `DeckRules`, `PlayRates`,
     `Printings` (alternate arts), `QuickBuy` (Cardmarket / TCGplayer lists),
-    `CardSearch` (Browse filters), `CollectionList`, `CollectionStats` and
-    `Backup` (the backup file shared with the website and iOS). Each names
+    `Prices`, `PriceHistory`, `Tournaments`, `Spoilers`, `HandOdds` (test
+    hand and draw odds), `DeckHealth`, `Matchups`, `DeckDiff` (compare with
+    tournament lists), `Account`, `Legal`, `CardSearch` (Browse filters),
+    `CollectionList`, `CollectionStats` and `Backup` (the backup file shared
+    with the website and iOS). Each names
     the web / Swift file it mirrors: change them together.
-  - `data/` — Room persistence (`db/`, schema version 2 with
-    `Migrations.MIGRATION_1_2` keeping existing collections), domain models
-    (`model/`), repositories (`repository/`: `CardRepository`,
-    `DeckRepository`, `BackupRepository`) and the `CatalogLoader`.
+  - `data/` — Room persistence (`db/`, schema version 4 with `Migrations`
+    keeping existing collections; a database that can't be read or migrated
+    is moved aside as `.corrupt-<time>`, never deleted, and the user is told:
+    `StoreRecovery`), domain models (`model/`), repositories (`repository/`:
+    `CardRepository`, `DeckRepository`, `BackupRepository`), the
+    `CatalogLoader`, `remote/RemoteData` (prices, play rates, tournaments and
+    spoilers downloaded daily from logposedeck.com; the newer of the download
+    and the bundled copy wins) and `account/AccountStore` (optional sign-in).
   - `ui/` — Compose screens: `screens/` (Browse, card detail, Collection,
     Stats, Settings), `decks/` (deck list, Leader picker, deck builder with
     play rates, art picker, Quick buy) and shared `components/`. Card art
@@ -61,23 +69,33 @@ cd android
   Room (in-memory, or real v1 / v2 databases for `MigrationTest`).
 - `AppSmokeTest` runs the whole app under Robolectric and walks every tab:
   Browse → a card page (copies per printing, alternate arts), building a
-  deck (Leader picker, adding cards, choosing an alternate art, Quick buy),
-  Collection, Stats and Settings.
+  deck (Leader picker, adding cards, choosing an alternate art, Quick buy,
+  test hand, health check, compare, matchups), importing a tournament list,
+  spoilers, Collection, Stats and Settings.
 
 ## What's here
 
 The same features as the website and the iOS app: **Browse** (catalog grid,
-search and filters), **card detail** (alternate arts, copies per printing
-(standard or alternate art) with a standard / alt-art total,
-stats, effect, play rates), **Decks** (Leader picker sorted by play rate,
-50-card deck builder with tournament / OPTCGSim play rates and rule
-validation, alternate art per card, Quick buy to Cardmarket / TCGplayer,
-copy list), **Collection** (one row per card and printing, card condition isn't
-tracked; search, sort, standard / alternate-art filter, steppers with the
-card's total across printings), **Stats** (completion
-by color, category, rarity and set) and **Settings** (theme, backup export /
-import in the format shared with the website and iOS, delete all data,
-catalog info, version).
+search and filters, ±4 copies, upcoming-set spoilers), **card detail**
+(alternate arts, copies per printing with a standard / alt-art total, stats,
+effect, play rates, prices and a year of price history), **Decks** (Leader
+picker sorted by play rate, 50-card deck builder with tournament / OPTCGSim
+play rates and rule validation, alternate art per card, Quick buy to
+Cardmarket / TCGplayer, copy list, test hand and draw odds, health check,
+compare with tournament lists, Leader matchups), **Events** (recent
+tournaments, standings and decklists; import a list as a deck),
+**Collection** (one row per card and printing; search, sort, standard /
+alternate-art filter, steppers), **Stats** (completion by color, category,
+rarity and set; collection value and movers) and **Settings** (optional
+account, theme, marketplace, backup export / import in the format shared
+with the website and iOS, delete all data, catalog info, data sources,
+privacy policy, version).
+
+Differences from iOS:
+- Sign in with Apple uses the web sign-in (like Google and Discord); iOS uses
+  the native Apple button. All of them open in the browser and return to
+  `logposedeck://auth`, using the server's app flow (`platform=ios`).
+- The tournaments tab is labelled **Events** to fit six tabs.
 
 ## Google Play (internal testing)
 

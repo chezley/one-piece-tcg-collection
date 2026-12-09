@@ -96,7 +96,7 @@ data class SpoilerDataset(val generatedAt: String, val sets: List<SpoilerSet>) {
 object Spoilers {
     /** Today's date in the user's time zone, `YYYY-MM-DD`. */
     fun todayISO(zone: ZoneId = ZoneId.systemDefault(), now: java.time.Instant = java.time.Instant.now()): String =
-        LocalDate.ofInstant(now, zone).toString()
+        now.atZone(zone).toLocalDate().toString()
 
     private fun day(iso: String): LocalDate? = runCatching { LocalDate.parse(iso) }.getOrNull()
 

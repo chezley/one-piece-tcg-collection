@@ -50,7 +50,12 @@ import kotlinx.coroutines.withContext
  * version, data sources and privacy policy. Port of the website's SettingsPage and iOS SettingsView.
  */
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier, onOpenDataSources: () -> Unit = {}, onOpenPrivacy: () -> Unit = {}) {
+fun SettingsScreen(
+    modifier: Modifier = Modifier,
+    onOpenDataSources: () -> Unit = {},
+    onOpenPrivacy: () -> Unit = {},
+    onOpenAccount: () -> Unit = {},
+) {
     val context = LocalContext.current
     val graph = AppGraph.get(context)
     val scope = rememberCoroutineScope()
@@ -87,6 +92,7 @@ fun SettingsScreen(modifier: Modifier = Modifier, onOpenDataSources: () -> Unit 
 
     Scaffold(modifier = modifier, topBar = { TopAppBar(title = { Text("Settings") }) }) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item { AccountSection(onOpenAccount) }
             item {
                 Section("Appearance") {
                     DropdownField("Theme", ThemeSetting.entries.map { it to it.title }, theme, { graph.settings.setTheme(it) })

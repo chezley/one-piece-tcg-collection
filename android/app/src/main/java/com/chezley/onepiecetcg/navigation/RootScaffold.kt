@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import com.chezley.onepiecetcg.ui.decks.DeckBuilderScreen
 import com.chezley.onepiecetcg.ui.decks.DecksScreen
 import com.chezley.onepiecetcg.ui.decks.MatchupsScreen
+import com.chezley.onepiecetcg.ui.screens.AccountScreen
 import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
 import com.chezley.onepiecetcg.ui.screens.CollectionScreen
@@ -36,6 +37,9 @@ import com.chezley.onepiecetcg.ui.screens.StatsScreen
 
 /** Decks → Matchups. */
 private const val MATCHUPS_ROUTE = "matchups"
+
+/** Settings → Account. */
+private const val ACCOUNT_ROUTE = "account"
 
 @Composable
 fun RootScaffold() {
@@ -128,8 +132,13 @@ fun RootScaffold() {
                 StatsScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
             }
             composable(OnePieceDestination.Settings.route) {
-                SettingsScreen(onOpenDataSources = { navController.navigate(LegalRoute.SOURCES) }, onOpenPrivacy = { navController.navigate(LegalRoute.PRIVACY) })
+                SettingsScreen(
+                    onOpenDataSources = { navController.navigate(LegalRoute.SOURCES) },
+                    onOpenPrivacy = { navController.navigate(LegalRoute.PRIVACY) },
+                    onOpenAccount = { navController.navigate(ACCOUNT_ROUTE) },
+                )
             }
+            composable(ACCOUNT_ROUTE) { AccountScreen(onBack = { navController.popBackStack() }) }
             composable(LegalRoute.SOURCES) { DataSourcesScreen(onBack = { navController.popBackStack() }) }
             composable(LegalRoute.PRIVACY) { PrivacyPolicyScreen(onBack = { navController.popBackStack() }) }
             composable(
