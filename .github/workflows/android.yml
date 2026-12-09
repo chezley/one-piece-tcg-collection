@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       # bundleRelease: the (unsigned) release bundle Google Play gets from
       # play-internal.yml must keep building too.

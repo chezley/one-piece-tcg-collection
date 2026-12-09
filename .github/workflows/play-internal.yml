@@ -57,7 +57,7 @@ jobs:
         if: env.HAS_UPLOAD_KEY == 'true'
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v6
         if: env.HAS_UPLOAD_KEY == 'true'
 
