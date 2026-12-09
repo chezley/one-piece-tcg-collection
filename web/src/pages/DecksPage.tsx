@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, ColorDots, Empty, PageHeader } from '../components/ui';
+import { banRefusal, banViolations, DECK_FORMAT_NAMES, DECK_FORMATS, deckFormat, describeRefusal } from '../lib/banList';
 import { MAIN_DECK_SIZE, totalCards } from '../lib/deckRules';
+import type { DeckFormat } from '../lib/types';
 import { useStore } from '../state/Store';
 import { LeaderPicker } from './LeaderPicker';
 
@@ -10,7 +12,12 @@ export function DecksPage() {
   const { decks, cardsById, createDeck, deleteDeck } = useStore();
   const [picking, setPicking] = useState(false);
   const navigate = useNavigate();
-  const sorted = [...decks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  // The tab lives in the URL (?format=casual) so Back from a deck returns to the same tab.
+  const [params, setParams] = useSearchParams();
+  const format: DeckFormat = params.get('format') === 'casual' ? 'casual' : 'tournament';
+  const inTab = decks.filter((d) => deckFormat(d) === format);
+  const sorted = [...inTab].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const countIn = (f: DeckFormat) => decks.filter((d) => deckFormat(d) === f).length;
 
   return (
     <div className="page">
@@ -22,19 +29,41 @@ export function DecksPage() {
           <Icon name="plus" size={18} /> New deck
         </button>
       </PageHeader>
+      <div className="segmented" role="tablist" aria-label="Deck type">
+        {DECK_FORMATS.map((f) => (
+          <button
+            key={f}
+            role="tab"
+            aria-selected={format === f}
+            className={format === f ? 'active' : ''}
+            onClick={() => setParams(f === 'tournament' ? {} : { format: f }, { replace: true })}
+          >
+            {DECK_FORMAT_NAMES[f]} ({countIn(f)})
+          </button>
+        ))}
+      </div>
+      <p className="muted small">
+        {format === 'tournament'
+          ? 'Competitive decks follow the official ban list: banned cards and banned pairs can\'t be added.'
+          : 'Casual decks are for fun: anything goes, and banned cards only show a warning.'}
+      </p>
       {sorted.length === 0 ? (
-        <Empty title="No decks yet">Pick a Leader to start a 50-card deck.</Empty>
+        <Empty title={`No ${DECK_FORMAT_NAMES[format].toLowerCase()} decks yet`}>Pick a Leader to start a 50-card deck.</Empty>
       ) : (
         <ul className="list">
           {sorted.map((deck) => {
             const leader = deck.leaderId ? cardsById.get(deck.leaderId) : undefined;
             const count = totalCards(deck.cards);
+            const banned = banViolations(deck.leaderId, Object.keys(deck.cards)).length > 0;
             return (
               <li key={deck.id} className="list-row">
                 <Link to={`/decks/${deck.id}`} className="list-main">
                   {leader && <CardImage card={leader} size="sm" />}
                   <span className="list-text">
-                    <strong>{deck.name}</strong>
+                    <strong>
+                      {deck.name}
+                      {banned && <span className="banned-tag" title="Breaks the official ban list">Banned cards</span>}
+                    </strong>
                     {leader && (
                       <span className="muted small">
                         <ColorDots colors={leader.colors} /> {leader.id} · {leader.colors.join('/')}
@@ -61,9 +90,13 @@ export function DecksPage() {
       {picking && (
         <LeaderPicker
           onClose={() => setPicking(false)}
+          refusal={(leader) => {
+            const v = banRefusal(format, leader.id, null, []);
+            return v ? describeRefusal(v) : null;
+          }}
           onPick={(leader) => {
             setPicking(false);
-            navigate(`/decks/${createDeck(leader).id}`);
+            navigate(`/decks/${createDeck(leader, format).id}`);
           }}
         />
       )}

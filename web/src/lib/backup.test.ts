@@ -47,6 +47,15 @@ describe('parseBackup', () => {
     expect(backup.decks[0].art).toBeUndefined();
   });
 
+  // Same cases as BackupTests.testDeckFormat* (OnePieceTCGTests/BackupTests.swift).
+  it('keeps casual decks; anything else is a tournament deck', () => {
+    expect(parseBackup(text(withDeck({ format: 'casual' }))).decks[0].format).toBe('casual');
+    expect(parseBackup(text(withDeck({ format: 'tournament' }))).decks[0].format).toBeUndefined();
+    expect(parseBackup(text(withDeck({ format: 'something new' }))).decks[0].format).toBeUndefined();
+    expect(parseBackup(text(websiteBackup)).decks[0].format).toBeUndefined();
+    expect(() => parseBackup(text(withDeck({ format: 1 })))).toThrow(NotABackupError);
+  });
+
   it('keeps mixed arts (copies per alt art)', () => {
     const artCopies = { 'OP01-016_p1': 1, 'OP01-016_p2': 1 };
     const backup = parseBackup(text(withDeck({ artCopies })));

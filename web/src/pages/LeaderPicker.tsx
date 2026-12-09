@@ -5,9 +5,19 @@ import { COLORS, type Card } from '../lib/types';
 import { useStore } from '../state/Store';
 
 /** Every Leader; the most-sampled (most-played) Leaders first. */
-export function LeaderPicker({ onPick, onClose }: { onPick: (leader: Card) => void; onClose: () => void }) {
+export function LeaderPicker({
+  onPick,
+  onClose,
+  refusal,
+}: {
+  onPick: (leader: Card) => void;
+  onClose: () => void;
+  /** Why a Leader can't be picked (e.g. banned in a tournament deck); such Leaders are marked and explain why when tapped. */
+  refusal?: (leader: Card) => string | null;
+}) {
   const { catalog, playRates } = useStore();
   const [query, setQuery] = useState('');
+  const [refused, setRefused] = useState<string | null>(null);
   const [color, setColor] = useState<string | null>(null);
   // Most-played Leaders first, counting every appearance (also leader-only events).
   const leaders = useMemo(() => {
@@ -31,18 +41,23 @@ export function LeaderPicker({ onPick, onClose }: { onPick: (leader: Card) => vo
           </Chip>
         ))}
       </div>
+      {refused && <p className="error-text" role="alert">{refused}</p>}
       <ul className="list">
         {filtered.map((leader) => {
+          const why = refusal?.(leader) ?? null;
           const played = appearances(playRates, leader.id);
           const stats = playRates.leaders[leader.id];
           const wr = stats ? winRate(stats) : null;
           return (
             <li key={leader.id}>
-              <button type="button" className="list-row list-button" onClick={() => onPick(leader)}>
+              <button type="button" className="list-row list-button" onClick={() => (why ? setRefused(why) : onPick(leader))}>
                 <span className="list-main">
                   <CardImage card={leader} size="sm" />
                   <span className="list-text">
-                    <strong>{leader.name}</strong>
+                    <strong>
+                      {leader.name}
+                      {why && <span className="banned-tag">Banned</span>}
+                    </strong>
                     <span className="muted small">
                       <ColorDots colors={leader.colors} /> {leader.id} · Life {leader.life ?? '-'} · {leader.power ?? '-'}
                     </span>

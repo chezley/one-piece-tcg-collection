@@ -73,6 +73,12 @@ enum Account {
         AuthProvider(rawValue: provider)?.name ?? provider
     }
 
+    /// A sign-in button's label: "Sign in with Google", or "Continue with Google" when adding a
+    /// sign-in method to an account (the wordings Google's and Apple's button guidelines allow).
+    static func signInLabel(_ provider: AuthProvider, linking: Bool = false) -> String {
+        "\(linking ? "Continue" : "Sign in") with \(provider.name)"
+    }
+
     /// Reads the result of a sign-in from the query the server returned with: the website's
     /// `#/settings?signed_in=google`, or the app's `logposedeck://auth?code=…`. Nil when the
     /// query is about something else.
