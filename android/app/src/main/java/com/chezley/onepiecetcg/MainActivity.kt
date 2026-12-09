@@ -1,6 +1,8 @@
 package com.chezley.onepiecetcg
 
 import android.os.Bundle
+import com.chezley.onepiecetcg.data.db.AppDatabase
+import com.chezley.onepiecetcg.ui.components.DataRecoveryNotice
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -43,6 +45,7 @@ class MainActivity : ComponentActivity() {
             OnePieceTCGTheme(darkTheme = darkTheme) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     RootScaffold()
+                    DataRecoveryNotice(AppDatabase.recovery)
                 }
             }
         }
