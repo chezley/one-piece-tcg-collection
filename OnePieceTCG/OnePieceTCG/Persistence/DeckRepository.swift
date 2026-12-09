@@ -1,14 +1,28 @@
 import Foundation
 import SwiftData
 
-enum DeckRepositoryError: Error, Equatable {
+enum DeckRepositoryError: Error, Equatable, LocalizedError {
     case cardNotFound(String)
     case rule(DeckRuleViolation)
+    /// A tournament deck refused a banned card, Leader or pair (see `BanList.refusal`).
+    case banned(BanViolation)
+    /// The deck can't become a tournament deck: it breaks the ban list.
+    case breaksBanList(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .cardNotFound(let id): return "\(id) isn't in the card list."
+        case .rule(let violation): return violation.description
+        case .banned(let violation): return BanList.describeRefusal(violation)
+        case .breaksBanList(let message): return message
+        }
+    }
 }
 
 /// Repository API for decks. Every mutation enforces `DeckRules`, so a
 /// deck can never hold more than 50 main-deck cards, more than 4 copies of
 /// a card, a card outside the Leader's colors, or a Leader in the main deck.
+/// In a tournament deck, mutations also enforce the ban list (`BanList.refusal`).
 protocol DeckRepository {
     func fetchDecks() throws -> [Deck]
     func fetchLeaders() throws -> [Card]
@@ -17,12 +31,18 @@ protocol DeckRepository {
     func eligibleCards(for leader: Card) throws -> [Card]
 
     @discardableResult
-    func createDeck(name: String, leader: Card) throws -> Deck
+    /// Throws `.banned` for a banned Leader in a tournament deck.
+    func createDeck(name: String, leader: Card, format: DeckFormat) throws -> Deck
     /// Saves a new deck holding `cards` (card ID -> copies), e.g. a tournament
     /// list from `Tournaments.deckImport`. Cards are added through the deck
     /// rules, so anything unknown or illegal is left out.
     @discardableResult
+    /// The deck is a tournament deck unless the list breaks the ban list
+    /// (`BanList.importFormat`), so nothing banned is dropped.
     func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck
+    /// Moves the deck to the other Decks tab. Throws `.breaksBanList` when a
+    /// deck that breaks the ban list would become a tournament deck.
+    func setFormat(_ format: DeckFormat, for deck: Deck) throws
     func rename(_ deck: Deck, to name: String) throws
     /// Changing the Leader drops main-deck cards that no longer match its colors.
     func setLeader(_ leader: Card, for deck: Deck) throws
@@ -42,6 +62,8 @@ protocol DeckRepository {
 }
 
 extension DeckRepository {
+    @discardableResult
+    func createDeck(name: String, leader: Card) throws -> Deck { try createDeck(name: name, leader: leader, format: .tournament) }
     func addCopy(of card: Card, to deck: Deck) throws { try addCopies(1, of: card, to: deck) }
     func removeCopy(of card: Card, from deck: Deck) throws { try removeCopies(1, of: card, from: deck) }
 }
@@ -85,17 +107,22 @@ final class SwiftDataDeckRepository: DeckRepository {
     }
 
     @discardableResult
-    func createDeck(name: String, leader: Card) throws -> Deck {
+    func createDeck(name: String, leader: Card, format: DeckFormat) throws -> Deck {
         guard leader.isLeader else { throw DeckRepositoryError.rule(.notALeader(leader.id)) }
+        if let banned = BanList.refusal(format: format, adding: leader.id, leaderID: nil, cardIDs: []) {
+            throw DeckRepositoryError.banned(banned)
+        }
         let deck = Deck(name: name, leaderID: leader.id)
         modelContext.insert(deck)
         try modelContext.save()
+        deck.format = format
         return deck
     }
 
     @discardableResult
     func importDeck(name: String, leader: Card, cards: [String: Int]) throws -> Deck {
-        let deck = try createDeck(name: name, leader: leader)
+        let format = BanList.importFormat(leaderID: leader.id, cardIDs: cards.filter { $0.value > 0 }.map(\.key))
+        let deck = try createDeck(name: name, leader: leader, format: format)
         for id in cards.keys.sorted() {
             guard let count = cards[id], count > 0, let card = try card(withID: id) else { continue }
             try? addCopies(count, of: card, to: deck)
@@ -109,10 +136,26 @@ final class SwiftDataDeckRepository: DeckRepository {
         try modelContext.save()
     }
 
+    func setFormat(_ format: DeckFormat, for deck: Deck) throws {
+        if let refusal = BanList.formatChangeRefusal(to: format, leaderID: deck.leaderID, cardIDs: Array(deck.counts.keys)) {
+            throw DeckRepositoryError.breaksBanList(refusal)
+        }
+        deck.format = format
+        deck.updatedAt = Date()
+        try modelContext.save()
+    }
+
     func setLeader(_ leader: Card, for deck: Deck) throws {
         guard leader.isLeader else { throw DeckRepositoryError.rule(.notALeader(leader.id)) }
-        deck.leaderID = leader.id
         let leaderCard = leader.deckCard
+        // A tournament deck refuses a Leader that is banned, or banned together with a card it keeps.
+        let keptIDs = try deck.entries.map(\.cardID).filter { id in
+            try card(withID: id).map { DeckRules.isEligible($0.deckCard, for: leaderCard) } ?? false
+        }
+        if let banned = BanList.refusal(format: deck.format, adding: leader.id, leaderID: nil, cardIDs: keptIDs) {
+            throw DeckRepositoryError.banned(banned)
+        }
+        deck.leaderID = leader.id
         for entry in deck.entries {
             let stillEligible = try card(withID: entry.cardID).map { DeckRules.isEligible($0.deckCard, for: leaderCard) } ?? false
             if !stillEligible {
@@ -133,6 +176,9 @@ final class SwiftDataDeckRepository: DeckRepository {
         let leader = try deck.leaderID.flatMap { try self.card(withID: $0) }
         if let violation = DeckRules.additionViolation(adding: card.deckCard, to: deck.counts, leader: leader?.deckCard) {
             throw DeckRepositoryError.rule(violation)
+        }
+        if let banned = BanList.refusal(format: deck.format, adding: card.id, leaderID: deck.leaderID, cardIDs: Array(deck.counts.keys)) {
+            throw DeckRepositoryError.banned(banned)
         }
         let added = DeckRules.addableCopies(of: card.deckCard, to: deck.counts, leader: leader?.deckCard, wanted: count)
         if let entry = deck.entries.first(where: { $0.cardID == card.id }) {
@@ -182,6 +228,7 @@ final class SwiftDataDeckRepository: DeckRepository {
     }
 
     func deleteDeck(_ deck: Deck) throws {
+        DeckFormatStore.set(.tournament, for: deck.id) // forget it
         modelContext.delete(deck)
         try modelContext.save()
     }

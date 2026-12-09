@@ -31,6 +31,7 @@ final class DeckBuilderViewModel {
         self.deck = deck
         self.repository = repository
         self.playRates = playRates
+        self.format = deck.format
         reload()
     }
 
@@ -95,6 +96,29 @@ final class DeckBuilderViewModel {
 
     func canAdd(_ card: Card) -> Bool {
         DeckRules.additionViolation(adding: card.deckCard, to: counts, leader: leader?.deckCard) == nil
+            && BanList.refusal(format: format, adding: card.id, leaderID: leader?.id, cardIDs: Array(counts.keys)) == nil
+    }
+
+    // MARK: - Format (Tournament / Casual)
+
+    /// Tournament decks refuse banned cards; casual decks add them with a notice.
+    private(set) var format: DeckFormat = .tournament
+
+    /// Moves the deck to the other Decks tab (refused for a deck that breaks
+    /// the ban list becoming a tournament deck).
+    func switchFormat() {
+        let target = format.other
+        perform { try repository.setFormat(target, for: deck) }
+        format = deck.format
+        if errorMessage == nil, format == target { errorMessage = "Moved to \(target.name) decks." }
+    }
+
+    /// Why the Leader picker refuses `newLeader` for this deck (a tournament
+    /// deck and a banned Leader, or one banned with a card the deck keeps).
+    func leaderRefusal(_ newLeader: Card) -> String? {
+        let kept = counts.keys.filter { id in card(id).map { DeckRules.isEligible($0.deckCard, for: newLeader.deckCard) } ?? false }
+        return BanList.refusal(format: format, adding: newLeader.id, leaderID: nil, cardIDs: kept)
+            .map { BanList.describeRefusal($0, names: { self.card($0)?.name }) }
     }
 
     struct DeckLine: Identifiable {
@@ -208,6 +232,8 @@ final class DeckBuilderViewModel {
             errorMessage = nil
         } catch DeckRepositoryError.rule(let violation) {
             errorMessage = violation.description
+        } catch DeckRepositoryError.banned(let violation) {
+            errorMessage = BanList.describeRefusal(violation, names: { self.card($0)?.name })
         } catch {
             errorMessage = error.localizedDescription
         }

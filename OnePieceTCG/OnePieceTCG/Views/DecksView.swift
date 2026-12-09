@@ -2,33 +2,50 @@ import SwiftUI
 import SwiftData
 
 /// "Decks" tab: the user's decks, and the entry point for building a new one
-/// (pick a Leader first, then fill the 50-card main deck).
+/// (pick a Leader first, then fill the 50-card main deck). Decks are split in
+/// two tabs, like the website's Decks page: Tournament decks follow the ban
+/// list, Casual decks only warn about it (see `DeckFormat`).
 struct DecksView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var decks: [Deck] = []
     @State private var isPickingLeader = false
     @State private var path: [Deck] = []
     @State private var errorMessage: String?
+    @State private var format: DeckFormat = .tournament
+
+    private var decksInTab: [Deck] { decks.filter { $0.format == format } }
+    private func count(_ f: DeckFormat) -> Int { decks.filter { $0.format == f }.count }
 
     private var repository: DeckRepository { SwiftDataDeckRepository(modelContext: modelContext) }
 
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                if decks.isEmpty {
+                Section {
+                    Picker("Deck type", selection: $format) {
+                        ForEach(DeckFormat.allCases) { f in Text("\(f.name) (\(count(f)))").tag(f) }
+                    }
+                    .pickerStyle(.segmented)
+                } footer: {
+                    Text(format == .tournament
+                         ? "Tournament decks follow the official ban list: banned cards and banned pairs can't be added."
+                         : "Casual decks are for fun: anything goes, and banned cards only show a warning.")
+                }
+                if decksInTab.isEmpty {
                     ContentUnavailableView(
-                        "No decks yet",
+                        "No \(format.name.lowercased()) decks yet",
                         systemImage: "rectangle.stack.badge.plus",
                         description: Text("Pick a Leader to start a 50-card deck.")
                     )
                 }
-                ForEach(decks) { deck in
+                ForEach(decksInTab) { deck in
                     NavigationLink(value: deck) {
                         DeckRow(deck: deck, leader: try? repository.card(withID: deck.leaderID ?? ""))
                     }
                 }
                 .onDelete { offsets in
-                    for index in offsets { try? repository.deleteDeck(decks[index]) }
+                    let shown = decksInTab
+                    for index in offsets { try? repository.deleteDeck(shown[index]) }
                     reload()
                 }
             }
@@ -46,7 +63,9 @@ struct DecksView: View {
             }
             .sheet(isPresented: $isPickingLeader) {
                 NavigationStack {
-                    LeaderPickerView(repository: repository) { leader in
+                    LeaderPickerView(repository: repository, refusal: { leader in
+                        BanList.refusal(format: format, adding: leader.id, leaderID: nil, cardIDs: []).map { BanList.describeRefusal($0) }
+                    }) { leader in
                         isPickingLeader = false
                         createDeck(leader: leader)
                     }
@@ -56,6 +75,7 @@ struct DecksView: View {
                 Button("OK") { errorMessage = nil }
             } message: { Text(errorMessage ?? "") }
             .onAppear(perform: reload)
+            .onChange(of: path) { reload() } // a deck may have moved tab
         }
     }
 
@@ -65,7 +85,7 @@ struct DecksView: View {
 
     private func createDeck(leader: Card) {
         do {
-            let deck = try repository.createDeck(name: leader.name, leader: leader)
+            let deck = try repository.createDeck(name: leader.name, leader: leader, format: format)
             reload()
             path = [deck]
         } catch {
@@ -82,7 +102,14 @@ private struct DeckRow: View {
         HStack(spacing: 12) {
             CardThumbnail(urlString: leader?.imageURL, width: 40)
             VStack(alignment: .leading, spacing: 2) {
-                Text(deck.name).font(.headline)
+                HStack(spacing: 6) {
+                    Text(deck.name).font(.headline)
+                    if !BanList.violations(leaderID: deck.leaderID, cardIDs: Array(deck.counts.keys)).isEmpty {
+                        Text("Banned cards").font(.caption2.bold()).foregroundStyle(.red)
+                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .background(.red.opacity(0.14), in: Capsule())
+                    }
+                }
                 if let leader {
                     Text("\(leader.id) · \(leader.colors.joined(separator: "/"))")
                         .font(.caption).foregroundStyle(.secondary)

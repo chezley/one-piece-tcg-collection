@@ -7,6 +7,29 @@ import Foundation
 // Source: https://en.onepiece-cardgame.com/rules/restriction/ (Bandai). Bans
 // cover every printing of a card (alternate arts included); decks store the
 // base card number, so a plain number check is enough.
+//
+// Decks come in two formats (the two tabs of the Decks screen): Tournament
+// decks refuse anything the ban list forbids, Casual decks accept it and show
+// a warning.
+
+/// Which Decks tab a deck is in. Same as `DeckFormat` on the website; a deck
+/// saved before formats existed is a tournament deck.
+enum DeckFormat: String, CaseIterable, Identifiable {
+    case tournament
+    case casual
+
+    var id: String { rawValue }
+
+    /// What the tab is called.
+    var name: String {
+        switch self {
+        case .tournament: return "Tournament"
+        case .casual: return "Casual"
+        }
+    }
+
+    var other: DeckFormat { self == .tournament ? .casual : .tournament }
+}
 
 enum BanViolation: Equatable {
     case banned(String)
@@ -83,5 +106,31 @@ enum BanList {
             result.append(.bannedPair(a, b))
         }
         return result
+    }
+
+    /// Why a deck of this format refuses `cardID` as a new card or Leader: the
+    /// first ban it would newly break in a tournament deck. `nil` when it's
+    /// allowed; casual decks allow everything.
+    static func refusal(format: DeckFormat, adding cardID: String, leaderID: String?, cardIDs: [String]) -> BanViolation? {
+        format == .tournament ? bansAdded(by: cardID, leaderID: leaderID, cardIDs: cardIDs).first : nil
+    }
+
+    /// The message for a refusal from `refusal(format:adding:leaderID:cardIDs:)`.
+    static func describeRefusal(_ violation: BanViolation, names: (String) -> String? = { _ in nil }) -> String {
+        "\(describe(violation, names: names)) \(DeckFormat.tournament.name) decks follow the ban list: make it a \(DeckFormat.casual.name) deck to play it anyway."
+    }
+
+    /// Why a deck can't move to `format`, or `nil` if it can: only a deck that
+    /// breaks no ban may become a tournament deck.
+    static func formatChangeRefusal(to format: DeckFormat, leaderID: String?, cardIDs: [String]) -> String? {
+        guard format == .tournament else { return nil }
+        let n = violations(leaderID: leaderID, cardIDs: cardIDs).count
+        guard n > 0 else { return nil }
+        return "This deck breaks the ban list (\(n) \(n == 1 ? "problem" : "problems")). Remove the banned cards before making it a \(DeckFormat.tournament.name) deck."
+    }
+
+    /// The format an imported list goes in: tournament, unless it breaks the ban list.
+    static func importFormat(leaderID: String, cardIDs: [String]) -> DeckFormat {
+        violations(leaderID: leaderID, cardIDs: cardIDs).isEmpty ? .tournament : .casual
     }
 }

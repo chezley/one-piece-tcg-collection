@@ -15,7 +15,7 @@ import { useQuickBuy } from './QuickBuy';
 import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
-import { BAN_LIST_URL, bansAddedBy, banViolations, describeBan, type BanViolation } from '../lib/banList';
+import { BAN_LIST_URL, banRefusal, bansAddedBy, banViolations, DECK_FORMAT_NAMES, deckFormat, describeBan, describeRefusal, formatChangeRefusal, type BanViolation } from '../lib/banList';
 import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
@@ -153,13 +153,28 @@ export function DeckBuilderPage() {
     .map(([cat, n]) => `${n} ${cat}s`)
     .join(' · ');
 
+  const format = deckFormat(deck);
+  const otherFormat = format === 'tournament' ? 'casual' : 'tournament';
   const cardName = (cid: string) => cardsById.get(cid)?.name;
   const bans = banViolations(deck.leaderId, Object.keys(deck.cards));
   const banNotice = (vs: BanViolation[]) => (vs.length ? `Banned: ${vs.map((v) => describeBan(v, cardName)).join(' ')}` : null);
+  // Tournament decks refuse banned cards (addToDeck says why); casual decks add them with a notice.
   const add = (card: Card, copies = 1) => {
     const newBans = bansAddedBy(card.id, deck.leaderId, Object.keys(deck.cards));
     setError(addToDeck(deck.id, card, copies) ?? banNotice(newBans));
   };
+  const switchFormat = () => {
+    const refusal = formatChangeRefusal(otherFormat, deck.leaderId, Object.keys(deck.cards));
+    if (refusal) return setError(refusal);
+    updateDeck(deck.id, { format: otherFormat });
+    setError(`Moved to ${DECK_FORMAT_NAMES[otherFormat]} decks.`);
+  };
+  /** The main-deck cards kept when switching to `l`: those still eligible with it. */
+  const cardsKeptWith = (l: Card) =>
+    Object.fromEntries(Object.entries(deck.cards).filter(([cid]) => {
+      const c = cardsById.get(cid);
+      return c && isEligible(c, l);
+    }));
   const remove = (card: Card, copies = 1) => {
     removeFromDeck(deck.id, card.id, copies);
     setError(null);
@@ -170,7 +185,7 @@ export function DeckBuilderPage() {
       card={card}
       rate={rateOf(card)}
       copies={copies}
-      canAdd={additionViolation(card, deck.cards, leader) === null}
+      canAdd={additionViolation(card, deck.cards, leader) === null && !banRefusal(format, card.id, deck.leaderId, Object.keys(deck.cards))}
       onAdd={() => add(card)}
       onRemove={() => remove(card)}
       onAddMany={() => add(card, BULK_COPIES)}
@@ -198,6 +213,7 @@ export function DeckBuilderPage() {
             if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
           }}>Rename</button>
           <button type="button" className="btn ghost small" onClick={() => setChangingLeader(true)}>Change Leader</button>
+          <button type="button" className="btn ghost small" onClick={switchFormat}>Move to {DECK_FORMAT_NAMES[otherFormat]}</button>
           <button type="button" className="btn ghost small" onClick={() => quickBuy(deck, leader, deckLines).then(setError)} disabled={!leader && !deckLines.length}>
             Quick buy · {MARKETPLACES[marketplace].name}
           </button>
@@ -220,7 +236,7 @@ export function DeckBuilderPage() {
                 </button>
               )}
             </strong>
-            <span className="muted small"><ColorDots colors={leader.colors} /> {leader.colors.join('/')} · {leader.id}</span>
+            <span className="muted small"><ColorDots colors={leader.colors} /> {leader.colors.join('/')} · {leader.id} · {DECK_FORMAT_NAMES[format]} deck</span>
             <span className={complete ? 'ok' : ''}>
               {count}/{MAIN_DECK_SIZE} cards + Leader = {count + 1}/{MAIN_DECK_SIZE + 1}
             </span>
@@ -239,9 +255,16 @@ export function DeckBuilderPage() {
 
       {bans.length > 0 && (
         <div className="issues banned" role="alert">
-          <strong>Not tournament legal: this deck breaks the ban list</strong>
+          <strong>
+            {format === 'tournament'
+              ? `This ${DECK_FORMAT_NAMES.tournament} deck breaks the ban list: remove these cards or move it to ${DECK_FORMAT_NAMES.casual}`
+              : 'Not tournament legal: this deck breaks the ban list'}
+          </strong>
           <ul>{bans.map((v) => <li key={describeBan(v)}>{describeBan(v, cardName)}</li>)}</ul>
           <a className="small" href={BAN_LIST_URL} target="_blank" rel="noreferrer">Official banned cards list</a>
+          {format === 'tournament' && (
+            <button type="button" className="btn ghost small" onClick={switchFormat}>Move to {DECK_FORMAT_NAMES.casual}</button>
+          )}
         </div>
       )}
 
@@ -318,13 +341,14 @@ export function DeckBuilderPage() {
       {changingLeader && (
         <LeaderPicker
           onClose={() => setChangingLeader(false)}
+          refusal={(l) => {
+            const v = banRefusal(format, l.id, null, Object.keys(cardsKeptWith(l)));
+            return v ? describeRefusal(v, cardName) : null;
+          }}
           onPick={(l) => {
             setChangingLeader(false);
             // Keep only the cards that are still legal with the new Leader.
-            const cards = Object.fromEntries(Object.entries(deck.cards).filter(([cid]) => {
-              const c = cardsById.get(cid);
-              return c && isEligible(c, l);
-            }));
+            const cards = cardsKeptWith(l);
             const art = Object.fromEntries(Object.entries(deck.art ?? {}).filter(([cid]) => cid in cards));
             const artCopies = Object.fromEntries(Object.entries(deck.artCopies ?? {}).filter(([p]) => baseIdOf(p) in cards));
             updateDeck(deck.id, { leaderId: l.id, cards, art, artCopies });

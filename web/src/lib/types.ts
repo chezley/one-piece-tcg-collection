@@ -85,6 +85,9 @@ export interface OwnedCard {
   dateAdded: string;
 }
 
+/** Tournament decks follow the ban list; casual (for fun) decks only warn about it. */
+export type DeckFormat = 'tournament' | 'casual';
+
 export interface Deck {
   id: string;
   name: string;
@@ -104,6 +107,12 @@ export interface Deck {
    * absent when every copy of every card uses one art.
    */
   artCopies?: Record<string, number>;
+  /**
+   * Which Decks tab the deck is in: 'casual' decks may break the ban list (with
+   * a warning), tournament decks may not. Optional: absent means 'tournament'
+   * (decks saved before formats existed). See `deckFormat` in banList.ts.
+   */
+  format?: DeckFormat;
   createdAt: string;
   updatedAt: string;
 }

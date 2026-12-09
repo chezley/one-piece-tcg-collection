@@ -189,4 +189,67 @@ final class DeckRepositoryTests: XCTestCase {
         try repository.setLeader(blueLeader, for: deck) // RED-1 leaves the deck
         XCTAssertEqual(deck.artCopies, [:])
     }
+
+    // MARK: - Tournament / Casual decks and the ban list
+
+    func testTournamentDecksRefuseBannedCardsAndPairs() throws {
+        let reject = insert("OP06-116") // banned
+        let luffy = insert("OP11-040", type: "Leader") // banned with OP11-067
+        let katakuri = insert("OP11-067")
+        try context.save()
+
+        let deck = try repository.createDeck(name: "T", leader: redLeader)
+        XCTAssertEqual(deck.format, .tournament)
+        XCTAssertThrowsError(try repository.addCopies(1, of: reject, to: deck)) { error in
+            XCTAssertEqual(error as? DeckRepositoryError, .banned(.banned("OP06-116")))
+        }
+        XCTAssertEqual(deck.counts, [:])
+
+        try repository.addCopies(2, of: katakuri, to: deck)
+        XCTAssertThrowsError(try repository.setLeader(luffy, for: deck)) { error in
+            XCTAssertEqual(error as? DeckRepositoryError, .banned(.bannedPair("OP11-040", "OP11-067")))
+        }
+        XCTAssertEqual(deck.leaderID, "L-RED")
+    }
+
+    func testTournamentDecksRefuseABannedLeader() throws {
+        let law = insert("ST10-001", type: "Leader")
+        try context.save()
+        XCTAssertThrowsError(try repository.createDeck(name: "Law", leader: law, format: .tournament)) { error in
+            XCTAssertEqual(error as? DeckRepositoryError, .banned(.banned("ST10-001")))
+        }
+        let casual = try repository.createDeck(name: "Law", leader: law, format: .casual)
+        XCTAssertEqual(casual.format, .casual)
+    }
+
+    func testCasualDecksAcceptBannedCards() throws {
+        let reject = insert("OP06-116")
+        try context.save()
+        let deck = try repository.createDeck(name: "Fun", leader: redLeader, format: .casual)
+        try repository.addCopies(4, of: reject, to: deck)
+        XCTAssertEqual(deck.counts, ["OP06-116": 4])
+
+        // It can't become a tournament deck while it plays a banned card.
+        XCTAssertThrowsError(try repository.setFormat(.tournament, for: deck))
+        XCTAssertEqual(deck.format, .casual)
+        try repository.removeCopies(4, of: reject, from: deck)
+        try repository.setFormat(.tournament, for: deck)
+        XCTAssertEqual(deck.format, .tournament)
+        try repository.setFormat(.casual, for: deck)
+        XCTAssertEqual(deck.format, .casual)
+
+        let id = deck.id
+        try repository.deleteDeck(deck)
+        XCTAssertEqual(DeckFormatStore.format(of: id), .tournament)
+    }
+
+    func testImportedListsThatBreakTheBanListBecomeCasualDecks() throws {
+        insert("RED-1"); insert("OP06-116")
+        try context.save()
+        let legal = try repository.importDeck(name: "Legal", leader: redLeader, cards: ["RED-1": 4])
+        XCTAssertEqual(legal.format, .tournament)
+        let banned = try repository.importDeck(name: "Old list", leader: redLeader, cards: ["RED-1": 4, "OP06-116": 2])
+        XCTAssertEqual(banned.format, .casual)
+        XCTAssertEqual(banned.counts, ["RED-1": 4, "OP06-116": 2])
+    }
 }

@@ -48,4 +48,42 @@ final class BanListTests: XCTestCase {
         )
         XCTAssertEqual(BanList.describe(.bannedPair("X-1", "X-2")), "X-1 and X-2 are banned together and can't be in the same deck.")
     }
+
+    func testDeckFormatNames() {
+        XCTAssertEqual(DeckFormat.allCases, [.tournament, .casual])
+        XCTAssertEqual(DeckFormat.tournament.name, "Tournament")
+        XCTAssertEqual(DeckFormat.casual.name, "Casual")
+    }
+
+    func testTournamentDecksRefuseWhatTheBanListForbidsCasualDecksAllowIt() {
+        XCTAssertEqual(BanList.refusal(format: .tournament, adding: "OP06-116", leaderID: "OP01-001", cardIDs: []), .banned("OP06-116"))
+        XCTAssertEqual(BanList.refusal(format: .tournament, adding: "OP11-067", leaderID: "OP11-040", cardIDs: []), .bannedPair("OP11-040", "OP11-067"))
+        XCTAssertEqual(BanList.refusal(format: .tournament, adding: "ST10-001", leaderID: nil, cardIDs: []), .banned("ST10-001"))
+        XCTAssertNil(BanList.refusal(format: .tournament, adding: "OP01-004", leaderID: "OP01-001", cardIDs: []))
+        XCTAssertNil(BanList.refusal(format: .casual, adding: "OP06-116", leaderID: "OP01-001", cardIDs: []))
+        XCTAssertNil(BanList.refusal(format: .casual, adding: "ST10-001", leaderID: nil, cardIDs: []))
+    }
+
+    func testExplainsARefusal() {
+        XCTAssertEqual(
+            BanList.describeRefusal(.banned("OP06-116")),
+            "Reject (OP06-116) is banned and can't be played in official events. Tournament decks follow the ban list: make it a Casual deck to play it anyway."
+        )
+    }
+
+    func testOnlyLetsADeckThatBreaksNoBanBecomeATournamentDeck() {
+        XCTAssertNil(BanList.formatChangeRefusal(to: .casual, leaderID: "ST10-001", cardIDs: ["OP06-116"]))
+        XCTAssertNil(BanList.formatChangeRefusal(to: .tournament, leaderID: "OP01-001", cardIDs: ["OP01-004"]))
+        XCTAssertEqual(
+            BanList.formatChangeRefusal(to: .tournament, leaderID: "OP01-001", cardIDs: ["OP06-116"]),
+            "This deck breaks the ban list (1 problem). Remove the banned cards before making it a Tournament deck."
+        )
+        XCTAssertTrue(BanList.formatChangeRefusal(to: .tournament, leaderID: "ST10-001", cardIDs: ["OP06-116"])?.contains("(2 problems)") ?? false)
+    }
+
+    func testImportsListsThatBreakTheBanListAsCasualDecks() {
+        XCTAssertEqual(BanList.importFormat(leaderID: "OP01-001", cardIDs: ["OP01-004"]), .tournament)
+        XCTAssertEqual(BanList.importFormat(leaderID: "OP01-001", cardIDs: ["OP06-116"]), .casual)
+        XCTAssertEqual(BanList.importFormat(leaderID: "EB05-001", cardIDs: ["OP13-001"]), .casual)
+    }
 }

@@ -57,6 +57,7 @@ struct DeckBuilderView: View {
         .toolbar {
             Menu {
                 Button("Change Leader") { isChangingLeader = true }
+                Button("Move to \(model.format.other.name)") { model.switchFormat() }
                 Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
                 Button("Test hand") { isTestingHand = true }
@@ -69,7 +70,7 @@ struct DeckBuilderView: View {
         }
         .sheet(isPresented: $isChangingLeader) {
             NavigationStack {
-                LeaderPickerView(repository: repository, playRates: model.playRates) { leader in
+                LeaderPickerView(repository: repository, playRates: model.playRates, refusal: model.leaderRefusal) { leader in
                     isChangingLeader = false
                     model.changeLeader(to: leader)
                 }
@@ -175,7 +176,7 @@ struct DeckBuilderView: View {
                     HStack(spacing: 6) {
                         ColorDots(colors: leader.colors)
                         Text(leader.colors.joined(separator: "/")).font(.caption)
-                        Text(leader.id).font(.caption).foregroundStyle(.secondary)
+                        Text("\(leader.id) · \(model.format.name) deck").font(.caption).foregroundStyle(.secondary)
                     }
                     Text("\(model.mainDeckCount)/\(DeckRules.mainDeckSize) cards + Leader = \(model.mainDeckCount + 1)/\(DeckRules.mainDeckSize + 1)")
                         .font(.subheadline.monospacedDigit())
@@ -251,8 +252,14 @@ struct DeckBuilderView: View {
                 if let url = URL(string: BanList.url) {
                     Link("Official banned cards list", destination: url).font(.footnote)
                 }
+                if model.format == .tournament {
+                    Button("Move to \(DeckFormat.casual.name)") { model.switchFormat() }.font(.footnote)
+                }
             } header: {
-                Text("Not tournament legal: this deck breaks the ban list").foregroundStyle(.red)
+                Text(model.format == .tournament
+                     ? "This \(DeckFormat.tournament.name) deck breaks the ban list: remove these cards or move it to \(DeckFormat.casual.name)"
+                     : "Not tournament legal: this deck breaks the ban list")
+                    .foregroundStyle(.red)
             }
         }
     }

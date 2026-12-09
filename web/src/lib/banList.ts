@@ -6,6 +6,11 @@
 // printing of a card (alternate arts included); decks store the base card number, so a
 // plain number check is enough. When Bandai updates the list, update BANNED_CARDS,
 // BANNED_PAIRS and BAN_LIST_EFFECTIVE here and in the Swift file.
+//
+// Decks come in two formats (the two tabs of the Decks page): Tournament decks refuse
+// anything the ban list forbids, Casual decks accept it and show a warning.
+
+import type { DeckFormat } from './types';
 
 /** When the current list took effect (YYYY-MM-DD). */
 export const BAN_LIST_EFFECTIVE = '2026-11-27';
@@ -31,6 +36,15 @@ export const BANNED_PAIRS: Array<[string, string]> = [
   ['EB05-001', 'OP13-001'],
   ['EB05-001', 'OP01-002'],
 ];
+
+/** The Decks page tabs, in order, and what each is called. */
+export const DECK_FORMATS: DeckFormat[] = ['tournament', 'casual'];
+export const DECK_FORMAT_NAMES: Record<DeckFormat, string> = { tournament: 'Tournament', casual: 'Casual' };
+
+/** A deck's format; decks saved before formats existed are tournament decks. */
+export function deckFormat(deck: { format?: DeckFormat | null }): DeckFormat {
+  return deck.format === 'casual' ? 'casual' : 'tournament';
+}
 
 export type BanViolation = { kind: 'banned'; id: string } | { kind: 'bannedPair'; a: string; b: string };
 
@@ -81,4 +95,30 @@ export function bansAddedBy(cardId: string, leaderId: string | null, cardIds: st
     if ((a === cardId && inDeck.has(b)) || (b === cardId && inDeck.has(a))) result.push({ kind: 'bannedPair', a, b });
   }
   return result;
+}
+
+/**
+ * Why a deck of this format refuses `cardId` as a new card or Leader: the first ban it would
+ * newly break in a tournament deck. Null when it's allowed; casual decks allow everything.
+ */
+export function banRefusal(format: DeckFormat, cardId: string, leaderId: string | null, cardIds: string[]): BanViolation | null {
+  return format === 'tournament' ? bansAddedBy(cardId, leaderId, cardIds)[0] ?? null : null;
+}
+
+/** The message for a refusal from `banRefusal`. */
+export function describeRefusal(v: BanViolation, names: (id: string) => string | undefined = () => undefined): string {
+  return `${describeBan(v, names)} ${DECK_FORMAT_NAMES.tournament} decks follow the ban list: make it a ${DECK_FORMAT_NAMES.casual} deck to play it anyway.`;
+}
+
+/** Why a deck can't move to `format`, or null if it can: only a deck that breaks no ban may become a tournament deck. */
+export function formatChangeRefusal(format: DeckFormat, leaderId: string | null, cardIds: string[]): string | null {
+  if (format !== 'tournament') return null;
+  const n = banViolations(leaderId, cardIds).length;
+  if (n === 0) return null;
+  return `This deck breaks the ban list (${n} ${n === 1 ? 'problem' : 'problems'}). Remove the banned cards before making it a ${DECK_FORMAT_NAMES.tournament} deck.`;
+}
+
+/** The format an imported list goes in: tournament, unless it breaks the ban list. */
+export function importFormat(leaderId: string, cardIds: string[]): DeckFormat {
+  return banViolations(leaderId, cardIds).length ? 'casual' : 'tournament';
 }
