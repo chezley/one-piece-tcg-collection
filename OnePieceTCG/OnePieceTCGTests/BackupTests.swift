@@ -149,6 +149,20 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(backup.decks.first?.artCopies)
     }
 
+    // Same cases as "keeps casual decks; anything else is a tournament deck" in web/src/lib/backup.test.ts.
+    func testDeckFormatCasualIsKeptAnythingElseIsTournament() throws {
+        for (value, expected) in [("casual", DeckFormat.casual), ("tournament", .tournament), ("something new", .tournament)] {
+            try BackupService.restore(try BackupService.decode(try patched(deck: ["format": value])), into: context)
+            let deck = try XCTUnwrap(context.fetch(FetchDescriptor<Deck>()).first)
+            XCTAssertEqual(deck.format, expected, value)
+            let exported = try BackupService.makeBackup(from: context, version: "1.0.0")
+            XCTAssertEqual(exported.decks.first?.format, expected == .casual ? "casual" : nil, value)
+        }
+        try BackupService.restore(try BackupService.decode(Data(websiteBackup.utf8)), into: context)
+        XCTAssertEqual(try XCTUnwrap(context.fetch(FetchDescriptor<Deck>()).first).format, .tournament)
+        XCTAssertThrowsError(try BackupService.decode(try patched(deck: ["format": 1])))
+    }
+
     func testKeepsMixedArts() throws {
         let artCopies: [String: Any] = ["OP01-016_p1": 1, "OP01-025": 1, "OP01-025_p1": 0, "NOT-A-CARD_p1": 2]
         let backup = try BackupService.decode(try patched(deck: ["artCopies": artCopies]))

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
 import { additionViolation, BULK_COPIES, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
-import { artSplit, artSummary, baseIdOf, chosenPrinting, printingLabel } from '../lib/printings';
+import { artSplit, artSummary, chosenPrinting, printingLabel } from '../lib/printings';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
 import { MARKETPLACES } from '../lib/quickBuy';
 import { matchesQuery } from '../lib/search';
@@ -10,11 +10,11 @@ import { MAIN_DECK_CATEGORIES, type Card, type CardPlayRate } from '../lib/types
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
 import { ArtPicker } from './ArtPicker';
-import { LeaderPicker } from './LeaderPicker';
 import { useQuickBuy } from './QuickBuy';
 import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
+import { BAN_LIST_URL, banRefusal, bansAddedBy, banViolations, DECK_FORMAT_NAMES, deckFormat, describeBan, formatChangeRefusal, type BanViolation } from '../lib/banList';
 import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
@@ -104,7 +104,6 @@ export function DeckBuilderPage() {
   const [category, setCategory] = useState<CategoryFilter>('All');
   const [showUnplayed, setShowUnplayed] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [changingLeader, setChangingLeader] = useState(false);
   const [artFor, setArtFor] = useState<Card | null>(null);
   const [testingHand, setTestingHand] = useState(false);
   const [checkingHealth, setCheckingHealth] = useState(false);
@@ -152,7 +151,22 @@ export function DeckBuilderPage() {
     .map(([cat, n]) => `${n} ${cat}s`)
     .join(' · ');
 
-  const add = (card: Card, copies = 1) => setError(addToDeck(deck.id, card, copies));
+  const format = deckFormat(deck);
+  const otherFormat = format === 'tournament' ? 'casual' : 'tournament';
+  const cardName = (cid: string) => cardsById.get(cid)?.name;
+  const bans = banViolations(deck.leaderId, Object.keys(deck.cards));
+  const banNotice = (vs: BanViolation[]) => (vs.length ? `Banned: ${vs.map((v) => describeBan(v, cardName)).join(' ')}` : null);
+  // Competitive (tournament) decks refuse banned cards (addToDeck says why); casual decks add them with a notice.
+  const add = (card: Card, copies = 1) => {
+    const newBans = bansAddedBy(card.id, deck.leaderId, Object.keys(deck.cards));
+    setError(addToDeck(deck.id, card, copies) ?? banNotice(newBans));
+  };
+  const switchFormat = () => {
+    const refusal = formatChangeRefusal(otherFormat, deck.leaderId, Object.keys(deck.cards));
+    if (refusal) return setError(refusal);
+    updateDeck(deck.id, { format: otherFormat });
+    setError(`Moved to ${DECK_FORMAT_NAMES[otherFormat]} decks.`);
+  };
   const remove = (card: Card, copies = 1) => {
     removeFromDeck(deck.id, card.id, copies);
     setError(null);
@@ -163,7 +177,7 @@ export function DeckBuilderPage() {
       card={card}
       rate={rateOf(card)}
       copies={copies}
-      canAdd={additionViolation(card, deck.cards, leader) === null}
+      canAdd={additionViolation(card, deck.cards, leader) === null && !banRefusal(format, card.id, deck.leaderId, Object.keys(deck.cards))}
       onAdd={() => add(card)}
       onRemove={() => remove(card)}
       onAddMany={() => add(card, BULK_COPIES)}
@@ -190,13 +204,18 @@ export function DeckBuilderPage() {
             const name = window.prompt('Deck name', deck.name);
             if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
           }}>Rename</button>
-          <button type="button" className="btn ghost small" onClick={() => setChangingLeader(true)}>Change Leader</button>
+          <button type="button" className="btn ghost small" onClick={switchFormat}>Move to {DECK_FORMAT_NAMES[otherFormat]}</button>
           <button type="button" className="btn ghost small" onClick={() => quickBuy(deck, leader, deckLines).then(setError)} disabled={!leader && !deckLines.length}>
             Quick buy · {MARKETPLACES[marketplace].name}
           </button>
           <button type="button" className="btn ghost small" onClick={() => setTestingHand(true)} disabled={!deckLines.length}>Test hand</button>
-          <button type="button" className="btn ghost small" onClick={() => setCheckingHealth(true)} disabled={!deckLines.length}>Health check</button>
-          <button type="button" className="btn ghost small" onClick={() => setComparing(true)} disabled={!leader}>Compare with tournament lists</button>
+          {/* Health check and tournament comparison are for Competitive decks only (owner's call). */}
+          {format === 'tournament' && (
+            <>
+              <button type="button" className="btn ghost small" onClick={() => setCheckingHealth(true)} disabled={!deckLines.length}>Health check</button>
+              <button type="button" className="btn ghost small" onClick={() => setComparing(true)} disabled={!leader}>Compare with tournament lists</button>
+            </>
+          )}
           <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
         </ActionMenu>
       </PageHeader>
@@ -213,7 +232,7 @@ export function DeckBuilderPage() {
                 </button>
               )}
             </strong>
-            <span className="muted small"><ColorDots colors={leader.colors} /> {leader.colors.join('/')} · {leader.id}</span>
+            <span className="muted small"><ColorDots colors={leader.colors} /> {leader.colors.join('/')} · {leader.id} · {DECK_FORMAT_NAMES[format]} deck</span>
             <span className={complete ? 'ok' : ''}>
               {count}/{MAIN_DECK_SIZE} cards + Leader = {count + 1}/{MAIN_DECK_SIZE + 1}
             </span>
@@ -228,6 +247,21 @@ export function DeckBuilderPage() {
         </section>
       ) : (
         <Empty title="This deck has no Leader yet" />
+      )}
+
+      {bans.length > 0 && (
+        <div className="issues banned" role="alert">
+          <strong>
+            {format === 'tournament'
+              ? `This ${DECK_FORMAT_NAMES.tournament} deck breaks the ban list: remove these cards or move it to ${DECK_FORMAT_NAMES.casual}`
+              : 'Not tournament legal: this deck breaks the ban list'}
+          </strong>
+          <ul>{bans.map((v) => <li key={describeBan(v)}>{describeBan(v, cardName)}</li>)}</ul>
+          <a className="small" href={BAN_LIST_URL} target="_blank" rel="noreferrer">Official banned cards list</a>
+          {format === 'tournament' && (
+            <button type="button" className="btn ghost small" onClick={switchFormat}>Move to {DECK_FORMAT_NAMES.casual}</button>
+          )}
+        </div>
       )}
 
       <div className="segmented phone-only" role="tablist">
@@ -294,28 +328,11 @@ export function DeckBuilderPage() {
         />
       )}
 
-      {checkingHealth && <HealthCheck leader={leader} cards={deck.cards} onClose={() => setCheckingHealth(false)} />}
+      {checkingHealth && format === 'tournament' && <HealthCheck leader={leader} cards={deck.cards} onClose={() => setCheckingHealth(false)} />}
 
-      {comparing && <DeckDiff deck={deck} leader={leader} onClose={() => setComparing(false)} />}
+      {comparing && format === 'tournament' && <DeckDiff deck={deck} leader={leader} onClose={() => setComparing(false)} />}
 
       {testingHand && <TestHand leader={leader} deckLines={deckLines} onClose={() => setTestingHand(false)} />}
-
-      {changingLeader && (
-        <LeaderPicker
-          onClose={() => setChangingLeader(false)}
-          onPick={(l) => {
-            setChangingLeader(false);
-            // Keep only the cards that are still legal with the new Leader.
-            const cards = Object.fromEntries(Object.entries(deck.cards).filter(([cid]) => {
-              const c = cardsById.get(cid);
-              return c && isEligible(c, l);
-            }));
-            const art = Object.fromEntries(Object.entries(deck.art ?? {}).filter(([cid]) => cid in cards));
-            const artCopies = Object.fromEntries(Object.entries(deck.artCopies ?? {}).filter(([p]) => baseIdOf(p) in cards));
-            updateDeck(deck.id, { leaderId: l.id, cards, art, artCopies });
-          }}
-        />
-      )}
     </div>
   );
 }
