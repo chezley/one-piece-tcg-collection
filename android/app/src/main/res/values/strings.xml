@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">One Piece TCG</string>
+    <!-- Same name as the iOS app and the store listings: keep "One Piece" out of it (trademark). -->
+    <string name="app_name">LogPoseDeck</string>
 </resources>

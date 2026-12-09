@@ -13,22 +13,46 @@ val appVersionCode: Int = appVersion.split(".").map(String::toInt).let { (major,
     major * 10000 + minor * 100 + patch
 }
 
+// Google Play builds (.github/workflows/play-internal.yml) set
+// ANDROID_VERSION_CODE: Play needs a new, higher versionCode for every upload,
+// also when testing moves on without a version bump (e.g. a data refresh).
+// CI uses 1_000_000 + the commit count of testing, which only grows and stays
+// above any versionCode the formula above can produce (99.99.99 = 999999).
+val playVersionCode: Int? = System.getenv("ANDROID_VERSION_CODE")?.takeIf(String::isNotBlank)?.toInt()
+
+// Release signing with the Play upload key, from environment variables (CI
+// secrets; see android/README.md → Google Play). Never commit the keystore.
+val uploadKeystore: String? = System.getenv("ANDROID_KEYSTORE_PATH")?.takeIf(String::isNotBlank)
+
 android {
     namespace = "com.chezley.onepiecetcg"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.chezley.onepiecetcg"
         minSdk = 26
-        targetSdk = 35
-        versionCode = appVersionCode
+        targetSdk = 36
+        versionCode = playVersionCode ?: appVersionCode
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Unsigned without the upload key (local builds); Play only takes signed bundles.
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

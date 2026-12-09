@@ -78,3 +78,69 @@ card's total across printings), **Stats** (completion
 by color, category, rarity and set) and **Settings** (theme, backup export /
 import in the format shared with the website and iOS, delete all data,
 catalog info, version).
+
+## Google Play (internal testing)
+
+The app ships to Google Play's **internal testing** track (Android's
+TestFlight: up to 100 testers invited by email, no store review wait) from the
+`testing` branch. `.github/workflows/play-internal.yml` runs on every push to
+`testing` that touches `android/`, the bundled data or `VERSION` (or by hand:
+Actions → *Google Play (internal testing)* → Run workflow, on `testing`). It
+builds a signed App Bundle and uploads it to the internal track.
+
+- **App:** `com.chezley.onepiecetcg`, named **LogPoseDeck** like the iOS app.
+  Keep "One Piece" out of the name, icon and short description (trademark).
+- **versionName** is `VERSION`. **versionCode** on CI is `1_000_000 + the
+  commit count of testing`, so every upload is higher than the last, also
+  after a data refresh with no version bump. Local builds use
+  `major*10000 + minor*100 + patch`; don't upload them to Play.
+- **Target API:** Play rejects new apps and updates below API 36 (since
+  2026-08-31). `compileSdk` and `targetSdk` are 36.
+
+### One-time setup (owner)
+
+1. **Upload key.** On your own computer (`keytool` comes with Java / Android
+   Studio), keep the file and passwords somewhere safe, e.g. a password
+   manager. Never commit them:
+
+   ```bash
+   keytool -genkeypair -v -keystore upload.jks -alias upload \
+     -keyalg RSA -keysize 4096 -validity 10000
+   base64 -i upload.jks | tr -d '\n' > upload.jks.base64   # macOS; Linux: base64 -w0 upload.jks
+   ```
+
+2. **GitHub secrets** (repo → Settings → Secrets and variables → Actions →
+   *Secrets*): `ANDROID_KEYSTORE_BASE64` (contents of `upload.jks.base64`),
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`upload`),
+   `ANDROID_KEY_PASSWORD`. Run the workflow: it builds a signed bundle and
+   keeps it as the run's artifact (`android-release-…`).
+3. **Play Console** (play.google.com/console, one-time $25 developer
+   account): *Create app* → LogPoseDeck, App, Free. Under *Test and release
+   → Testing → Internal testing*:
+   - *Testers*: create an email list with your testers' Google accounts.
+   - *Create new release*: accept **Play App Signing** (Google keeps the app
+     signing key; yours is only the upload key), upload the `.aab` from step
+     2 **by hand**. Google requires the first bundle of a new app to be
+     uploaded in the console. Roll it out.
+   - Finish the *Dashboard → Set up your app* tasks Play asks for before
+     testers can install: privacy policy URL (the website's privacy page),
+     app access, ads (none), content rating, target audience, **data safety**
+     (the app collects no user data; card images load from the official card
+     list), and the app category.
+4. **Automatic uploads.** Google Cloud console → a project → enable the
+   *Google Play Android Developer API* → *IAM → Service accounts* → create one
+   → *Keys* → add a JSON key. Play Console → *Users and permissions* → invite
+   the service account's email, with access to LogPoseDeck and the *Release
+   to testing tracks* permission. Add the whole JSON file as the secret
+   `PLAY_SERVICE_ACCOUNT_JSON`.
+   From then on every push to `testing` reaches the testers. While Play still
+   calls the app a draft (setup in step 3 not finished) it only accepts draft
+   releases: set the repository *variable* `PLAY_RELEASE_STATUS` to `draft`
+   until then, and delete it afterwards.
+5. **Invite testers**: copy the opt-in link from *Internal testing →
+   Testers* and send it to them. They accept once, then install and update
+   LogPoseDeck from the Play Store like any app.
+
+Later, for a public release: personal developer accounts must first run a
+*closed* test with at least 12 testers for 14 days before Play allows
+production.
