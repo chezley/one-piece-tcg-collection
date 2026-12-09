@@ -24,3 +24,26 @@ object LegalRoute {
     const val SOURCES = "legal/sources"
     const val PRIVACY = "legal/privacy"
 }
+
+/** Browse → Spoilers → a set → one of its cards. */
+object SpoilerRoute {
+    const val ARG_SET = "setId"
+    const val ARG_CARD = "cardId"
+    const val LIST = "spoilers"
+    const val SET = "spoilers/{$ARG_SET}"
+    const val CARD = "spoilers/{$ARG_SET}/{$ARG_CARD}"
+
+    fun set(setId: String) = "spoilers/$setId"
+    fun card(setId: String, cardId: String) = "spoilers/$setId/$cardId"
+}
+
+/** Tournaments → an event → one placing's decklist (by its index in the standings). */
+object TournamentRoute {
+    const val ARG_EVENT = "eventId"
+    const val ARG_STANDING = "standing"
+    const val EVENT = "tournament/{$ARG_EVENT}"
+    const val LIST = "tournament/{$ARG_EVENT}/{$ARG_STANDING}"
+
+    fun event(eventId: String) = "tournament/${android.net.Uri.encode(eventId)}"
+    fun list(eventId: String, standing: Int) = "tournament/${android.net.Uri.encode(eventId)}/$standing"
+}

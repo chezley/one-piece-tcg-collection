@@ -6,9 +6,9 @@ import org.junit.Test
 
 class OnePieceDestinationTest {
     @Test
-    fun `has the same five tabs as the website and iOS, in order`() {
+    fun `has the same six tabs as the website and iOS, in order`() {
         assertEquals(
-            listOf("browse", "decks", "collection", "stats", "settings"),
+            listOf("browse", "decks", "tournaments", "collection", "stats", "settings"),
             OnePieceDestination.entries.map { it.route }
         )
     }

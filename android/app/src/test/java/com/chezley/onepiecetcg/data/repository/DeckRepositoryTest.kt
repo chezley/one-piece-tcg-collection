@@ -7,6 +7,7 @@ import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.db.toEntity
 import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -47,6 +48,16 @@ class DeckRepositoryTest {
         insert(card("RED-1"), card("RED-EVENT", "Event"), card("BLUE-1", colors = listOf("Blue")),
             card("RB-1", colors = listOf("Red", "Blue")), card("RED-STAGE", "Stage"))
         assertEquals(setOf("RED-1", "RED-EVENT", "RB-1", "RED-STAGE"), repository.eligibleCards(redLeader).map { it.id }.toSet())
+    }
+
+    @Test
+    fun importDeckAddsTheListUnderTheRules() = runBlocking {
+        insert(card("RED-1"), card("RED-2", "Event"), card("BLUE-1", colors = listOf("Blue")))
+        val deck = repository.importDeck("Imported", redLeader, mapOf("RED-1" to 4, "RED-2" to 2, "BLUE-1" to 1, "MISSING" to 3))
+        assertEquals("Imported", deck.name)
+        assertEquals("L-RED", deck.leaderId)
+        assertEquals(mapOf("RED-1" to 4, "RED-2" to 2), deck.cards)
+        assertEquals(1, repository.observeDecks().first().size)
     }
 
     @Test

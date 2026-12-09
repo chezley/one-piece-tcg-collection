@@ -10,6 +10,8 @@ import com.chezley.onepiecetcg.data.remote.RemoteData
 import com.chezley.onepiecetcg.domain.PlayRateStore
 import com.chezley.onepiecetcg.domain.PriceHistoryStore
 import com.chezley.onepiecetcg.domain.PriceStore
+import com.chezley.onepiecetcg.domain.SpoilerStore
+import com.chezley.onepiecetcg.domain.TournamentStore
 
 /** App-wide singletons: the database, repositories, bundled play rates and settings. */
 class AppGraph private constructor(context: Context) {
@@ -39,12 +41,24 @@ class AppGraph private constructor(context: Context) {
         PriceHistoryStore.from(RemoteData.cached(appContext, RemoteData.PRICE_HISTORY), RemoteData.bundled(appContext, RemoteData.PRICE_HISTORY))
     }
 
+    /** Recent tournament results: the downloaded copy when newer than the bundled one. */
+    val tournaments: TournamentStore by lazy {
+        TournamentStore.from(RemoteData.cached(appContext, RemoteData.TOURNAMENTS), RemoteData.bundled(appContext, RemoteData.TOURNAMENTS))
+    }
+
+    /** Announced sets and their revealed cards: the downloaded copy when newer than the bundled one. */
+    val spoilers: SpoilerStore by lazy {
+        SpoilerStore.from(RemoteData.cached(appContext, RemoteData.SPOILERS), RemoteData.bundled(appContext, RemoteData.SPOILERS))
+    }
+
     /** Downloads every data file for the next launch, like iOS's `refreshCache`s. Failures are ignored. */
     suspend fun refreshRemoteData() {
         RemoteData.refresh(appContext, RemoteData.PLAY_RATES) { PlayRateStore.decode(it) != null }
         RemoteData.refresh(appContext, RemoteData.PRICES) { PriceStore.decode(it) != null }
         RemoteData.refresh(appContext, RemoteData.LINKS) { PriceStore.decodeLinks(it) != null }
         RemoteData.refresh(appContext, RemoteData.PRICE_HISTORY) { PriceHistoryStore.decode(it) != null }
+        RemoteData.refresh(appContext, RemoteData.TOURNAMENTS) { TournamentStore.decode(it) != null }
+        RemoteData.refresh(appContext, RemoteData.SPOILERS) { SpoilerStore.decode(it) != null }
     }
 
     companion object {

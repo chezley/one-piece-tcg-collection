@@ -8,6 +8,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -53,9 +54,9 @@ class AppSmokeTest {
     /** The screen's vertical list (the alternate-arts strip scrolls horizontally). */
     private val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
-    private fun waitForText(text: String, substring: Boolean = false) {
+    private fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = 20_000) {
         try {
-            compose.waitUntil(20_000) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMs) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
         } catch (e: Throwable) {
             throw AssertionError("\"$text\" never appeared. Screen:\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 30), e)
         }
@@ -127,5 +128,30 @@ class AppSmokeTest {
         waitForText("Catalog completion")
         tab("Settings")
         waitForText("Export backup")
+    }
+
+    @Test
+    fun importsATournamentListAndOpensSpoilers() {
+        tab("Events")
+        // Bundled results change daily: open the first event with lists, then its winner.
+        compose.waitUntil(20_000) { compose.onAllNodesWithText(" lists", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText(" lists", substring = true).onFirst().performClick()
+        waitForText("Full results on", substring = true)
+        compose.onAllNodesWithText("1st").onFirst().performClick()
+        waitForText("Main deck")
+        // Enabled once the catalog has loaded and the list can be checked against the deck rules.
+        val importButton = hasText("Import to my decks") and isEnabled()
+        compose.waitUntil(20_000) { compose.onAllNodes(importButton).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(importButton).performClick()
+        waitForText("+ Leader = ", substring = true, timeoutMs = 30_000)
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        tab("Browse")
+        // Spoilers banner: the bundled data announces sets until 2027.
+        waitForText("Next: ", substring = true)
+        compose.onNodeWithText("Next: ", substring = true).performClick()
+        waitForText("Spoilers")
+        compose.onAllNodesWithText(" revealed", substring = true).onFirst().performClick()
+        waitForText("Card list")
     }
 }
