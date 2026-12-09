@@ -1,7 +1,7 @@
 import AuthenticationServices
 import SwiftUI
 
-/// Settings → Account: sign in, or who is signed in with a link to `AccountDetailView`.
+/// Settings → Account: sign in, or who is signed in, a link to `AccountDetailView` and Sign out.
 /// Port of `AccountPanel` in the website's `web/src/pages/AccountPage.tsx`.
 struct AccountSection: View {
     @ObservedObject private var store = AccountStore.shared
@@ -23,12 +23,15 @@ struct AccountSection: View {
             }
         case .signedIn(let account):
             Section("Account") {
+                LabeledContent("Signed in as \(Account.accountTitle(account))",
+                               value: account.identities.map { $0.provider.name }.joined(separator: ", "))
                 NavigationLink {
                     AccountDetailView()
                 } label: {
-                    LabeledContent(Account.accountTitle(account),
-                                   value: account.identities.map { $0.provider.name }.joined(separator: ", "))
+                    LabeledContent("Manage account", value: "Sign-in methods, export, delete")
                 }
+                Button("Sign out") { Task { await store.signOut() } }
+                    .disabled(store.isWorking)
                 AccountMessages(store: store)
             }
         }
