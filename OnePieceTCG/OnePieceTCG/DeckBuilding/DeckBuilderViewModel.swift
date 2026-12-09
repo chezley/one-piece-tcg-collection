@@ -113,9 +113,14 @@ final class DeckBuilderViewModel {
         }
     }
 
-    /// A card for the health check: from the pool, else the catalog (tournament lists can play any card).
+    /// A card by ID: from the pool, else the catalog (tournament lists can play any card).
+    func card(_ id: String) -> Card? {
+        cardsByID[id] ?? (try? repository.card(withID: id))
+    }
+
+    /// A card for the health check (see `card(_:)`).
     func healthCard(_ id: String) -> DeckHealth.HealthCard? {
-        (cardsByID[id] ?? (try? repository.card(withID: id)))?.healthCard
+        card(id)?.healthCard
     }
 
     var validationIssues: [DeckRuleViolation] {

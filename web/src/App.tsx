@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Icon } from './components/Icon';
+import { AccountPage } from './pages/AccountPage';
 import { BrowsePage } from './pages/BrowsePage';
 import { CardPage } from './pages/CardPage';
 import { CollectionPage } from './pages/CollectionPage';
@@ -107,6 +108,7 @@ function Footer() {
 const STATIC_ROUTES: Record<string, () => JSX.Element> = {
   '/privacy': PrivacyPage,
   '/about/sources': DataSourcesPage,
+  '/account': AccountPage,
 };
 
 function Content() {

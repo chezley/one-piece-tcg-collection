@@ -8,7 +8,12 @@
 //   production   main      optcg           https://optcg.chezley-1997.workers.dev           everyone
 //                                          https://logposedeck.com (+ www.)                 everyone
 //
-// The Workers only serve the static build in dist/ (no server code).
+// The Workers serve the static build in dist/ and run worker/index.ts for /api/* only (the
+// accounts API, ticket #132; everything else never reaches the code). Each stage has its own D1
+// database, bound as DB by deploy.yml (scripts/stage-config.mjs) from the GitHub variable
+// D1_DATABASE_ID of the stage's environment; without it the stage deploys with accounts off.
+// OAuth keys come from the Cloudflare Secrets Store (bound by deploy.yml when the repository
+// variable SECRETS_STORE_ID is set) or from per-Worker secrets: see web/README.md → Accounts.
 // .github/workflows/deploy.yml builds and deploys:
 //   npx wrangler deploy --env testing | --env staging | (no --env for production)
 // Testing and Staging are locked with Cloudflare Access in the Cloudflare
@@ -22,24 +27,28 @@
   "$schema": "https://unpkg.com/wrangler@4.162.0/config-schema.json",
   "name": "optcg",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./dist" },
+  "main": "worker/index.ts",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "workers_dev": true,
   "preview_urls": false,
   "routes": [
     { "pattern": "logposedeck.com", "custom_domain": true },
     { "pattern": "www.logposedeck.com", "custom_domain": true }
   ],
+  // Production only (vars aren't inherited by the envs): sign-ins always return to the main
+  // address, also for visitors on www. or workers.dev. Not a secret. See worker/env.ts.
+  "vars": { "AUTH_ORIGIN": "https://logposedeck.com" },
   "env": {
     "testing": {
       "name": "optcg-testing",
-      "assets": { "directory": "./dist" },
+      "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
       "workers_dev": true,
       "preview_urls": false,
       "routes": [{ "pattern": "testing.logposedeck.com", "custom_domain": true }]
     },
     "staging": {
       "name": "optcg-staging",
-      "assets": { "directory": "./dist" },
+      "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
       "workers_dev": true,
       "preview_urls": false,
       "routes": [{ "pattern": "staging.logposedeck.com", "custom_domain": true }]

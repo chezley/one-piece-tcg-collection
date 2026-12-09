@@ -14,6 +14,7 @@ import { LeaderPicker } from './LeaderPicker';
 import { useQuickBuy } from './QuickBuy';
 import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
+import { DeckDiff } from './DeckDiff';
 import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
@@ -107,6 +108,7 @@ export function DeckBuilderPage() {
   const [artFor, setArtFor] = useState<Card | null>(null);
   const [testingHand, setTestingHand] = useState(false);
   const [checkingHealth, setCheckingHealth] = useState(false);
+  const [comparing, setComparing] = useState(false);
   const quickBuy = useQuickBuy();
 
   const stats = leader ? leaderStats(playRates, leader.id) : null;
@@ -194,6 +196,7 @@ export function DeckBuilderPage() {
           </button>
           <button type="button" className="btn ghost small" onClick={() => setTestingHand(true)} disabled={!deckLines.length}>Test hand</button>
           <button type="button" className="btn ghost small" onClick={() => setCheckingHealth(true)} disabled={!deckLines.length}>Health check</button>
+          <button type="button" className="btn ghost small" onClick={() => setComparing(true)} disabled={!leader}>Compare with tournament lists</button>
           <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
         </ActionMenu>
       </PageHeader>
@@ -292,6 +295,8 @@ export function DeckBuilderPage() {
       )}
 
       {checkingHealth && <HealthCheck leader={leader} cards={deck.cards} onClose={() => setCheckingHealth(false)} />}
+
+      {comparing && <DeckDiff deck={deck} leader={leader} onClose={() => setComparing(false)} />}
 
       {testingHand && <TestHand leader={leader} deckLines={deckLines} onClose={() => setTestingHand(false)} />}
 

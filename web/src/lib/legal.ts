@@ -96,18 +96,18 @@ export interface PolicySection {
 }
 
 /** Date the privacy policy last changed (YYYY-MM-DD). Update it with every change below. */
-export const PRIVACY_UPDATED = '2026-12-03';
+export const PRIVACY_UPDATED = '2026-12-08';
 
 /**
- * The privacy policy, in plain language. Add a section (and update PRIVACY_UPDATED and the
- * App Store privacy answers in OnePieceTCG/README.md) before shipping anything that collects data:
- * accounts, sync, analytics, ads or payments.
+ * The privacy policy, in plain language. Add a section (and update PRIVACY_UPDATED, the iOS privacy
+ * manifest and the App Store privacy answers in OnePieceTCG/README.md) before shipping anything that
+ * collects data: sync, analytics, ads or payments. Accounts are covered (ticket #132).
  */
 export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: 'The short version',
     paragraphs: [
-      'LogPoseDeck has no accounts, no analytics, no ads and no tracking. Your collection, decks and settings stay on your device. We do not collect, sell or share any personal data.',
+      'Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store only what is needed to sign you in (see Accounts). There are no analytics, no ads and no tracking, and we never sell or share your personal data.',
     ],
   },
   {
@@ -116,6 +116,16 @@ export const PRIVACY_POLICY: PolicySection[] = [
       'Your collection, decks and settings are saved only on your device: in your browser storage on the website, and in the app on iOS. They are never sent to us.',
       'Backup files you export are yours. They are saved wherever you choose, and we never see them.',
       'You can delete everything at any time with Settings → Delete all data. On iOS, deleting the app also deletes its data.',
+    ],
+  },
+  {
+    title: 'Accounts',
+    paragraphs: [
+      'You can sign in with Apple, Google or Discord. We never see or store a password. For an account we store: an internal account ID, which sign-in services you use and the ID each one gives you, the email address and name they share with us (if any), when the account was created, and your active sign-ins (each saved only as a scrambled code, with its expiry date).',
+      'We use this only to sign you in and, later, to sync your data between your devices. We process it because you asked for an account (to provide the service). If you use Hide My Email with Apple, we only see Apple’s relay address.',
+      'Sign-in methods that share the same verified email address are linked to one account automatically. You can see, add and remove them in Settings → Account.',
+      'Account data is stored in Cloudflare D1, a database run by Cloudflare. A sign-in expires after 30 days without use. Your account data is kept until you delete your account.',
+      'You can download everything we store about your account with Settings → Account → Export account data, and delete your account at any time with Settings → Account → Delete account, which deletes all of its data straight away. Deleting your account does not delete the collection and decks on your device.',
     ],
   },
   {
@@ -139,7 +149,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: 'Children',
     paragraphs: [
-      'LogPoseDeck collects no personal data from anyone, including children.',
+      'Accounts are for people aged 13 or over, or older where the law requires a parent’s consent below that age. Without an account, LogPoseDeck collects no personal data from anyone, including children. If you think a child has created an account, contact us and we will delete it.',
     ],
   },
   {
@@ -151,7 +161,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: 'Changes',
     paragraphs: [
-      'If the app ever starts to collect data, for example to sync your collection with an account, this policy will be updated first and will say what is collected, why, how long it is kept and how to delete it. The date at the top shows when it last changed.',
+      'Before we collect anything new, for example to sync your collection between devices, this policy will be updated first and will say what is collected, why, how long it is kept and how to delete it. The date at the top shows when it last changed.',
     ],
   },
 ];
