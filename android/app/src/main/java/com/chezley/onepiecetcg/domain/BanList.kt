@@ -106,7 +106,18 @@ object BanList {
         return "This deck breaks the ban list ($n ${if (n == 1) "problem" else "problems"}). Remove the banned cards before making it a ${DeckFormat.TOURNAMENT.title} deck."
     }
 
-    /** The format an imported list goes in: tournament, unless it breaks the ban list. */
+    /**
+     * Why a list can't be imported as a [format] deck, or null if it can: a list
+     * that breaks the ban list can only become a casual deck.
+     */
+    fun importRefusal(format: DeckFormat, leaderId: String, cardIds: Collection<String>): String? {
+        if (format != DeckFormat.TOURNAMENT) return null
+        val n = violations(leaderId, cardIds).size
+        if (n == 0) return null
+        return "This list breaks the ban list ($n ${if (n == 1) "problem" else "problems"}), so it can only be a ${DeckFormat.CASUAL.title} deck."
+    }
+
+    /** The format an imported list goes in when none is chosen: tournament, unless it breaks the ban list. */
     fun importFormat(leaderId: String, cardIds: Collection<String>): DeckFormat =
         if (violations(leaderId, cardIds).isEmpty()) DeckFormat.TOURNAMENT else DeckFormat.CASUAL
 }

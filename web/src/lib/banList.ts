@@ -118,7 +118,18 @@ export function formatChangeRefusal(format: DeckFormat, leaderId: string | null,
   return `This deck breaks the ban list (${n} ${n === 1 ? 'problem' : 'problems'}). Remove the banned cards before making it a ${DECK_FORMAT_NAMES.tournament} deck.`;
 }
 
-/** The format an imported list goes in: tournament, unless it breaks the ban list. */
+/**
+ * Why a list can't be imported as a `format` deck, or null if it can: a list
+ * that breaks the ban list can only become a casual deck.
+ */
+export function importRefusal(format: DeckFormat, leaderId: string, cardIds: string[]): string | null {
+  if (format !== 'tournament') return null;
+  const n = banViolations(leaderId, cardIds).length;
+  if (n === 0) return null;
+  return `This list breaks the ban list (${n} ${n === 1 ? 'problem' : 'problems'}), so it can only be a ${DECK_FORMAT_NAMES.casual} deck.`;
+}
+
+/** The format an imported list goes in when none is chosen: tournament, unless it breaks the ban list. */
 export function importFormat(leaderId: string, cardIds: string[]): DeckFormat {
   return banViolations(leaderId, cardIds).length ? 'casual' : 'tournament';
 }

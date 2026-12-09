@@ -97,12 +97,15 @@ class DeckRepository(
     /**
      * Saves a new deck holding [cardCounts] (card ID -> copies), e.g. a tournament
      * list. Cards go through the deck rules, so anything unknown or illegal is left out.
-     * The deck is a tournament deck unless the list breaks the ban list
-     * ([BanList.importFormat]), so nothing banned is dropped.
+     * [format] is the Decks tab chosen for it; null picks one: a tournament deck
+     * unless the list breaks the ban list ([BanList.importFormat]), so nothing
+     * banned is dropped.
+     * @throws DeckFormatException if a list that breaks the ban list is imported as a tournament deck.
      */
-    suspend fun importDeck(name: String, leader: Card, cardCounts: Map<String, Int>): Deck {
-        val format = BanList.importFormat(leader.id, cardCounts.filterValues { it > 0 }.keys)
-        val created = createDeck(leader, format)
+    suspend fun importDeck(name: String, leader: Card, cardCounts: Map<String, Int>, format: DeckFormat? = null): Deck {
+        val cardIds = cardCounts.filterValues { it > 0 }.keys
+        if (format != null) BanList.importRefusal(format, leader.id, cardIds)?.let { throw DeckFormatException(it) }
+        val created = createDeck(leader, format ?: BanList.importFormat(leader.id, cardIds))
         rename(created.id, name)
         for (id in cardCounts.keys.sorted()) {
             val count = cardCounts[id] ?: continue
