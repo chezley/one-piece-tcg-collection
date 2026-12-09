@@ -6,7 +6,10 @@ import com.chezley.onepiecetcg.data.repository.BackupRepository
 import com.chezley.onepiecetcg.data.repository.CardRepository
 import com.chezley.onepiecetcg.data.repository.DeckRepository
 import com.chezley.onepiecetcg.data.repository.RoomCardRepository
+import com.chezley.onepiecetcg.data.remote.RemoteData
 import com.chezley.onepiecetcg.domain.PlayRateStore
+import com.chezley.onepiecetcg.domain.PriceHistoryStore
+import com.chezley.onepiecetcg.domain.PriceStore
 
 /** App-wide singletons: the database, repositories, bundled play rates and settings. */
 class AppGraph private constructor(context: Context) {
@@ -16,9 +19,32 @@ class AppGraph private constructor(context: Context) {
     val backups: BackupRepository = BackupRepository(database)
     val settings: AppSettings = AppSettings(context)
 
-    /** Bundled `playrates.json` (synced from the iOS app's data at build time), loaded once. */
+    private val appContext = context.applicationContext
+
+    /** Play rates: the downloaded copy when it is newer than the bundled one, loaded once per launch. */
     val playRates: PlayRateStore by lazy {
-        PlayRateStore.parse(runCatching { context.assets.open("playrates.json").use { it.reader().readText() } }.getOrDefault(""))
+        PlayRateStore.from(RemoteData.cached(appContext, RemoteData.PLAY_RATES), RemoteData.bundled(appContext, RemoteData.PLAY_RATES))
+    }
+
+    /** Prices and buy links: the downloaded copies when newer than the bundled ones. */
+    val prices: PriceStore by lazy {
+        PriceStore.from(
+            RemoteData.cached(appContext, RemoteData.PRICES), RemoteData.bundled(appContext, RemoteData.PRICES),
+            RemoteData.cached(appContext, RemoteData.LINKS), RemoteData.bundled(appContext, RemoteData.LINKS),
+        )
+    }
+
+    /** A year of daily prices per printing: the downloaded copy when newer than the bundled one. */
+    val priceHistory: PriceHistoryStore by lazy {
+        PriceHistoryStore.from(RemoteData.cached(appContext, RemoteData.PRICE_HISTORY), RemoteData.bundled(appContext, RemoteData.PRICE_HISTORY))
+    }
+
+    /** Downloads every data file for the next launch, like iOS's `refreshCache`s. Failures are ignored. */
+    suspend fun refreshRemoteData() {
+        RemoteData.refresh(appContext, RemoteData.PLAY_RATES) { PlayRateStore.decode(it) != null }
+        RemoteData.refresh(appContext, RemoteData.PRICES) { PriceStore.decode(it) != null }
+        RemoteData.refresh(appContext, RemoteData.LINKS) { PriceStore.decodeLinks(it) != null }
+        RemoteData.refresh(appContext, RemoteData.PRICE_HISTORY) { PriceHistoryStore.decode(it) != null }
     }
 
     companion object {

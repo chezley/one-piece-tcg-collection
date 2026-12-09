@@ -44,4 +44,45 @@ class DeckRulesTest {
         val cards = (0 until 13).map { card("X-$it") to if (it < 12) 4 else 2 }
         assertEquals(emptyList<DeckRuleViolation>(), DeckRules.validate(leader, cards))
     }
+
+    // Same cases as `addableCopies` in web/src/lib/deckRules.test.ts and DeckRulesTests.swift.
+    private val redLeader = card("L-1", type = "Leader", colors = listOf("Red"))
+    private val a = card("A", colors = listOf("Red"))
+
+    @Test fun `addable copies adds four of a new card`() = assertEquals(4, DeckRules.addableCopies(a, emptyMap(), redLeader))
+
+    @Test fun `addable copies tops up to the copy limit`() {
+        assertEquals(3, DeckRules.addableCopies(a, mapOf("A" to 1), redLeader))
+        assertEquals(0, DeckRules.addableCopies(a, mapOf("A" to 4), redLeader))
+    }
+
+    @Test fun `addable copies stops at fifty cards`() {
+        assertEquals(2, DeckRules.addableCopies(a, mapOf("other" to DeckRules.MAIN_DECK_SIZE - 2), redLeader))
+        assertEquals(0, DeckRules.addableCopies(a, mapOf("other" to DeckRules.MAIN_DECK_SIZE), redLeader))
+    }
+
+    @Test fun `addable copies adds nothing that breaks a rule`() {
+        assertEquals(0, DeckRules.addableCopies(card("B", colors = listOf("Blue")), emptyMap(), redLeader))
+        assertEquals(0, DeckRules.addableCopies(a, emptyMap(), null))
+    }
+
+    @Test fun `addable copies honours a smaller request`() {
+        assertEquals(1, DeckRules.addableCopies(a, emptyMap(), redLeader, wanted = 1))
+        assertEquals(0, DeckRules.addableCopies(a, emptyMap(), redLeader, wanted = 0))
+    }
+
+    private val pacifista = card("OP01-075", colors = listOf("Red"),
+        effect = "Under the rules of this game, you may have any number of this card in your deck. [Blocker]")
+
+    @Test fun `any number cards lift the copy limit`() {
+        assertEquals(4, DeckRules.copyLimit(a))
+        assertEquals(DeckRules.MAIN_DECK_SIZE, DeckRules.copyLimit(pacifista))
+        assertNull(DeckRules.additionViolation(pacifista, mapOf("OP01-075" to 9), redLeader))
+        assertEquals(4, DeckRules.addableCopies(pacifista, mapOf("OP01-075" to 4), redLeader))
+    }
+
+    @Test fun `any number cards are legal with more than four copies`() {
+        val cards = listOf(pacifista to 10) + (0 until 10).map { card("X-$it", colors = listOf("Red")) to 4 }
+        assertEquals(emptyList<DeckRuleViolation>(), DeckRules.validate(redLeader, cards))
+    }
 }

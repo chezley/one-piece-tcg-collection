@@ -34,11 +34,22 @@ sealed class DeckRuleViolation(val description: String) {
  * - exactly 1 Leader, plus a main deck of exactly 50 cards (51 with the Leader);
  * - the main deck holds Characters, Events and Stages only;
  * - every main-deck card must share at least one color with the Leader;
- * - at most 4 copies of any card number.
+ * - at most 4 copies of any card number, except cards whose text says "you
+ *   may have any number of this card in your deck" (Pacifista, Biscuit Warrior…).
  */
 object DeckRules {
     const val MAIN_DECK_SIZE = 50
     const val MAX_COPIES = 4
+
+    /** How many copies a bulk "+4" adds at once. */
+    const val BULK_COPIES = MAX_COPIES
+
+    /** Whether the card's text lifts the 4-copy limit ("you may have any number of this card in your deck"). */
+    fun allowsAnyNumber(card: Card): Boolean =
+        card.effect?.contains("any number of this card in your deck", ignoreCase = true) == true
+
+    /** Most copies of [card] a deck may run: 4, or the whole main deck for "any number" cards. */
+    fun copyLimit(card: Card): Int = if (allowsAnyNumber(card)) MAIN_DECK_SIZE else MAX_COPIES
 
     fun isEligible(card: Card, leader: Card): Boolean = eligibilityViolation(card, leader) == null
 
@@ -53,9 +64,19 @@ object DeckRules {
     fun additionViolation(card: Card, counts: Map<String, Int>, leader: Card?): DeckRuleViolation? {
         leader ?: return DeckRuleViolation.NoLeader
         eligibilityViolation(card, leader)?.let { return it }
-        if ((counts[card.id] ?: 0) >= MAX_COPIES) return DeckRuleViolation.TooManyCopies(card.id, MAX_COPIES)
+        if ((counts[card.id] ?: 0) >= copyLimit(card)) return DeckRuleViolation.TooManyCopies(card.id, copyLimit(card))
         if (totalCards(counts) >= MAIN_DECK_SIZE) return DeckRuleViolation.DeckFull
         return null
+    }
+
+    /**
+     * How many of [wanted] copies of [card] can be added right now: as many as
+     * fit under the copy limit and the 50-card cap, or 0 when even one can't
+     * (then [additionViolation] says why). Mirrors `addableCopies` in web/src/lib/deckRules.ts.
+     */
+    fun addableCopies(card: Card, counts: Map<String, Int>, leader: Card?, wanted: Int = BULK_COPIES): Int {
+        if (wanted <= 0 || additionViolation(card, counts, leader) != null) return 0
+        return minOf(wanted, copyLimit(card) - (counts[card.id] ?: 0), MAIN_DECK_SIZE - totalCards(counts))
     }
 
     fun totalCards(counts: Map<String, Int>): Int = counts.values.sum()
@@ -68,7 +89,7 @@ object DeckRules {
         for ((card, count) in cards.sortedBy { it.first.id }) {
             if (count <= 0) continue
             eligibilityViolation(card, leader)?.let { violations += it }
-            if (count > MAX_COPIES) violations += DeckRuleViolation.TooManyCopies(card.id, MAX_COPIES)
+            if (count > copyLimit(card)) violations += DeckRuleViolation.TooManyCopies(card.id, copyLimit(card))
         }
         val total = cards.sumOf { it.second }
         if (total != MAIN_DECK_SIZE) violations += DeckRuleViolation.WrongDeckSize(total)

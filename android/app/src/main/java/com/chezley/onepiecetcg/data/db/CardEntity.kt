@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.domain.Printings
 
 /** Separator for list columns (colors, traits, variants, products); never part of a value. */
 internal const val LIST_SEPARATOR = "|"
@@ -32,6 +33,9 @@ data class CardEntity(
     val trigger: String? = null,
     @ColumnInfo(defaultValue = "") val variants: String = "",
     @ColumnInfo(defaultValue = "") val products: String = "",
+    // Added in schema version 4: "OP01-016_p4=SP/…" (Printings.encodeRarities).
+    @ColumnInfo(defaultValue = "") val variantRarities: String = "",
+    @ColumnInfo(defaultValue = "") val reprintSets: String = "",
 )
 
 fun CardEntity.toDomain(): Card = Card(
@@ -53,6 +57,8 @@ fun CardEntity.toDomain(): Card = Card(
     trigger = trigger,
     variants = variants.splitColumn(),
     products = products.splitColumn(),
+    variantRarities = Printings.decodeRarities(variantRarities),
+    reprintSets = Printings.decodeRarities(reprintSets),
 )
 
 fun Card.toEntity(): CardEntity = CardEntity(
@@ -74,4 +80,6 @@ fun Card.toEntity(): CardEntity = CardEntity(
     trigger = trigger,
     variants = variants.joinColumn(),
     products = products.joinColumn(),
+    variantRarities = Printings.encodeRarities(variantRarities),
+    reprintSets = Printings.encodeRarities(reprintSets),
 )

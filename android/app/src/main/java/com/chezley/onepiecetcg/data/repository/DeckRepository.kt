@@ -6,6 +6,8 @@ import com.chezley.onepiecetcg.data.db.DeckEntity
 import com.chezley.onepiecetcg.data.db.DeckEntryEntity
 import com.chezley.onepiecetcg.data.db.decodeArt
 import com.chezley.onepiecetcg.data.db.encodeArt
+import com.chezley.onepiecetcg.data.db.decodeArtCopies
+import com.chezley.onepiecetcg.data.db.encodeArtCopies
 import com.chezley.onepiecetcg.data.db.toDomain
 import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.data.model.Deck
@@ -48,7 +50,7 @@ class DeckRepository(
         val time = now()
         val entity = DeckEntity(UUID.randomUUID().toString(), leader.name, leader.id, "{}", time, time)
         decks.insert(entity)
-        return Deck(entity.id, entity.name, entity.leaderId, emptyMap(), emptyMap(), time, time)
+        return Deck(entity.id, entity.name, entity.leaderId, emptyMap(), emptyMap(), time, time, emptyMap())
     }
 
     suspend fun rename(deckId: String, name: String) = touch(deckId) { it.copy(name = name) }
@@ -60,31 +62,77 @@ class DeckRepository(
         val eligible = cards.getByIds(current.entries.map { it.cardId })
             .map { it.toDomain() }.filter { DeckRules.isEligible(it, leader) }.map { it.id }
         decks.deleteEntriesExcept(deckId, eligible)
+        // Keep art choices only for cards still in the deck.
         val art = decodeArt(current.deck.art).filterKeys { it in eligible }
-        decks.update(current.deck.copy(leaderId = leader.id, art = encodeArt(art), updatedAt = now()))
+        val artCopies = decodeArtCopies(current.deck.artCopies).filterKeys { Printings.baseId(it) in eligible }
+        decks.update(current.deck.copy(leaderId = leader.id, art = encodeArt(art), artCopies = encodeArtCopies(artCopies),
+                                       updatedAt = now()))
+    }
+
+    /**
+     * Saves a new deck holding [cardCounts] (card ID -> copies), e.g. a tournament
+     * list. Cards go through the deck rules, so anything unknown or illegal is left out.
+     */
+    suspend fun importDeck(name: String, leader: Card, cardCounts: Map<String, Int>): Deck {
+        val created = createDeck(leader)
+        rename(created.id, name)
+        for (id in cardCounts.keys.sorted()) {
+            val count = cardCounts[id] ?: continue
+            if (count <= 0) continue
+            val card = cards.getById(id)?.toDomain() ?: continue
+            runCatching { addCopies(created.id, card, count) }
+        }
+        return deck(created.id) ?: created
     }
 
     /** @throws DeckRuleException if a deck rule forbids another copy. */
-    suspend fun addCopy(deckId: String, card: Card) = database.withTransaction {
+    suspend fun addCopy(deckId: String, card: Card) = addCopies(deckId, card, 1)
+
+    /** Adds up to [count] copies, as many as the rules allow; throws only when not even one can be added. */
+    suspend fun addCopies(deckId: String, card: Card, count: Int) = database.withTransaction {
+        if (count <= 0) return@withTransaction
         val current = decks.get(deckId)?.toDomain() ?: return@withTransaction
         val leader = current.leaderId?.let { cards.getById(it)?.toDomain() }
         DeckRules.additionViolation(card, current.cards, leader)?.let { throw DeckRuleException(it) }
-        decks.upsertEntry(DeckEntryEntity(deckId, card.id, (current.cards[card.id] ?: 0) + 1))
+        val added = DeckRules.addableCopies(card, current.cards, leader, count)
+        decks.upsertEntry(DeckEntryEntity(deckId, card.id, (current.cards[card.id] ?: 0) + added))
         touch(deckId) { it }
     }
 
-    suspend fun removeCopy(deckId: String, card: Card) = database.withTransaction {
+    suspend fun removeCopy(deckId: String, card: Card) = removeCopies(deckId, card, 1)
+
+    /** Removes up to [count] copies. */
+    suspend fun removeCopies(deckId: String, card: Card, count: Int) = database.withTransaction {
+        if (count <= 0) return@withTransaction
         val current = decks.get(deckId)?.toDomain() ?: return@withTransaction
         val copies = current.cards[card.id] ?: return@withTransaction
-        if (copies > 1) decks.upsertEntry(DeckEntryEntity(deckId, card.id, copies - 1)) else decks.deleteEntry(deckId, card.id)
+        if (copies > count) decks.upsertEntry(DeckEntryEntity(deckId, card.id, copies - count)) else decks.deleteEntry(deckId, card.id)
         touch(deckId) { it }
     }
 
-    /** Picks the art (printing) the deck uses for [card]; ignored if [printingId] isn't one of its printings. */
+    /** Picks the art (printing) the deck uses for every copy of [card]; ignored if [printingId] isn't one of its printings. */
     suspend fun setArt(deckId: String, card: Card, printingId: String) {
         if (printingId !in card.printings) return
-        touch(deckId) { it.copy(art = encodeArt(Printings.setting(decodeArt(it.art), card.id, printingId))) }
+        touch(deckId) {
+            it.copy(
+                art = encodeArt(Printings.setting(decodeArt(it.art), card.id, printingId)),
+                artCopies = encodeArtCopies(Printings.removingCopies(decodeArtCopies(it.artCopies), card.id)),
+            )
+        }
     }
+
+    /** Moves one copy of [card] from its main art to [printingId] (delta 1) or back (-1), to mix arts. */
+    suspend fun stepArt(deckId: String, card: Card, printingId: String, delta: Int) = database.withTransaction {
+        val current = decks.get(deckId)?.toDomain() ?: return@withTransaction
+        val next = Printings.stepped(current.art, current.artCopies, card.id, card.variants, current.copies(card), printingId, delta)
+        if (next == current.artCopies) return@withTransaction
+        touch(deckId) { it.copy(artCopies = encodeArtCopies(next)) }
+    }
+
+    /** Owned copies per printing ID (the card ID for the standard art) across all conditions. */
+    suspend fun ownedCopies(): Map<String, Int> =
+        database.ownedCardDao().getAll().groupingBy { it.ownedCard.printing ?: it.card.id }
+            .fold(0) { total, owned -> total + owned.ownedCard.quantity }
 
     suspend fun deleteDeck(deckId: String) = decks.delete(deckId)
 

@@ -42,21 +42,50 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.data.model.Card
-import com.chezley.onepiecetcg.domain.BuyLine
-import com.chezley.onepiecetcg.domain.Marketplace
-import com.chezley.onepiecetcg.domain.QuickBuy
-import com.chezley.onepiecetcg.ui.components.Badge
+import androidx.compose.ui.text.font.FontWeight
+import com.chezley.onepiecetcg.domain.ArtCopies
+import com.chezley.onepiecetcg.domain.Printings
+import com.chezley.onepiecetcg.ui.components.QuantityStepper
 import com.chezley.onepiecetcg.ui.screens.PrintingOption
 
-/** Lets the player pick which printing (standard or alternate art) of a card their deck uses. */
+/**
+ * Lets the player pick which printing (standard or alternate art) of a card
+ * their deck uses. Tapping an art plays every copy in it. With more than one
+ * copy, the other arts get − / + steppers that move copies to and from that
+ * main art, to mix arts ("2× Standard, 1× TR, 1× SP"). Same as the website's
+ * `ArtPicker` and iOS `ArtPickerView`.
+ */
 @Composable
-fun ArtPickerDialog(card: Card, selected: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+fun ArtPickerDialog(
+    card: Card,
+    /** The deck's main art for the card. */
+    main: String,
+    /** Copies the deck plays (1 for the Leader). */
+    count: Int,
+    /** How those copies split across the card's arts. */
+    split: List<ArtCopies>,
+    onDismiss: () -> Unit,
+    /** Plays every copy in a printing. */
+    onPick: (String) -> Unit,
+    canStep: (String, Int) -> Boolean = { _, _ -> false },
+    onStep: (String, Int) -> Unit = { _, _ -> },
+) {
+    val mixing = count > 1
+    fun copies(p: String) = split.firstOrNull { it.printing == p }?.copies ?: 0
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Art · ${card.name}") },
         text = {
             Column {
-                Text("Quick buy asks the marketplace for the art you pick here.", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    if (mixing) "Tap an art to play all $count copies in it, or use − and + to mix arts. Copies you add come from the ${card.printingLabel(main)} art."
+                    else "Quick buy asks the marketplace for the art you pick here.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (mixing) {
+                    Text(Printings.summary(split, card.id, card::printingLabel) ?: "$count× Standard",
+                        style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(100.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -64,93 +93,27 @@ fun ArtPickerDialog(card: Card, selected: String, onDismiss: () -> Unit, onPick:
                     contentPadding = PaddingValues(top = 8.dp),
                     modifier = Modifier.heightIn(max = 480.dp),
                 ) {
-                    items(card.printings) { p -> PrintingOption(card, p, selected = p == selected, width = 84.dp) { onPick(p) } }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-    )
-}
-
-/**
- * Sends a deck to Cardmarket or TCGplayer as a wants list, asking for the art
- * the player chose for each card. Same as the website's QuickBuy and iOS QuickBuyView.
- */
-@Composable
-fun QuickBuyDialog(viewModel: DeckBuilderViewModel, onDismiss: () -> Unit) {
-    val graph = AppGraph.get(LocalContext.current)
-    val market by graph.settings.marketplace.collectAsState()
-    var onlyMissing by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf<String?>(null) }
-    val deckState by viewModel.state.collectAsState()
-    val lines by produceState(emptyList<BuyLine>(), onlyMissing, deckState.deck) { value = viewModel.buyLines(onlyMissing) }
-    val clipboard = LocalClipboardManager.current
-    val uriHandler = LocalUriHandler.current
-    val copies = lines.sumOf { it.quantity }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Quick buy") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Pick where to buy. We build a wants list with the art you chose for each card.", style = MaterialTheme.typography.bodySmall)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    Marketplace.entries.forEachIndexed { i, m ->
-                        SegmentedButton(
-                            selected = market == m,
-                            onClick = { graph.settings.setMarketplace(m); status = null },
-                            shape = SegmentedButtonDefaults.itemShape(i, Marketplace.entries.size),
-                        ) { Text(m.title) }
-                    }
-                }
-                market?.let { Text("${it.title} · ${it.region}", style = MaterialTheme.typography.labelSmall) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Only cards I don't own yet", modifier = Modifier.weight(1f))
-                    Switch(checked = onlyMissing, onCheckedChange = { onlyMissing = it })
-                }
-                if (lines.isEmpty()) {
-                    Text(if (onlyMissing) "You already own every card in this deck." else "This deck has no cards yet.")
-                } else {
-                    Text("$copies cards · ${lines.size} lines · ${lines.count { it.artNote != null }} alternate arts", style = MaterialTheme.typography.labelMedium)
-                    lines.forEach { line ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${line.quantity}× ${line.name}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                            Text(line.cardId, style = MaterialTheme.typography.labelSmall)
-                            line.artNote?.let { Spacer(Modifier.width(6.dp)); Badge(it, color = MaterialTheme.colorScheme.tertiary) }
+                    items(card.printings) { p ->
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            PrintingOption(card, p, selected = if (mixing) copies(p) > 0 else p == main, width = 84.dp) { onPick(p) }
+                            if (mixing) {
+                                if (p == main) {
+                                    Text("${copies(p)}× · main art", style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(vertical = 12.dp))
+                                } else {
+                                    QuantityStepper(
+                                        copies(p), card.printingLabel(p),
+                                        onDecrement = { onStep(p, -1) }, onIncrement = { onStep(p, 1) },
+                                        canIncrement = canStep(p, 1), canDecrement = canStep(p, -1),
+                                    )
+                                }
+                            }
                         }
-                    }
-                }
-                val m = market
-                if (m != null && lines.isNotEmpty()) {
-                    val text = QuickBuy.wantsListText(m, lines)
-                    Button(onClick = {
-                        if (m == Marketplace.TCGPLAYER) {
-                            uriHandler.openUri(QuickBuy.tcgplayerMassEntryUrl(lines))
-                            status = "TCGplayer Mass Entry opened with your list. Check the matches, then add them to your cart or save them to a list."
-                        } else {
-                            clipboard.setText(AnnotatedString(text))
-                            uriHandler.openUri(QuickBuy.CARDMARKET_WANTS_URL)
-                            status = "List copied. On Cardmarket: create a wants list → \"Add deck list\" → paste."
-                        }
-                    }, modifier = Modifier.fillMaxWidth()) {
-                        Text(if (m == Marketplace.CARDMARKET) "Copy list & open Cardmarket Wants" else "Open in TCGplayer Mass Entry")
-                    }
-                    OutlinedButton(onClick = { clipboard.setText(AnnotatedString(text)); status = "List copied." }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Copy list")
-                    }
-                    status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
-                    Text(
-                        if (m == Marketplace.CARDMARKET) "Versions: V.1 is the standard art, V.2 onwards the parallels in release order. Reprints are requested as any version."
-                        else "Alternate arts are requested as \"(Parallel)\". Mass Entry shows any line it couldn't match so you can fix it there.",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                    SelectionContainer {
-                        Text(text, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { if (mixing) TextButton(onClick = onDismiss) { Text("Done") } },
+        dismissButton = { if (!mixing) TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

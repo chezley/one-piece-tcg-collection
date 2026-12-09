@@ -120,12 +120,14 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 }
 
-// The card catalog and play rates are the iOS app's bundled data (same files
-// the website syncs in web/scripts/sync-data.mjs): copy them into the APK's
-// assets at build time so all three platforms always ship identical data.
+// The card catalog, play rates, prices, buy links, price history, tournaments
+// and spoilers are the iOS app's bundled data (same files the website syncs in
+// web/scripts/sync-data.mjs): copy them into the APK's assets at build time so
+// all three platforms always ship identical data. The app downloads newer
+// copies from logposedeck.com at runtime (RemoteData.kt).
 abstract class SyncCatalogAssets : DefaultTask() {
     @get:InputDirectory abstract val catalogDir: DirectoryProperty
-    @get:InputFile abstract val playRatesFile: RegularFileProperty
+    @get:InputFiles abstract val dataFiles: ConfigurableFileCollection
     @get:OutputDirectory abstract val outputDir: DirectoryProperty
 
     @TaskAction
@@ -136,14 +138,21 @@ abstract class SyncCatalogAssets : DefaultTask() {
         catalogDir.get().asFile.listFiles { f -> f.extension == "json" }!!.forEach {
             it.copyTo(File(catalogOut, it.name), overwrite = true)
         }
-        playRatesFile.get().asFile.copyTo(File(out, "playrates.json"), overwrite = true)
+        dataFiles.files.forEach { it.copyTo(File(out, it.name), overwrite = true) }
     }
 }
 
 val syncCatalogAssets = tasks.register<SyncCatalogAssets>("syncCatalogAssets") {
     val appData = rootProject.layout.projectDirectory.dir("../OnePieceTCG/OnePieceTCG")
     catalogDir.set(appData.dir("CatalogData"))
-    playRatesFile.set(appData.file("PlayRates/playrates.json"))
+    dataFiles.from(
+        appData.file("PlayRates/playrates.json"),
+        appData.file("Prices/prices.json"),
+        appData.file("Prices/links.json"),
+        appData.file("Prices/price-history.json"),
+        appData.file("Tournaments/tournaments.json"),
+        appData.file("Spoilers/spoilers.json"),
+    )
     outputDir.set(layout.buildDirectory.dir("generated/catalogAssets"))
 }
 

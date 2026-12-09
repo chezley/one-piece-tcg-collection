@@ -26,6 +26,8 @@ data class DeckEntity(
     @ColumnInfo(defaultValue = "{}") val art: String = "{}",
     val createdAt: Long,
     val updatedAt: Long,
+    /** Copies per alt art when a deck mixes arts (printing ID -> copies), as a JSON object. Schema v4. */
+    @ColumnInfo(defaultValue = "{}") val artCopies: String = "{}",
 )
 
 /** `quantity` copies of one card in a deck's main deck. */
@@ -51,6 +53,12 @@ data class DeckWithEntries(
 private val artJson = Json { ignoreUnknownKeys = true }
 private val artSerializer = MapSerializer(String.serializer(), String.serializer())
 
+private val copiesSerializer = MapSerializer(String.serializer(), Int.serializer())
+
+internal fun encodeArtCopies(copies: Map<String, Int>): String = artJson.encodeToString(copiesSerializer, copies)
+internal fun decodeArtCopies(text: String): Map<String, Int> =
+    runCatching { artJson.decodeFromString(copiesSerializer, text) }.getOrDefault(emptyMap())
+
 internal fun encodeArt(art: Map<String, String>): String = artJson.encodeToString(artSerializer, art)
 internal fun decodeArt(text: String): Map<String, String> =
     runCatching { artJson.decodeFromString(artSerializer, text) }.getOrDefault(emptyMap())
@@ -63,4 +71,5 @@ fun DeckWithEntries.toDomain(): Deck = Deck(
     art = decodeArt(deck.art),
     createdAt = deck.createdAt,
     updatedAt = deck.updatedAt,
+    artCopies = decodeArtCopies(deck.artCopies),
 )

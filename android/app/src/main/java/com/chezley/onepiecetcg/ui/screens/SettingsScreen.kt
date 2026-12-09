@@ -8,7 +8,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Switch
+import androidx.compose.ui.Alignment
+import com.chezley.onepiecetcg.domain.Marketplace
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
@@ -40,16 +45,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * "Settings" tab: theme, backup export / import (the same file as the website
+ * "Settings" tab: theme, marketplace (prices and Quick buy), backup export / import (the same file as the website
  * and iOS app, so data moves between them), delete all data, catalog info and
- * version. Port of the website's SettingsPage and iOS SettingsView.
+ * version, data sources and privacy policy. Port of the website's SettingsPage and iOS SettingsView.
  */
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
+fun SettingsScreen(modifier: Modifier = Modifier, onOpenDataSources: () -> Unit = {}, onOpenPrivacy: () -> Unit = {}) {
     val context = LocalContext.current
     val graph = AppGraph.get(context)
     val scope = rememberCoroutineScope()
     val theme by graph.settings.theme.collectAsState()
+    val market by graph.settings.marketplace.collectAsState()
+    val onlyMissing by graph.settings.quickBuyOnlyMissing.collectAsState()
     val ownedCount by remember { graph.cards.observeOwnedCards().map { it.size } }.collectAsState(initial = 0)
     val deckCount by remember { graph.decks.observeDecks().map { it.size } }.collectAsState(initial = 0)
     val cardCount by remember { graph.cards.observeCards().map { it.size } }.collectAsState(initial = 0)
@@ -86,12 +93,26 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 }
             }
             item {
+                Section("Marketplace") {
+                    DropdownField("Marketplace", Marketplace.entries.map { it to "${it.title} (${it.region})" }, market, { graph.settings.setMarketplace(it) })
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Only cards I don't own yet", modifier = Modifier.weight(1f))
+                        Switch(checked = onlyMissing, onCheckedChange = { graph.settings.setQuickBuyOnlyMissing(it) })
+                    }
+                    Text(
+                        if (market == Marketplace.TCGPLAYER) "Card prices come from TCGplayer. Quick buy in the deck builder opens TCGplayer Mass Entry straight away with your list filled in. Alternate arts are requested as \"(Parallel)\"."
+                        else "Prices are the lowest Cardmarket listing; arts Cardmarket can’t be matched to (some alternate arts, reprints, promos) show TCGplayer prices. Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            item {
                 Section("Your data") {
                     Text("Your collection and decks are saved on this device. A backup is the same file the website and iOS app use, so you can move your data between them.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LabeledRow("Collection entries", "$ownedCount")
                     LabeledRow("Decks", "$deckCount")
-                    OutlinedButton(onClick = { exporter.launch("one-piece-tcg-backup-${BackupCodec.formatDate(System.currentTimeMillis()).take(10)}.json") }) {
+                    OutlinedButton(onClick = { exporter.launch("logposedeck-backup-${BackupCodec.formatDate(System.currentTimeMillis()).take(10)}.json") }) {
                         Text("Export backup")
                     }
                     OutlinedButton(onClick = { importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
@@ -106,14 +127,20 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     val ds = graph.playRates.dataset
                     LabeledRow("Cards", "%,d".format(cardCount))
                     LabeledRow("Sets", "$setCount")
-                    LabeledRow("Play-rate window", if (ds.from.isEmpty()) "Not available" else "${ds.from} – ${ds.to}")
+                    LabeledRow("Play-rate window", if (ds.from.isEmpty()) "Not available" else "${ds.set?.let { "$it · " } ?: ""}${ds.from} – ${ds.to}")
+                    val pd = graph.prices.dataset
+                    LabeledRow("Prices", if (pd.updated.isEmpty()) "Not available"
+                        else "${pd.updated} · ${if (market == Marketplace.CARDMARKET && pd.cardmarket != null) "Cardmarket (EUR)" else "TCGplayer (USD)"}")
                 }
             }
             item {
                 Section("About") {
                     LabeledRow("Version", version)
+                    TextButton(onClick = onOpenDataSources) { Text("Data sources and credits") }
+                    TextButton(onClick = onOpenPrivacy) { Text("Privacy policy") }
                     Text("The website, iOS app and Android app are always released on the same version.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    DisclaimerText()
                 }
             }
         }

@@ -27,6 +27,10 @@ data class Card(
     val variants: List<String> = emptyList(),
     /** Products the card was released in ("OP-01", "PRB-01", "PROMO"). */
     val products: List<String> = emptyList(),
+    /** Rarity code of each alt art (`OP01-016_p4` → "SP"); see [Printings.label]. */
+    val variantRarities: Map<String, String> = emptyMap(),
+    /** Product each reprint was reprinted in (`OP01-120_r1` → "PRB-01"). */
+    val reprintSets: Map<String, String> = emptyMap(),
 ) {
     val category: CardCategory? get() = CardCategory.entries.firstOrNull { it.label == type }
     val isLeader: Boolean get() = category == CardCategory.LEADER
@@ -38,6 +42,12 @@ data class Card(
     fun printingImageUrl(printingId: String): String? = Printings.imageUrl(imageUrl, id, printingId)
 
     val rarityLabel: String get() = RARITY_LABELS[rarity] ?: rarity
+
+    /** "SP", "UP 2", "SR Alt Art", "PRB-01 Reprint", "Standard"… See [Printings.label]. */
+    fun printingLabel(printingId: String): String = Printings.label(printingId, id, variants, variantRarities, reprintSets)
+
+    /** "Special Rare (SP)" etc. See [Printings.title]. */
+    fun printingTitle(printingId: String): String = Printings.title(printingId, id, variants, variantRarities, reprintSets)
 
     companion object {
         /** Display names for rarity codes. Same as `RARITY_LABELS` in web/src/lib/search.ts. */

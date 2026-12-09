@@ -1,0 +1,90 @@
+package com.chezley.onepiecetcg.domain
+
+/**
+ * App name, unofficial-app disclaimer, data sources and credits, and the privacy policy.
+ * Port of web/src/lib/legal.ts and App/Legal.swift: change them together. LegalTest checks
+ * that every string here is in Legal.swift word for word.
+ */
+object Legal {
+    const val APP_NAME = "LogPoseDeck"
+
+    /** Shown in Settings, About and on the data sources page. */
+    const val DISCLAIMER = "LogPoseDeck is an unofficial, fan-made app. It is not produced, endorsed or supported by, or affiliated with, Bandai, Bandai Namco, Shueisha, Toei Animation or Eiichiro Oda. One Piece, the One Piece Card Game, and all card images and card text are trademarks and copyright of their respective owners and are used here for informational purposes only."
+
+    /** Bandai's own copyright line, as printed on the official card game site. */
+    const val COPYRIGHT = "©Eiichiro Oda/Shueisha, Toei Animation"
+
+    /** Where to reach us: questions, privacy requests and takedown requests. */
+    const val CONTACT_URL = "https://github.com/chezley/one-piece-tcg-collection/issues"
+
+    /** Shown under the disclaimer: how a rights holder gets content removed. */
+    const val TAKEDOWN = "If you own rights in something shown here and want it changed or removed, contact us and we will do so promptly."
+
+    /** Every source the app's data comes from, in the order the data sources page lists them. */
+    val DATA_SOURCES: List<DataSource> = listOf(
+        DataSource("bandai", "One Piece Card Game official site (Bandai)", "https://en.onepiece-cardgame.com/", "Card list, card images and text, set and product information, and upcoming-set reveals."),
+        DataSource("bandai-tcg-plus", "Bandai TCG+", "https://www.bandai-tcg-plus.com/", "Official event results, including events in Japan."),
+        DataSource("limitless", "Limitless TCG", "https://onepiece.limitlesstcg.com/", "Tournament results, decklists, play rates and matchups (including OPTCGSim events), and which Cardmarket product matches each card art."),
+        DataSource("optcg-gg", "OPTCG.GG", "https://www.optcg.gg/", "Results of Regionals and other big events, and unofficial spoilers (marked via OPTCG.GG)."),
+        DataSource("optcgapi", "OPTCG API by DomoSlime", "https://optcgapi.com/", "Alternate-art printings and TCGplayer prices for each card."),
+        DataSource("tcgplayer", "TCGplayer", "https://www.tcgplayer.com/", "Card prices in US dollars and Quick buy."),
+        DataSource("cardmarket", "Cardmarket", "https://www.cardmarket.com/", "Card prices in euros (from its public price guide) and Quick buy."),
+        DataSource("x", "X", "https://x.com/", "Decklists players post publicly, counted in play rates."),
+    )
+
+    /** Short credit lines shown on the pages that show each kind of data. */
+    object Credits {
+        const val CATALOG = "Card data and images from the One Piece Card Game official site. ©Eiichiro Oda/Shueisha, Toei Animation"
+        const val TOURNAMENTS = "Tournament data from Limitless TCG, OPTCG.GG and Bandai TCG+."
+        const val PLAY_RATES = "Play rates and matchups from Limitless TCG (tournaments and OPTCGSim) and decklists posted on X."
+        const val SPOILERS = "Spoilers from the One Piece Card Game official site and OPTCG.GG."
+        const val PRICES_TCGPLAYER = "Prices from TCGplayer via OPTCG API."
+        const val PRICES_CARDMARKET = "Prices from Cardmarket and TCGplayer."
+    }
+
+    /** Date the privacy policy last changed (YYYY-MM-DD). */
+    const val PRIVACY_UPDATED = "2026-12-08"
+
+    /** The privacy policy, in plain language. */
+    val PRIVACY_POLICY: List<PolicySection> = listOf(
+        PolicySection("The short version", listOf(
+            "Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store only what is needed to sign you in (see Accounts). There are no analytics, no ads and no tracking, and we never sell or share your personal data.",
+        )),
+        PolicySection("What is stored, and where", listOf(
+            "Your collection, decks and settings are saved only on your device: in your browser storage on the website, and in the app on iOS. They are never sent to us.",
+            "Backup files you export are yours. They are saved wherever you choose, and we never see them.",
+            "You can delete everything at any time with Settings → Delete all data. On iOS, deleting the app also deletes its data.",
+        )),
+        PolicySection("Accounts", listOf(
+            "You can sign in with Apple, Google or Discord. We never see or store a password. For an account we store: an internal account ID, which sign-in services you use and the ID each one gives you, the email address and name they share with us (if any), when the account was created, and your active sign-ins (each saved only as a scrambled code, with its expiry date).",
+            "We use this only to sign you in and, later, to sync your data between your devices. We process it because you asked for an account (to provide the service). If you use Hide My Email with Apple, we only see Apple’s relay address.",
+            "Sign-in methods that share the same verified email address are linked to one account automatically. You can see, add and remove them in Settings → Account.",
+            "Account data is stored in Cloudflare D1, a database run by Cloudflare. A sign-in expires after 30 days without use. Your account data is kept until you delete your account.",
+            "You can download everything we store about your account with Settings → Account → Export account data, and delete your account at any time with Settings → Account → Delete account, which deletes all of its data straight away. Deleting your account does not delete the collection and decks on your device.",
+        )),
+        PolicySection("What the app downloads", listOf(
+            "The app downloads the card catalog, card images, prices, play rates, tournament results and spoilers from our website. These requests contain no personal data about you.",
+        )),
+        PolicySection("Hosting", listOf(
+            "The website is hosted on Cloudflare. Like any web host, Cloudflare processes technical data such as your IP address and browser type to deliver the site and protect it from attacks, and may keep it briefly in security logs. We do not use it to identify or profile you. Cloudflare’s privacy policy applies: https://www.cloudflare.com/privacypolicy/",
+        )),
+        PolicySection("Links to other sites", listOf(
+            "Buy and Quick buy links open Cardmarket or TCGplayer, and other links open sites such as Limitless TCG, OPTCG.GG and the official One Piece Card Game site. Those sites have their own privacy policies, which apply once you are there. Some marketplace links may be affiliate links.",
+        )),
+        PolicySection("Children", listOf(
+            "Accounts are for people aged 13 or over, or older where the law requires a parent’s consent below that age. Without an account, LogPoseDeck collects no personal data from anyone, including children. If you think a child has created an account, contact us and we will delete it.",
+        )),
+        PolicySection("Contact", listOf(
+            "Questions about privacy, or anything else: https://github.com/chezley/one-piece-tcg-collection/issues",
+        )),
+        PolicySection("Changes", listOf(
+            "Before we collect anything new, for example to sync your collection between devices, this policy will be updated first and will say what is collected, why, how long it is kept and how to delete it. The date at the top shows when it last changed.",
+        )),
+    )
+}
+
+/** One source of the app's data, with a link. */
+data class DataSource(val id: String, val name: String, val url: String, /** What the app uses it for. */ val provides: String)
+
+/** One section of the privacy policy. */
+data class PolicySection(val title: String, val paragraphs: List<String>)

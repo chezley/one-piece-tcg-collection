@@ -22,6 +22,8 @@ import com.chezley.onepiecetcg.ui.decks.DecksScreen
 import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
 import com.chezley.onepiecetcg.ui.screens.CollectionScreen
+import com.chezley.onepiecetcg.ui.screens.DataSourcesScreen
+import com.chezley.onepiecetcg.ui.screens.PrivacyPolicyScreen
 import com.chezley.onepiecetcg.ui.screens.SettingsScreen
 import com.chezley.onepiecetcg.ui.screens.StatsScreen
 
@@ -70,8 +72,14 @@ fun RootScaffold() {
             composable(OnePieceDestination.Collection.route) {
                 CollectionScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
             }
-            composable(OnePieceDestination.Stats.route) { StatsScreen() }
-            composable(OnePieceDestination.Settings.route) { SettingsScreen() }
+            composable(OnePieceDestination.Stats.route) {
+                StatsScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
+            }
+            composable(OnePieceDestination.Settings.route) {
+                SettingsScreen(onOpenDataSources = { navController.navigate(LegalRoute.SOURCES) }, onOpenPrivacy = { navController.navigate(LegalRoute.PRIVACY) })
+            }
+            composable(LegalRoute.SOURCES) { DataSourcesScreen(onBack = { navController.popBackStack() }) }
+            composable(LegalRoute.PRIVACY) { PrivacyPolicyScreen(onBack = { navController.popBackStack() }) }
             composable(
                 route = CardDetailRoute.ROUTE,
                 arguments = listOf(

@@ -50,6 +50,8 @@ data class PlayRateDataset(
     val windowDays: Int = 0,
     val from: String = "",
     val to: String = "",
+    /** The newest set the window covers (e.g. "OP-13"); null in older files. */
+    val set: String? = null,
     val leaders: Map<String, LeaderPlayRates> = emptyMap(),
 ) {
     companion object {
@@ -65,6 +67,9 @@ class PlayRateStore(val dataset: PlayRateDataset) {
 
     /** The Leader's stats only if it has full decklists, i.e. card play rates. */
     fun cardPlayRates(leaderId: String): LeaderPlayRates? = dataset.leaders[leaderId]?.takeIf { it.decks > 0 }
+
+    /** Number of full decklists for a leader (0 if none). */
+    fun sampleSize(leaderId: String): Int = dataset.leaders[leaderId]?.decks ?: 0
 
     fun appearances(leaderId: String): Int = dataset.leaders[leaderId]?.appearances ?: 0
 
@@ -90,9 +95,18 @@ class PlayRateStore(val dataset: PlayRateDataset) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
 
+        fun decode(text: String): PlayRateDataset? = runCatching { json.decodeFromString<PlayRateDataset>(text) }.getOrNull()
+
         /** An empty store if [text] can't be parsed, so the deck builder still works without stats. */
-        fun parse(text: String): PlayRateStore =
-            PlayRateStore(runCatching { json.decodeFromString<PlayRateDataset>(text) }.getOrDefault(PlayRateDataset.EMPTY))
+        fun parse(text: String): PlayRateStore = PlayRateStore(decode(text) ?: PlayRateDataset.EMPTY)
+
+        /** The newer of the downloaded and the bundled dataset (by `generatedAt`). */
+        fun preferred(cached: PlayRateDataset?, bundled: PlayRateDataset): PlayRateDataset =
+            if (cached != null && cached.generatedAt > bundled.generatedAt) cached else bundled
+
+        /** The downloaded dataset if it is newer than the bundled one. */
+        fun from(cached: String?, bundled: String?): PlayRateStore =
+            PlayRateStore(preferred(cached?.let(::decode), bundled?.let(::decode) ?: PlayRateDataset.EMPTY))
     }
 }
 

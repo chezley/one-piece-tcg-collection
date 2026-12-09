@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 
 @Database(
     entities = [CardEntity::class, CardSetEntity::class, OwnedCardEntity::class, DeckEntity::class, DeckEntryEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)

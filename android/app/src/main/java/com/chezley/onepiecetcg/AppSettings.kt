@@ -21,10 +21,15 @@ class AppSettings(context: Context) {
     val theme: StateFlow<ThemeSetting> = _theme.asStateFlow()
     fun setTheme(value: ThemeSetting) { prefs.edit().putString("theme", value.name).apply(); _theme.value = value }
 
-    /** Marketplace Quick buy last used; null until the user picks one. */
-    private val _marketplace = MutableStateFlow(read<Marketplace>("marketplace", null))
-    val marketplace: StateFlow<Marketplace?> = _marketplace.asStateFlow()
+    /** Marketplace for prices, buy buttons and Quick buy, chosen in Settings (Cardmarket until then). */
+    private val _marketplace = MutableStateFlow(read("marketplace", Marketplace.DEFAULT)!!)
+    val marketplace: StateFlow<Marketplace> = _marketplace.asStateFlow()
     fun setMarketplace(value: Marketplace) { prefs.edit().putString("marketplace", value.name).apply(); _marketplace.value = value }
+
+    /** Quick buy: "Only cards I don't own yet". */
+    private val _quickBuyOnlyMissing = MutableStateFlow(prefs.getBoolean("quickBuyOnlyMissing", false))
+    val quickBuyOnlyMissing: StateFlow<Boolean> = _quickBuyOnlyMissing.asStateFlow()
+    fun setQuickBuyOnlyMissing(value: Boolean) { prefs.edit().putBoolean("quickBuyOnlyMissing", value).apply(); _quickBuyOnlyMissing.value = value }
 
     private val _collectionSort = MutableStateFlow(read("collectionSort", CollectionSort.RECENT)!!)
     val collectionSort: StateFlow<CollectionSort> = _collectionSort.asStateFlow()

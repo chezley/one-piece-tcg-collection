@@ -52,6 +52,16 @@ import com.chezley.onepiecetcg.domain.CardPlayRate
 import com.chezley.onepiecetcg.domain.PlayRateStore
 import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.domain.percent
+import com.chezley.onepiecetcg.ui.components.CreditText
+import com.chezley.onepiecetcg.ui.components.PriceLines
+import com.chezley.onepiecetcg.ui.components.CardPriceHistory
+import com.chezley.onepiecetcg.ui.components.PrintingCaption
+import com.chezley.onepiecetcg.domain.Legal
+import com.chezley.onepiecetcg.domain.Marketplace
+import com.chezley.onepiecetcg.domain.QuickBuy
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Button
+import androidx.compose.ui.platform.LocalUriHandler
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.ColorDots
@@ -117,9 +127,11 @@ private fun CardDetailContent(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 CardImage(card, width = 240.dp, printing = shown)
                 if (card.printings.size > 1) {
-                    Text("${Printings.label(shown)} · $shown", style = MaterialTheme.typography.bodySmall,
+                    Text("${card.printingTitle(shown)} · $shown", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 }
+                PriceLines(shown)
+                CardPriceHistory(shown)
             }
         }
         item {
@@ -141,16 +153,17 @@ private fun CardDetailContent(
                     ChipRow(
                         options = card.printings,
                         selected = shown,
-                        label = { p -> byPrinting[p]?.let { "${Printings.label(p)} · $it" } ?: Printings.label(p) },
+                        label = { p -> byPrinting[p]?.let { "${card.printingLabel(p)} · $it" } ?: card.printingLabel(p) },
                         onSelect = { p -> if (p != null) viewModel.showPrinting(p) },
                         modifier = Modifier.semantics { contentDescription = "Printing to edit" },
                     )
                 }
+                BuyButton(card, shown)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (hasPrintings) "Owned · ${Printings.label(shown)}" else "Owned", modifier = Modifier.weight(1f))
+                    Text(if (hasPrintings) "${card.printingLabel(shown)} copies" else "Copies", modifier = Modifier.weight(1f))
                     QuantityStepper(
                         value = state.quantity,
-                        label = if (hasPrintings) "${Printings.label(shown)} copy" else "copy",
+                        label = if (hasPrintings) "${card.printingLabel(shown)} copy" else "copy",
                         onDecrement = { viewModel.decrement() },
                         onIncrement = { viewModel.increment() },
                     )
@@ -195,6 +208,39 @@ private fun CardDetailContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        item {
+            val market by graph.settings.marketplace.collectAsState()
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                CreditText(Legal.Credits.CATALOG)
+                CreditText(if (market == Marketplace.CARDMARKET && graph.prices.dataset.cardmarket != null) Legal.Credits.PRICES_CARDMARKET
+                           else Legal.Credits.PRICES_TCGPLAYER)
+                CreditText(Legal.Credits.PLAY_RATES)
+            }
+        }
+    }
+}
+
+/**
+ * Opens the shown art on the marketplace picked in Settings: its own product
+ * page when the price data links it, else a search for the card. Same as iOS `buyLink`.
+ */
+@Composable
+private fun BuyButton(card: Card, printing: String) {
+    val graph = AppGraph.get(LocalContext.current)
+    val market by graph.settings.marketplace.collectAsState()
+    val uriHandler = LocalUriHandler.current
+    val url = QuickBuy.productUrl(market, printing, graph.prices.dataset.links)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Button(
+            onClick = { uriHandler.openUri(url) },
+            modifier = Modifier.semantics {
+                contentDescription = "Buy on ${market.title}" + if (card.printings.size > 1) ", opens the ${card.printingLabel(printing)} art" else ""
+            },
+        ) {
+            Icon(Icons.Filled.ShoppingCart, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Buy on ${market.title}")
+        }
     }
 }
 
@@ -218,13 +264,12 @@ fun PrintingOption(
             .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 this.selected = selected
-                contentDescription = "${Printings.label(printing)}, $printing" + if (owned > 0) ", $owned owned" else ""
+                contentDescription = "${card.printingLabel(printing)}, $printing" + if (owned > 0) ", $owned owned" else ""
             },
     ) {
         Column(Modifier.padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             CardImage(card, width = width, printing = printing, contentDescription = null)
-            Text(Printings.label(printing), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-            Text(printing, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PrintingCaption(card, printing)
             if (owned > 0) {
                 Text("Owned $owned", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = OwnedGreen)
             }

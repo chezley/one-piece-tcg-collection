@@ -155,7 +155,7 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
 @Composable
 private fun CollectionRowItem(row: CollectionRow, total: Int?, onOpen: () -> Unit, onAdjust: (Int) -> Unit) {
     val card = row.card
-    val printingLabel = if (row.isAlternateArt) Printings.label(row.printing) else null
+    val printingLabel = if (row.isAlternateArt) card.printingLabel(row.printing) else null
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
             CardImage(card, width = 40.dp, printing = row.printing, contentDescription = null)

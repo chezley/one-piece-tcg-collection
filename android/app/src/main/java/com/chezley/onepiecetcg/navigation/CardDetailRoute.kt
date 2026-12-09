@@ -18,3 +18,9 @@ object DeckRoute {
 
     fun path(deckId: String) = "deck/$deckId"
 }
+
+/** Settings → About pages. */
+object LegalRoute {
+    const val SOURCES = "legal/sources"
+    const val PRIVACY = "legal/privacy"
+}

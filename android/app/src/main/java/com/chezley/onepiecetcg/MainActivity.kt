@@ -30,6 +30,8 @@ class MainActivity : ComponentActivity() {
             val insertedCount = CatalogLoader.seedCatalog(applicationContext, database)
             Log.i(LOG_TAG, "Catalog seed complete: $insertedCount new card(s) inserted")
         }
+        // New prices, play rates, tournaments and spoilers arrive without an app update (used from the next launch).
+        lifecycleScope.launch { graph.refreshRemoteData() }
 
         setContent {
             val theme by graph.settings.theme.collectAsState()

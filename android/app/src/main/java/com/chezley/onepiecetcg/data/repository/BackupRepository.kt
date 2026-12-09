@@ -6,6 +6,8 @@ import com.chezley.onepiecetcg.data.db.DeckEntity
 import com.chezley.onepiecetcg.data.db.DeckEntryEntity
 import com.chezley.onepiecetcg.data.db.OwnedCardEntity
 import com.chezley.onepiecetcg.data.db.encodeArt
+import com.chezley.onepiecetcg.data.db.encodeArtCopies
+import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.data.db.toDomain
 import com.chezley.onepiecetcg.data.model.CardCondition
 import com.chezley.onepiecetcg.domain.Backup
@@ -47,6 +49,7 @@ class BackupRepository(private val database: AppDatabase) {
                     leaderId = it.leaderId,
                     cards = it.cards,
                     art = it.art.ifEmpty { null },
+                    artCopies = it.artCopies.ifEmpty { null },
                     createdAt = BackupCodec.formatDate(it.createdAt),
                     updatedAt = BackupCodec.formatDate(it.updatedAt),
                 )
@@ -100,8 +103,13 @@ class BackupRepository(private val database: AppDatabase) {
             }
             val leaderId = dto.leaderId?.takeIf { it in known }
             val art = dto.art.orEmpty().filterKeys { it == leaderId || it in cards }
+            val artCopies = dto.artCopies.orEmpty().filter { (printing, copies) ->
+                val cardId = Printings.baseId(printing)
+                copies > 0 && (cardId == leaderId || cardId in cards)
+            }
             database.deckDao().insert(
-                DeckEntity(id, dto.name, leaderId, encodeArt(art), created, BackupCodec.parseDate(dto.updatedAt) ?: created),
+                DeckEntity(id, dto.name, leaderId, encodeArt(art), created, BackupCodec.parseDate(dto.updatedAt) ?: created,
+                           encodeArtCopies(artCopies)),
             )
             database.deckDao().insertEntries(cards.map { (cardId, count) -> DeckEntryEntity(id, cardId, count) })
         }
