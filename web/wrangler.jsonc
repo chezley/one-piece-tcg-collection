@@ -35,6 +35,9 @@
     { "pattern": "logposedeck.com", "custom_domain": true },
     { "pattern": "www.logposedeck.com", "custom_domain": true }
   ],
+  // Production only (vars aren't inherited by the envs): sign-ins always return to the main
+  // address, also for visitors on www. or workers.dev. Not a secret. See worker/env.ts.
+  "vars": { "AUTH_ORIGIN": "https://logposedeck.com" },
   "env": {
     "testing": {
       "name": "optcg-testing",
