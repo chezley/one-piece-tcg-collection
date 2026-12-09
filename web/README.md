@@ -228,9 +228,9 @@ against Production, or temporarily change `Account.apiOrigin`.
      Settings → Variables and Secrets), which still works as a fallback or a per-stage override.
      Once the store works on a stage, its per-Worker copies of these 8 can be deleted.
    - Per-Worker only, optional: `APPLE_APP_ID` (the iOS bundle ID, default
-     `com.chezley.onepiecetcg`) and `AUTH_ORIGIN` (pin the redirect origin; set
-     `https://logposedeck.com` on `optcg` so visitors on `www.` or `workers.dev` come back to the
-     main address).
+     `com.chezley.onepiecetcg`). `AUTH_ORIGIN` (the address sign-ins return to) is already set
+     for Production in `wrangler.jsonc` (`https://logposedeck.com`); Testing and Staging use the
+     address they were opened on.
 
    A provider turns on once all of its keys are present. Never commit any of them.
 6. **App Store Connect**: update the App Privacy answers (see `OnePieceTCG/README.md`) before

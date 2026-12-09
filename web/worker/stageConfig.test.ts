@@ -27,3 +27,12 @@ describe('stage config (deploy.yml)', () => {
     expect(() => bindDatabase(config, 'nope', 'x')).toThrow();
   });
 });
+
+describe('production config', () => {
+  it('sends sign-ins back to the main address on Production only', () => {
+    const config = JSON.parse(stripJsonc(wrangler));
+    expect(config.vars).toEqual({ AUTH_ORIGIN: 'https://logposedeck.com' });
+    expect(config.env.testing.vars).toBeUndefined();
+    expect(config.env.staging.vars).toBeUndefined();
+  });
+});
