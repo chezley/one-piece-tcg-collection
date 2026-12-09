@@ -26,8 +26,32 @@ struct DeckCard: Hashable {
     let id: String
     let category: CardCategory?
     let colors: [String]
-    /// Card text; only read for "any number of this card" (see `DeckRules.copyLimit`).
+    /// Card text; read for "any number of this card" (see `DeckRules.copyLimit`)
+    /// and a Leader's deckbuilding rules (`DeckRules.leaderRules`).
     var effect: String? = nil
+    /// Read for a Leader's cost rules ("you cannot include cards with a cost of 5 or more").
+    var cost: Int? = nil
+    /// Types ("East Blue", "Straw Hat Crew"); read for a Leader's type rules.
+    var traits: [String] = []
+}
+
+/// A deckbuilding rule printed on a Leader. Same as `LeaderRule` in web/src/lib/deckRules.ts.
+enum LeaderRule: Equatable {
+    /// No `category` cards (any card when nil) with a cost of `cost` or more (`orMore`) or less.
+    case cost(category: CardCategory?, cost: Int, orMore: Bool)
+    /// Only cards of this type ({East Blue}).
+    case onlyType(String)
+
+    /// "no cards with a cost of 5 or more", "only {East Blue} type cards".
+    var description: String {
+        switch self {
+        case .onlyType(let type):
+            return "only {\(type)} type cards"
+        case .cost(let category, let cost, let orMore):
+            let what = category.map { "\($0.rawValue)s" } ?? "cards"
+            return "no \(what) with a cost of \(cost) or \(orMore ? "more" : "less")"
+        }
+    }
 }
 
 enum DeckRuleViolation: Equatable, CustomStringConvertible {
@@ -36,6 +60,7 @@ enum DeckRuleViolation: Equatable, CustomStringConvertible {
     case leaderInMainDeck(String)
     case notAMainDeckCard(String)
     case colorMismatch(String)
+    case leaderRule(String, LeaderRule)
     case tooManyCopies(String, Int)
     case deckFull
     case wrongDeckSize(Int)
@@ -47,6 +72,7 @@ enum DeckRuleViolation: Equatable, CustomStringConvertible {
         case .leaderInMainDeck(let id): return "\(id) is a Leader and can't go in the main deck."
         case .notAMainDeckCard(let id): return "\(id) can't be put in a deck."
         case .colorMismatch(let id): return "\(id) doesn't share a color with your Leader."
+        case .leaderRule(let id, let rule): return "\(id) isn't allowed by your Leader: \(rule.description)."
         case .tooManyCopies(let id, let max): return "You can run at most \(max) copies of \(id)."
         case .deckFull: return "Your deck already has \(DeckRules.mainDeckSize) cards."
         case .wrongDeckSize(let n): return "A deck needs exactly \(DeckRules.mainDeckSize) cards (plus the Leader); it has \(n)."
@@ -59,7 +85,9 @@ enum DeckRuleViolation: Equatable, CustomStringConvertible {
 /// - the main deck holds Characters, Events and Stages only;
 /// - every main-deck card must share at least one color with the Leader;
 /// - at most 4 copies of any card number, except cards whose text says "you
-///   may have any number of this card in your deck" (Pacifista, Biscuit Warrior…).
+///   may have any number of this card in your deck" (Pacifista, Biscuit Warrior…);
+/// - deckbuilding rules printed on the Leader ("Under the rules of this game,
+///   you can only include {East Blue} type cards in your deck", see `leaderRules`).
 enum DeckRules {
     static let mainDeckSize = 50
     static let maxCopies = 4
@@ -85,7 +113,56 @@ enum DeckRules {
             return .notAMainDeckCard(card.id)
         }
         if Set(card.colors).isDisjoint(with: leader.colors) { return .colorMismatch(card.id) }
+        if let rule = brokenLeaderRule(card, leader: leader) { return .leaderRule(card.id, rule) }
         return nil
+    }
+
+    // MARK: Leader rules (port of `leaderRules` in web/src/lib/deckRules.ts)
+
+    private static let categoryWords: [String: CardCategory?] = [
+        "cards": nil, "characters": .character, "events": .event, "stages": .stage,
+    ]
+
+    /// The deckbuilding rules in a Leader's text ("Under the rules of this
+    /// game, you cannot include Events with a cost of 2 or more in your deck"),
+    /// e.g. P-117 Nami, OP12-001 Silvers Rayleigh and OP13-079 Imu. Read from
+    /// the text, so new Leaders with the same wording are covered too.
+    static func leaderRules(_ leader: DeckCard) -> [LeaderRule] {
+        let text = leader.effect ?? ""
+        var rules: [LeaderRule] = []
+        for m in matches(#"cannot include (cards|characters|events|stages) with a cost of (\d+) or (more|less)"#, in: text) {
+            guard let category = categoryWords[m[0].lowercased()], let cost = Int(m[1]) else { continue }
+            rules.append(.cost(category: category, cost: cost, orMore: m[2].lowercased() == "more"))
+        }
+        for m in matches(#"can only include \{([^}]+)\} type cards"#, in: text) {
+            rules.append(.onlyType(m[0]))
+        }
+        return rules
+    }
+
+    /// The first rule of the Leader's that `card` breaks, or nil.
+    static func brokenLeaderRule(_ card: DeckCard, leader: DeckCard) -> LeaderRule? {
+        for rule in leaderRules(leader) {
+            switch rule {
+            case .onlyType(let type):
+                if !card.traits.contains(type) { return rule }
+            case .cost(let category, let cost, let orMore):
+                guard category == nil || card.category == category, let cardCost = card.cost else { continue }
+                if orMore ? cardCost >= cost : cardCost <= cost { return rule }
+            }
+        }
+        return nil
+    }
+
+    /// The capture groups of every case-insensitive match of `pattern` in `text`.
+    private static func matches(_ pattern: String, in text: String) -> [[String]] {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else { return [] }
+        let range = NSRange(text.startIndex..., in: text)
+        return regex.matches(in: text, range: range).map { match in
+            (1..<match.numberOfRanges).map { i in
+                Range(match.range(at: i), in: text).map { String(text[$0]) } ?? ""
+            }
+        }
     }
 
     /// Why one more copy of `card` can't be added, or `nil` if it can.

@@ -12,7 +12,6 @@ struct DeckBuilderView: View {
 
     @State private var model: DeckBuilderViewModel
     @State private var tab: Tab = .pool
-    @State private var isChangingLeader = false
     @State private var isTestingHand = false
     @State private var isCheckingHealth = false
     @State private var isComparing = false
@@ -35,6 +34,7 @@ struct DeckBuilderView: View {
     var body: some View {
         List {
             Section { header }
+            banSection
             Section {
                 Picker("View", selection: $tab) {
                     ForEach(Tab.allCases) { tab in
@@ -55,24 +55,19 @@ struct DeckBuilderView: View {
         .searchable(text: $model.searchText, prompt: "Name, number or type")
         .toolbar {
             Menu {
-                Button("Change Leader") { isChangingLeader = true }
+                Button("Move to \(model.format.other.name)") { model.switchFormat() }
                 Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
                 Button("Test hand") { isTestingHand = true }
                     .disabled(model.deckCards.isEmpty)
-                Button("Health check") { isCheckingHealth = true }
-                    .disabled(model.deckCards.isEmpty)
-                Button("Compare with tournament lists") { isComparing = true }
-                    .disabled(model.leader == nil)
-            } label: { Image(systemName: "ellipsis.circle") }
-        }
-        .sheet(isPresented: $isChangingLeader) {
-            NavigationStack {
-                LeaderPickerView(repository: repository, playRates: model.playRates) { leader in
-                    isChangingLeader = false
-                    model.changeLeader(to: leader)
+                // Health check and tournament comparison are for Competitive decks only (owner's call), as on the website.
+                if model.format == .tournament {
+                    Button("Health check") { isCheckingHealth = true }
+                        .disabled(model.deckCards.isEmpty)
+                    Button("Compare with tournament lists") { isComparing = true }
+                        .disabled(model.leader == nil)
                 }
-            }
+            } label: { Image(systemName: "ellipsis.circle") }
         }
         .sheet(isPresented: $isTestingHand) {
             NavigationStack {
@@ -174,7 +169,7 @@ struct DeckBuilderView: View {
                     HStack(spacing: 6) {
                         ColorDots(colors: leader.colors)
                         Text(leader.colors.joined(separator: "/")).font(.caption)
-                        Text(leader.id).font(.caption).foregroundStyle(.secondary)
+                        Text("\(leader.id) · \(model.format.name) deck").font(.caption).foregroundStyle(.secondary)
                     }
                     Text("\(model.mainDeckCount)/\(DeckRules.mainDeckSize) cards + Leader = \(model.mainDeckCount + 1)/\(DeckRules.mainDeckSize + 1)")
                         .font(.subheadline.monospacedDigit())
@@ -233,6 +228,31 @@ struct DeckBuilderView: View {
                     onRemoveMany: { model.remove(card, copies: DeckRules.bulkCopies) },
                     onOpen: { detailCard = card }
                 )
+            }
+        }
+    }
+
+    // MARK: - Ban list
+
+    /// Warns when the deck breaks the official ban list (same as the website).
+    @ViewBuilder private var banSection: some View {
+        let bans = model.banIssues
+        if !bans.isEmpty {
+            Section {
+                ForEach(bans.map(model.describe), id: \.self) { message in
+                    Label(message, systemImage: "nosign").font(.footnote).foregroundStyle(.red)
+                }
+                if let url = URL(string: BanList.url) {
+                    Link("Official banned cards list", destination: url).font(.footnote)
+                }
+                if model.format == .tournament {
+                    Button("Move to \(DeckFormat.casual.name)") { model.switchFormat() }.font(.footnote)
+                }
+            } header: {
+                Text(model.format == .tournament
+                     ? "This \(DeckFormat.tournament.name) deck breaks the ban list: remove these cards or move it to \(DeckFormat.casual.name)"
+                     : "Not tournament legal: this deck breaks the ban list")
+                    .foregroundStyle(.red)
             }
         }
     }

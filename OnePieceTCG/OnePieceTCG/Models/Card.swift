@@ -146,6 +146,6 @@ final class Card {
 
     /// Value-type snapshot used by the (SwiftData-free) deck rules.
     var deckCard: DeckCard {
-        DeckCard(id: id, category: category, colors: colors, effect: effect)
+        DeckCard(id: id, category: category, colors: colors, effect: effect, cost: cost, traits: traits)
     }
 }

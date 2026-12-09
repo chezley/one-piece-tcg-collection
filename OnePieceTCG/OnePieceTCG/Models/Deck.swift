@@ -71,3 +71,43 @@ final class DeckEntry {
         self.quantity = quantity
     }
 }
+
+// MARK: - Format (Tournament / Casual)
+
+/// Each deck's format (the Decks tab it's in), kept in UserDefaults by deck ID
+/// rather than in the SwiftData store, so adding it needs no store migration.
+/// Only casual decks are listed: every other deck, including those saved
+/// before formats existed, is a tournament deck. Backups carry the format
+/// (`Backup.DeckEntryDTO.format`), like the website's `Deck.format`.
+enum DeckFormatStore {
+    static let key = "casualDeckIDs"
+    static var defaults: UserDefaults = .standard
+
+    private static var casualIDs: Set<String> {
+        get { Set(defaults.stringArray(forKey: key) ?? []) }
+        set { defaults.set(newValue.sorted(), forKey: key) }
+    }
+
+    static func format(of deckID: UUID) -> DeckFormat {
+        casualIDs.contains(deckID.uuidString) ? .casual : .tournament
+    }
+
+    static func set(_ format: DeckFormat, for deckID: UUID) {
+        var ids = casualIDs
+        if format == .casual { ids.insert(deckID.uuidString) } else { ids.remove(deckID.uuidString) }
+        casualIDs = ids
+    }
+
+    /// Forgets every deck's format (all decks deleted).
+    static func removeAll() {
+        defaults.removeObject(forKey: key)
+    }
+}
+
+extension Deck {
+    /// Competitive (follows the ban list) or Casual (for fun). See `DeckFormatStore`.
+    var format: DeckFormat {
+        get { DeckFormatStore.format(of: id) }
+        set { DeckFormatStore.set(newValue, for: id) }
+    }
+}
