@@ -15,29 +15,34 @@ Standing instruction from the repo owner (2026-12-09): **the Android pause
   `android/README.md` → Google Play). Keep `android/` building and its tests
   green: CI (`android.yml`) is part of "done" for any PR that touches it.
 - Android is behind web and iOS (no accounts, live prices, tournaments…).
-  The "web changes always ship to iOS too" rule below is still web + iOS only:
-  porting to Android is done through its own tickets, not in every PR, until
-  the owner says otherwise.
+  Closing that gap is still done through its own tickets; from 2026-12-09 on,
+  every **new** change also ships to Android in the same PR (next section).
 - Google Play requires new apps and updates to target the latest API level
   (API 36 since 2026-08-31). Keep `targetSdk` current.
 
-## Web changes always ship to iOS too
+## Every change ships to web, iOS and Android
 
-Standing instruction from the repo owner: **every change made to the web app
-(`web/`) must also be made to the iOS app (`OnePieceTCG/`) in the same PR**:
-features, behavior changes, fixes and UI changes. Do this without asking
-first. Web and iOS always have the same features.
+Standing instruction from the repo owner (2026-12-09, extends the earlier
+web + iOS rule): **every change made to any of the apps must be made to all
+three — the web app (`web/`), the iOS app (`OnePieceTCG/`) and the Android
+app (`android/`) — in the same PR**: features, behavior changes, fixes and UI
+changes. Do this without asking first.
 
 - Port the logic as well as the UI. Shared logic lives in matching files, each
   naming the others in its header comment, e.g. `web/src/lib/quickBuy.ts` ↔
-  `OnePieceTCG/OnePieceTCG/DeckBuilding/QuickBuy.swift`.
-- Mirror the web unit tests as XCTests with the same cases, so both platforms
-  provably behave the same.
+  `OnePieceTCG/OnePieceTCG/DeckBuilding/QuickBuy.swift` ↔
+  `android/app/src/main/java/com/chezley/onepiecetcg/domain/QuickBuy.kt`.
+- Mirror the web unit tests as XCTests and as Android JUnit tests
+  (`android/app/src/test/…`) with the same cases, so all platforms provably
+  behave the same.
 - iOS: new Swift files must also be added to
   `OnePieceTCG/OnePieceTCG.xcodeproj/project.pbxproj` (the generated project
   is committed).
-- CI builds and tests web and iOS (`.github/workflows/web.yml`, `ios.yml`).
-  A change isn't done until both are green.
+- CI builds and tests all three (`.github/workflows/web.yml`, `ios.yml`,
+  `android.yml`). A change isn't done until all are green.
+- If the change builds on something Android doesn't have yet (accounts, live
+  prices, tournaments…), port what can be ported, then create a follow-up
+  ticket (`pm create … --area frontend`) for the rest and name it in the PR.
 - If something genuinely can't be ported, say so in the PR and the ticket
   rather than skipping it silently.
 
@@ -45,8 +50,8 @@ first. Web and iOS always have the same features.
 
 Standing instruction from the repo owner (2026-12-01): **the version shown in
 the app changes with every update.** Any PR that changes the app (`web/src`,
-`web/public`, `web/index.html` or `OnePieceTCG/OnePieceTCG/`, apart from the
-card/play-rate/price data and tests) bumps the version by exactly one step.
+`web/public`, `web/index.html`, `OnePieceTCG/OnePieceTCG/` or `android/app/src/main/`, apart
+from the card/play-rate/price data and tests) bumps the version by exactly one step.
 Decide the level yourself, without asking:
 
 - **patch** (1.0.0 → 1.0.1): bug fixes, small tweaks, wording, styling,
@@ -130,7 +135,7 @@ export PATH="$PWD/tools:$PATH" PM_AGENT=<unique-name>
    is useless in the session list. Call the `set_session_title` tool
    (claude-code-remote) on your own session (`get_session` with no arguments
    gives its id) and title it `#<N> <ticket title>`, e.g.
-   `#122 Deck builder: opening-hand simulator and draw odds (web + iOS)`.
+   `#122 Deck builder: opening-hand simulator and draw odds (web + iOS + Android)`.
    If you claim a different ticket later in the same session, rename again.
    If `pm claim` finds nothing, rename it to say so (e.g. "PM: no claimable
    tickets").
