@@ -69,6 +69,9 @@ class AppSmokeTest {
     fun buildsADeckWithAlternateArtAndQuickBuy() {
         tab("Decks")
         waitForText("No competitive decks yet")
+        // OP01-001 is a block 1 card, out of Standard since April 1, 2026: build it as a Casual deck.
+        compose.onNodeWithText("Casual (0)").performClick()
+        waitForText("No casual decks yet")
         compose.onNodeWithText("New deck", useUnmergedTree = true).performClick()
         waitForText("Choose a Leader")
         waitForText("OP01-001 · Life 5", substring = true)
@@ -94,11 +97,12 @@ class AppSmokeTest {
             waitForText(shows, substring = true)
             compose.onNodeWithText("Done").performClick()
         }
-        // Competitive → Casual moves the deck to the other Decks tab.
+        // Casual → Competitive is refused: the Leader has rotated out of Standard.
         compose.onNodeWithContentDescription("Deck actions").performClick()
-        compose.onNodeWithText("Move to Casual").performClick()
-        waitForText("Moved to Casual decks.")
+        compose.onNodeWithText("Move to Competitive").performClick()
+        waitForText("This deck breaks Standard rotation", substring = true)
         compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Rotated out cards")
         waitForText("Casual (1)")
         compose.onNodeWithText("Casual (1)").performClick()
         waitForText("1/50")
