@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
         // New prices, play rates, tournaments and spoilers arrive without an app update (used from the next launch).
         lifecycleScope.launch { graph.refreshRemoteData() }
         lifecycleScope.launch { graph.account.reload() }
+        // Sync across devices while signed in (after sign-in and changes; onResume covers coming back).
+        lifecycleScope.launch { graph.sync.watch() }
         handleSignInCallback(intent)
 
         setContent {
@@ -57,6 +59,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val graph = AppGraph.get(applicationContext)
+        lifecycleScope.launch { graph.sync.sync() }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -161,6 +161,14 @@ class AccountStore(
         setMessage("Your account and its data were deleted.")
     }
 
+    // For sync (data/sync/SyncManager.kt)
+
+    /** Whether a session token is stored (signed in, or was until the server says otherwise). */
+    val hasSession: Boolean get() = token != null
+
+    /** A request with the session token. Throws [ApiError] (401: signed out) or an IOException when offline. */
+    suspend fun authorizedRequest(method: String, path: String, body: String? = null): String = request(method, path, body)
+
     // Plumbing
 
     private fun setMessage(text: String) = _state.update { it.copy(message = text) }

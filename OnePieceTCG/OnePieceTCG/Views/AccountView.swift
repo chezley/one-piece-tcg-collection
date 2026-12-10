@@ -19,7 +19,7 @@ struct AccountSection: View {
             } header: {
                 Text("Account")
             } footer: {
-                Text("Signing in is optional: everything works without an account, and your collection and decks stay on this device. An account is the first step towards syncing them across your devices.")
+                Text("Signing in is optional: everything works without an account, and your collection and decks stay on this device. Sign in to sync your collection, decks and marketplace settings with the website and your other devices.")
             }
         case .signedIn(let account):
             Section("Account") {
@@ -34,6 +34,50 @@ struct AccountSection: View {
                     .disabled(store.isWorking)
                 AccountMessages(store: store)
             }
+            SyncSection()
+        }
+    }
+}
+
+/// Settings → Sync (signed in): status, Sync now, the first-sync question and the backup kept
+/// before it. Port of `SyncRows` in the website's `web/src/pages/AccountPage.tsx`.
+private struct SyncSection: View {
+    @ObservedObject private var sync = SyncService.shared
+
+    var body: some View {
+        Section {
+            if case .confirm(let preview) = sync.status {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Merge this device with your account?").font(.headline)
+                    Text(Sync.firstSyncMessage(preview)).font(.footnote)
+                }
+                Button("Merge and sync") { Task { await sync.confirmFirstSync() } }
+                Button("Not now", role: .cancel) { sync.declineFirstSync() }
+            } else {
+                TimelineView(.periodic(from: .now, by: 30)) { context in
+                    LabeledContent("Sync", value: statusText(now: context.date))
+                }
+                Button("Sync now") { Task { await sync.syncNow() } }
+                    .disabled(sync.status == .syncing)
+            }
+            if let backup = sync.backupURL {
+                ShareLink(item: backup) {
+                    Text("Share backup from before the first sync")
+                }
+            }
+        } header: {
+            Text("Sync")
+        } footer: {
+            Text("Your collection, decks and marketplace settings sync with the website and your other devices while you’re signed in. Changes made offline upload when you’re back online.")
+        }
+    }
+
+    private func statusText(now: Date) -> String {
+        switch sync.status {
+        case .syncing: "Syncing…"
+        case .offline: "Offline: changes will upload later"
+        case .failed(let message): message
+        case .off, .idle, .confirm: Sync.lastSyncedText(sync.syncedAt, now: now)
         }
     }
 }

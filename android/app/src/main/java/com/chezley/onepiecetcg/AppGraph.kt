@@ -8,6 +8,7 @@ import com.chezley.onepiecetcg.data.repository.CardRepository
 import com.chezley.onepiecetcg.data.repository.DeckRepository
 import com.chezley.onepiecetcg.data.repository.RoomCardRepository
 import com.chezley.onepiecetcg.data.remote.RemoteData
+import com.chezley.onepiecetcg.data.sync.SyncManager
 import com.chezley.onepiecetcg.domain.PlayRateStore
 import com.chezley.onepiecetcg.domain.PriceHistoryStore
 import com.chezley.onepiecetcg.domain.PriceStore
@@ -25,6 +26,11 @@ class AppGraph private constructor(context: Context) {
     val account: AccountStore = AccountStore(context.noBackupFilesDir)
 
     private val appContext = context.applicationContext
+
+    /** Sync across devices while signed in; its state is kept out of backups like the session. */
+    val sync: SyncManager = SyncManager(database, settings, account, backups, context.noBackupFilesDir) {
+        runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "?"
+    }
 
     /** Play rates: the downloaded copy when it is newer than the bundled one, loaded once per launch. */
     val playRates: PlayRateStore by lazy {

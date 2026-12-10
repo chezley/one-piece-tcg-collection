@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.chezley.onepiecetcg.AppGraph
+import com.chezley.onepiecetcg.data.account.AccountStore
 import com.chezley.onepiecetcg.ThemeSetting
 import com.chezley.onepiecetcg.domain.Backup
 import com.chezley.onepiecetcg.domain.BackupCodec
@@ -70,6 +71,9 @@ fun SettingsScreen(
     var pendingImport by remember { mutableStateOf<Backup?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
     val version = remember { appVersion(context) }
+    val accountState by graph.account.state.collectAsState()
+    // Said before replacing or deleting data: while signed in, sync changes the other devices too.
+    val syncNote = if (accountState.status == AccountStore.Status.SIGNED_IN) " While you’re signed in, this also changes them on your other devices." else ""
 
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri ?: return@rememberLauncherForActivityResult
@@ -156,7 +160,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text("Replace your collection and decks with this backup?") },
-            text = { Text("The backup has ${backup.collection.size} collection entries and ${backup.decks.size} decks.") },
+            text = { Text("The backup has ${backup.collection.size} collection entries and ${backup.decks.size} decks.$syncNote") },
             confirmButton = {
                 TextButton(onClick = {
                     pendingImport = null
@@ -178,6 +182,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete your whole collection and all decks from this device?") },
+            text = if (syncNote.isEmpty()) null else ({ Text(syncNote.trim()) }),
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false

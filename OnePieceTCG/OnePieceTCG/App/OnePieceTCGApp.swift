@@ -6,6 +6,7 @@ struct OnePieceTCGApp: App {
     private let modelContainer: ModelContainer
     /// Set when the saved store couldn't be opened and was moved aside (see `PersistenceController.open`).
     private let storeRecovery: StoreRecovery?
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let opened = PersistenceController.open()
@@ -31,6 +32,8 @@ struct OnePieceTCGApp: App {
             } catch {
                 assertionFailure("Failed to seed catalog: \(error)")
             }
+            // Sync across devices while signed in (needs the catalog to store synced cards).
+            SyncService.shared.configure(container: container)
         }
     }
 
@@ -38,6 +41,9 @@ struct OnePieceTCGApp: App {
         WindowGroup {
             RootTabView()
                 .dataRecoveryNotice(storeRecovery)
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await SyncService.shared.sync() } }
+                }
         }
         .modelContainer(modelContainer)
     }

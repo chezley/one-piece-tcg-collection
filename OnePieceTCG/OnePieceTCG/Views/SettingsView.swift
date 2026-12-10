@@ -134,14 +134,21 @@ struct SettingsView: View {
                 Button("Cancel", role: .cancel) { pendingImport = nil }
             } message: {
                 if let backup = pendingImport {
-                    Text("The backup has \(backup.collection.count) collection entries and \(backup.decks.count) decks.")
+                    Text("The backup has \(backup.collection.count) collection entries and \(backup.decks.count) decks.\(syncNote)")
                 }
             }
             .confirmationDialog("Delete your whole collection and all decks from this device?",
                                 isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                 Button("Delete all data", role: .destructive, action: deleteAll)
+            } message: {
+                if !syncNote.isEmpty { Text(syncNote.trimmingCharacters(in: .whitespaces)) }
             }
         }
+    }
+
+    /// Said before replacing or deleting data: while signed in, sync changes the other devices too.
+    @MainActor private var syncNote: String {
+        AccountStore.shared.account != nil ? " While you’re signed in, this also changes them on your other devices." : ""
     }
 
     private func reload() {

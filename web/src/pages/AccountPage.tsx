@@ -9,6 +9,8 @@ import {
 } from '../lib/account';
 import { APP_NAME } from '../lib/legal';
 import { ApiError, accountApi, linkProvider, signIn, useAccount, type AccountState } from '../state/account';
+import { firstSyncMessage, lastSyncedText } from '../lib/sync';
+import { useStore } from '../state/Store';
 
 const errorText = (e: unknown) => authErrorMessage(e instanceof ApiError ? e.code : 'failed');
 
@@ -55,7 +57,7 @@ export function AccountPanel() {
         <>
           <p className="muted small">
             Signing in is optional: everything works without an account, and your collection and decks stay in this browser.
-            An account is the first step towards syncing them across your devices.
+            Sign in to sync your collection, decks and marketplace settings with the iOS and Android apps and your other browsers.
           </p>
           <SignInButtons providers={AUTH_PROVIDERS.map((p) => p.id).filter((p) => state.config.providers.includes(p))} onPress={signIn} />
         </>
@@ -65,6 +67,7 @@ export function AccountPanel() {
             <span>Signed in as <strong>{accountTitle(state.account)}</strong></span>
             <span className="muted">{state.account.identities.map((i) => providerName(i.provider)).join(', ')}</span>
           </div>
+          <SyncRows />
           <div className="link-rows">
             <Link to="/account" className="row link-row">
               <span>Manage account</span>
@@ -78,6 +81,62 @@ export function AccountPanel() {
       )}
       {(error || message) && <p className={error || isError ? 'error-text' : 'notice'} role="status">{error ?? message}</p>}
     </section>
+  );
+}
+
+/** Sync status, Sync now, the first-sync question and the backup kept before it (state/sync.ts). */
+function SyncRows() {
+  const { sync } = useStore();
+  const { status } = sync;
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 30_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const downloadBackup = () => {
+    if (!sync.backup) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(sync.backup, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `logposedeck-before-sync-${sync.backup.exportedAt.slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (status.state === 'off') return null;
+  if (status.state === 'paused') {
+    return <p className="notice small" role="status">Sync is paused: data saved in this browser couldn’t be read (see the notice above). Download it, then reload the page.</p>;
+  }
+  if (status.state === 'confirm') {
+    return (
+      <div className="recovery-notice" role="alertdialog" aria-label="Merge with your account">
+        <p><strong>Merge this browser with your account?</strong></p>
+        <p className="small">{firstSyncMessage(status.preview, 'This browser')}</p>
+        <div className="recovery-actions">
+          <button type="button" className="btn primary" onClick={sync.confirmFirstSync}>Merge and sync</button>
+          <button type="button" className="btn" onClick={sync.declineFirstSync}>Not now</button>
+        </div>
+      </div>
+    );
+  }
+  const line = status.state === 'syncing' ? 'Syncing…'
+    : status.state === 'offline' ? 'Offline: changes will upload when you’re back online'
+      : status.error ?? lastSyncedText(status.syncedAt, Date.now());
+  return (
+    <>
+      <div className="row">
+        <span>Sync</span>
+        <span className={status.state === 'error' ? 'error-text small' : 'muted small'} role="status">{line}</span>
+        <button type="button" className="btn small" disabled={status.state === 'syncing'} onClick={sync.syncNow}>Sync now</button>
+      </div>
+      {sync.backup && (
+        <p className="muted small">
+          This browser’s data from before its first sync is kept as a backup.{' '}
+          <button type="button" className="link-button" onClick={downloadBackup}>Download it</button>
+        </p>
+      )}
+    </>
   );
 }
 

@@ -160,6 +160,7 @@ to check Apple's and Google's ID tokens against their published keys), schema in
 | `POST /api/auth/link-ticket` | a 10-minute ticket to add another method to the signed-in account |
 | `POST /api/auth/refresh`, `POST /api/auth/signout[?all=1]` | rotate the token; sign out here / everywhere |
 | `GET /api/account`, `GET /api/account/export`, `DELETE /api/account`, `DELETE /api/account/identities/{provider}` | profile, GDPR export, deletion, unlink |
+| `POST /api/sync/pull`, `POST /api/sync/push` | sync across devices (below) |
 
 - **Security**: OAuth `state` (single use, 10 minutes, stored in D1 and bound to the browser by a
   cookie), PKCE for Google and Discord, OpenID `nonce` for Apple and Google, ID-token signature,
@@ -181,6 +182,32 @@ to check Apple's and Google's ID tokens against their published keys), schema in
 
 Without a D1 database or provider keys, a stage serves `{"accounts": false}` and the apps show no
 sign-in, so deploys never break.
+
+### Sync across devices
+
+Ticket #133. While signed in, the website and the iOS and Android apps sync the collection, decks and
+marketplace settings (Settings → Account → Sync shows the status and a Sync now button). Server:
+`worker/sync.ts`, table `sync_docs` (migration `0003_sync.sql`). Merge logic: `src/lib/sync.ts` ↔
+`OnePieceTCG/OnePieceTCG/Sync/Sync.swift` ↔ `android/.../domain/Sync.kt` (same tests on all three);
+the devices' side: `src/state/sync.ts`, `Sync/SyncService.swift`, `data/sync/SyncManager.kt`.
+
+- **Cost-aware**: one row per document, not per card: `collection`, `settings` and `deck:<id>` per
+  deck, each the JSON the backup file uses for it. A sync reads the user's rows once
+  (`pull` returns only the documents newer than the versions the device sends) and writes only the
+  documents that changed.
+- **Versions**: each write names the version it was based on (`UPDATE … WHERE version = ?`); a stale
+  one is refused and the server's copy comes back, so two devices can't both win. Deleted decks stay
+  as tombstones so the other devices learn about them.
+- **Offline first**: each device keeps the version and body it last synced of every document (the
+  base). Whatever differs from the base uploads on the next sync, so offline changes need no queue.
+- **Conflicts**: the collection merges per card (base + both devices' changes, so no copies are
+  lost); decks are last-writer-wins by `updatedAt`, and an edit beats a deletion; settings keep the
+  device's own. Cards an app's catalog doesn't have yet are kept, not deleted.
+- **First sync** of a device with an account: when both have data, the device shows what will happen
+  and asks first; they are merged (the larger count of each card, every deck), never overwritten, and
+  a backup of the device's data is kept (website: `optcg.syncBackup.v1`, downloadable in Settings).
+- Limits: 1.5 MB per document, 2,000 documents per account, 200 changes per push. Synced documents are
+  part of the account export and deleted with the account.
 
 ### Practice statistics (no sign-in)
 

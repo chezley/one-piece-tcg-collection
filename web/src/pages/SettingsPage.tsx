@@ -11,8 +11,9 @@ import { useStore, type Theme } from '../state/Store';
 export function SettingsPage() {
   const {
     catalog, playRates, prices, owned, decks, replaceCollection, replaceDecks, theme, setTheme,
-    marketplace, setMarketplace, quickBuyOnlyMissing, setQuickBuyOnlyMissing,
+    marketplace, setMarketplace, quickBuyOnlyMissing, setQuickBuyOnlyMissing, sync,
   } = useStore();
+  const everywhere = sync.status.state !== 'off' ? ' While you’re signed in, this also changes them on your other devices.' : '';
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -29,7 +30,7 @@ export function SettingsPage() {
   const importData = async (file: File) => {
     try {
       const backup = parseBackup(await file.text());
-      if (!window.confirm(`Replace your collection and decks with this backup (${backup.collection.length} entries, ${backup.decks.length} decks)?`)) return;
+      if (!window.confirm(`Replace your collection and decks with this backup (${backup.collection.length} entries, ${backup.decks.length} decks)?${everywhere}`)) return;
       replaceCollection(backup.collection);
       replaceDecks(backup.decks);
       setMessage('Backup restored.');
@@ -39,7 +40,7 @@ export function SettingsPage() {
   };
 
   const reset = () => {
-    if (window.confirm('Delete your whole collection and all decks from this browser?')) {
+    if (window.confirm(`Delete your whole collection and all decks from this browser?${everywhere}`)) {
       replaceCollection([]);
       replaceDecks([]);
       setMessage('All data deleted.');
