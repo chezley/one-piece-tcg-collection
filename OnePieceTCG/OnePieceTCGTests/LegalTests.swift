@@ -56,11 +56,12 @@ final class LegalTests: XCTestCase {
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
         // Accounts: email, name and user ID, linked to the person. Practice statistics (#168): gameplay
-        // content, not linked to anyone. All for app functionality only, never tracking.
+        // content, not linked to anyone. Sync (#133): the collection, decks and settings as other user
+        // content, linked to the account. All for app functionality only, never tracking.
         let collected = plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []
         XCTAssertEqual(Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String }), [
             "NSPrivacyCollectedDataTypeEmailAddress", "NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypeUserID",
-            "NSPrivacyCollectedDataTypeGameplayContent",
+            "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeGameplayContent",
         ])
         for type in collected {
             let anonymous = type["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeGameplayContent"
