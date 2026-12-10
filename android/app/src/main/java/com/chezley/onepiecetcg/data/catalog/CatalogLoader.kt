@@ -8,6 +8,7 @@ import com.chezley.onepiecetcg.data.db.CardEntity
 import com.chezley.onepiecetcg.data.db.joinColumn
 import com.chezley.onepiecetcg.data.db.CardSetEntity
 import com.chezley.onepiecetcg.domain.Printings
+import com.chezley.onepiecetcg.domain.Rotation
 import java.io.IOException
 import org.json.JSONException
 import org.json.JSONObject
@@ -80,6 +81,21 @@ object CatalogLoader {
         } catch (e: JSONException) {
             throw CatalogLoaderException("Malformed catalog asset: $resourceName", e)
         }
+    }
+
+    /**
+     * The bundled Standard-rotation block table (assets/blocks.json: card number → block,
+     * see [Rotation]); empty, and logged, if it is missing or unreadable.
+     */
+    fun loadRotationBlocks(assets: AssetManager): Map<String, Int> = try {
+        val obj = JSONObject(assets.open(Rotation.ASSET).use { it.reader().readText() })
+        obj.keys().asSequence().associateWith { obj.getInt(it) }
+    } catch (e: IOException) {
+        Log.e(LOG_TAG, "No rotation block table", e)
+        emptyMap()
+    } catch (e: JSONException) {
+        Log.e(LOG_TAG, "Malformed rotation block table", e)
+        emptyMap()
     }
 
     internal fun parseDataset(json: String): CatalogDataset {

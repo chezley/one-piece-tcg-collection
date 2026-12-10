@@ -28,8 +28,8 @@ struct DecksView: View {
                     .pickerStyle(.segmented)
                 } footer: {
                     Text(format == .tournament
-                         ? "Competitive decks follow the official ban list: banned cards and banned pairs can't be added."
-                         : "Casual decks are for fun: anything goes, and banned cards only show a warning.")
+                         ? "Competitive decks follow the official ban list and Standard rotation: banned cards, banned pairs and rotated-out cards can't be added."
+                         : "Casual decks are for fun: anything goes, and banned or rotated-out cards only show a warning.")
                 }
                 if decksInTab.isEmpty {
                     ContentUnavailableView(
@@ -64,7 +64,9 @@ struct DecksView: View {
             .sheet(isPresented: $isPickingLeader) {
                 NavigationStack {
                     LeaderPickerView(repository: repository, refusal: { leader in
-                        BanList.refusal(format: format, adding: leader.id, leaderID: nil, cardIDs: []).map { BanList.describeRefusal($0) }
+                        BanList.refusal(format: format, adding: leader.id, leaderID: nil, cardIDs: []).map {
+                            (label: BanList.violationLabel([$0]) ?? "Banned", message: BanList.describeRefusal($0))
+                        }
                     }) { leader in
                         isPickingLeader = false
                         createDeck(leader: leader)
@@ -104,8 +106,8 @@ private struct DeckRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(deck.name).font(.headline)
-                    if !BanList.violations(leaderID: deck.leaderID, cardIDs: Array(deck.counts.keys)).isEmpty {
-                        Text("Banned cards").font(.caption2.bold()).foregroundStyle(.red)
+                    if let issue = BanList.violationLabel(BanList.violations(leaderID: deck.leaderID, cardIDs: Array(deck.counts.keys))) {
+                        Text("\(issue) cards").font(.caption2.bold()).foregroundStyle(.red)
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(.red.opacity(0.14), in: Capsule())
                     }

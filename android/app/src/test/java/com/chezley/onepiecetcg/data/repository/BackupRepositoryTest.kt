@@ -13,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.data.db.toDomain
+import com.chezley.onepiecetcg.domain.Rotation
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
@@ -45,6 +46,7 @@ class BackupRepositoryTest {
 
     @Before
     fun setUp() {
+        Rotation.setCardBlocks(emptyMap()) // Rotation is covered by RotationTest; the app registers real blocks at launch.
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         backups = BackupRepository(db)

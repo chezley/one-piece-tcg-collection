@@ -6,10 +6,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 /** Same cases as iOS BanListTests and web/src/lib/banList.test.ts. */
 class BanListTest {
+    /** No card has rotated out unless a test says so (see RotationTest). */
+    @Before
+    fun noRotation() = Rotation.setCardBlocks(emptyMap())
+
     @Test
     fun knowsBannedCards() {
         assertTrue(BanList.isBanned("OP06-116"))

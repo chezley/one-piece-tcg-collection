@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { banRefusal, deckFormat, describeRefusal } from '../lib/banList';
+import { blocksFromCatalog, setCardBlocks } from '../lib/rotation';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
@@ -177,6 +178,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ])
       .then(([catalog, playRates, prices, links, tournaments, spoilers, art]) => {
         if (cancelled) return;
+        setCardBlocks(blocksFromCatalog(catalog.cards));
         setData({
           status: 'ready',
           catalog,

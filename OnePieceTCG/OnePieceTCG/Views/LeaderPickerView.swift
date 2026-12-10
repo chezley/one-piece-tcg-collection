@@ -5,9 +5,10 @@ import SwiftUI
 struct LeaderPickerView: View {
     let repository: DeckRepository
     var playRates: PlayRateStore = .shared
-    /// Why a Leader can't be picked (e.g. banned in a tournament deck); such
-    /// Leaders are marked "Banned" and explain why when tapped.
-    var refusal: (Card) -> String? = { _ in nil }
+    /// Why a Leader can't be picked (e.g. banned or rotated out in a tournament
+    /// deck); such Leaders are marked with `label` ("Banned", "Rotated out") and
+    /// explain why when tapped.
+    var refusal: (Card) -> (label: String, message: String)? = { _ in nil }
     let onPick: (Card) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -40,14 +41,14 @@ struct LeaderPickerView: View {
             }
             ForEach(filtered) { leader in
                 let why = refusal(leader)
-                Button { if let why { refused = why } else { onPick(leader) } } label: {
+                Button { if let why { refused = why.message } else { onPick(leader) } } label: {
                     HStack(spacing: 12) {
                         CardThumbnail(urlString: leader.imageURL, width: 44)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(leader.name).font(.headline).foregroundStyle(.primary)
-                                if why != nil {
-                                    Text("Banned").font(.caption2.bold()).foregroundStyle(.red)
+                                if let why {
+                                    Text(why.label).font(.caption2.bold()).foregroundStyle(.red)
                                         .padding(.horizontal, 6).padding(.vertical, 1)
                                         .background(.red.opacity(0.14), in: Capsule())
                                 }

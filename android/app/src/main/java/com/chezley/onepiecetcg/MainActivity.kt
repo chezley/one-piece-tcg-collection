@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.chezley.onepiecetcg.data.catalog.CatalogLoader
 import com.chezley.onepiecetcg.navigation.RootScaffold
 import com.chezley.onepiecetcg.ui.theme.OnePieceTCGTheme
+import com.chezley.onepiecetcg.domain.Rotation
 import kotlinx.coroutines.launch
 
 private const val LOG_TAG = "MainActivity"
@@ -30,6 +31,9 @@ class MainActivity : ComponentActivity() {
 
         val graph = AppGraph.get(applicationContext)
         val database = graph.database
+        // Standard rotation needs every card's block (see Rotation.kt): a small bundled
+        // table, read before the first frame so deck legality is right from the start.
+        Rotation.setCardBlocks(CatalogLoader.loadRotationBlocks(assets))
         lifecycleScope.launch {
             val insertedCount = CatalogLoader.seedCatalog(applicationContext, database)
             Log.i(LOG_TAG, "Catalog seed complete: $insertedCount new card(s) inserted")

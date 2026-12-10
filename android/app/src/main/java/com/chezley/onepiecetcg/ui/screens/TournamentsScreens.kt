@@ -287,8 +287,8 @@ fun DecklistScreen(eventId: String, standingIndex: Int, onBack: () -> Unit, onOp
             title = { Text("Import to which decks?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // A list that breaks the ban list can only be Casual: Competitive is left out and the reason shown.
-                    Text(BanList.importRefusal(DeckFormat.TOURNAMENT, result.leaderId, cardIds) ?: "Competitive follows the ban list. Casual allows anything.")
+                    // A list that breaks the ban list or Standard rotation can only be Casual: Competitive is left out and the reason shown.
+                    Text(BanList.importRefusal(DeckFormat.TOURNAMENT, result.leaderId, cardIds) ?: "Competitive follows the ban list and Standard rotation. Casual allows anything.")
                     DeckFormat.entries.filter { BanList.importRefusal(it, result.leaderId, cardIds) == null }.forEach { format ->
                         Button(onClick = { importAs(format) }, modifier = Modifier.fillMaxWidth()) { Text(format.title) }
                     }

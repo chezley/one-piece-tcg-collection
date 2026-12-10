@@ -59,8 +59,11 @@ import com.chezley.onepiecetcg.ui.components.swatch
 @Composable
 fun LeaderPickerDialog(
     onDismiss: () -> Unit,
-    /** Why a Leader can't be picked (e.g. banned in a Competitive deck): it is marked "Banned" and explains why when tapped. */
-    refusal: (Card) -> String? = { null },
+    /**
+     * Why a Leader can't be picked (e.g. banned or rotated out in a Competitive deck), as a badge
+     * label ("Banned", "Rotated out") and a message: it is marked and explains why when tapped.
+     */
+    refusal: (Card) -> Pair<String, String>? = { null },
     onPick: (Card) -> Unit,
 ) {
     var refused by remember { mutableStateOf<String?>(null) }
@@ -100,7 +103,7 @@ fun LeaderPickerDialog(
                         val stats = graph.playRates.leader(leader.id)
                         val why = refusal(leader)
                         Row(
-                            Modifier.fillMaxWidth().clickable { if (why != null) refused = why else onPick(leader) }.padding(16.dp, 8.dp),
+                            Modifier.fillMaxWidth().clickable { if (why != null) refused = why.second else onPick(leader) }.padding(16.dp, 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             CardImage(leader, width = 44.dp, contentDescription = null)
@@ -108,7 +111,7 @@ fun LeaderPickerDialog(
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(leader.name, fontWeight = FontWeight.SemiBold)
-                                    if (why != null) { Spacer(Modifier.width(6.dp)); RedBadge("Banned") }
+                                    if (why != null) { Spacer(Modifier.width(6.dp)); RedBadge(why.first) }
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     ColorDots(leader.colors)
@@ -140,7 +143,7 @@ fun LeaderPickerDialog(
     }
 }
 
-/** A small red label: "Banned", "Banned cards". */
+/** A small red label: "Banned", "Rotated out cards". */
 @Composable
 fun RedBadge(text: String) {
     Text(

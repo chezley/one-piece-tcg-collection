@@ -36,6 +36,7 @@ for (const file of readdirSync(join(app, 'CatalogData')).filter((f) => f.endsWit
       variantRarities: c.variantRarities ?? {},
       reprintSets: c.reprintSets ?? {},
       products: c.products ?? [],
+      block: c.blockIcon ?? null,
     });
   }
 }

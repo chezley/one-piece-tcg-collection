@@ -152,6 +152,7 @@ val syncCatalogAssets = tasks.register<SyncCatalogAssets>("syncCatalogAssets") {
         appData.file("Prices/price-history.json"),
         appData.file("Tournaments/tournaments.json"),
         appData.file("Spoilers/spoilers.json"),
+        appData.file("Rotation/blocks.json"),
     )
     outputDir.set(layout.buildDirectory.dir("generated/catalogAssets"))
 }

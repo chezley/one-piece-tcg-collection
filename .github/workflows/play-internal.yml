@@ -17,6 +17,7 @@ on:
       - android/**
       - OnePieceTCG/OnePieceTCG/CatalogData/**
       - OnePieceTCG/OnePieceTCG/PlayRates/**
+      - OnePieceTCG/OnePieceTCG/Rotation/**
       - VERSION
       - .github/workflows/play-internal.yml
   workflow_dispatch:

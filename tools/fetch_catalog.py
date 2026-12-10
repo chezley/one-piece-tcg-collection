@@ -32,6 +32,8 @@ import re
 import sys
 import time
 import urllib.request
+
+import build_blocks  # tools/build_blocks.py: the apps' block table
 from collections import OrderedDict
 
 BASE = "https://en.onepiece-cardgame.com/cardlist/"
@@ -290,6 +292,10 @@ def main() -> int:
                 base["products"] = []
                 base["reprintSets"] = {}
                 cards[c["id"]] = existing = base
+            elif c["blockIcon"] is not None and (existing["blockIcon"] is None or c["blockIcon"] > existing["blockIcon"]):
+                # A reprint with a newer block number keeps every printing of the card
+                # number legal (Bandai's Block Number System), so keep the highest.
+                existing["blockIcon"] = c["blockIcon"]
             if c["printId"] != c["id"] and c["printId"] not in existing["variants"]:
                 existing["variants"].append(c["printId"])
                 if re.search(r"_p\d+$", c["printId"]):
@@ -348,6 +354,8 @@ def main() -> int:
             f.write("\n")
         total += len(set_cards)
     print(f"wrote {len(by_set)} set files, {total} unique cards -> {args.out}", file=sys.stderr)
+    if os.path.abspath(args.out) == os.path.abspath(build_blocks.CATALOG_DIR):
+        build_blocks.main()
     return 0
 
 

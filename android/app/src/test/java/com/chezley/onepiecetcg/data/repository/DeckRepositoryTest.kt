@@ -9,6 +9,7 @@ import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.domain.BanViolation
 import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
+import com.chezley.onepiecetcg.domain.Rotation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -34,6 +35,7 @@ class DeckRepositoryTest {
 
     @Before
     fun setUp() {
+        Rotation.setCardBlocks(emptyMap()) // Rotation is covered by RotationTest; the app registers real blocks at launch.
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
         repository = DeckRepository(db)

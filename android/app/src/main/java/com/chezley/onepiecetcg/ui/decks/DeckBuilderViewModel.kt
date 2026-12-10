@@ -149,7 +149,7 @@ class DeckBuilderViewModel(
         }
     }
 
-    /** Bans the deck breaks (banned cards, banned pairs); shown as a warning, like the website. */
+    /** Bans the deck breaks (banned cards, banned pairs, rotated-out cards); shown as a warning, like the website. */
     fun banIssues(s: DeckBuilderUiState = _state.value): List<BanViolation> =
         BanList.violations(s.leader?.id, s.deck?.cards?.keys.orEmpty())
 
@@ -166,7 +166,7 @@ class DeckBuilderViewModel(
     fun add(card: Card, copies: Int = 1) {
         val s = _state.value
         val newBans = BanList.bansAdded(card.id, s.leader?.id, s.deck?.cards?.keys.orEmpty())
-        perform(notice = newBans.takeIf { it.isNotEmpty() }?.let { bans -> "Banned: " + bans.joinToString(" ") { describe(it, s) } }) {
+        perform(notice = BanList.violationLabel(newBans)?.let { label -> "$label: " + newBans.joinToString(" ") { describe(it, s) } }) {
             decks.addCopies(deckId, card, copies)
         }
     }
