@@ -147,6 +147,13 @@ struct PracticeRoundView: View {
     @State private var s: Practice.State
     @State private var grade: Practice.RoundGrade?
     @State private var pending: PendingCost?
+    /// How other players decided with hands like this one (ticket #168): nil while loading.
+    @State private var crowd: Practice.Stats??
+
+    /// The kind of hand the first hand dealt was, for the practice statistics.
+    private var bucket: String? {
+        Practice.handBucket(rules, Array(s.original.prefix(HandOdds.openingHandSize)), goingFirst: s.goingFirst)
+    }
 
     init(round: PracticeRound, onFinish: @escaping (Practice.RoundGrade, Deck) -> Void, onAgain: @escaping () -> Void, onQuit: @escaping () -> Void) {
         self.round = round
@@ -191,6 +198,15 @@ struct PracticeRoundView: View {
             let g = Practice.gradeRound(rules, s)
             grade = g
             onFinish(g, round.deck)
+            guard let bucket else {
+                crowd = .some(nil)
+                return
+            }
+            let kept = !s.mulliganed
+            Task {
+                let stats = await PracticeStatsClient.send(bucket: bucket, kept: kept, total: g.total)
+                crowd = .some(stats)
+            }
         }
     }
 
@@ -352,6 +368,26 @@ struct PracticeRoundView: View {
             }
         } header: {
             Text("Keep or mulligan: \(g.decisionScore) / 100")
+        }
+        Section {
+            if let bucket {
+                Text("Hands like this: \(Practice.describeBucket(bucket)).").font(.footnote).foregroundStyle(.secondary)
+            }
+            switch crowd {
+            case .none:
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Loading…").foregroundStyle(.secondary)
+                }
+            case .some(.none):
+                Text("Other players’ choices aren’t available right now.").font(.footnote).foregroundStyle(.secondary)
+            case .some(.some(let stats)):
+                ForEach(Array(Practice.statsSummary(stats, kept: kept).enumerated()), id: \.offset) { i, line in
+                    Text(line).font(i == 0 ? .body : .footnote)
+                }
+            }
+        } header: {
+            Text("How other players decided")
         }
         Section {
             Text("You put \(g.boardCost) cost of Characters and Stages on the board. The best line with the same draws puts \(g.best.boardCost).")

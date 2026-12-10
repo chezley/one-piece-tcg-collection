@@ -84,14 +84,14 @@ enum Legal {
     }
 
     /// Date the privacy policy last changed (YYYY-MM-DD). Update it with every change below.
-    static let privacyUpdated = "2026-12-08"
+    static let privacyUpdated = "2026-12-10"
 
     /// The privacy policy, in plain language. Add a section (and update privacyUpdated, the privacy
     /// manifest and the App Store privacy answers in OnePieceTCG/README.md) before shipping anything
-    /// that collects data: sync, analytics, ads or payments. Accounts are covered (ticket #132).
+    /// that collects data: sync, analytics, ads or payments. Accounts (ticket #132) and practice statistics (#168) are covered.
     static let privacyPolicy: [PolicySection] = [
         PolicySection(title: "The short version", paragraphs: [
-            "Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store only what is needed to sign you in (see Accounts). There are no analytics, no ads and no tracking, and we never sell or share your personal data.",
+            "Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store only what is needed to sign you in (see Accounts). Practice rounds add to anonymous totals that show how other players decided (see Practice statistics). There are no analytics, no ads and no tracking, and we never sell or share your personal data.",
         ]),
         PolicySection(title: "What is stored, and where", paragraphs: [
             "Your collection, decks and settings are saved only on your device: in your browser storage on the website, and in the app on iOS. They are never sent to us.",
@@ -104,6 +104,11 @@ enum Legal {
             "Sign-in methods that share the same verified email address are linked to one account automatically. You can see, add and remove them in Settings → Account.",
             "Account data is stored in Cloudflare D1, a database run by Cloudflare. A sign-in expires after 30 days without use. Your account data is kept until you delete your account.",
             "You can download everything we store about your account with Settings → Account → Export account data, and delete your account at any time with Settings → Account → Delete account, which deletes all of its data straight away. Deleting your account does not delete the collection and decks on your device.",
+        ]),
+        PolicySection(title: "Practice statistics", paragraphs: [
+            "When you finish a round on the Practice tab, the app sends us an anonymous summary so everyone can see how other players decided with hands like theirs: the Leader, whether you went first or second, a rough profile of the opening hand (how many cards costing 2 or less, about how much counter value, how many cards costing 5 or more), whether you kept or mulliganed, and your grade.",
+            "The summary contains no account, no device ID, no deck list and nothing else about you. We only add it to running totals per kind of hand, which are stored in Cloudflare D1; single rounds are not kept. To prevent abuse, requests are counted per IP address for 10 minutes, and that count is not linked to the totals.",
+            "Because the totals cannot be traced back to anyone, they cannot be looked up or deleted per person. Your own practice history stays on your device.",
         ]),
         PolicySection(title: "What the app downloads", paragraphs: [
             "The app downloads the card catalog, card images, prices, play rates, tournament results and spoilers from our website. These requests contain no personal data about you.",

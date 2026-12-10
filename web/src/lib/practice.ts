@@ -985,3 +985,91 @@ export function parseHistory(raw: unknown): PracticeHistory {
     : [];
   return { rounds: num(h.rounds), totalSum: num(h.totalSum), streak: num(h.streak), bestStreak: num(h.bestStreak), recent: recent.slice(0, RECENT_RESULTS) };
 }
+
+// ---------- How other players decided (ticket #168) ----------
+//
+// Players practice with their own decks, so the same hand practically never repeats: results are
+// grouped by *kind* of hand. A bucket is the Leader, going first or second, and a rough profile of
+// the first hand dealt. The server (web/worker/practice.ts) keeps running totals per bucket only.
+
+/** Rounds a bucket needs before its percentages are shown. */
+export const STATS_MIN_ROUNDS = 20;
+/** What the server accepts as a bucket (checked again there). */
+export const BUCKET_PATTERN = /^[A-Z0-9]{1,8}-\d{3}:[fs]:l[0-4]:c[0-3]:b[0-2]$/;
+
+/**
+ * "OP01-001:f:l2:c1:b0": Leader, going (f)irst or (s)econd, Characters and Stages costing 2 or
+ * less (l, up to 4), counter band (c: 0–1000, 2000–3000, 4000–5000, 6000+) and cards costing 5 or
+ * more (b, up to 2). Null for a Leader ID the server wouldn't take.
+ */
+export function handBucket(rules: PracticeRules, hand: string[], goingFirst: boolean): string | null {
+  const cards = hand.map((id) => card(rules, id));
+  const low = cards.filter((c) => (c.category === 'Character' || c.category === 'Stage') && (c.cost ?? 0) <= 2).length;
+  const counter = cards.reduce((sum, c) => sum + (c.counter ?? 0), 0);
+  const big = cards.filter((c) => (c.cost ?? 0) >= 5).length;
+  const bucket = `${rules.leader.id}:${goingFirst ? 'f' : 's'}:l${Math.min(low, 4)}:c${Math.floor(Math.min(counter, 6000) / 2000)}:b${Math.min(big, 2)}`;
+  return BUCKET_PATTERN.test(bucket) ? bucket : null;
+}
+
+const COUNTER_BANDS = ['0–1000 counter', '2000–3000 counter', '4000–5000 counter', '6000+ counter'];
+
+/** "Going first, 2 Characters/Stages costing 2 or less, 2000–3000 counter, no cards costing 5+". */
+export function describeBucket(bucket: string): string {
+  const m = /:([fs]):l(\d):c(\d):b(\d)$/.exec(bucket);
+  if (!m) return '';
+  const low = Number(m[2]);
+  const big = Number(m[4]);
+  return [
+    m[1] === 'f' ? 'Going first' : 'Going second',
+    `${low === 4 ? '4+' : low} ${low === 1 ? 'Character/Stage' : 'Characters/Stages'} costing 2 or less`,
+    COUNTER_BANDS[Number(m[3])],
+    big === 0 ? 'no cards costing 5+' : big === 1 ? '1 card costing 5+' : '2+ cards costing 5+',
+  ].join(', ');
+}
+
+/** Running totals for one bucket, as the server returns them. */
+export interface PracticeStats {
+  kept: number;
+  mulliganed: number;
+  /** Sums of the round grades (0–100) of each choice. */
+  keptTotal: number;
+  mulliganedTotal: number;
+}
+
+/** Reads the server's answer, or null if it isn't one. */
+export function parseStats(raw: unknown): PracticeStats | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null);
+  const kept = n(r.kept);
+  const mulliganed = n(r.mulliganed);
+  const keptTotal = n(r.keptTotal);
+  const mulliganedTotal = n(r.mulliganedTotal);
+  if (kept === null || mulliganed === null || keptTotal === null || mulliganedTotal === null) return null;
+  return { kept, mulliganed, keptTotal, mulliganedTotal };
+}
+
+/** The lines shown on the results screen: how others decided, and how each choice went for them. */
+export function statsSummary(stats: PracticeStats, kept: boolean): string[] {
+  const rounds = stats.kept + stats.mulliganed;
+  if (rounds < STATS_MIN_ROUNDS) return [`Not enough players yet: ${rounds} of ${STATS_MIN_ROUNDS} rounds with hands like this.`];
+  const keptShare = Math.round((100 * stats.kept) / rounds);
+  const lines = [`${keptShare}% of players kept hands like this and ${100 - keptShare}% mulliganed (${rounds} rounds).`];
+  const mostKept = stats.kept > stats.mulliganed;
+  if (stats.kept === stats.mulliganed) lines.push('Players are split on hands like this.');
+  else if (mostKept === kept) lines.push(`You ${kept ? 'kept' : 'mulliganed'}, like most players.`);
+  else lines.push(`You ${kept ? 'kept' : 'mulliganed'}; most players ${kept ? 'mulliganed' : 'kept'}.`);
+  const average = (sum: number, n: number) => Math.round(sum / n);
+  const grades: string[] = [];
+  if (stats.kept > 0) {
+    const a = average(stats.keptTotal, stats.kept);
+    grades.push(`players who kept averaged ${letterGrade(a)} (${a})`);
+  }
+  if (stats.mulliganed > 0) {
+    const a = average(stats.mulliganedTotal, stats.mulliganed);
+    grades.push(`players who mulliganed averaged ${letterGrade(a)} (${a})`);
+  }
+  const text = grades.join(' and ');
+  lines.push(text.charAt(0).toUpperCase() + text.slice(1) + '.');
+  return lines;
+}

@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.data.model.Card as CatalogCard
 import com.chezley.onepiecetcg.data.model.Deck
+import com.chezley.onepiecetcg.data.remote.PracticeStatsClient
 import com.chezley.onepiecetcg.domain.Practice
 import com.chezley.onepiecetcg.domain.Practice.Action
 import com.chezley.onepiecetcg.domain.Practice.Source
@@ -72,7 +73,8 @@ import kotlin.random.Random
 /**
  * Practice: keep or mulligan an opening hand from one of your decks, play
  * turns 1–3, and get graded. Same screen as web/src/pages/PracticePage.tsx and
- * iOS PracticeView; the game itself is [Practice].
+ * iOS PracticeView; the game itself is [Practice]. After a round it sends the anonymous practice
+ * statistics ([PracticeStatsClient]) and shows how other players decided.
  */
 @Composable
 fun PracticeScreen() {
@@ -157,6 +159,13 @@ private fun practiceCard(c: CatalogCard) = Practice.PracticeCard(
 
 private data class PracticeRound(val deck: Deck, val leader: CatalogCard, val rules: Practice.Rules, val start: Practice.State)
 
+/** The practice statistics for this round's kind of hand. */
+private sealed interface CrowdState {
+    data object Loading : CrowdState
+    data object Unavailable : CrowdState
+    data class Loaded(val stats: Practice.Stats) : CrowdState
+}
+
 /** A choice of cards to trash (or DON!! to rest) for an effect's cost. */
 private data class Pending(val title: String, val choices: List<List<String>>, val allowSkip: Boolean, val onPick: (List<String>?) -> Unit)
 
@@ -237,11 +246,15 @@ private fun PracticeRoundScreen(
         value = if (state.phase == Practice.Phase.DONE) withContext(Dispatchers.Default) { Practice.gradeRound(rules, state) } else null
     }
     var recorded by remember(round) { mutableStateOf(false) }
+    // How other players decided with hands like this one (ticket #168).
+    var crowd by remember(round) { mutableStateOf<CrowdState>(CrowdState.Loading) }
+    val bucket = remember(round) { Practice.handBucket(rules, round.start.original.take(5), round.start.goingFirst) }
     LaunchedEffect(grade) {
         val g = grade
         if (g != null && !recorded) {
             recorded = true
             onFinish(g)
+            crowd = bucket?.let { PracticeStatsClient.send(it, !state.mulliganed, g.total) }?.let { CrowdState.Loaded(it) } ?: CrowdState.Unavailable
         }
     }
 
@@ -342,7 +355,7 @@ private fun PracticeRoundScreen(
                 }
                 Practice.Phase.DONE -> {
                     val g = grade
-                    if (g == null) Text("Grading…", color = muted) else Results(rules, state, g, catalog, onAgain, onQuit)
+                    if (g == null) Text("Grading…", color = muted) else Results(rules, state, g, catalog, bucket, crowd, onAgain, onQuit)
                 }
             }
         }
@@ -421,6 +434,8 @@ private fun Results(
     state: Practice.State,
     grade: Practice.RoundGrade,
     catalog: Map<String, CatalogCard>,
+    bucket: String?,
+    crowd: CrowdState,
     onAgain: () -> Unit,
     onQuit: () -> Unit,
 ) {
@@ -446,6 +461,19 @@ private fun Results(
             "(Score: the cost of Characters and Stages it can play on curve, plus counters and searchers, minus extra cards costing 5 or more.)",
         style = MaterialTheme.typography.bodySmall, color = muted,
     )
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("How other players decided", style = MaterialTheme.typography.titleSmall)
+            bucket?.let { Text("Hands like this: ${Practice.describeBucket(it)}.", style = MaterialTheme.typography.bodySmall, color = muted) }
+            when (crowd) {
+                CrowdState.Loading -> Text("Loading…", style = MaterialTheme.typography.bodySmall, color = muted)
+                CrowdState.Unavailable -> Text("Other players’ choices aren’t available right now.", style = MaterialTheme.typography.bodySmall, color = muted)
+                is CrowdState.Loaded -> Practice.statsSummary(crowd.stats, kept).forEachIndexed { i, line ->
+                    Text(line, style = if (i == 0) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
     Text(
         (if (kept) "If you had mulliganed, you would have drawn" else "The hand you sent back") + " (scores ${"%.1f".format(grade.otherScore)})",
         style = MaterialTheme.typography.titleSmall,

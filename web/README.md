@@ -182,6 +182,21 @@ to check Apple's and Google's ID tokens against their published keys), schema in
 Without a D1 database or provider keys, a stage serves `{"accounts": false}` and the apps show no
 sign-in, so deploys never break.
 
+### Practice statistics (no sign-in)
+
+`worker/practice.ts`, ticket #168: after a Practice round the apps send the *kind* of hand they
+kept or mulliganed and the round's grade, and show how other players decided with hands like it.
+
+| Route | What it does |
+|---|---|
+| `POST /api/practice/result` | `{bucket, choice: "keep"\|"mulligan", total: 0–100}`; returns the bucket's updated totals |
+| `GET /api/practice/stats?bucket=…` | `{bucket, kept, mulliganed, keptTotal, mulliganedTotal}` |
+
+A bucket is `Leader:f|s:l<0–4>:c<0–3>:b<0–2>` (`handBucket` in `src/lib/practice.ts`, also in
+`Practice.swift` / `Practice.kt`). Only running totals are stored (`practice_stats`, migration
+`0002_practice.sql`): no user, device or deck. It needs only the D1 database, not the OAuth keys, and
+is limited to 30 requests per IP per 10 minutes. The apps show percentages from 20 rounds on.
+
 ### Owner setup checklist
 
 Do this once per stage (Testing, Staging, Production). Testing and Staging sit behind Cloudflare

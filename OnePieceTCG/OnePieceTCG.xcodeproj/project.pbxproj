@@ -94,6 +94,7 @@
 		A682141D7972597001130D6E /* AccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F098D14CF1CB1728B388534 /* AccountView.swift */; };
 		F451059B190DD0D10B7C42FC /* AccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00032DB29B102ECD3D043587 /* AccountTests.swift */; };
 		2F7290071971FBD9E4F3ED51 /* Practice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D0BFFB13B42543C2336B093 /* Practice.swift */; };
+		5A1C6E0F2D3B4A7E9C8F1B21 /* PracticeStatsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C6E0F2D3B4A7E9C8F1B22 /* PracticeStatsClient.swift */; };
 		B9EDD587EA807A2310EF9C7D /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6695978DA04A424DE9E5EA /* PracticeView.swift */; };
 		8C149A9BC236CE37FC445FF6 /* PracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D93FA06D0A6190A0253D5AF4 /* PracticeTests.swift */; };
 /* End PBXBuildFile section */
@@ -199,6 +200,7 @@
 		00032DB29B102ECD3D043587 /* AccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTests.swift; sourceTree = "<group>"; };
 		3ECC2D7421B3B1B077ADDC4C /* OnePieceTCG.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OnePieceTCG.entitlements; sourceTree = "<group>"; };
 		7D0BFFB13B42543C2336B093 /* Practice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Practice.swift; sourceTree = "<group>"; };
+		5A1C6E0F2D3B4A7E9C8F1B22 /* PracticeStatsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeStatsClient.swift; sourceTree = "<group>"; };
 		EE6695978DA04A424DE9E5EA /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
 		D93FA06D0A6190A0253D5AF4 /* PracticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -381,6 +383,7 @@
 			isa = PBXGroup;
 			children = (
 				7D0BFFB13B42543C2336B093 /* Practice.swift */,
+				5A1C6E0F2D3B4A7E9C8F1B22 /* PracticeStatsClient.swift */,
 			);
 			path = Practice;
 			sourceTree = "<group>";
@@ -579,6 +582,7 @@
 				ECB6944FFBA9F8943210E76D /* Matchups.swift in Sources */,
 				094595188FC2FAB6D15A6A6E /* HandOdds.swift in Sources */,
 				2F7290071971FBD9E4F3ED51 /* Practice.swift in Sources */,
+				5A1C6E0F2D3B4A7E9C8F1B21 /* PracticeStatsClient.swift in Sources */,
 				B9EDD587EA807A2310EF9C7D /* PracticeView.swift in Sources */,
 				BF9B51AB887216E1E93A9260 /* DeckHealth.swift in Sources */,
 				1338DD18B050748BDA6A7023 /* DeckDiff.swift in Sources */,

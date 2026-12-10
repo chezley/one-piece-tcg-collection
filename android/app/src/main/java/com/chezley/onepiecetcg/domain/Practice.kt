@@ -961,4 +961,90 @@ object Practice {
             }
         }
     }
+
+    // How other players decided (ticket #168)
+    //
+    // Players practice with their own decks, so the same hand practically never repeats: results are
+    // grouped by *kind* of hand. A bucket is the Leader, going first or second, and a rough profile of
+    // the first hand dealt. The server (web/worker/practice.ts) keeps running totals per bucket only.
+
+    /** Rounds a bucket needs before its percentages are shown. */
+    const val STATS_MIN_ROUNDS = 20
+    /** What the server accepts as a bucket (checked again there). */
+    val BUCKET_PATTERN = Regex("^[A-Z0-9]{1,8}-\\d{3}:[fs]:l[0-4]:c[0-3]:b[0-2]$")
+
+    /**
+     * "OP01-001:f:l2:c1:b0": Leader, going (f)irst or (s)econd, Characters and Stages costing 2 or
+     * less (l, up to 4), counter band (c: 0–1000, 2000–3000, 4000–5000, 6000+) and cards costing 5 or
+     * more (b, up to 2). Null for a Leader ID the server wouldn't take.
+     */
+    fun handBucket(rules: Rules, hand: List<String>, goingFirst: Boolean): String? {
+        val cards = hand.map { rules.card(it) }
+        val low = cards.count { (it.category == "Character" || it.category == "Stage") && (it.cost ?: 0) <= 2 }
+        val counter = cards.sumOf { it.counter ?: 0 }
+        val big = cards.count { (it.cost ?: 0) >= 5 }
+        val bucket = "${rules.leader.id}:${if (goingFirst) "f" else "s"}:l${min(low, 4)}:c${min(counter, 6000) / 2000}:b${min(big, 2)}"
+        return if (BUCKET_PATTERN.matches(bucket)) bucket else null
+    }
+
+    private val COUNTER_BANDS = listOf("0–1000 counter", "2000–3000 counter", "4000–5000 counter", "6000+ counter")
+
+    /** "Going first, 2 Characters/Stages costing 2 or less, 2000–3000 counter, no cards costing 5+". */
+    fun describeBucket(bucket: String): String {
+        val m = Regex(":([fs]):l(\\d):c(\\d):b(\\d)$").find(bucket) ?: return ""
+        val low = m.groupValues[2].toInt()
+        val big = m.groupValues[4].toInt()
+        return listOf(
+            if (m.groupValues[1] == "f") "Going first" else "Going second",
+            "${if (low == 4) "4+" else "$low"} ${if (low == 1) "Character/Stage" else "Characters/Stages"} costing 2 or less",
+            COUNTER_BANDS.getOrNull(m.groupValues[3].toInt()) ?: return "",
+            when (big) { 0 -> "no cards costing 5+"; 1 -> "1 card costing 5+"; else -> "2+ cards costing 5+" },
+        ).joinToString(", ")
+    }
+
+    /** Running totals for one bucket, as the server returns them. */
+    data class Stats(
+        val kept: Int,
+        val mulliganed: Int,
+        /** Sums of the round grades (0–100) of each choice. */
+        val keptTotal: Int,
+        val mulliganedTotal: Int,
+    )
+
+    /** Reads the server's answer, or null if it isn't one. */
+    fun parseStats(raw: String?): Stats? {
+        val obj = runCatching { Json.parseToJsonElement(raw ?: "").jsonObject }.getOrNull() ?: return null
+        fun n(key: String): Int? {
+            val p = obj[key] as? JsonPrimitive ?: return null
+            if (p.isString || p.booleanOrNull != null) return null
+            val d = p.doubleOrNull ?: return null
+            return if (d.isFinite() && d >= 0 && d == Math.floor(d)) d.toInt() else null
+        }
+        return Stats(n("kept") ?: return null, n("mulliganed") ?: return null, n("keptTotal") ?: return null, n("mulliganedTotal") ?: return null)
+    }
+
+    /** The lines shown on the results screen: how others decided, and how each choice went for them. */
+    fun statsSummary(stats: Stats, kept: Boolean): List<String> {
+        val rounds = stats.kept + stats.mulliganed
+        if (rounds < STATS_MIN_ROUNDS) return listOf("Not enough players yet: $rounds of $STATS_MIN_ROUNDS rounds with hands like this.")
+        val keptShare = round(100.0 * stats.kept / rounds)
+        val lines = mutableListOf("$keptShare% of players kept hands like this and ${100 - keptShare}% mulliganed ($rounds rounds).")
+        val mostKept = stats.kept > stats.mulliganed
+        lines += when {
+            stats.kept == stats.mulliganed -> "Players are split on hands like this."
+            mostKept == kept -> "You ${if (kept) "kept" else "mulliganed"}, like most players."
+            else -> "You ${if (kept) "kept" else "mulliganed"}; most players ${if (kept) "mulliganed" else "kept"}."
+        }
+        val grades = mutableListOf<String>()
+        if (stats.kept > 0) {
+            val a = round(stats.keptTotal.toDouble() / stats.kept)
+            grades += "players who kept averaged ${letterGrade(a)} ($a)"
+        }
+        if (stats.mulliganed > 0) {
+            val a = round(stats.mulliganedTotal.toDouble() / stats.mulliganed)
+            grades += "players who mulliganed averaged ${letterGrade(a)} ($a)"
+        }
+        lines += grades.joinToString(" and ").replaceFirstChar { it.uppercaseChar() } + "."
+        return lines
+    }
 }

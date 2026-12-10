@@ -395,4 +395,59 @@ class PracticeTest {
         assertEquals(Practice.History(), Practice.History.decode("nonsense"))
         assertEquals(Practice.History(), Practice.History.decode("""{"rounds":-3,"recent":[{"date":1}]}"""))
     }
+
+    // How other players decided
+
+    @Test fun groupsHandsIntoBucketsByLeaderTurnOrderAndHandProfile() {
+        val named = Rules(leader.copy(id = "OP01-001"), deck)
+        assertEquals("OP01-001:f:l2:c1:b1", Practice.handBucket(named, listOf("A", "B", "C", "D", "E"), true))
+        assertEquals("OP01-001:s:l4:c2:b0", Practice.handBucket(named, listOf("A", "A", "B", "R", "V"), false))
+        assertEquals("OP01-001:f:l0:c0:b2", Practice.handBucket(named, listOf("E", "E", "E", "W", "W"), true))
+        assertNull(Practice.handBucket(rules, listOf("A", "B", "C", "D", "E"), true))
+        assertEquals("Going first, 2 Characters/Stages costing 2 or less, 2000–3000 counter, 1 card costing 5+", Practice.describeBucket("OP01-001:f:l2:c1:b1"))
+        assertEquals("Going second, 4+ Characters/Stages costing 2 or less, 6000+ counter, no cards costing 5+", Practice.describeBucket("OP01-001:s:l4:c3:b0"))
+        assertEquals("Going second, 1 Character/Stage costing 2 or less, 0–1000 counter, 2+ cards costing 5+", Practice.describeBucket("OP01-001:s:l1:c0:b2"))
+    }
+
+    @Test fun readsTheServerAnswer() {
+        assertEquals(
+            Practice.Stats(3, 1, 250, 80),
+            Practice.parseStats("""{"bucket": "x", "kept": 3, "mulliganed": 1, "keptTotal": 250, "mulliganedTotal": 80}"""),
+        )
+        assertNull(Practice.parseStats("""{"kept": -1, "mulliganed": 1, "keptTotal": 0, "mulliganedTotal": 0}"""))
+        assertNull(Practice.parseStats("""{"kept": 1.5, "mulliganed": 1, "keptTotal": 0, "mulliganedTotal": 0}"""))
+        assertNull(Practice.parseStats("nope"))
+    }
+
+    @Test fun showsSharesOnlyOnceEnoughPlayersHavePlayedHandsLikeThis() {
+        assertEquals(
+            listOf("Not enough players yet: 19 of 20 rounds with hands like this."),
+            Practice.statsSummary(Practice.Stats(12, 7, 900, 500), true),
+        )
+        assertEquals(
+            listOf(
+                "68% of players kept hands like this and 32% mulliganed (25 rounds).",
+                "You kept, like most players.",
+                "Players who kept averaged A (85) and players who mulliganed averaged C (65).",
+            ),
+            Practice.statsSummary(Practice.Stats(17, 8, 1445, 520), true),
+        )
+        assertEquals("You mulliganed; most players kept.", Practice.statsSummary(Practice.Stats(17, 8, 1445, 520), false)[1])
+        assertEquals(
+            listOf(
+                "50% of players kept hands like this and 50% mulliganed (20 rounds).",
+                "Players are split on hands like this.",
+                "Players who kept averaged B (70) and players who mulliganed averaged S (100).",
+            ),
+            Practice.statsSummary(Practice.Stats(10, 10, 700, 1000), true),
+        )
+        assertEquals(
+            listOf(
+                "0% of players kept hands like this and 100% mulliganed (21 rounds).",
+                "You kept; most players mulliganed.",
+                "Players who mulliganed averaged C (50).",
+            ),
+            Practice.statsSummary(Practice.Stats(0, 21, 0, 1050), true),
+        )
+    }
 }

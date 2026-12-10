@@ -14,11 +14,13 @@ import {
   decide,
   decisionScore,
   describeAction,
+  describeBucket,
   donAbilities,
   donDeckSize,
   EMPTY_HISTORY,
   goingFirstFor,
   gradeRound,
+  handBucket,
   handScore,
   hasSimulatedDonEffect,
   isMainEvent,
@@ -26,7 +28,9 @@ import {
   letterGrade,
   newRound,
   parseHistory,
+  parseStats,
   practiceRules,
+  statsSummary,
   trashChoices,
   type PracticeCard,
   type PracticeRules,
@@ -407,6 +411,49 @@ describe('history', () => {
     expect(parseHistory(JSON.parse(JSON.stringify(h)))).toEqual(h);
     expect(parseHistory('nonsense')).toEqual(EMPTY_HISTORY);
     expect(parseHistory({ rounds: -3, recent: [{ date: 1 }] })).toEqual(EMPTY_HISTORY);
+  });
+});
+
+describe('how other players decided', () => {
+  const named = practiceRules({ ...leader, id: 'OP01-001' }, deck);
+
+  it('groups hands into buckets by Leader, turn order and hand profile', () => {
+    expect(handBucket(named, ['A', 'B', 'C', 'D', 'E'], true)).toBe('OP01-001:f:l2:c1:b1');
+    expect(handBucket(named, ['A', 'A', 'B', 'R', 'V'], false)).toBe('OP01-001:s:l4:c2:b0');
+    expect(handBucket(named, ['E', 'E', 'E', 'W', 'W'], true)).toBe('OP01-001:f:l0:c0:b2');
+    expect(handBucket(rules, ['A', 'B', 'C', 'D', 'E'], true)).toBeNull();
+    expect(describeBucket('OP01-001:f:l2:c1:b1')).toBe('Going first, 2 Characters/Stages costing 2 or less, 2000–3000 counter, 1 card costing 5+');
+    expect(describeBucket('OP01-001:s:l4:c3:b0')).toBe('Going second, 4+ Characters/Stages costing 2 or less, 6000+ counter, no cards costing 5+');
+    expect(describeBucket('OP01-001:s:l1:c0:b2')).toBe('Going second, 1 Character/Stage costing 2 or less, 0–1000 counter, 2+ cards costing 5+');
+  });
+
+  it('reads the server answer', () => {
+    expect(parseStats({ bucket: 'x', kept: 3, mulliganed: 1, keptTotal: 250, mulliganedTotal: 80 })).toEqual({ kept: 3, mulliganed: 1, keptTotal: 250, mulliganedTotal: 80 });
+    expect(parseStats({ kept: -1, mulliganed: 1, keptTotal: 0, mulliganedTotal: 0 })).toBeNull();
+    expect(parseStats({ kept: 1.5, mulliganed: 1, keptTotal: 0, mulliganedTotal: 0 })).toBeNull();
+    expect(parseStats('nope')).toBeNull();
+  });
+
+  it('shows shares only once enough players have played hands like this', () => {
+    expect(statsSummary({ kept: 12, mulliganed: 7, keptTotal: 900, mulliganedTotal: 500 }, true)).toEqual([
+      'Not enough players yet: 19 of 20 rounds with hands like this.',
+    ]);
+    expect(statsSummary({ kept: 17, mulliganed: 8, keptTotal: 1445, mulliganedTotal: 520 }, true)).toEqual([
+      '68% of players kept hands like this and 32% mulliganed (25 rounds).',
+      'You kept, like most players.',
+      'Players who kept averaged A (85) and players who mulliganed averaged C (65).',
+    ]);
+    expect(statsSummary({ kept: 17, mulliganed: 8, keptTotal: 1445, mulliganedTotal: 520 }, false)[1]).toBe('You mulliganed; most players kept.');
+    expect(statsSummary({ kept: 10, mulliganed: 10, keptTotal: 700, mulliganedTotal: 1000 }, true)).toEqual([
+      '50% of players kept hands like this and 50% mulliganed (20 rounds).',
+      'Players are split on hands like this.',
+      'Players who kept averaged B (70) and players who mulliganed averaged S (100).',
+    ]);
+    expect(statsSummary({ kept: 0, mulliganed: 21, keptTotal: 0, mulliganedTotal: 1050 }, true)).toEqual([
+      '0% of players kept hands like this and 100% mulliganed (21 rounds).',
+      'You kept; most players mulliganed.',
+      'Players who mulliganed averaged C (50).',
+    ]);
   });
 });
 

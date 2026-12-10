@@ -1034,6 +1034,98 @@ enum Practice {
     static let recentResults = 10
 }
 
+// MARK: - How other players decided (ticket #168)
+//
+// Players practice with their own decks, so the same hand practically never repeats: results are
+// grouped by *kind* of hand. A bucket is the Leader, going first or second, and a rough profile of
+// the first hand dealt. The server (web/worker/practice.ts) keeps running totals per bucket only.
+extension Practice {
+    /// Rounds a bucket needs before its percentages are shown.
+    static let statsMinRounds = 20
+    /// What the server accepts as a bucket (checked again there).
+    static let bucketPattern = "^[A-Z0-9]{1,8}-\\d{3}:[fs]:l[0-4]:c[0-3]:b[0-2]$"
+
+    /// "OP01-001:f:l2:c1:b0": Leader, going (f)irst or (s)econd, Characters and Stages costing 2 or
+    /// less (l, up to 4), counter band (c: 0–1000, 2000–3000, 4000–5000, 6000+) and cards costing 5
+    /// or more (b, up to 2). Nil for a Leader ID the server wouldn't take.
+    static func handBucket(_ rules: Rules, _ hand: [String], goingFirst: Bool) -> String? {
+        let cards = hand.map { rules.card($0) }
+        let low = cards.filter { ($0.category == "Character" || $0.category == "Stage") && ($0.cost ?? 0) <= 2 }.count
+        let counter = cards.reduce(0) { $0 + ($1.counter ?? 0) }
+        let big = cards.filter { ($0.cost ?? 0) >= 5 }.count
+        let bucket = "\(rules.leader.id):\(goingFirst ? "f" : "s"):l\(min(low, 4)):c\(min(counter, 6000) / 2000):b\(min(big, 2))"
+        return Re(bucketPattern).test(bucket) ? bucket : nil
+    }
+
+    private static let counterBands = ["0–1000 counter", "2000–3000 counter", "4000–5000 counter", "6000+ counter"]
+
+    /// "Going first, 2 Characters/Stages costing 2 or less, 2000–3000 counter, no cards costing 5+".
+    static func describeBucket(_ bucket: String) -> String {
+        guard let m = Re(":([fs]):l(\\d):c(\\d):b(\\d)$").first(bucket),
+              let side = m[1], let low = m[2].flatMap({ Int($0) }), let band = m[3].flatMap({ Int($0) }),
+              let big = m[4].flatMap({ Int($0) }), band < counterBands.count else { return "" }
+        return [
+            side == "f" ? "Going first" : "Going second",
+            "\(low == 4 ? "4+" : String(low)) \(low == 1 ? "Character/Stage" : "Characters/Stages") costing 2 or less",
+            counterBands[band],
+            big == 0 ? "no cards costing 5+" : big == 1 ? "1 card costing 5+" : "2+ cards costing 5+",
+        ].joined(separator: ", ")
+    }
+
+    /// Running totals for one bucket, as the server returns them.
+    struct Stats: Equatable {
+        var kept: Int
+        var mulliganed: Int
+        /// Sums of the round grades (0–100) of each choice.
+        var keptTotal: Int
+        var mulliganedTotal: Int
+    }
+
+    /// Reads the server's answer, or nil if it isn't one.
+    static func parseStats(_ data: Data?) -> Stats? {
+        guard let data, let raw = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        func n(_ v: Any?) -> Int? {
+            guard let num = v as? NSNumber, CFGetTypeID(num) != CFBooleanGetTypeID() else { return nil }
+            let d = num.doubleValue
+            return d.isFinite && d >= 0 && d == d.rounded() ? Int(d) : nil
+        }
+        guard let kept = n(raw["kept"]), let mulliganed = n(raw["mulliganed"]),
+              let keptTotal = n(raw["keptTotal"]), let mulliganedTotal = n(raw["mulliganedTotal"]) else { return nil }
+        return Stats(kept: kept, mulliganed: mulliganed, keptTotal: keptTotal, mulliganedTotal: mulliganedTotal)
+    }
+
+    /// The lines shown on the results screen: how others decided, and how each choice went for them.
+    static func statsSummary(_ stats: Stats, kept: Bool) -> [String] {
+        let rounds = stats.kept + stats.mulliganed
+        if rounds < statsMinRounds { return ["Not enough players yet: \(rounds) of \(statsMinRounds) rounds with hands like this."] }
+        let keptShare = jsRound(100 * Double(stats.kept) / Double(rounds))
+        var lines = ["\(keptShare)% of players kept hands like this and \(100 - keptShare)% mulliganed (\(rounds) rounds)."]
+        let mostKept = stats.kept > stats.mulliganed
+        if stats.kept == stats.mulliganed {
+            lines.append("Players are split on hands like this.")
+        } else if mostKept == kept {
+            lines.append("You \(kept ? "kept" : "mulliganed"), like most players.")
+        } else {
+            lines.append("You \(kept ? "kept" : "mulliganed"); most players \(kept ? "mulliganed" : "kept").")
+        }
+        var grades: [String] = []
+        if stats.kept > 0 {
+            let a = jsRound(Double(stats.keptTotal) / Double(stats.kept))
+            grades.append("players who kept averaged \(letterGrade(a)) (\(a))")
+        }
+        if stats.mulliganed > 0 {
+            let a = jsRound(Double(stats.mulliganedTotal) / Double(stats.mulliganed))
+            grades.append("players who mulliganed averaged \(letterGrade(a)) (\(a))")
+        }
+        let text = grades.joined(separator: " and ")
+        lines.append(String(text.prefix(1)).uppercased() + String(text.dropFirst()) + ".")
+        return lines
+    }
+
+    /// JavaScript's Math.round for non-negative numbers (halves round up).
+    private static func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
+}
+
 /// NSRegularExpression with the JavaScript-like helpers practice needs, so the
 /// patterns read the same as in practice.ts.
 fileprivate struct Re {

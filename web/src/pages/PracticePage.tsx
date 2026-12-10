@@ -10,21 +10,26 @@ import {
   canPractice,
   decide,
   describeAction,
+  describeBucket,
   donOnField,
   gradeRound,
+  handBucket,
   hasSimulatedDonEffect,
   newRound,
   parseHistory,
   playCost,
   practiceRules,
+  statsSummary,
   trashChoices,
   type DonCost,
   type PracticeAction,
   type PracticeHistory,
   type PracticeRules,
+  type PracticeStats,
   type PracticeState,
   type RoundGrade,
 } from '../lib/practice';
+import { sendPracticeResult } from '../lib/practiceStats';
 import type { Card, Deck } from '../lib/types';
 import { useStore } from '../state/Store';
 import { KEYS, load, save } from '../state/storage';
@@ -32,7 +37,7 @@ import { KEYS, load, save } from '../state/storage';
 /**
  * Practice: keep or mulligan an opening hand from one of your decks, play
  * turns 1–3 yourself, then get a grade. Logic in lib/practice.ts. Same as the
- * iOS app's `PracticeView`.
+ * iOS app's `PracticeView` and Android's `PracticeScreen`.
  */
 export function PracticePage() {
   const { decks, cardsById } = useStore();
@@ -167,12 +172,17 @@ function RoundView({
   const card = (id: string) => rules.cards.get(id) as Card | undefined;
   const grade = useMemo(() => (s.phase === 'done' ? gradeRound(rules, s) : null), [rules, s]);
   const recorded = useRef(false);
+  /** How other players decided with hands like this one: undefined while loading, null if unavailable. */
+  const [crowd, setCrowd] = useState<PracticeStats | null | undefined>(undefined);
+  const bucket = useMemo(() => handBucket(rules, s.original.slice(0, 5), s.goingFirst), [rules, s.original, s.goingFirst]);
   useEffect(() => {
     if (grade && !recorded.current) {
       recorded.current = true;
       onFinish(grade, deck);
+      if (bucket) sendPracticeResult(bucket, !s.mulliganed, grade.total).then(setCrowd);
+      else setCrowd(null);
     }
-  }, [grade, deck, onFinish]);
+  }, [grade, deck, onFinish, bucket, s.mulliganed]);
 
   const act = (a: PracticeAction) => setS((cur) => apply(rules, cur, a));
   const trashTitle = (cost: DonCost) =>
@@ -286,7 +296,7 @@ function RoundView({
         </section>
       )}
 
-      {s.phase === 'done' && grade && <Results rules={rules} state={s} grade={grade} onAgain={onAgain} onQuit={onQuit} />}
+      {s.phase === 'done' && grade && <Results rules={rules} state={s} grade={grade} bucket={bucket} crowd={crowd} onAgain={onAgain} onQuit={onQuit} />}
 
       {pending && (
         <Modal title={pending.title} onClose={() => setPending(null)}>
@@ -351,7 +361,23 @@ function PracticeCardView({ card, note }: { card: Card | undefined; note?: strin
   );
 }
 
-function Results({ rules, state, grade, onAgain, onQuit }: { rules: PracticeRules; state: PracticeState; grade: RoundGrade; onAgain: () => void; onQuit: () => void }) {
+function Results({
+  rules,
+  state,
+  grade,
+  bucket,
+  crowd,
+  onAgain,
+  onQuit,
+}: {
+  rules: PracticeRules;
+  state: PracticeState;
+  grade: RoundGrade;
+  bucket: string | null;
+  crowd: PracticeStats | null | undefined;
+  onAgain: () => void;
+  onQuit: () => void;
+}) {
   const card = (id: string) => rules.cards.get(id) as Card | undefined;
   const kept = !state.mulliganed;
   const verdict =
@@ -383,6 +409,17 @@ function Results({ rules, state, grade, onAgain, onQuit }: { rules: PracticeRule
       <p className="muted small">
         Your first hand scored {grade.handScore.toFixed(1)}; this deck's average hand scores {grade.averageScore.toFixed(1)}. (Score: the cost of Characters and Stages it can play on curve, plus counters and searchers, minus extra cards costing 5 or more.)
       </p>
+      <div className="practice-crowd" aria-live="polite">
+        <h4>How other players decided</h4>
+        {bucket && <p className="muted small">Hands like this: {describeBucket(bucket)}.</p>}
+        {crowd === undefined ? (
+          <p className="muted small">Loading…</p>
+        ) : crowd === null ? (
+          <p className="muted small">Other players’ choices aren’t available right now.</p>
+        ) : (
+          statsSummary(crowd, kept).map((line, i) => <p key={i} className={i === 0 ? undefined : 'small'}>{line}</p>)
+        )}
+      </div>
       <h4>{kept ? 'If you had mulliganed, you would have drawn' : 'The hand you sent back'} <span className="muted small">(scores {grade.otherScore.toFixed(1)})</span></h4>
       <div className="hand-cards">
         {grade.otherHand.map((id, i) => (
