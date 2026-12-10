@@ -1,6 +1,26 @@
 {
  "events": [
   {
+   "slug": "ChinoizeCup%20%23146",
+   "name": "ChinoizeCup #146",
+   "date": "2026-12-08"
+  },
+  {
+   "slug": "ChinoizeCup%20%23145",
+   "name": "ChinoizeCup #145",
+   "date": "2026-12-07"
+  },
+  {
+   "slug": "Olli-Baba's%20Utrecht%20Regionals",
+   "name": "Olli-Baba's Utrecht Regionals",
+   "date": "2026-12-06"
+  },
+  {
+   "slug": "Flagship%20Battle%20EX%20in%20BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Singapore%20",
+   "name": "Flagship Battle EX in BANDAI CARD GAMES Fest 26-27 in Singapore",
+   "date": "2026-12-04"
+  },
+  {
    "slug": "%E3%83%81%E3%83%A3%E3%83%B3%E3%83%94%E3%82%AA%E3%83%B3%E3%82%B7%E3%83%83%E3%83%9726-27%20Season%202%20%E3%82%A8%E3%83%AA%E3%82%A2%E5%A4%A7%E4%BC%9A%20%E6%9D%B1%E4%BA%AC%E4%BC%9A%E5%A0%B4%20Day1",
    "name": "チャンピオンシップ26-27 Season 2 エリア大会 東京会場 Day1",
    "date": "2026-12-04"
@@ -29,6 +49,11 @@
    "slug": "Osaka%20CS",
    "name": "Osaka CS",
    "date": "2026-11-29"
+  },
+  {
+   "slug": "Flame-Flame%20Fruit%20Coliseum%20Final%20in%20Hong%20Kong%20S.A.R%20(Day%202)",
+   "name": "Flame-Flame Fruit Coliseum Final in Hong Kong S.A.R (Day 2)",
+   "date": "2026-11-28"
   },
   {
    "slug": "Flagship%20Battle%20EX%20in%20BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Hong%20Kong%20S.A.R%20",
@@ -173,6 +198,11 @@
   {
    "slug": "Flame%20Flame%20Fruit%20Coliseum%20JPN%20Block%20D",
    "name": "Flame Flame Fruit Coliseum JPN Block D",
+   "date": "2026-10-11"
+  },
+  {
+   "slug": "Flame%20Flame%20Fruit%20Coliseum%20JPN%20Block%20C",
+   "name": "Flame Flame Fruit Coliseum JPN Block C",
    "date": "2026-10-11"
   },
   {
