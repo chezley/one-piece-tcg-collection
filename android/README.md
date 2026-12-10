@@ -145,11 +145,15 @@ builds a signed App Bundle and uploads it to the internal track.
    - Finish the *Dashboard → Set up your app* tasks Play asks for before
      testers can install: privacy policy URL (the website's privacy page),
      app access, ads (none), content rating, target audience, **data safety**
-     (the only data the app sends is the anonymous practice statistics, ticket
-     #168: App activity → *Other actions*, collected, not shared, not linked to
-     anyone, for app functionality, required for the Practice tab's "how other
-     players decided"; card images load from the official card list), and the
-     app category.
+     (the anonymous practice statistics, ticket #168: App activity → *Other
+     actions*, collected, not shared, not linked to anyone, for app
+     functionality, required for the Practice tab's "how other players decided";
+     with the optional account, ticket #132: Personal info → *Email address*,
+     *Name* and *User IDs*; and, while signed in, the synced collection, decks
+     and settings, ticket #133: App activity → *Other user-generated content*;
+     each collected, not shared, linked to the account, optional, for app
+     functionality and account management, deletable in the app; card images
+     load from the official card list), and the app category.
 4. **Automatic uploads.** Google Cloud console → a project → enable the
    *Google Play Android Developer API* → *IAM → Service accounts* → create one
    → *Keys* → add a JSON key. Play Console → *Users and permissions* → invite

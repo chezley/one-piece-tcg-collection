@@ -53,6 +53,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.data.account.AccountStore
+import com.chezley.onepiecetcg.data.sync.SyncManager
+import com.chezley.onepiecetcg.domain.Sync
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import com.chezley.onepiecetcg.domain.Account
 import com.chezley.onepiecetcg.domain.AuthProvider
 import com.chezley.onepiecetcg.domain.Legal
@@ -79,7 +83,7 @@ fun AccountSection(onOpenAccount: () -> Unit) {
             SignInButtons(store, state, state.providers, linking = false)
             AccountMessages(state)
             Text(
-                "Signing in is optional: everything works without an account, and your collection and decks stay on this device. An account is the first step towards syncing them across your devices.",
+                "Signing in is optional: everything works without an account, and your collection and decks stay on this device. Sign in to sync your collection, decks and marketplace settings with the website and your other devices.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -92,7 +96,63 @@ fun AccountSection(onOpenAccount: () -> Unit) {
                 TextButton(onClick = { scope.launch { store.signOut() } }, enabled = !state.isWorking) { Text("Sign out") }
                 AccountMessages(state)
             }
+            Spacer(Modifier.height(12.dp))
+            SyncSection()
         }
+    }
+}
+
+/**
+ * Settings → Sync (signed in): status, Sync now, the first-sync question and the backup kept
+ * before it. Port of `SyncRows` in the website's `web/src/pages/AccountPage.tsx` and iOS `SyncSection`.
+ */
+@Composable
+private fun SyncSection() {
+    val context = LocalContext.current
+    val sync = AppGraph.get(context).sync
+    val ui by sync.ui.collectAsState()
+    val scope = rememberCoroutineScope()
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000)
+            now = System.currentTimeMillis()
+        }
+    }
+    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(sync.backupFile.readBytes()) } }
+            }
+        }
+    }
+    Section("Sync") {
+        when (val status = ui.status) {
+            is SyncManager.Status.Confirm -> {
+                Text("Merge this device with your account?", fontWeight = FontWeight.SemiBold)
+                Text(Sync.firstSyncMessage(status.preview), style = MaterialTheme.typography.bodySmall)
+                Button(onClick = { scope.launch { sync.confirmFirstSync() } }) { Text("Merge and sync") }
+                TextButton(onClick = { sync.declineFirstSync() }) { Text("Not now") }
+            }
+            else -> {
+                val line = when (status) {
+                    SyncManager.Status.Syncing -> "Syncing…"
+                    SyncManager.Status.Offline -> "Offline: changes will upload later"
+                    is SyncManager.Status.Failed -> status.message
+                    else -> Sync.lastSyncedText(ui.syncedAt, now)
+                }
+                LabeledRow("Sync", line)
+                OutlinedButton(onClick = { scope.launch { sync.syncNow() } }, enabled = status != SyncManager.Status.Syncing) { Text("Sync now") }
+            }
+        }
+        if (ui.hasBackup) {
+            TextButton(onClick = { exporter.launch("logposedeck-before-sync.json") }) { Text("Export backup from before the first sync") }
+        }
+        Text(
+            "Your collection, decks and marketplace settings sync with the website and your other devices while you’re signed in. Changes made offline upload when you’re back online.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

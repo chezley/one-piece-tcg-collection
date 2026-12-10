@@ -151,27 +151,37 @@ enum BackupService {
         }
 
         for dto in backup.decks {
-            let created = date(from: dto.createdAt) ?? Date()
             // Website deck IDs are UUIDs except in very old browsers; give those a new one.
-            let deck = Deck(id: UUID(uuidString: dto.id) ?? UUID(), name: dto.name,
-                            leaderID: dto.leaderId.flatMap { cards[$0] != nil ? $0 : nil }, createdAt: created)
-            context.insert(deck)
-            for (cardID, count) in dto.cards.sorted(by: { $0.key < $1.key }) where count > 0 {
-                guard cards[cardID] != nil else { skipped += 1; continue }
-                let entry = DeckEntry(cardID: cardID, quantity: count)
-                context.insert(entry)
-                deck.entries.append(entry)
-            }
-            deck.art = (dto.art ?? [:]).filter { cardID, _ in cardID == deck.leaderID || deck.counts[cardID] != nil }
-            deck.artCopies = (dto.artCopies ?? [:]).filter { printing, copies in
-                let cardID = Printings.baseID(of: printing)
-                return copies > 0 && (cardID == deck.leaderID || deck.counts[cardID] != nil)
-            }
-            deck.updatedAt = date(from: dto.updatedAt) ?? created
-            deck.format = dto.format == DeckFormat.casual.rawValue ? .casual : .tournament
+            skipped += insertDeck(dto, id: UUID(uuidString: dto.id) ?? UUID(), cards: cards, into: context)
         }
 
         try context.save()
         return RestoreResult(collectionEntries: merged.count, decks: backup.decks.count, skippedCards: skipped)
+    }
+
+    /// Inserts one deck from a backup (or a synced document, `SyncService`): cards that aren't in
+    /// the catalog are left out, and so are art choices for cards the deck doesn't play.
+    /// Returns how many cards were left out. Doesn't save.
+    @discardableResult
+    static func insertDeck(_ dto: Backup.DeckEntryDTO, id: UUID, cards: [String: Card], into context: ModelContext) -> Int {
+        var skipped = 0
+        let created = date(from: dto.createdAt) ?? Date()
+        let deck = Deck(id: id, name: dto.name,
+                        leaderID: dto.leaderId.flatMap { cards[$0] != nil ? $0 : nil }, createdAt: created)
+        context.insert(deck)
+        for (cardID, count) in dto.cards.sorted(by: { $0.key < $1.key }) where count > 0 {
+            guard cards[cardID] != nil else { skipped += 1; continue }
+            let entry = DeckEntry(cardID: cardID, quantity: count)
+            context.insert(entry)
+            deck.entries.append(entry)
+        }
+        deck.art = (dto.art ?? [:]).filter { cardID, _ in cardID == deck.leaderID || deck.counts[cardID] != nil }
+        deck.artCopies = (dto.artCopies ?? [:]).filter { printing, copies in
+            let cardID = Printings.baseID(of: printing)
+            return copies > 0 && (cardID == deck.leaderID || deck.counts[cardID] != nil)
+        }
+        deck.updatedAt = date(from: dto.updatedAt) ?? created
+        deck.format = dto.format == DeckFormat.casual.rawValue ? .casual : .tournament
+        return skipped
     }
 }

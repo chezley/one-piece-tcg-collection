@@ -15,7 +15,7 @@ export class ApiError extends Error {
   }
 }
 
-async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, { credentials: 'same-origin', ...init, headers: { Accept: 'application/json', ...init.headers } });
   const body = await res.json().catch(() => ({})) as T & { error?: string };
   if (!res.ok) throw new ApiError(body.error ?? 'failed', res.status);
@@ -24,12 +24,16 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const post = <T>(path: string, method = 'POST') => api<T>(path, { method });
 
+/** Fired on window when this page signs out or deletes the account (sync stops, state/sync.ts). */
+export const ACCOUNT_CHANGED = 'lpd:account-changed';
+const announce = <T>(p: Promise<T>) => p.finally(() => window.dispatchEvent(new Event(ACCOUNT_CHANGED)));
+
 export const accountApi = {
   config: () => api<AuthConfig>('/api/auth/config'),
   me: () => api<AccountInfo>('/api/account'),
-  signOut: (everywhere = false) => post<{ ok: true }>(`/api/auth/signout${everywhere ? '?all=1' : ''}`),
+  signOut: (everywhere = false) => announce(post<{ ok: true }>(`/api/auth/signout${everywhere ? '?all=1' : ''}`)),
   removeIdentity: (provider: AuthProvider) => post<{ ok: true }>(`/api/account/identities/${provider}`, 'DELETE'),
-  deleteAccount: () => post<{ ok: true }>('/api/account', 'DELETE'),
+  deleteAccount: () => announce(post<{ ok: true }>('/api/account', 'DELETE')),
   linkTicket: () => post<{ ticket: string }>('/api/auth/link-ticket'),
   exportUrl: '/api/account/export',
 };
