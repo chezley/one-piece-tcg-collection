@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.MainActivity
+import com.chezley.onepiecetcg.domain.Rotation
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.rules.ExternalResource
@@ -67,11 +68,11 @@ class AppSmokeTest {
 
     @Test
     fun buildsADeckWithAlternateArtAndQuickBuy() {
+        // This flow builds a Competitive deck around OP01-001 (block 1, out of Standard since
+        // April 1, 2026). Turn rotation off for it: competitiveDecksRefuseRotatedOutLeaders covers rotation.
+        Rotation.setCardBlocks(emptyMap())
         tab("Decks")
         waitForText("No competitive decks yet")
-        // OP01-001 is a block 1 card, out of Standard since April 1, 2026: build it as a Casual deck.
-        compose.onNodeWithText("Casual (0)").performClick()
-        waitForText("No casual decks yet")
         compose.onNodeWithText("New deck", useUnmergedTree = true).performClick()
         waitForText("Choose a Leader")
         waitForText("OP01-001 · Life 5", substring = true)
@@ -97,17 +98,29 @@ class AppSmokeTest {
             waitForText(shows, substring = true)
             compose.onNodeWithText("Done").performClick()
         }
-        // Casual → Competitive is refused: the Leader has rotated out of Standard.
+        // Competitive → Casual moves the deck to the other Decks tab.
         compose.onNodeWithContentDescription("Deck actions").performClick()
-        compose.onNodeWithText("Move to Competitive").performClick()
-        waitForText("This deck breaks Standard rotation", substring = true)
+        compose.onNodeWithText("Move to Casual").performClick()
+        waitForText("Moved to Casual decks.")
         compose.onNodeWithContentDescription("Back").performClick()
-        waitForText("Rotated out cards")
         waitForText("Casual (1)")
         compose.onNodeWithText("Casual (1)").performClick()
         waitForText("1/50")
         compose.onNodeWithText("Matchups").performClick()
         waitForText("Matchups", substring = true)
+    }
+
+    @Test
+    fun competitiveDecksRefuseRotatedOutLeaders() {
+        tab("Decks")
+        waitForText("No competitive decks yet")
+        compose.onNodeWithText("New deck", useUnmergedTree = true).performClick()
+        waitForText("Choose a Leader")
+        waitForText("OP01-001 · Life 5", substring = true)
+        compose.onAllNodes(verticalScroll).onLast().performScrollToNode(hasText("OP01-001 · Life 5", substring = true))
+        waitForText("Rotated out")
+        compose.onNode(hasText("OP01-001 · Life 5", substring = true)).performClick()
+        waitForText("is a block 1 card and left Standard on April 1, 2026", substring = true)
     }
 
     @Test
