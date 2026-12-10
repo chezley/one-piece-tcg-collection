@@ -70,16 +70,20 @@ update all of them **before** shipping anything else that collects data (sync, a
    `https://logposedeck.com/#/privacy`: use that as the App Store **Privacy Policy URL**.
 2. **Privacy manifest**: `OnePieceTCG/App/PrivacyInfo.xcprivacy`. No tracking, no tracking domains.
    Collected data types: Email Address, Name, User ID, each linked to the user, not used for tracking,
-   purpose App Functionality. Required-reason APIs: `UserDefaults` only (`@AppStorage` settings),
+   purpose App Functionality; Gameplay Content (anonymous practice statistics, ticket #168), **not**
+   linked to the user, not used for tracking, purpose App Functionality. Required-reason APIs: `UserDefaults` only (`@AppStorage` settings),
    reason `CA92.1` (the app's own data). Add an entry if the app ever uses file timestamps, system
    boot time, disk space or active keyboards.
 3. **App Store Connect → App Privacy** answers:
    - Do you or your third-party partners collect data from this app? **Yes**.
    - Contact Info → **Email Address**; Contact Info → **Name**; Identifiers → **User ID**. For each:
      used for **App Functionality** only; **linked** to the user's identity; **not** used for tracking.
+   - User Content → **Gameplay Content** (Practice tab: the Leader, first/second, a rough hand profile,
+     keep or mulligan, the grade): **App Functionality** only; **not linked** to the user; **not** used
+     for tracking.
    - Tracking: **No**.
    - Network requests go only to `logposedeck.com` (catalog, prices, play rates, tournaments,
-     spoilers, and the account API) plus Apple's own Sign in with Apple. Catalog requests carry
+     spoilers, the account API and the practice statistics API) plus Apple's own Sign in with Apple. Catalog requests carry
      no user data. Marketplace and source links open in Safari.
    - Account deletion is in the app (Settings → Account → Delete account), as Apple requires.
 

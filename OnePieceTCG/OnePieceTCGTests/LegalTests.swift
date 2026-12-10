@@ -55,13 +55,16 @@ final class LegalTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         XCTAssertEqual(plist["NSPrivacyTracking"] as? Bool, false)
-        // Accounts: email, name and user ID, linked to the person, for app functionality only, never tracking.
+        // Accounts: email, name and user ID, linked to the person. Practice statistics (#168): gameplay
+        // content, not linked to anyone. All for app functionality only, never tracking.
         let collected = plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]] ?? []
         XCTAssertEqual(Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String }), [
             "NSPrivacyCollectedDataTypeEmailAddress", "NSPrivacyCollectedDataTypeName", "NSPrivacyCollectedDataTypeUserID",
+            "NSPrivacyCollectedDataTypeGameplayContent",
         ])
         for type in collected {
-            XCTAssertEqual(type["NSPrivacyCollectedDataTypeLinked"] as? Bool, true)
+            let anonymous = type["NSPrivacyCollectedDataType"] as? String == "NSPrivacyCollectedDataTypeGameplayContent"
+            XCTAssertEqual(type["NSPrivacyCollectedDataTypeLinked"] as? Bool, !anonymous)
             XCTAssertEqual(type["NSPrivacyCollectedDataTypeTracking"] as? Bool, false)
             XCTAssertEqual(type["NSPrivacyCollectedDataTypePurposes"] as? [String], ["NSPrivacyCollectedDataTypePurposeAppFunctionality"])
         }
