@@ -3,7 +3,7 @@
 // smaller copy count), lists the changes that turn the deck into one of them
 // ("+2 Card A, −3 Card B") and the staples of the Leader's top lists that the
 // deck doesn't run. Built from tournaments.json, which the app already loads.
-// Port: OnePieceTCG/OnePieceTCG/DeckBuilding/DeckDiff.swift — keep the two in
+// Port: iOS/OnePieceTCG/DeckBuilding/DeckDiff.swift — keep the two in
 // step. Tests: deckDiff.test.ts ↔ OnePieceTCGTests/DeckDiffTests.swift.
 import { addableCopies, type DeckCard } from './deckRules';
 import { TOP_CUT } from './deckHealth';

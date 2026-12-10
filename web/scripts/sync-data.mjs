@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = join(here, '..', '..', 'OnePieceTCG', 'OnePieceTCG');
+const app = join(here, '..', '..', 'iOS', 'OnePieceTCG');
 const out = join(here, '..', 'public', 'data');
 mkdirSync(out, { recursive: true });
 

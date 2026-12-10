@@ -2,7 +2,7 @@
 // picked in Settings (Quick buy).
 //
 // Built daily by tools/fetch_prices.py into
-// OnePieceTCG/OnePieceTCG/Prices/prices.json, served at data/prices.json.
+// iOS/OnePieceTCG/Prices/prices.json, served at data/prices.json.
 // Keyed by printing ID (`OP01-120`, `OP01-120_p2`, `OP01-120_r1`): every art
 // has its own price.
 // - TCGplayer (top level, US dollars): every printing; "Low" is the lowest
@@ -15,7 +15,7 @@
 //   TCGplayer product, for the card page's buy button (quickBuy.ts
 //   `productUrl`). Built into their own file, Prices/links.json, served at
 //   data/links.json and added to the prices with `withLinks`.
-// Port: OnePieceTCG/OnePieceTCG/Catalog/Prices.swift — change them together
+// Port: iOS/OnePieceTCG/Catalog/Prices.swift — change them together
 // (tests: prices.test.ts ↔ PricesTests.swift).
 
 import type { Marketplace } from './quickBuy';

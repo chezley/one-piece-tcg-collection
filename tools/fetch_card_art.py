@@ -36,8 +36,8 @@ import urllib.request
 from PIL import Image
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-CATALOG = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData")
-SPOILERS = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Spoilers", "spoilers.json")
+CATALOG = os.path.join(ROOT, "iOS", "OnePieceTCG", "CatalogData")
+SPOILERS = os.path.join(ROOT, "iOS", "OnePieceTCG", "Spoilers", "spoilers.json")
 WIDTH = 360
 WIDE = 720  # product / feature art on the Spoilers pages
 QUALITY = 78

@@ -1,4 +1,4 @@
-// Same cases as OnePieceTCG/OnePieceTCGTests/TournamentsTests.swift.
+// Same cases as iOS/OnePieceTCGTests/TournamentsTests.swift.
 import { describe, expect, it } from 'vitest';
 import type { DeckCard } from './deckRules';
 import {

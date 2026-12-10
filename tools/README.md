@@ -10,7 +10,7 @@ python3 tools/fetch_catalog.py --cache /tmp/opcg-html
 
 Scrapes the official English card list (`en.onepiece-cardgame.com/cardlist`)
 for every product in its series menu and writes one JSON file per card-ID
-prefix to `OnePieceTCG/OnePieceTCG/CatalogData/`:
+prefix to `iOS/OnePieceTCG/CatalogData/`:
 
 | Files | Contents |
 |---|---|
@@ -77,7 +77,7 @@ ChinoizeCups), are still used: they count towards each Leader's appearances
 (`entries`, split into `tournamentEntries` / `simEntries` / `xEntries`) and its
 `wins` / `losses` / `ties`. The apps order the Leader picker by appearances.
 They never count towards card play rates, which use full decklists only
-(`decks` / `cards`). Output: `OnePieceTCG/OnePieceTCG/PlayRates/playrates.json`.
+(`decks` / `cards`). Output: `iOS/OnePieceTCG/PlayRates/playrates.json`.
 
 **Matchups** (`matchups`: Leader → opponent → `games` / `wins`) come from each
 event's pairings, game by game, with both players' Leaders from the standings;
@@ -128,7 +128,7 @@ python3 -m doctest tools/fetch_spoilers.py   # parser tests
 ```
 
 Runs **every 6 hours** in `playrates.yml` and writes
-`OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json` for the apps' Spoilers
+`iOS/OnePieceTCG/Spoilers/spoilers.json` for the apps' Spoilers
 screen (the banner at the top of Browse). From Bandai's official English site:
 
 - **Upcoming sets**: every booster / extra / premium booster and starter /
@@ -167,7 +167,7 @@ python3 tools/fetch_tournaments.py --cache /tmp/opcg-tournaments
 python3 -m doctest tools/fetch_tournaments.py   # parser tests
 ```
 
-Builds `OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
+Builds `iOS/OnePieceTCG/Tournaments/tournaments.json`, which the apps'
 **Tournaments** tab shows (and from which a decklist can be imported into Decks;
 `web/src/lib/tournaments.ts` ↔ `Tournaments/Tournaments.swift`). Runs every 6 hours in
 `playrates.yml`; the iOS app downloads the same file from the website.

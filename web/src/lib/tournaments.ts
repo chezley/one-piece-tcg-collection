@@ -2,7 +2,7 @@
 // Finals, Championships, Regionals, Treasure Cups), ChinoizeCups, big online
 // events, community events and Japan's official events, built by
 // tools/fetch_tournaments.py from Limitless TCG, OPTCG.GG and Bandai TCG+.
-// Port: OnePieceTCG/OnePieceTCG/Tournaments/Tournaments.swift — keep the two in
+// Port: iOS/OnePieceTCG/Tournaments/Tournaments.swift — keep the two in
 // step. Tests: tournaments.test.ts ↔ OnePieceTCGTests/TournamentsTests.swift.
 import { additionViolation, type DeckCard } from './deckRules';
 

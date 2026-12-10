@@ -2,7 +2,7 @@
 // product and feature art), their card list (cards from Bandai's card list
 // merged with the featured cards on Bandai's reveal site) and links to Bandai.
 // Built daily by tools/fetch_spoilers.py.
-// Shared logic, ported to iOS in OnePieceTCG/OnePieceTCG/Spoilers/Spoilers.swift;
+// Shared logic, ported to iOS in iOS/OnePieceTCG/Spoilers/Spoilers.swift;
 // tests mirror spoilers.test.ts (OnePieceTCGTests/SpoilersTests.swift).
 import { COLORS, type Card } from './types';
 

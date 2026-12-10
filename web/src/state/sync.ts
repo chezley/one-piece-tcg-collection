@@ -1,6 +1,6 @@
 // The website's side of sync across devices (ticket #133): talks to /api/sync/* (web/worker/sync.ts)
 // and runs the merge logic in lib/sync.ts. Used by the Store (Store.tsx), which owns the data.
-// iOS: OnePieceTCG/OnePieceTCG/Sync/SyncService.swift; Android: data/sync/SyncManager.kt.
+// iOS: iOS/OnePieceTCG/Sync/SyncService.swift; Android: data/sync/SyncManager.kt.
 //
 // - Syncs while signed in: on load, a few seconds after every change, when the page comes back
 //   to the front or online, and every few minutes while it is open.

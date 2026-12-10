@@ -2,7 +2,7 @@
 // collection value chart and movers and the card page's price chart.
 //
 // Built by tools/fetch_prices.py into
-// OnePieceTCG/OnePieceTCG/Prices/price-history.json, served at
+// iOS/OnePieceTCG/Prices/price-history.json, served at
 // data/price-history.json. To stay small it keeps, per printing and
 // marketplace, only the days the price moved (by 3% and 5 cents at least): a
 // flat list [day, cents, day, cents, ...], `day` counting from the file's
@@ -11,7 +11,7 @@
 // the app shows. History starts when the pipeline started recording
 // (2026-11-30).
 //
-// Port: OnePieceTCG/OnePieceTCG/Prices/PriceHistory.swift — change them
+// Port: iOS/OnePieceTCG/Prices/PriceHistory.swift — change them
 // together (tests: priceHistory.test.ts ↔ PriceHistoryTests.swift).
 
 import type { Marketplace } from './quickBuy';

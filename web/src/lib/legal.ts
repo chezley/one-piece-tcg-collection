@@ -1,5 +1,5 @@
 // App name, unofficial-app disclaimer, data sources & credits, and the privacy policy.
-// Port: OnePieceTCG/OnePieceTCG/App/Legal.swift. Change them together: legal.test.ts checks
+// Port: iOS/OnePieceTCG/App/Legal.swift. Change them together: legal.test.ts checks
 // that every string here also appears, word for word, in the Swift file.
 //
 // Keep the strings free of double quotes and backslashes so they read the same in both languages.
@@ -100,7 +100,7 @@ export const PRIVACY_UPDATED = '2026-12-10';
 
 /**
  * The privacy policy, in plain language. Add a section (and update PRIVACY_UPDATED, the iOS privacy
- * manifest and the App Store privacy answers in OnePieceTCG/README.md) before shipping anything that
+ * manifest and the App Store privacy answers in iOS/README.md) before shipping anything that
  * collects data: sync, analytics, ads or payments. Accounts (ticket #132), sync (#133) and practice statistics (#168) are covered.
  */
 export const PRIVACY_POLICY: PolicySection[] = [

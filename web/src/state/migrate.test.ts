@@ -1,4 +1,4 @@
-// Mirrored by OnePieceTCG/OnePieceTCGTests/MigrationTests.swift (same cases where
+// Mirrored by iOS/OnePieceTCGTests/MigrationTests.swift (same cases where
 // the platforms store data the same way): change them together.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

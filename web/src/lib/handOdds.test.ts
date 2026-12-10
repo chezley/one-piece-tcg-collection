@@ -1,4 +1,4 @@
-// Same cases as OnePieceTCG/OnePieceTCGTests/HandOddsTests.swift.
+// Same cases as iOS/OnePieceTCGTests/HandOddsTests.swift.
 import { describe, expect, it } from 'vitest';
 import {
   canDraw,

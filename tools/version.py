@@ -8,7 +8,7 @@ ship the same version:
 - Android (`android/app/build.gradle.kts`) and the website (`web/vite.config.ts`)
   read `VERSION` directly at build time.
 - iOS can't, so this script writes `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`
-  into `OnePieceTCG/project.yml` and the committed `project.pbxproj`.
+  into `iOS/project.yml` and the committed `project.pbxproj`.
 - `web/package.json` and the Expo preview are kept in sync too, for tidiness.
 
 Build number (iOS CURRENT_PROJECT_VERSION, Android versionCode) is derived:
@@ -70,11 +70,11 @@ def read_version() -> str:
 # Templates take {v} (marketing version) and {b} (build number).
 def targets() -> list[tuple[str, list[tuple[str, str]]]]:
     return [
-        (path("OnePieceTCG", "project.yml"), [
+        (path("iOS", "project.yml"), [
             (r'MARKETING_VERSION: "([^"]*)"', "{v}"),
             (r'CURRENT_PROJECT_VERSION: "([^"]*)"', "{b}"),
         ]),
-        (path("OnePieceTCG", "OnePieceTCG.xcodeproj", "project.pbxproj"), [
+        (path("iOS", "OnePieceTCG.xcodeproj", "project.pbxproj"), [
             (r"MARKETING_VERSION = ([^;]*);", "{v}"),
             (r"CURRENT_PROJECT_VERSION = ([^;]*);", "{b}"),
         ]),
@@ -116,14 +116,14 @@ def check(version: str) -> list[str]:
 # Data refreshed by the daily workflow (catalog, play rates, prices,
 # tournaments, spoilers) and tests
 # don't: they aren't app updates.
-APP_PATHS = ("web/src/", "web/public/", "web/index.html", "OnePieceTCG/OnePieceTCG/",
+APP_PATHS = ("web/src/", "web/public/", "web/index.html", "iOS/OnePieceTCG/",
              "android/app/src/main/")
 NOT_APP_PATHS = (
-    "OnePieceTCG/OnePieceTCG/CatalogData/",
-    "OnePieceTCG/OnePieceTCG/PlayRates/",
-    "OnePieceTCG/OnePieceTCG/Prices/",
-    "OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json",
-    "OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json",
+    "iOS/OnePieceTCG/CatalogData/",
+    "iOS/OnePieceTCG/PlayRates/",
+    "iOS/OnePieceTCG/Prices/",
+    "iOS/OnePieceTCG/Tournaments/tournaments.json",
+    "iOS/OnePieceTCG/Spoilers/spoilers.json",
 )
 TEST_FILE = re.compile(r"\.test\.tsx?$")
 

@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   Privacy manifest. Keep it in step with the privacy policy (OnePieceTCG/App/Legal.swift,
-  web/src/lib/legal.ts) and the App Store privacy answers in OnePieceTCG/README.md.
+  web/src/lib/legal.ts) and the App Store privacy answers in iOS/README.md.
   No tracking. Collected data: only for the optional account (ticket #132): email address, name
   and user ID, linked to the person, used for app functionality only. Practice statistics (ticket #168):
   gameplay content (a kind of opening hand, keep or mulligan, the grade), not linked to anyone, used

@@ -113,9 +113,9 @@ describe('ban list', () => {
     );
   });
 
-  it('matches the iOS app (OnePieceTCG/OnePieceTCG/DeckBuilding/BanList.swift)', () => {
+  it('matches the iOS app (iOS/OnePieceTCG/DeckBuilding/BanList.swift)', () => {
     const swift = readFileSync(
-      fileURLToPath(new URL('../../../OnePieceTCG/OnePieceTCG/DeckBuilding/BanList.swift', import.meta.url)),
+      fileURLToPath(new URL('../../../iOS/OnePieceTCG/DeckBuilding/BanList.swift', import.meta.url)),
       'utf8',
     );
     expect(swift).toContain(`"${BAN_LIST_EFFECTIVE}"`);

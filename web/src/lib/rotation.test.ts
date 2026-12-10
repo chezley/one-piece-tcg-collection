@@ -139,7 +139,7 @@ describe('Standard rotation', () => {
 
   it('matches the iOS and Android apps', () => {
     const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
-    const swift = read('../../../OnePieceTCG/OnePieceTCG/DeckBuilding/Rotation.swift');
+    const swift = read('../../../iOS/OnePieceTCG/DeckBuilding/Rotation.swift');
     const kotlin = read('../../../android/app/src/main/java/com/chezley/onepiecetcg/domain/Rotation.kt');
     for (const source of [swift, kotlin]) {
       for (const s of [ROTATION_URL, ROTATION_LIST_URL, ROTATION_UPDATED, FIRST_ROTATION]) expect(source).toContain(`"${s}"`);
@@ -152,12 +152,12 @@ describe('Standard rotation', () => {
   });
 
   it("bundles every card's block for the native apps (run tools/build_blocks.py)", () => {
-    const dir = new URL('../../../OnePieceTCG/OnePieceTCG/CatalogData/', import.meta.url);
+    const dir = new URL('../../../iOS/OnePieceTCG/CatalogData/', import.meta.url);
     const cards = readdirSync(fileURLToPath(dir))
       .filter((f) => f.endsWith('.json'))
       .flatMap((f) => JSON.parse(readFileSync(fileURLToPath(new URL(f, dir)), 'utf8')).cards as Array<{ id: string; blockIcon?: number | null }>)
       .map((c) => ({ id: c.id, block: c.blockIcon }));
-    const bundled = JSON.parse(readFileSync(fileURLToPath(new URL('../../../OnePieceTCG/OnePieceTCG/Rotation/blocks.json', import.meta.url)), 'utf8'));
+    const bundled = JSON.parse(readFileSync(fileURLToPath(new URL('../../../iOS/OnePieceTCG/Rotation/blocks.json', import.meta.url)), 'utf8'));
     expect(bundled).toEqual(blocksFromCatalog(cards));
   });
 });
