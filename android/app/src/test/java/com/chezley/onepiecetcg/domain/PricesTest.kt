@@ -93,8 +93,8 @@ class PricesTest {
 
     @Test fun `bundled prices load`() {
         // The same file the build copies into the APK's assets.
-        val bundled = File("../../OnePieceTCG/OnePieceTCG/Prices/prices.json").readText()
-        val store = PriceStore.from(null, bundled, null, File("../../OnePieceTCG/OnePieceTCG/Prices/links.json").readText())
+        val bundled = File("../../iOS/OnePieceTCG/Prices/prices.json").readText()
+        val store = PriceStore.from(null, bundled, null, File("../../iOS/OnePieceTCG/Prices/links.json").readText())
         assertFalse(store.dataset.prices.isEmpty())
         assertNotNull(store.dataset.links)
     }

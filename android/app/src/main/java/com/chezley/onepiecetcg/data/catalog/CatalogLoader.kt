@@ -48,7 +48,7 @@ class CatalogLoaderException(message: String, cause: Throwable? = null) : Except
 /**
  * Discovers every bundled catalog-set JSON file under `assets/catalog/` and
  * seeds the local `cards`/`card_sets` tables from all of them, mirroring the
- * iOS `CatalogLoader` (OnePieceTCG/OnePieceTCG/Catalog/CatalogLoader.swift)
+ * iOS `CatalogLoader` (iOS/OnePieceTCG/Catalog/CatalogLoader.swift)
  * so shipping an additional set is just adding another JSON file to
  * assets/catalog/ - no loader changes.
  *

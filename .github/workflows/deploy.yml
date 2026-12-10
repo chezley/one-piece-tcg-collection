@@ -21,10 +21,10 @@ on:
     paths:
       - web/**
       - VERSION
-      - OnePieceTCG/OnePieceTCG/CatalogData/**
-      - OnePieceTCG/OnePieceTCG/PlayRates/**
-      - OnePieceTCG/OnePieceTCG/Prices/**
-      - OnePieceTCG/OnePieceTCG/Spoilers/**
+      - iOS/OnePieceTCG/CatalogData/**
+      - iOS/OnePieceTCG/PlayRates/**
+      - iOS/OnePieceTCG/Prices/**
+      - iOS/OnePieceTCG/Spoilers/**
       - tools/fetch_card_art.py
       - .github/workflows/deploy.yml
   workflow_dispatch: # deploys the branch it is run on
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: card-art
-          key: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-${{ hashFiles('OnePieceTCG/OnePieceTCG/CatalogData/**', 'OnePieceTCG/OnePieceTCG/Spoilers/**') }}
+          key: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-${{ hashFiles('iOS/OnePieceTCG/CatalogData/**', 'iOS/OnePieceTCG/Spoilers/**') }}
           restore-keys: card-art-${{ hashFiles('tools/fetch_card_art.py') }}-
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

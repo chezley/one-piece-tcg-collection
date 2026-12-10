@@ -12,7 +12,7 @@ import java.net.URL
 /**
  * Sends a finished Practice round to the anonymous practice statistics (web/worker/practice.ts)
  * and returns the updated totals for its kind of hand. Ports: web/src/lib/practiceStats.ts and
- * OnePieceTCG/OnePieceTCG/Practice/PracticeStatsClient.swift.
+ * iOS/OnePieceTCG/Practice/PracticeStatsClient.swift.
  */
 object PracticeStatsClient {
     /** Null when offline, rate limited or unavailable: the results screen then says so. */

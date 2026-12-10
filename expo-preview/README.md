@@ -5,7 +5,7 @@ you can try the UI live on a real iPhone without Xcode, a Mac, or a
 provisioning profile.
 
 This is a **testing surface, not the product.** The shipping apps stay native
-(Swift in `OnePieceTCG/`, Kotlin in `android/`). This preview shares their card
+(Swift in `iOS/`, Kotlin in `android/`). This preview shares their card
 catalog so what you see on the phone matches what the native apps load.
 
 ## Run it on your iPhone
@@ -63,7 +63,7 @@ setting.
 ## Keeping the catalog in sync
 
 `src/data/OP01.json` is a copy of the iOS app's catalog. After changing the
-card data in `OnePieceTCG/OnePieceTCG/Catalog/`, re-copy it:
+card data in `iOS/OnePieceTCG/Catalog/`, re-copy it:
 
 ```sh
 npm run sync-catalog

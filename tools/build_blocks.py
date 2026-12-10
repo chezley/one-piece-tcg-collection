@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the block table the apps check Standard rotation against.
 
-OnePieceTCG/OnePieceTCG/Rotation/blocks.json maps every card number to the
+iOS/OnePieceTCG/Rotation/blocks.json maps every card number to the
 block number printed on it (the highest one when a reprint carries a newer
 block, see fetch_catalog.py), from the catalog in CatalogData/. Cards without a
 printed block number (Super Parallel Rares are "X") are left out: the apps
@@ -22,7 +22,7 @@ import glob
 import json
 import os
 
-APP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OnePieceTCG", "OnePieceTCG")
+APP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "iOS", "OnePieceTCG")
 CATALOG_DIR = os.path.join(APP_DIR, "CatalogData")
 OUT = os.path.join(APP_DIR, "Rotation", "blocks.json")
 

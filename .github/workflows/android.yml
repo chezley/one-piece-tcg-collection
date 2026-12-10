@@ -7,17 +7,17 @@ on:
   push:
     paths:
       - android/**
-      - OnePieceTCG/OnePieceTCG/CatalogData/**
-      - OnePieceTCG/OnePieceTCG/PlayRates/**
-      - OnePieceTCG/OnePieceTCG/Rotation/**
+      - iOS/OnePieceTCG/CatalogData/**
+      - iOS/OnePieceTCG/PlayRates/**
+      - iOS/OnePieceTCG/Rotation/**
       - VERSION
       - .github/workflows/android.yml
   pull_request:
     paths:
       - android/**
-      - OnePieceTCG/OnePieceTCG/CatalogData/**
-      - OnePieceTCG/OnePieceTCG/PlayRates/**
-      - OnePieceTCG/OnePieceTCG/Rotation/**
+      - iOS/OnePieceTCG/CatalogData/**
+      - iOS/OnePieceTCG/PlayRates/**
+      - iOS/OnePieceTCG/Rotation/**
       - VERSION
       - .github/workflows/android.yml
   workflow_dispatch:

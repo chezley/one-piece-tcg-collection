@@ -171,7 +171,7 @@ class TournamentsTest {
     }
 
     @Test fun bundledResultsLoad() {
-        val text = File("../../OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json").readText()
+        val text = File("../../iOS/OnePieceTCG/Tournaments/tournaments.json").readText()
         assertFalse("tournaments.json should be bundled with the app", TournamentStore.from(null, text).dataset.events.isEmpty())
     }
 

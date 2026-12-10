@@ -1,7 +1,7 @@
 // Sync across devices (ticket #133): what a device uploads, how it merges what another device
 // changed, and what it shows before the first sync. Pure logic; the network and storage side is
 // web/src/state/sync.ts. The server (web/worker/sync.ts) stores documents and refuses stale writes.
-// Ports: OnePieceTCG/OnePieceTCG/Sync/Sync.swift and
+// Ports: iOS/OnePieceTCG/Sync/Sync.swift and
 // android/app/src/main/java/com/chezley/onepiecetcg/domain/Sync.kt. Change them together;
 // sync.test.ts, SyncTests.swift and SyncTest.kt have the same cases.
 //

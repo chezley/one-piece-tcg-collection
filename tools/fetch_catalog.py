@@ -20,7 +20,7 @@ products it is listed under ([[product code, where obtained], …]), which
 tools/fetch_prices.py uses to pair printings with Limitless's rows.
 
 Stdlib only. Usage:
-    python3 tools/fetch_catalog.py [--out OnePieceTCG/OnePieceTCG/CatalogData] [--cache DIR]
+    python3 tools/fetch_catalog.py [--out iOS/OnePieceTCG/CatalogData] [--cache DIR]
 """
 from __future__ import annotations
 
@@ -257,7 +257,7 @@ def write_sources(path: str, sources: dict[str, list[list]]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "OnePieceTCG", "OnePieceTCG", "CatalogData"))
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "iOS", "OnePieceTCG", "CatalogData"))
     ap.add_argument("--sources", default=os.path.join(os.path.dirname(__file__), "data", "printing_sources.json"))
     ap.add_argument("--cache", default=None, help="cache raw HTML pages here (speeds up re-runs)")
     args = ap.parse_args()

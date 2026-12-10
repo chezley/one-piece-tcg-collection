@@ -41,7 +41,7 @@ a One Piece TCG collection.
     cards show as colored tiles.
 - Catalog data: there is no copy in this module. The `syncCatalogAssets`
   task in `app/build.gradle.kts` copies the iOS app's bundled catalog
-  (`../OnePieceTCG/OnePieceTCG/CatalogData/*.json`) and play rates into the
+  (`../iOS/OnePieceTCG/CatalogData/*.json`) and play rates into the
   APK's assets at build time, the same files the website syncs, so all three
   platforms ship identical data. `CatalogLoader` upserts every set on launch
   (new cards inserted, existing ones refreshed; owned cards and decks are

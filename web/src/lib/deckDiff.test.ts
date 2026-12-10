@@ -1,4 +1,4 @@
-// Same cases as OnePieceTCG/OnePieceTCGTests/DeckDiffTests.swift.
+// Same cases as iOS/OnePieceTCGTests/DeckDiffTests.swift.
 import { describe, expect, it } from 'vitest';
 import {
   applicableCopies,

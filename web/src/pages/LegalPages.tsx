@@ -6,7 +6,7 @@ import {
 } from '../lib/legal';
 
 // Settings → About → Data sources and credits, and the privacy policy.
-// Port: OnePieceTCG/OnePieceTCG/Views/LegalViews.swift. Text from lib/legal.ts.
+// Port: iOS/OnePieceTCG/Views/LegalViews.swift. Text from lib/legal.ts.
 // Both pages work without the card catalog, so a broken catalog never hides them.
 
 /** Turns bare https:// links in policy text into real links. */

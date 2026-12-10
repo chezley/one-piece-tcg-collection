@@ -27,7 +27,7 @@ import sys
 import urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-APP = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG")
+APP = os.path.join(ROOT, "iOS", "OnePieceTCG")
 IMAGE_URL = "https://en.onepiece-cardgame.com/images/cardlist/card/{}.png"
 # Top 3 cards by play rate for Rocks.D.Xebec (OP17-039), the most-sampled Leader.
 DEFAULT_ART = ["OP17-040", "OP17-046", "OP17-048"]

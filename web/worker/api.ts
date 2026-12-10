@@ -1,6 +1,6 @@
 // The accounts API: /api/auth/* (sign-in, sessions), /api/account (profile, linked sign-in
 // methods, export, deletion) and /api/sync/* (collection, decks and settings across devices, sync.ts). Routes and flows are described in web/README.md → Accounts.
-// Client ports: web/src/lib/account.ts ↔ OnePieceTCG/OnePieceTCG/Account/Account.swift
+// Client ports: web/src/lib/account.ts ↔ iOS/OnePieceTCG/Account/Account.swift
 // (error codes, callback URLs, which sign-in methods can be removed).
 
 import {

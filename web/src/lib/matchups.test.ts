@@ -1,4 +1,4 @@
-// Same cases as OnePieceTCG/OnePieceTCGTests/MatchupsTests.swift.
+// Same cases as iOS/OnePieceTCGTests/MatchupsTests.swift.
 import { describe, expect, it } from 'vitest';
 import { adjustedWinRate, hasTurnOrderData, matchupRows, metaLeaders } from './matchups';
 import { EMPTY_PLAY_RATES, type LeaderPlayRates, type PlayRateDataset } from './types';

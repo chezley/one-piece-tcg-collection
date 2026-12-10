@@ -1,7 +1,7 @@
 // Standard rotation: Bandai's Block Number System. From April 1, 2026, Standard
 // (Championships and official events) allows about three years of cards, picked by the
 // block number printed in a card's lower right corner. Ports:
-// OnePieceTCG/OnePieceTCG/DeckBuilding/Rotation.swift and
+// iOS/OnePieceTCG/DeckBuilding/Rotation.swift and
 // android/app/src/main/java/com/chezley/onepiecetcg/domain/Rotation.kt. Change them together:
 // rotation.test.ts checks that every card number here also appears in the Swift and Kotlin files.
 //
@@ -17,7 +17,7 @@
 //    ROTATION_UPDATED here, in the Swift file and in the Kotlin file.
 //
 // Each card's printed block comes from the catalog (`blockIcon` in CatalogData/, also
-// OnePieceTCG/OnePieceTCG/Rotation/blocks.json for the native apps) and is registered with
+// iOS/OnePieceTCG/Rotation/blocks.json for the native apps) and is registered with
 // `setCardBlocks` when the catalog loads. A card without a known block number is legal.
 
 /** How Bandai's Block Number System works. */

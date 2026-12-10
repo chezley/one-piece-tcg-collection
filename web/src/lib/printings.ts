@@ -12,7 +12,7 @@
 // Alt arts are named by their rarity (`Card.variantRarities`, from
 // tools/fetch_catalog.py): "SP", "TR", "STP", "UP", "Manga Rare"… or "SR Alt Art" for a
 // plain parallel of the card's own rarity. Reprints are named after the
-// product they were reprinted in (`Card.reprintSets`): "PRB-01 Reprint". Port: OnePieceTCG/OnePieceTCG/
+// product they were reprinted in (`Card.reprintSets`): "PRB-01 Reprint". Port: iOS/OnePieceTCG/
 // DeckBuilding/Printings.swift — change them together.
 
 import type { Card, Deck } from './types';

@@ -29,7 +29,7 @@ days are left out rather than shown as current. Run every 6 hours (the play-rate
 workflow does).
 
 The same daily lows also go into a year-long history for the apps' value
-charts and movers (OnePieceTCG/OnePieceTCG/Prices/price-history.json, read by
+charts and movers (iOS/OnePieceTCG/Prices/price-history.json, read by
 web/src/lib/priceHistory.ts and Prices/PriceHistory.swift). To keep it small
 it stores, per printing and marketplace, only the days the price moved
 (see `update_long_history`): a flat list [day, cents, day, cents, ...] where
@@ -41,14 +41,14 @@ was found.
 It also records where each matched art is sold (printing ID → Cardmarket
 product page and TCGplayer product ID, both from the Limitless row the art's
 Cardmarket product was matched through), for the apps' buy button. They go in
-their own file, OnePieceTCG/OnePieceTCG/Prices/links.json ({"updated",
+their own file, iOS/OnePieceTCG/Prices/links.json ({"updated",
 "links"}), read by web/src/lib/prices.ts `withLinks` and Prices.swift.
 Links from earlier runs are kept when a source is down.
 
-Writes OnePieceTCG/OnePieceTCG/Prices/prices.json (TCGplayer at the top
+Writes iOS/OnePieceTCG/Prices/prices.json (TCGplayer at the top
 level, Cardmarket under "cardmarket"), which the iOS app bundles
 and downloads daily, and the website serves (web/scripts/sync-data.mjs).
-Read by web/src/lib/prices.ts and OnePieceTCG/OnePieceTCG/Catalog/Prices.swift.
+Read by web/src/lib/prices.ts and iOS/OnePieceTCG/Catalog/Prices.swift.
 
 Stdlib only. Usage:
     python3 tools/fetch_prices.py [--out PATH] [--links PATH] [--history PATH] [--cardmarket-history PATH] [--long-history PATH] [--today YYYY-MM-DD]
@@ -650,11 +650,11 @@ def long_history_file(markets: dict[str, dict], updated: str) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "prices.json"))
-    ap.add_argument("--links", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "links.json"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "iOS", "OnePieceTCG", "Prices", "prices.json"))
+    ap.add_argument("--links", default=os.path.join(ROOT, "iOS", "OnePieceTCG", "Prices", "links.json"))
     ap.add_argument("--history", default=os.path.join(ROOT, "tools", "data", "price_history.json"))
     ap.add_argument("--cardmarket-history", default=os.path.join(ROOT, "tools", "data", "price_history_cardmarket.json"))
-    ap.add_argument("--long-history", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Prices", "price-history.json"))
+    ap.add_argument("--long-history", default=os.path.join(ROOT, "iOS", "OnePieceTCG", "Prices", "price-history.json"))
     ap.add_argument("--sources", default=os.path.join(ROOT, "tools", "data", "printing_sources.json"))
     ap.add_argument("--today", default=dt.datetime.now(dt.timezone.utc).date().isoformat())
     args = ap.parse_args()
