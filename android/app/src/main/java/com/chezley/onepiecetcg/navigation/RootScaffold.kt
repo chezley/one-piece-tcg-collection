@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -25,6 +26,7 @@ import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
 import com.chezley.onepiecetcg.ui.screens.CollectionScreen
 import com.chezley.onepiecetcg.ui.screens.DataSourcesScreen
+import com.chezley.onepiecetcg.ui.screens.PracticeScreen
 import com.chezley.onepiecetcg.ui.screens.PrivacyPolicyScreen
 import com.chezley.onepiecetcg.ui.screens.DecklistScreen
 import com.chezley.onepiecetcg.ui.screens.SettingsScreen
@@ -69,7 +71,7 @@ fun RootScaffold() {
                         },
                         // The label below names the tab; describing the icon too makes TalkBack say it twice.
                         icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(destination.label) }
+                        label = { Text(destination.label, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false) }
                     )
                 }
             }
@@ -124,6 +126,7 @@ fun RootScaffold() {
             composable(OnePieceDestination.Decks.route) {
                 DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }, onOpenMatchups = { navController.navigate(MATCHUPS_ROUTE) })
             }
+            composable(OnePieceDestination.Practice.route) { PracticeScreen() }
             composable(MATCHUPS_ROUTE) { MatchupsScreen(onBack = { navController.popBackStack() }) }
             composable(OnePieceDestination.Collection.route) {
                 CollectionScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })

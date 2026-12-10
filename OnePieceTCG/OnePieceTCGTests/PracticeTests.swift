@@ -1,7 +1,7 @@
 import XCTest
 @testable import OnePieceTCG
 
-// Same cases as web/src/lib/practice.test.ts.
+// Same cases as web/src/lib/practice.test.ts and android PracticeTest.kt.
 final class PracticeTests: XCTestCase {
     typealias P = Practice
 

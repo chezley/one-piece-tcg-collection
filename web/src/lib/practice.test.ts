@@ -1,4 +1,4 @@
-// Same cases as OnePieceTCG/OnePieceTCGTests/PracticeTests.swift.
+// Same cases as OnePieceTCG/OnePieceTCGTests/PracticeTests.swift and android/app/src/test/…/domain/PracticeTest.kt.
 import { describe, expect, it } from 'vitest';
 import { dealHand, seededRandom } from './handOdds';
 import {

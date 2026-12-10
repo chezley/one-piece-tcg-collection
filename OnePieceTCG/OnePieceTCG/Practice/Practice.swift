@@ -2,8 +2,9 @@ import Foundation
 
 // Practice: deal an opening hand from one of your decks, keep or mulligan it,
 // play turns 1–3 yourself (no opponent), and get a grade.
-// Port of web/src/lib/practice.ts — keep the two in step.
-// Tests: OnePieceTCGTests/PracticeTests.swift ↔ web/src/lib/practice.test.ts
+// Port of web/src/lib/practice.ts, also ported to
+// android/app/src/main/java/com/chezley/onepiecetcg/domain/Practice.kt — keep the three in step.
+// Tests: OnePieceTCGTests/PracticeTests.swift ↔ web/src/lib/practice.test.ts ↔ android PracticeTest.kt
 // (same cases, same numbers for the same seed).
 //
 // What is simulated (official rules): 5-card opening hand, one mulligan, Life
