@@ -220,7 +220,7 @@ function Decklist({ event, standing }: { event: TournamentEvent; standing: Tourn
   const skipped = result ? totalCards(result.skipped) : 0;
   const [choosing, setChoosing] = useState(false);
 
-  // The user picks Competitive or Casual; a list that breaks the ban list can only be Casual, so nothing is dropped.
+  // The user picks Competitive or Casual; a list that breaks the ban list or Standard rotation can only be Casual, so nothing is dropped.
   const onImport = (format: DeckFormat) => {
     if (!result || !leader || importRefusal(format, result.leaderId, Object.keys(result.cards))) return;
     const deck = importDeck(importedDeckName(event, standing, leader.name), result.leaderId, result.cards, format);
@@ -291,7 +291,7 @@ function ImportChoice({
         <div className="choice-group">
           <div className="choice-head">
             <strong id="import-choice-title">Import to which decks?</strong>
-            <span className="muted small">Competitive follows the ban list. Casual allows anything.</span>
+            <span className="muted small">Competitive follows the ban list and Standard rotation. Casual allows anything.</span>
           </div>
           {DECK_FORMATS.map((f) => {
             const why = refusal(f);

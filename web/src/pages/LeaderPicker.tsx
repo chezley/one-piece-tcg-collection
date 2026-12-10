@@ -12,8 +12,11 @@ export function LeaderPicker({
 }: {
   onPick: (leader: Card) => void;
   onClose: () => void;
-  /** Why a Leader can't be picked (e.g. banned in a tournament deck); such Leaders are marked and explain why when tapped. */
-  refusal?: (leader: Card) => string | null;
+  /**
+   * Why a Leader can't be picked (e.g. banned or rotated out in a tournament deck): such Leaders
+   * are marked with `label` ("Banned", "Rotated out") and explain why when tapped.
+   */
+  refusal?: (leader: Card) => { label: string; message: string } | null;
 }) {
   const { catalog, playRates } = useStore();
   const [query, setQuery] = useState('');
@@ -50,13 +53,13 @@ export function LeaderPicker({
           const wr = stats ? winRate(stats) : null;
           return (
             <li key={leader.id}>
-              <button type="button" className="list-row list-button" onClick={() => (why ? setRefused(why) : onPick(leader))}>
+              <button type="button" className="list-row list-button" onClick={() => (why ? setRefused(why.message) : onPick(leader))}>
                 <span className="list-main">
                   <CardImage card={leader} size="sm" />
                   <span className="list-text">
                     <strong>
                       {leader.name}
-                      {why && <span className="banned-tag">Banned</span>}
+                      {why && <span className="banned-tag">{why.label}</span>}
                     </strong>
                     <span className="muted small">
                       <ColorDots colors={leader.colors} /> {leader.id} · Life {leader.life ?? '-'} · {leader.power ?? '-'}

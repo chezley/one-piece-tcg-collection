@@ -12,6 +12,13 @@ struct OnePieceTCGApp: App {
         modelContainer = opened.container
         storeRecovery = opened.recovery
 
+        // Standard rotation needs every card's block (see Rotation.swift); a small
+        // bundled table, read here so deck legality is right from the first frame.
+        // Unit tests register their own blocks.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            Rotation.setCardBlocks(Rotation.bundledBlocks())
+        }
+
         // Catalog seeding fetches from the store and can touch every
         // discovered set file (see CatalogLoader.seedCatalog); running it
         // synchronously here would block init() — and therefore the first

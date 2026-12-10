@@ -94,8 +94,8 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier, onO
                 }
             }
             Text(
-                if (format == DeckFormat.TOURNAMENT) "Competitive decks follow the official ban list: banned cards and banned pairs can't be added."
-                else "Casual decks are for fun: anything goes, and banned cards only show a warning.",
+                if (format == DeckFormat.TOURNAMENT) "Competitive decks follow the official ban list and Standard rotation: banned cards, banned pairs and rotated-out cards can't be added."
+                else "Casual decks are for fun: anything goes, and banned or rotated-out cards only show a warning.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
@@ -112,8 +112,8 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier, onO
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(deck.name, fontWeight = FontWeight.SemiBold)
-                                if (BanList.violations(deck.leaderId, deck.cards.keys).isNotEmpty()) {
-                                    Spacer(Modifier.width(6.dp)); RedBadge("Banned cards")
+                                BanList.violationLabel(BanList.violations(deck.leaderId, deck.cards.keys))?.let { issue ->
+                                    Spacer(Modifier.width(6.dp)); RedBadge("$issue cards")
                                 }
                             }
                             leader?.let {
@@ -139,7 +139,9 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier, onO
     if (picking) {
         LeaderPickerDialog(
             onDismiss = { picking = false },
-            refusal = { leader -> BanList.refusal(format, leader.id, null, emptyList())?.let { BanList.describeRefusal(it) } },
+            refusal = { leader ->
+                BanList.refusal(format, leader.id, null, emptyList())?.let { (BanList.violationLabel(listOf(it)) ?: "Banned") to BanList.describeRefusal(it) }
+            },
         ) { leader ->
             picking = false
             scope.launch {

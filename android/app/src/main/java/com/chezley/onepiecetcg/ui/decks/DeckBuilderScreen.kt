@@ -4,6 +4,8 @@ package com.chezley.onepiecetcg.ui.decks
 
 import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.BanList
+import com.chezley.onepiecetcg.domain.BanViolation
+import com.chezley.onepiecetcg.domain.Rotation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -420,7 +422,7 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (Stri
     )
 }
 
-/** Warns when the deck breaks the official ban list (same as the website and iOS). */
+/** Warns when the deck breaks the official ban list or Standard rotation (same as the website and iOS). */
 @Composable
 private fun BanWarning(vm: DeckBuilderViewModel, s: DeckBuilderUiState) {
     val bans = vm.banIssues(s)
@@ -429,13 +431,14 @@ private fun BanWarning(vm: DeckBuilderViewModel, s: DeckBuilderUiState) {
     val competitive = s.deck?.format == DeckFormat.TOURNAMENT
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
-            if (competitive) "This ${DeckFormat.TOURNAMENT.title} deck breaks the ban list: remove these cards or move it to ${DeckFormat.CASUAL.title}"
-            else "Not tournament legal: this deck breaks the ban list",
+            if (competitive) "This ${DeckFormat.TOURNAMENT.title} deck breaks ${BanList.brokenRules(bans)}: remove these cards or move it to ${DeckFormat.CASUAL.title}"
+            else "Not tournament legal: this deck breaks ${BanList.brokenRules(bans)}",
             style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error,
         )
         bans.forEach { Text("⊘ ${vm.describe(it, s)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp)) }
         Row {
-            TextButton(onClick = { uriHandler.openUri(BanList.URL) }) { Text("Official banned cards list") }
+            if (bans.any { it !is BanViolation.Rotated }) TextButton(onClick = { uriHandler.openUri(BanList.URL) }) { Text("Official banned cards list") }
+            if (bans.any { it is BanViolation.Rotated }) TextButton(onClick = { uriHandler.openUri(Rotation.URL) }) { Text("Standard rotation") }
             if (competitive) TextButton(onClick = { vm.switchFormat() }) { Text("Move to ${DeckFormat.CASUAL.title}") }
         }
     }

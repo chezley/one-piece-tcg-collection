@@ -228,7 +228,7 @@ struct DecklistView: View {
                     }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text(refusal(.tournament, result) ?? "Competitive follows the ban list. Casual allows anything.")
+                    Text(refusal(.tournament, result) ?? "Competitive follows the ban list and Standard rotation. Casual allows anything.")
                 }
             } footer: {
                 Text("\(DeckRules.totalCards(standing.cards ?? [:])) cards + Leader"

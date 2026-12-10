@@ -97,6 +97,9 @@
 		5A1C6E0F2D3B4A7E9C8F1B21 /* PracticeStatsClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C6E0F2D3B4A7E9C8F1B22 /* PracticeStatsClient.swift */; };
 		B9EDD587EA807A2310EF9C7D /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE6695978DA04A424DE9E5EA /* PracticeView.swift */; };
 		8C149A9BC236CE37FC445FF6 /* PracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D93FA06D0A6190A0253D5AF4 /* PracticeTests.swift */; };
+		AFDA6AD27AAA6DA5A7F206F4 /* Rotation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E24390347CDD495C6ADD61E /* Rotation.swift */; };
+		5DC233BC7C02024E593EAF39 /* blocks.json in Resources */ = {isa = PBXBuildFile; fileRef = E079EE7C8A52377B73880F62 /* blocks.json */; };
+		BF0E58E7B7634E55E1A84C3C /* RotationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C8C2CBDEC345F80E09A421 /* RotationTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -203,6 +206,9 @@
 		5A1C6E0F2D3B4A7E9C8F1B22 /* PracticeStatsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeStatsClient.swift; sourceTree = "<group>"; };
 		EE6695978DA04A424DE9E5EA /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
 		D93FA06D0A6190A0253D5AF4 /* PracticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeTests.swift; sourceTree = "<group>"; };
+		5E24390347CDD495C6ADD61E /* Rotation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rotation.swift; sourceTree = "<group>"; };
+		E079EE7C8A52377B73880F62 /* blocks.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = blocks.json; sourceTree = "<group>"; };
+		16C8C2CBDEC345F80E09A421 /* RotationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -314,6 +320,7 @@
 				702CCC846DF203DE56DE228F /* PlayRates */,
 				F6C6F194B47F4FF03FE8ECF1 /* Tournaments */,
 				8E7F450F1D889B4CE76039D0 /* Spoilers */,
+				23F970E75987EEE2037D5C14 /* Rotation */,
 				1B764AEDBBA37619550A6F9F /* Prices */,
 				20EFE1E67C6E13811B8312B5 /* DeckBuilding */,
 				052925886E9E91C9D4370A7C /* Practice */,
@@ -330,6 +337,7 @@
 				BF47C2EDD7CDE6B90107BF36 /* PlayRateStoreTests.swift */,
 				ECB644D010524953B5782DE1 /* DeckRulesTests.swift */,
 				3FB380EBE6231AEBF52FD5C1 /* BanListTests.swift */,
+				16C8C2CBDEC345F80E09A421 /* RotationTests.swift */,
 				B88227B7ADB54AD058F94A3A /* CardSearchTests.swift */,
 				C7AF835DED8164CD4D6B4E39 /* BackupTests.swift */,
 				94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */,
@@ -369,6 +377,7 @@
 				D7EF25865B6BA91820036021 /* PlayRates.swift */,
 				EFE22E9A6324B6D1AAB95DBE /* DeckRules.swift */,
 				CF717A8FDCEFA93ABBD630DC /* BanList.swift */,
+				5E24390347CDD495C6ADD61E /* Rotation.swift */,
 				2055B12A1074FFF3728468C8 /* QuickBuy.swift */,
 				7573009BBCDEE0B0D5192D5E /* Matchups.swift */,
 				8287E75106C842CDB0F2FD60 /* HandOdds.swift */,
@@ -423,6 +432,14 @@
 				1BBE09FFD4615EED7B822844 /* spoilers.json */,
 			);
 			path = Spoilers;
+			sourceTree = "<group>";
+		};
+		23F970E75987EEE2037D5C14 /* Rotation */ = {
+			isa = PBXGroup;
+			children = (
+				E079EE7C8A52377B73880F62 /* blocks.json */,
+			);
+			path = Rotation;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -508,6 +525,7 @@
 				D378B4AC5BA07E29DCD49C22 /* playrates.json in Resources */,
 				4166FDEC6132976C7BE9BC14 /* tournaments.json in Resources */,
 				29F08042716D7B58D78F3B1C /* spoilers.json in Resources */,
+				5DC233BC7C02024E593EAF39 /* blocks.json in Resources */,
 				4233FA35709F83BD9F699CED /* prices.json in Resources */,
 				AA7AE53D7EE820CDA4391A21 /* links.json in Resources */,
 				94F427B26513D80DC4C29D0C /* price-history.json in Resources */,
@@ -527,6 +545,7 @@
 				FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */,
 				91A5DCF827E81E7738918000 /* DeckRulesTests.swift in Sources */,
 				D629C026CFA3239C5AB22863 /* BanListTests.swift in Sources */,
+				BF0E58E7B7634E55E1A84C3C /* RotationTests.swift in Sources */,
 				8BB2B633D38C78BE3CCF4785 /* CardSearchTests.swift in Sources */,
 				AD12B565132EAD09A9E211C5 /* BackupTests.swift in Sources */,
 				A669E75EFC2F19615F7AB3F4 /* CollectionStatsTests.swift in Sources */,
@@ -578,6 +597,7 @@
 				14195AA757A8EA2D0EE34C29 /* Prices.swift in Sources */,
 				1D0A4C6964801B2C24009E5E /* DeckRules.swift in Sources */,
 				700EF7D66BA1D38307D7D21F /* BanList.swift in Sources */,
+				AFDA6AD27AAA6DA5A7F206F4 /* Rotation.swift in Sources */,
 				9F257B5C08764C4380D44D41 /* QuickBuy.swift in Sources */,
 				ECB6944FFBA9F8943210E76D /* Matchups.swift in Sources */,
 				094595188FC2FAB6D15A6A6E /* HandOdds.swift in Sources */,
@@ -726,7 +746,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40000;
+				CURRENT_PROJECT_VERSION = 40100;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -741,7 +761,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.0.0;
+				MARKETING_VERSION = 4.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -759,7 +779,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40000;
+				CURRENT_PROJECT_VERSION = 40100;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -774,7 +794,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.0.0;
+				MARKETING_VERSION = 4.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;

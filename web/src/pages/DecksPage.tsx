@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, ColorDots, Empty, PageHeader } from '../components/ui';
-import { banRefusal, banViolations, DECK_FORMAT_NAMES, DECK_FORMATS, deckFormat, describeRefusal } from '../lib/banList';
+import { banRefusal, banViolations, DECK_FORMAT_NAMES, DECK_FORMATS, deckFormat, describeRefusal, violationLabel } from '../lib/banList';
 import { MAIN_DECK_SIZE, totalCards } from '../lib/deckRules';
 import type { DeckFormat } from '../lib/types';
 import { useStore } from '../state/Store';
@@ -44,8 +44,8 @@ export function DecksPage() {
       </div>
       <p className="muted small">
         {format === 'tournament'
-          ? 'Competitive decks follow the official ban list: banned cards and banned pairs can\'t be added.'
-          : 'Casual decks are for fun: anything goes, and banned cards only show a warning.'}
+          ? 'Competitive decks follow the official ban list and Standard rotation: banned cards, banned pairs and rotated-out cards can\'t be added.'
+          : 'Casual decks are for fun: anything goes, and banned or rotated-out cards only show a warning.'}
       </p>
       {sorted.length === 0 ? (
         <Empty title={`No ${DECK_FORMAT_NAMES[format].toLowerCase()} decks yet`}>Pick a Leader to start a 50-card deck.</Empty>
@@ -54,7 +54,7 @@ export function DecksPage() {
           {sorted.map((deck) => {
             const leader = deck.leaderId ? cardsById.get(deck.leaderId) : undefined;
             const count = totalCards(deck.cards);
-            const banned = banViolations(deck.leaderId, Object.keys(deck.cards)).length > 0;
+            const issue = violationLabel(banViolations(deck.leaderId, Object.keys(deck.cards)));
             return (
               <li key={deck.id} className="list-row">
                 <Link to={`/decks/${deck.id}`} className="list-main">
@@ -62,7 +62,11 @@ export function DecksPage() {
                   <span className="list-text">
                     <strong>
                       {deck.name}
-                      {banned && <span className="banned-tag" title="Breaks the official ban list">Banned cards</span>}
+                      {issue && (
+                        <span className="banned-tag" title="Breaks the official ban list or Standard rotation">
+                          {issue} cards
+                        </span>
+                      )}
                     </strong>
                     {leader && (
                       <span className="muted small">
@@ -92,7 +96,7 @@ export function DecksPage() {
           onClose={() => setPicking(false)}
           refusal={(leader) => {
             const v = banRefusal(format, leader.id, null, []);
-            return v ? describeRefusal(v) : null;
+            return v ? { label: violationLabel([v]) ?? 'Banned', message: describeRefusal(v) } : null;
           }}
           onPick={(leader) => {
             setPicking(false);
