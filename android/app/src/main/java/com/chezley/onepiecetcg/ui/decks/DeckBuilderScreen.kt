@@ -157,6 +157,8 @@ fun DeckBuilderScreen(
                                 })
                             DropdownMenuItem(text = { Text("Test hand") }, enabled = s.deck?.cards?.isNotEmpty() == true,
                                 onClick = { menu = false; tool = "hand" })
+                            DropdownMenuItem(text = { Text("Matchup prep") }, enabled = s.leader != null,
+                                onClick = { menu = false; tool = "prep" })
                             // Health check and tournament comparison are for Competitive decks only (owner's call), as on web and iOS.
                             if (s.deck?.format == DeckFormat.TOURNAMENT) {
                                 DropdownMenuItem(text = { Text("Health check") }, enabled = s.deck?.cards?.isNotEmpty() == true,
@@ -200,6 +202,7 @@ fun DeckBuilderScreen(
 
     when (tool) {
         "hand" -> TestHandSheet(s.leader, vm.deckLines(s), onDismiss = { tool = null })
+        "prep" -> s.leader?.let { MatchupPrepSheet(it.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null }) }
         "health" -> HealthCheckSheet(s.leader?.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null })
         "compare" -> DeckDiffSheet(
             s.leader, s.deck?.cards.orEmpty(),
