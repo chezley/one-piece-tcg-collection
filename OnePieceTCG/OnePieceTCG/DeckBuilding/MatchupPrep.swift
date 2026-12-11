@@ -236,12 +236,17 @@ enum MatchupPrep {
     static func opponents(_ dataset: PlayRateDataset, leaderID: String, count: Int = opponentCount) -> [(id: String, playShare: Double)] {
         let total = dataset.leaders.values.reduce(0) { $0 + $1.appearances }
         guard total > 0 else { return [] }
-        return dataset.leaders
-            .map { (id: $0.key, entries: $0.value.appearances, playShare: Double($0.value.appearances) / Double(total)) }
-            .filter { $0.id != leaderID && $0.playShare >= Matchups.minPlayShare }
-            .sorted { $0.entries != $1.entries ? $0.entries > $1.entries : $0.id < $1.id }
-            .prefix(count)
-            .map { (id: $0.id, playShare: $0.playShare) }
+        // Split into typed steps: one chained expression is too slow for the type checker.
+        let candidates: [(id: String, entries: Int)] = dataset.leaders.compactMap { id, stats -> (id: String, entries: Int)? in
+            let share = Double(stats.appearances) / Double(total)
+            return id != leaderID && share >= Matchups.minPlayShare ? (id: id, entries: stats.appearances) : nil
+        }
+        let ranked = candidates.sorted { (l: (id: String, entries: Int), r: (id: String, entries: Int)) -> Bool in
+            l.entries != r.entries ? l.entries > r.entries : l.id < r.id
+        }
+        return ranked.prefix(count).map { leader -> (id: String, playShare: Double) in
+            (id: leader.id, playShare: Double(leader.entries) / Double(total))
+        }
     }
 
     /// The cards most played with `leaderID`: highest play rate, then average copies, then card ID.
@@ -251,15 +256,16 @@ enum MatchupPrep {
         count: Int = keyCardCount,
         minRate: Double = keyCardMinRate
     ) -> [(cardID: String, rate: Double, avgCopies: Double)] {
-        (dataset.leaders[leaderID]?.cards ?? [:])
-            .filter { $0.value.rate >= minRate }
-            .sorted { l, r in
-                if l.value.rate != r.value.rate { return l.value.rate > r.value.rate }
-                if l.value.avgCopies != r.value.avgCopies { return l.value.avgCopies > r.value.avgCopies }
-                return l.key < r.key
-            }
-            .prefix(count)
-            .map { (cardID: $0.key, rate: $0.value.rate, avgCopies: $0.value.avgCopies) }
+        let cards: [String: CardPlayRate] = dataset.leaders[leaderID]?.cards ?? [:]
+        let played = cards.filter { $0.value.rate >= minRate }
+        let ranked = played.sorted { l, r in
+            if l.value.rate != r.value.rate { return l.value.rate > r.value.rate }
+            if l.value.avgCopies != r.value.avgCopies { return l.value.avgCopies > r.value.avgCopies }
+            return l.key < r.key
+        }
+        return ranked.prefix(count).map { entry -> (cardID: String, rate: Double, avgCopies: Double) in
+            (cardID: entry.key, rate: entry.value.rate, avgCopies: entry.value.avgCopies)
+        }
     }
 
     /// Matchup prep for a deck: `yourCardIDs` are the Leader and main-deck
