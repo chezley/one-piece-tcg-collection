@@ -110,7 +110,7 @@ jobs:
           packageName: com.logposedeck.android
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
           releaseName: ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }})
-          track: internal
+          tracks: internal
           # "completed" rolls out to testers right away. A brand-new app whose
           # setup isn't finished in the Play Console only accepts "draft": set
           # the repository variable PLAY_RELEASE_STATUS=draft until then.
