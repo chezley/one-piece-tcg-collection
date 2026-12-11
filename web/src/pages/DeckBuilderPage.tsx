@@ -14,6 +14,7 @@ import { useQuickBuy } from './QuickBuy';
 import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
+import { MatchupPrep } from './MatchupPrep';
 import {
   BAN_LIST_URL,
   banRefusal,
@@ -121,6 +122,7 @@ export function DeckBuilderPage() {
   const [testingHand, setTestingHand] = useState(false);
   const [checkingHealth, setCheckingHealth] = useState(false);
   const [comparing, setComparing] = useState(false);
+  const [prepping, setPrepping] = useState(false);
   const quickBuy = useQuickBuy();
 
   const stats = leader ? leaderStats(playRates, leader.id) : null;
@@ -223,6 +225,7 @@ export function DeckBuilderPage() {
             Quick buy · {MARKETPLACES[marketplace].name}
           </button>
           <button type="button" className="btn ghost small" onClick={() => setTestingHand(true)} disabled={!deckLines.length}>Test hand</button>
+          <button type="button" className="btn ghost small" onClick={() => setPrepping(true)} disabled={!leader}>Matchup prep</button>
           {/* Health check and tournament comparison are for Competitive decks only (owner's call). */}
           {format === 'tournament' && (
             <>
@@ -348,6 +351,8 @@ export function DeckBuilderPage() {
       {checkingHealth && format === 'tournament' && <HealthCheck leader={leader} cards={deck.cards} onClose={() => setCheckingHealth(false)} />}
 
       {comparing && format === 'tournament' && <DeckDiff deck={deck} leader={leader} onClose={() => setComparing(false)} />}
+
+      {prepping && leader && <MatchupPrep leader={leader} cards={deck.cards} onClose={() => setPrepping(false)} />}
 
       {testingHand && <TestHand leader={leader} deckLines={deckLines} onClose={() => setTestingHand(false)} />}
     </div>
