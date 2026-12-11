@@ -1,6 +1,6 @@
 // Sync across devices (ticket #133): the server side of POST /api/sync/pull and /api/sync/push.
 // Schema: web/migrations/0003_sync.sql. The clients' merge logic is web/src/lib/sync.ts ↔
-// iOS/OnePieceTCG/Sync/Sync.swift ↔ android/.../domain/Sync.kt; the server only stores
+// OnePieceTCG/OnePieceTCG/Sync/Sync.swift ↔ android/.../domain/Sync.kt; the server only stores
 // documents and refuses a write based on an old version, it never merges.
 
 import type { Db, Stmt } from './db';

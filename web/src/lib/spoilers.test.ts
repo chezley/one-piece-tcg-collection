@@ -1,4 +1,4 @@
-// Same cases as iOS/OnePieceTCGTests/SpoilersTests.swift.
+// Same cases as OnePieceTCG/OnePieceTCGTests/SpoilersTests.swift.
 import { describe, expect, it } from 'vitest';
 import {
   setLinks,

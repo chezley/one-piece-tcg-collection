@@ -1,5 +1,5 @@
 // Data shapes shared by the whole site. They mirror the native apps' models
-// (iOS/OnePieceTCG/Models, android/.../data/model).
+// (OnePieceTCG/OnePieceTCG/Models, android/.../data/model).
 
 export type Category = 'Leader' | 'Character' | 'Event' | 'Stage';
 

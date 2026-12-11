@@ -16,7 +16,7 @@ import kotlin.math.roundToInt
 
 // Practice: deal an opening hand from one of your decks, keep or mulligan it,
 // play turns 1–3 yourself (no opponent), and get a grade.
-// Port of web/src/lib/practice.ts and iOS/OnePieceTCG/Practice/Practice.swift —
+// Port of web/src/lib/practice.ts and OnePieceTCG/OnePieceTCG/Practice/Practice.swift —
 // keep the three in step. Tests: PracticeTest.kt ↔ web/src/lib/practice.test.ts ↔
 // OnePieceTCGTests/PracticeTests.swift (same cases, same numbers for the same seed).
 //

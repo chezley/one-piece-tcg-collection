@@ -2,7 +2,7 @@
 // Anonymous: the apps send a kind of hand (a bucket, see web/src/lib/practice.ts → handBucket),
 // Keep or Mulligan, and the round's grade; we keep running totals per bucket only.
 // Works without accounts: it needs the stage's D1 database and nothing else.
-// Clients: web/src/lib/practiceStats.ts, iOS/OnePieceTCG/Practice/PracticeStatsClient.swift,
+// Clients: web/src/lib/practiceStats.ts, OnePieceTCG/OnePieceTCG/Practice/PracticeStatsClient.swift,
 // android/app/src/main/java/com/chezley/onepiecetcg/data/remote/PracticeStatsClient.kt.
 
 import { rateLimit, type Db } from './db';

@@ -34,7 +34,7 @@ Decklists posted on X (Twitter), collected by tools/fetch_x_decklists.py into
 tools/data/x_posts.json, are merged in as a third source "x" when that file
 exists.
 
-Output (default iOS/OnePieceTCG/PlayRates/playrates.json):
+Output (default OnePieceTCG/OnePieceTCG/PlayRates/playrates.json):
 {
   "generatedAt": "...", "set": "OP18", "windowDays": 14, "from": "...", "to": "...",
   "sources": {"tournament": {"events": n, "decks": n, "leaderOnlyEvents": n, "entries": n},
@@ -183,7 +183,7 @@ def main() -> int:
     ap.add_argument("--max-events", type=int, default=400, help="safety cap on events fetched")
     ap.add_argument("--cache", default=None, help="cache API responses of finished events here")
     ap.add_argument("--x-posts", default=os.path.join(os.path.dirname(__file__), "data", "x_posts.json"))
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "iOS", "OnePieceTCG", "PlayRates", "playrates.json"))
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "OnePieceTCG", "OnePieceTCG", "PlayRates", "playrates.json"))
     args = ap.parse_args()
 
     now = dt.datetime.now(dt.timezone.utc)

@@ -87,7 +87,7 @@ enum Legal {
     static let privacyUpdated = "2026-12-10"
 
     /// The privacy policy, in plain language. Add a section (and update privacyUpdated, the privacy
-    /// manifest and the App Store privacy answers in iOS/README.md) before shipping anything
+    /// manifest and the App Store privacy answers in OnePieceTCG/README.md) before shipping anything
     /// that collects data: sync, analytics, ads or payments. Accounts (ticket #132), sync (#133) and practice statistics (#168) are covered.
     static let privacyPolicy: [PolicySection] = [
         PolicySection(title: "The short version", paragraphs: [

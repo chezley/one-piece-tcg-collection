@@ -32,7 +32,7 @@ Source: the official English site, the same one tools/fetch_catalog.py reads.
 Runs daily in .github/workflows/playrates.yml. Once a set is out it drops
 off the list on its release day + 1, and `fetch_catalog.py` adds it to the catalog.
 
-Output (default iOS/OnePieceTCG/Spoilers/spoilers.json):
+Output (default OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json):
 {
   "generatedAt": "...",
   "sets": [                                  # soonest release first
@@ -92,8 +92,8 @@ COMMUNITY = "https://www.optcg.gg"
 COMMUNITY_SPOILERS = f"{COMMUNITY}/spoilers"
 COLORS = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-CATALOG = os.path.join(ROOT, "iOS", "OnePieceTCG", "CatalogData")
-DEFAULT_OUT = os.path.join(ROOT, "iOS", "OnePieceTCG", "Spoilers", "spoilers.json")
+CATALOG = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData")
+DEFAULT_OUT = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Spoilers", "spoilers.json")
 
 # Product title prefixes, longest first, and how the apps label them.
 KINDS = [

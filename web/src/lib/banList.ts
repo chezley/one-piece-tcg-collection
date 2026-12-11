@@ -1,5 +1,5 @@
 // The official ban list: cards no deck may include, and pairs of cards that can't be
-// in the same deck. Port: iOS/OnePieceTCG/DeckBuilding/BanList.swift. Change them
+// in the same deck. Port: OnePieceTCG/OnePieceTCG/DeckBuilding/BanList.swift. Change them
 // together: banList.test.ts checks that every card number here also appears in the Swift file.
 //
 // Source: https://en.onepiece-cardgame.com/rules/restriction/ (Bandai). Bans cover every

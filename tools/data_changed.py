@@ -15,7 +15,7 @@ are ignored:
 Compares the working-tree file with its committed version (git HEAD). A file
 that is new or that git doesn't track counts as changed.
 
-    python3 tools/data_changed.py iOS/OnePieceTCG/PlayRates/playrates.json
+    python3 tools/data_changed.py OnePieceTCG/OnePieceTCG/PlayRates/playrates.json
     python3 -m doctest tools/data_changed.py
 """
 from __future__ import annotations

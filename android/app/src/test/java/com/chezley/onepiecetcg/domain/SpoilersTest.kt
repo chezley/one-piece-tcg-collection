@@ -202,7 +202,7 @@ class SpoilersTest {
     }
 
     @Test fun bundledSpoilersLoad() {
-        val text = File("../../iOS/OnePieceTCG/Spoilers/spoilers.json").readText()
+        val text = File("../../OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json").readText()
         assertNotEquals("spoilers.json should be bundled with the app", "", SpoilerStore.from(null, text).dataset.generatedAt)
     }
 }

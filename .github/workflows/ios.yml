@@ -5,12 +5,12 @@ name: iOS
 on:
   push:
     paths:
-      - iOS/**
+      - OnePieceTCG/**
       - VERSION
       - .github/workflows/ios.yml
   pull_request:
     paths:
-      - iOS/**
+      - OnePieceTCG/**
       - VERSION
       - .github/workflows/ios.yml
   workflow_dispatch:
@@ -44,7 +44,7 @@ jobs:
       - name: Build and test
         run: |
           xcodebuild test \
-            -project iOS/OnePieceTCG.xcodeproj \
+            -project OnePieceTCG/OnePieceTCG.xcodeproj \
             -scheme OnePieceTCG \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -resultBundlePath TestResults.xcresult \

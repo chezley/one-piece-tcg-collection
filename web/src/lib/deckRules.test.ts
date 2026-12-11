@@ -161,7 +161,7 @@ describe('Leader deckbuilding rules', () => {
   });
 
   it('understands every Leader in the card list that restricts deckbuilding', () => {
-    const dir = fileURLToPath(new URL('../../../iOS/OnePieceTCG/CatalogData/', import.meta.url));
+    const dir = fileURLToPath(new URL('../../../OnePieceTCG/OnePieceTCG/CatalogData/', import.meta.url));
     const leaders = readdirSync(dir)
       .filter((f) => f.endsWith('.json'))
       .flatMap((f) => (JSON.parse(readFileSync(dir + f, 'utf8')) as { cards: Array<{ id: string; category?: string; type?: string; effect?: string | null }> }).cards)

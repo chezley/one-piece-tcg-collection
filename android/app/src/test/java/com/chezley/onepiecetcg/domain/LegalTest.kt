@@ -43,7 +43,7 @@ class LegalTest {
     }
 
     @Test fun `every string is the iOS app's word for word`() {
-        val swift = File("../../iOS/OnePieceTCG/App/Legal.swift").readText()
+        val swift = File("../../OnePieceTCG/OnePieceTCG/App/Legal.swift").readText()
         val strings = listOf(Legal.APP_NAME, Legal.DISCLAIMER, Legal.COPYRIGHT, Legal.CONTACT_URL, Legal.TAKEDOWN, Legal.PRIVACY_UPDATED,
             Legal.Credits.CATALOG, Legal.Credits.TOURNAMENTS, Legal.Credits.PLAY_RATES, Legal.Credits.SPOILERS,
             Legal.Credits.PRICES_TCGPLAYER, Legal.Credits.PRICES_CARDMARKET) +

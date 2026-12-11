@@ -10,7 +10,7 @@ import {
   type PriceHistoryFile,
 } from './priceHistory';
 
-// Mirrored by iOS/OnePieceTCGTests/PriceHistoryTests.swift.
+// Mirrored by OnePieceTCG/OnePieceTCGTests/PriceHistoryTests.swift.
 // Day 0 is 2026-11-30, the last day 2026-12-09 (day 9).
 const file: PriceHistoryFile = {
   updated: '2026-12-09',

@@ -1,6 +1,6 @@
 // Accounts on the client: sign-in methods, results of a sign-in, error messages, and which
 // sign-in methods can be added or removed. The server is web/worker/api.ts.
-// Port: iOS/OnePieceTCG/Account/Account.swift. Change them together; account.test.ts
+// Port: OnePieceTCG/OnePieceTCG/Account/Account.swift. Change them together; account.test.ts
 // and AccountTests.swift have the same cases.
 
 export type AuthProvider = 'apple' | 'google' | 'discord';

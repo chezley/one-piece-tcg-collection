@@ -30,7 +30,7 @@ Events are kept for --days (default 365). Responses of events older than
 3 days never change, so --cache keeps them between runs and a scheduled run
 needs only a handful of requests.
 
-Output (default iOS/OnePieceTCG/Tournaments/tournaments.json):
+Output (default OnePieceTCG/OnePieceTCG/Tournaments/tournaments.json):
 {
   "generatedAt": "...",
   "events": [                                  # newest first
@@ -765,7 +765,7 @@ def main() -> int:
     ap.add_argument("--cache", default=None, help="cache responses of finished events here")
     ap.add_argument("--gg-seen", default=os.path.join(ROOT, "tools", "data", "gg_events_seen.json"),
                     help="optcg.gg events seen on earlier runs (its list only shows the latest ~50)")
-    ap.add_argument("--out", default=os.path.join(ROOT, "iOS", "OnePieceTCG", "Tournaments", "tournaments.json"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "Tournaments", "tournaments.json"))
     args = ap.parse_args()
 
     now = dt.datetime.now(dt.timezone.utc)
