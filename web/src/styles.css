@@ -403,6 +403,18 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .mu-cell.bad strong { color: var(--danger); }
 .mu-cell.low { opacity: 0.5; }
 .mu-note { margin: 8px 0 0; }
+/* Matchup prep (deck builder) */
+.prep-record { margin-bottom: 8px; }
+.prep-record thead th:first-child { text-align: center; width: auto; }
+.prep-heading { font-size: 0.9rem; margin: 10px 0 6px; }
+.prep-threats { list-style: none; margin: 0; padding: 0; }
+.prep-threat { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.prep-threat:last-child { border-bottom: none; }
+.prep-threat .card-img { width: 40px; flex: none; }
+.prep-answers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.prep-answer { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--text); }
+.prep-answer.rested { background: var(--surface-2); color: var(--muted); }
+.prep-none { color: var(--warn); margin-top: 2px; }
 
 /* ---------- Tournaments ---------- */
 .tourney-lists { flex: none; white-space: nowrap; }

@@ -137,7 +137,7 @@ private struct MatchupTable: View {
 }
 
 /// Green when the row's Leader is favoured, red when it isn't; faded when the sample is small.
-private struct WinCell: View {
+struct WinCell: View {
     let split: MatchupSplit?
 
     var body: some View {

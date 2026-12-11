@@ -8,7 +8,7 @@ import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
 /** Green when the row's Leader is favoured, red when it isn't; muted when the sample is small. */
-function WinCell({ split }: { split: MatchupSplit | null }) {
+export function WinCell({ split }: { split: MatchupSplit | null }) {
   if (!split || split.winRate === null) return <td className="mu-cell muted">–</td>;
   const tone = split.winRate >= 0.55 ? 'good' : split.winRate <= 0.45 ? 'bad' : '';
   const low = split.games < LOW_SAMPLE_GAMES;
