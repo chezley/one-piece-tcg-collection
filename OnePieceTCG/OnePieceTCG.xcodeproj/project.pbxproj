@@ -44,6 +44,7 @@
 		9F257B5C08764C4380D44D41 /* QuickBuy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2055B12A1074FFF3728468C8 /* QuickBuy.swift */; };
 		ECB6944FFBA9F8943210E76D /* Matchups.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7573009BBCDEE0B0D5192D5E /* Matchups.swift */; };
 		094595188FC2FAB6D15A6A6E /* HandOdds.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8287E75106C842CDB0F2FD60 /* HandOdds.swift */; };
+		60C3AFA3DD46892AB3F18A08 /* DeckImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86ECB96252A0D36E0D71DA6F /* DeckImage.swift */; };
 		BF9B51AB887216E1E93A9260 /* DeckHealth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F65A6155D0D8D3F6E5BF4A /* DeckHealth.swift */; };
 		343556510F6CA1A0BBCF306E /* MatchupPrep.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD670BCF81A55B6AFC4253E7 /* MatchupPrep.swift */; };
 		1338DD18B050748BDA6A7023 /* DeckDiff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7155651D5886493B3855F31D /* DeckDiff.swift */; };
@@ -61,6 +62,7 @@
 		305BF00475BD45711EEAE2AC /* MatchupsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 480D82ACAF7D95CA75B84DD7 /* MatchupsView.swift */; };
 		89DF5B2A3CCD857C8EC3EB7F /* TestHandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8BC25205CB765F0E79589F /* TestHandView.swift */; };
 		DD6C2378E70E6AFFA9FDF803 /* HealthCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A3C9467330D56127DF7BC79 /* HealthCheckView.swift */; };
+		8DC592D5DB53FF014B007319 /* DeckImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F1C35CBA35230020503A1F /* DeckImageView.swift */; };
 		01B7167B79C38D0692962ADF /* MatchupPrepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03604729CC735821C3C55DA5 /* MatchupPrepView.swift */; };
 		C38E65BCA837167C4DFD035A /* DeckDiffView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0408BFA5B88A562D35873E50 /* DeckDiffView.swift */; };
 		8A64A19B016099765A959444 /* ArtPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AA135763508F0B58318EDFD /* ArtPickerView.swift */; };
@@ -75,6 +77,7 @@
 		6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */; };
 		67879CBD1B97C20F85777415 /* MatchupsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2130343529C161E374B0E1C8 /* MatchupsTests.swift */; };
 		43686DC511512BC8C20A1EFF /* HandOddsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4C943BBD1656DCC80F0F71C /* HandOddsTests.swift */; };
+		37304A9BF3965163299068CC /* DeckImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B645642B2CC3DE25D37FA6A /* DeckImageTests.swift */; };
 		4743A8BE7D9E164312EEBB3D /* DeckHealthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E52674E5D75E0DFE7A7A0694 /* DeckHealthTests.swift */; };
 		7969375E3D9A2FA81D432C2F /* MatchupPrepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16428529DDEABD920D56F5A2 /* MatchupPrepTests.swift */; };
 		E3C6FDBC56447586C616CC55 /* DeckDiffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91E1AFCB086474CCD267D693 /* DeckDiffTests.swift */; };
@@ -161,6 +164,7 @@
 		2055B12A1074FFF3728468C8 /* QuickBuy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuy.swift; sourceTree = "<group>"; };
 		7573009BBCDEE0B0D5192D5E /* Matchups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Matchups.swift; sourceTree = "<group>"; };
 		8287E75106C842CDB0F2FD60 /* HandOdds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandOdds.swift; sourceTree = "<group>"; };
+		86ECB96252A0D36E0D71DA6F /* DeckImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckImage.swift; sourceTree = "<group>"; };
 		18F65A6155D0D8D3F6E5BF4A /* DeckHealth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckHealth.swift; sourceTree = "<group>"; };
 		BD670BCF81A55B6AFC4253E7 /* MatchupPrep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupPrep.swift; sourceTree = "<group>"; };
 		7155651D5886493B3855F31D /* DeckDiff.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckDiff.swift; sourceTree = "<group>"; };
@@ -178,6 +182,7 @@
 		480D82ACAF7D95CA75B84DD7 /* MatchupsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupsView.swift; sourceTree = "<group>"; };
 		BB8BC25205CB765F0E79589F /* TestHandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestHandView.swift; sourceTree = "<group>"; };
 		6A3C9467330D56127DF7BC79 /* HealthCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthCheckView.swift; sourceTree = "<group>"; };
+		60F1C35CBA35230020503A1F /* DeckImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckImageView.swift; sourceTree = "<group>"; };
 		03604729CC735821C3C55DA5 /* MatchupPrepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupPrepView.swift; sourceTree = "<group>"; };
 		0408BFA5B88A562D35873E50 /* DeckDiffView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckDiffView.swift; sourceTree = "<group>"; };
 		3AA135763508F0B58318EDFD /* ArtPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtPickerView.swift; sourceTree = "<group>"; };
@@ -192,6 +197,7 @@
 		A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuyTests.swift; sourceTree = "<group>"; };
 		2130343529C161E374B0E1C8 /* MatchupsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupsTests.swift; sourceTree = "<group>"; };
 		C4C943BBD1656DCC80F0F71C /* HandOddsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandOddsTests.swift; sourceTree = "<group>"; };
+		2B645642B2CC3DE25D37FA6A /* DeckImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckImageTests.swift; sourceTree = "<group>"; };
 		E52674E5D75E0DFE7A7A0694 /* DeckHealthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckHealthTests.swift; sourceTree = "<group>"; };
 		16428529DDEABD920D56F5A2 /* MatchupPrepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupPrepTests.swift; sourceTree = "<group>"; };
 		91E1AFCB086474CCD267D693 /* DeckDiffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckDiffTests.swift; sourceTree = "<group>"; };
@@ -270,6 +276,7 @@
 				BB8BC25205CB765F0E79589F /* TestHandView.swift */,
 				EE6695978DA04A424DE9E5EA /* PracticeView.swift */,
 				6A3C9467330D56127DF7BC79 /* HealthCheckView.swift */,
+				60F1C35CBA35230020503A1F /* DeckImageView.swift */,
 				03604729CC735821C3C55DA5 /* MatchupPrepView.swift */,
 				0408BFA5B88A562D35873E50 /* DeckDiffView.swift */,
 				B310EA3787D2A227B6384BC5 /* TournamentsView.swift */,
@@ -380,6 +387,7 @@
 				0AB64ED73CCC2074B7DE85EB /* PriceHistoryTests.swift */,
 				2130343529C161E374B0E1C8 /* MatchupsTests.swift */,
 				C4C943BBD1656DCC80F0F71C /* HandOddsTests.swift */,
+				2B645642B2CC3DE25D37FA6A /* DeckImageTests.swift */,
 				D93FA06D0A6190A0253D5AF4 /* PracticeTests.swift */,
 				E52674E5D75E0DFE7A7A0694 /* DeckHealthTests.swift */,
 				16428529DDEABD920D56F5A2 /* MatchupPrepTests.swift */,
@@ -415,6 +423,7 @@
 				2055B12A1074FFF3728468C8 /* QuickBuy.swift */,
 				7573009BBCDEE0B0D5192D5E /* Matchups.swift */,
 				8287E75106C842CDB0F2FD60 /* HandOdds.swift */,
+				86ECB96252A0D36E0D71DA6F /* DeckImage.swift */,
 				18F65A6155D0D8D3F6E5BF4A /* DeckHealth.swift */,
 				BD670BCF81A55B6AFC4253E7 /* MatchupPrep.swift */,
 				7155651D5886493B3855F31D /* DeckDiff.swift */,
@@ -593,6 +602,7 @@
 				AF2020476A1DA7514819F079 /* PriceHistoryTests.swift in Sources */,
 				67879CBD1B97C20F85777415 /* MatchupsTests.swift in Sources */,
 				43686DC511512BC8C20A1EFF /* HandOddsTests.swift in Sources */,
+				37304A9BF3965163299068CC /* DeckImageTests.swift in Sources */,
 				8C149A9BC236CE37FC445FF6 /* PracticeTests.swift in Sources */,
 				4743A8BE7D9E164312EEBB3D /* DeckHealthTests.swift in Sources */,
 				7969375E3D9A2FA81D432C2F /* MatchupPrepTests.swift in Sources */,
@@ -624,6 +634,7 @@
 				305BF00475BD45711EEAE2AC /* MatchupsView.swift in Sources */,
 				89DF5B2A3CCD857C8EC3EB7F /* TestHandView.swift in Sources */,
 				DD6C2378E70E6AFFA9FDF803 /* HealthCheckView.swift in Sources */,
+				8DC592D5DB53FF014B007319 /* DeckImageView.swift in Sources */,
 				01B7167B79C38D0692962ADF /* MatchupPrepView.swift in Sources */,
 				C38E65BCA837167C4DFD035A /* DeckDiffView.swift in Sources */,
 				BF041255F1596E6450447437 /* TournamentsView.swift in Sources */,
@@ -642,6 +653,7 @@
 				9F257B5C08764C4380D44D41 /* QuickBuy.swift in Sources */,
 				ECB6944FFBA9F8943210E76D /* Matchups.swift in Sources */,
 				094595188FC2FAB6D15A6A6E /* HandOdds.swift in Sources */,
+				60C3AFA3DD46892AB3F18A08 /* DeckImage.swift in Sources */,
 				2F7290071971FBD9E4F3ED51 /* Practice.swift in Sources */,
 				5A1C6E0F2D3B4A7E9C8F1B21 /* PracticeStatsClient.swift in Sources */,
 				B9EDD587EA807A2310EF9C7D /* PracticeView.swift in Sources */,
@@ -790,7 +802,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40400;
+				CURRENT_PROJECT_VERSION = 40500;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -805,7 +817,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.4.0;
+				MARKETING_VERSION = 4.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -823,7 +835,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40400;
+				CURRENT_PROJECT_VERSION = 40500;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -838,7 +850,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.4.0;
+				MARKETING_VERSION = 4.5.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;

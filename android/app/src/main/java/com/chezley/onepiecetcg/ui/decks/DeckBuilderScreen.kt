@@ -171,6 +171,8 @@ fun DeckBuilderScreen(
                                 clipboard.setText(AnnotatedString(vm.deckListText()))
                                 vm.showMessage("Deck list copied to the clipboard.")
                             })
+                            DropdownMenuItem(text = { Text("Share as image") }, enabled = s.leader != null || s.deck?.cards?.isNotEmpty() == true,
+                                onClick = { menu = false; tool = "image" })
                         }
                     }
                 },
@@ -203,6 +205,7 @@ fun DeckBuilderScreen(
     when (tool) {
         "hand" -> TestHandSheet(s.leader, vm.deckLines(s), onDismiss = { tool = null })
         "prep" -> s.leader?.let { MatchupPrepSheet(it.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null }) }
+        "image" -> s.deck?.let { DeckImageSheet(it, s.leader, vm.deckLines(s), onDismiss = { tool = null }) }
         "health" -> HealthCheckSheet(s.leader?.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null })
         "compare" -> DeckDiffSheet(
             s.leader, s.deck?.cards.orEmpty(),

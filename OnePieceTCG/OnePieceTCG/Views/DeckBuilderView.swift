@@ -16,6 +16,7 @@ struct DeckBuilderView: View {
     @State private var isCheckingHealth = false
     @State private var isComparing = false
     @State private var isPrepping = false
+    @State private var isSharingImage = false
     @State private var artCard: Card?
     /// Marketplace and option chosen in Settings → Quick buy.
     @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
@@ -67,6 +68,8 @@ struct DeckBuilderView: View {
                     .disabled(model.deckCards.isEmpty)
                 Button("Matchup prep") { isPrepping = true }
                     .disabled(model.leader == nil)
+                Button("Share as image") { isSharingImage = true }
+                    .disabled(model.leader == nil && model.deckCards.isEmpty)
                 // Health check and tournament comparison are for Competitive decks only (owner's call), as on the website.
                 if model.format == .tournament {
                     Button("Health check") { isCheckingHealth = true }
@@ -91,6 +94,19 @@ struct DeckBuilderView: View {
                 NavigationStack {
                     MatchupPrepView(leaderID: leader.id, cards: model.counts, playRates: model.playRates, card: model.card)
                 }
+            }
+        }
+        .sheet(isPresented: $isSharingImage) {
+            NavigationStack {
+                DeckImageView(
+                    deckName: model.deck.name,
+                    leader: model.leader,
+                    leaderPrinting: model.leader.map { model.printing(of: $0) },
+                    lines: model.deckCards,
+                    art: model.deck.art,
+                    artCopies: model.deck.artCopies,
+                    mainDeckCount: model.mainDeckCount
+                )
             }
         }
         .sheet(isPresented: $isComparing) {
