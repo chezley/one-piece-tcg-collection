@@ -24,19 +24,19 @@ Standing instruction from the repo owner (2026-12-09): **the Android pause
 
 Standing instruction from the repo owner (2026-12-09, extends the earlier
 web + iOS rule): **every change made to any of the apps must be made to all
-three — the web app (`web/`), the iOS app (`iOS/`) and the Android
+three — the web app (`web/`), the iOS app (`OnePieceTCG/`) and the Android
 app (`android/`) — in the same PR**: features, behavior changes, fixes and UI
 changes. Do this without asking first.
 
 - Port the logic as well as the UI. Shared logic lives in matching files, each
   naming the others in its header comment, e.g. `web/src/lib/quickBuy.ts` ↔
-  `iOS/OnePieceTCG/DeckBuilding/QuickBuy.swift` ↔
+  `OnePieceTCG/OnePieceTCG/DeckBuilding/QuickBuy.swift` ↔
   `android/app/src/main/java/com/chezley/onepiecetcg/domain/QuickBuy.kt`.
 - Mirror the web unit tests as XCTests and as Android JUnit tests
   (`android/app/src/test/…`) with the same cases, so all platforms provably
   behave the same.
 - iOS: new Swift files must also be added to
-  `iOS/OnePieceTCG.xcodeproj/project.pbxproj` (the generated project
+  `OnePieceTCG/OnePieceTCG.xcodeproj/project.pbxproj` (the generated project
   is committed).
 - CI builds and tests all three (`.github/workflows/web.yml`, `ios.yml`,
   `android.yml`). A change isn't done until all are green.
@@ -50,7 +50,7 @@ changes. Do this without asking first.
 
 Standing instruction from the repo owner (2026-12-01): **the version shown in
 the app changes with every update.** Any PR that changes the app (`web/src`,
-`web/public`, `web/index.html`, `iOS/OnePieceTCG/` or `android/app/src/main/`, apart
+`web/public`, `web/index.html`, `OnePieceTCG/OnePieceTCG/` or `android/app/src/main/`, apart
 from the card/play-rate/price data and tests) bumps the version by exactly one step.
 Decide the level yourself, without asking:
 

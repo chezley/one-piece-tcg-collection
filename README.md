@@ -7,7 +7,7 @@ An app for One Piece Card Game collectors, on iOS, Android and the web: track wh
 and validate decks, browse the full card catalog, and keep an eye on the
 market value of your collection.
 
-> **Status:** the website (`web/`), the iOS app (`iOS/`) and the
+> **Status:** the website (`web/`), the iOS app (`OnePieceTCG/`) and the
 > Android app (`android/`) have the same features: Browse, card detail with
 > alternate arts, Decks (deck builder with play rates, alternate art per card
 > and Quick buy to Cardmarket / TCGplayer), Collection, Stats and Settings
@@ -74,7 +74,7 @@ A feature counts as shipped only once it exists on all three platforms.
 
 ## Getting started
 
-The iOS shell lives in `iOS/` — see [`iOS/README.md`](iOS/README.md)
+The iOS shell lives in `OnePieceTCG/` — see [`OnePieceTCG/README.md`](OnePieceTCG/README.md)
 for build/run/test instructions. The Android shell lives in `android/` — see
 [`android/README.md`](android/README.md) for build/run/test instructions.
 

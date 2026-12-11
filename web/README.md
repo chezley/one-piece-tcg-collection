@@ -32,7 +32,7 @@ version. See the root `README.md` for promoting a release.
 ## Same data, same version as the apps
 
 - `scripts/sync-data.mjs` (runs before `dev`/`build`) copies the catalog and
-  play rates the native apps bundle (`iOS/OnePieceTCG/CatalogData`,
+  play rates the native apps bundle (`OnePieceTCG/OnePieceTCG/CatalogData`,
   `PlayRates/playrates.json`) into `public/data/`. Don't edit `public/data`.
 - The version shown in Settings comes from the repo-root `VERSION` file, the
   same file the iOS and Android builds use. See the root README.
@@ -41,7 +41,7 @@ version. See the root `README.md` for promoting a release.
   `Matchups` / `Tournaments`. Change them together.
 - **Tournaments** (`src/pages/TournamentsPage.tsx`) lists official Bandai events,
   store-run Regionals, community events and ChinoizeCups from `public/data/tournaments.json` (synced from
-  `iOS/OnePieceTCG/Tournaments/`, built by `tools/fetch_tournaments.py`);
+  `OnePieceTCG/OnePieceTCG/Tournaments/`, built by `tools/fetch_tournaments.py`);
   only events of the current format (the newest `OPnn` in the data, `currentFormat`)
   are shown, and a published decklist can be imported into Decks with one tap.
 - **Spoilers** (`src/pages/SpoilersPage.tsx`, linked from the banner at the top
@@ -49,7 +49,7 @@ version. See the root `README.md` for promoting a release.
   set has a card list (Bandai's card list merged with the cards on its reveal
   site and unofficial OPTCG.GG spoilers marked "via OPTCG.GG", list or grid) and links to
   Bandai's reveal site, card list and product page (and OPTCG.GG's spoilers), from `public/data/spoilers.json` (synced from
-  `iOS/OnePieceTCG/Spoilers/`, built by `tools/fetch_spoilers.py`).
+  `OnePieceTCG/OnePieceTCG/Spoilers/`, built by `tools/fetch_spoilers.py`).
   `src/lib/spoilers.ts` is the port of the Swift `Spoilers`; change them together.
 
 ## Alternate art and Quick buy
@@ -148,7 +148,7 @@ The stage Workers (`wrangler.jsonc`) run `worker/index.ts` for `/api/*` only; ev
 the static site. Code: `worker/api.ts` (routes), `worker/db.ts` (D1), `worker/providers.ts`
 ([Arctic](https://arcticjs.dev) for OAuth 2.0 / OpenID Connect, [jose](https://github.com/panva/jose)
 to check Apple's and Google's ID tokens against their published keys), schema in
-`migrations/`. Client logic: `src/lib/account.ts` ↔ `iOS/OnePieceTCG/Account/Account.swift`.
+`migrations/`. Client logic: `src/lib/account.ts` ↔ `OnePieceTCG/OnePieceTCG/Account/Account.swift`.
 
 | route | what |
 |---|---|
@@ -188,7 +188,7 @@ sign-in, so deploys never break.
 Ticket #133. While signed in, the website and the iOS and Android apps sync the collection, decks and
 marketplace settings (Settings → Account → Sync shows the status and a Sync now button). Server:
 `worker/sync.ts`, table `sync_docs` (migration `0003_sync.sql`). Merge logic: `src/lib/sync.ts` ↔
-`iOS/OnePieceTCG/Sync/Sync.swift` ↔ `android/.../domain/Sync.kt` (same tests on all three);
+`OnePieceTCG/OnePieceTCG/Sync/Sync.swift` ↔ `android/.../domain/Sync.kt` (same tests on all three);
 the devices' side: `src/state/sync.ts`, `Sync/SyncService.swift`, `data/sync/SyncManager.kt`.
 
 - **Cost-aware**: one row per document, not per card: `collection`, `settings` and `deck:<id>` per
@@ -275,5 +275,5 @@ against Production, or temporarily change `Account.apiOrigin`.
      address they were opened on.
 
    A provider turns on once all of its keys are present. Never commit any of them.
-6. **App Store Connect**: update the App Privacy answers (see `iOS/README.md`) before
+6. **App Store Connect**: update the App Privacy answers (see `OnePieceTCG/README.md`) before
    submitting a build with accounts.

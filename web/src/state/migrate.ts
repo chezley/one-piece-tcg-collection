@@ -1,6 +1,6 @@
 // Loads the user's saved collection and decks safely across app updates.
 // The iOS app does the same for its SwiftData store in
-// iOS/OnePieceTCG/Persistence/Migration.swift: change them together.
+// OnePieceTCG/OnePieceTCG/Persistence/Migration.swift: change them together.
 //
 // - The data's format version lives under `optcg.schemaVersion`. Data saved
 //   before that key existed (`optcg.*.v1` alone) is version 1. The data keys

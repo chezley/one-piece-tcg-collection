@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatPrice, priceLines, priceOf, withLinks, type PriceDataset } from './prices';
 import { productUrl } from './quickBuy';
 
-// Mirrored by iOS/OnePieceTCGTests/PricesTests.swift.
+// Mirrored by OnePieceTCG/OnePieceTCGTests/PricesTests.swift.
 const dataset: PriceDataset = {
   source: 'TCGplayer',
   currency: 'USD',

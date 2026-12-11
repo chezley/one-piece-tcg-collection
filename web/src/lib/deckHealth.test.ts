@@ -1,4 +1,4 @@
-// Same cases as iOS/OnePieceTCGTests/DeckHealthTests.swift.
+// Same cases as OnePieceTCG/OnePieceTCGTests/DeckHealthTests.swift.
 import { describe, expect, it } from 'vitest';
 import {
   averageMetrics,

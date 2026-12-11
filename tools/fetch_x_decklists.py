@@ -116,7 +116,7 @@ def parse_post(text: str, leader_ids: set[str]) -> dict | None:
 
 def leader_ids() -> set[str]:
     ids = set()
-    for path in glob.glob(os.path.join(ROOT, "iOS", "OnePieceTCG", "CatalogData", "*.json")):
+    for path in glob.glob(os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData", "*.json")):
         with open(path, encoding="utf-8") as f:
             for card in json.load(f).get("cards", []):
                 if card.get("category") == "Leader":

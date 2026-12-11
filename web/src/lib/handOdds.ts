@@ -1,6 +1,6 @@
 // Test hand: deal sample opening hands from a deck, and the exact odds of
 // seeing a card (or a group of cards) by a given turn.
-// Port: iOS/OnePieceTCG/DeckBuilding/HandOdds.swift — keep the two in
+// Port: OnePieceTCG/OnePieceTCG/DeckBuilding/HandOdds.swift — keep the two in
 // step. Tests: handOdds.test.ts ↔ OnePieceTCGTests/HandOddsTests.swift.
 //
 // Rules used (official One Piece Card Game rules):

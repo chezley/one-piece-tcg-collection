@@ -143,7 +143,7 @@ abstract class SyncCatalogAssets : DefaultTask() {
 }
 
 val syncCatalogAssets = tasks.register<SyncCatalogAssets>("syncCatalogAssets") {
-    val appData = rootProject.layout.projectDirectory.dir("../iOS/OnePieceTCG")
+    val appData = rootProject.layout.projectDirectory.dir("../OnePieceTCG/OnePieceTCG")
     catalogDir.set(appData.dir("CatalogData"))
     dataFiles.from(
         appData.file("PlayRates/playrates.json"),

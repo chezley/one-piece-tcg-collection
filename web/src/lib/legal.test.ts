@@ -51,9 +51,9 @@ describe('legal text', () => {
     }
   });
 
-  it('matches the iOS app word for word (iOS/OnePieceTCG/App/Legal.swift)', () => {
+  it('matches the iOS app word for word (OnePieceTCG/OnePieceTCG/App/Legal.swift)', () => {
     const swift = readFileSync(
-      fileURLToPath(new URL('../../../iOS/OnePieceTCG/App/Legal.swift', import.meta.url)),
+      fileURLToPath(new URL('../../../OnePieceTCG/OnePieceTCG/App/Legal.swift', import.meta.url)),
       'utf8',
     );
     // Swift literals in the file, in order; the web strings must be the same list.

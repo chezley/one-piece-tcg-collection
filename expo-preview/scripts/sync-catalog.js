@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const source = path.resolve(root, '..', 'iOS', 'OnePieceTCG', 'Catalog');
+const source = path.resolve(root, '..', 'OnePieceTCG', 'OnePieceTCG', 'Catalog');
 const destination = path.join(root, 'src', 'data');
 
 const files = fs.readdirSync(source).filter((name) => name.endsWith('.json'));

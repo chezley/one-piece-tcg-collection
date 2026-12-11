@@ -1,6 +1,6 @@
 // The website's side of the accounts API (web/worker/api.ts). The session is an HttpOnly cookie
 // the browser sends by itself; this module never sees the token.
-// iOS: iOS/OnePieceTCG/Account/AccountService.swift.
+// iOS: OnePieceTCG/OnePieceTCG/Account/AccountService.swift.
 import { useCallback, useEffect, useState } from 'react';
 import { startPath, type AccountInfo, type AuthProvider } from '../lib/account';
 

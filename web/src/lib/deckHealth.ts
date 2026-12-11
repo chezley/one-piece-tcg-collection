@@ -3,7 +3,7 @@
 // tournament decklist for the same Leader (top-8 lists when there are any).
 // The benchmark is built from tournaments.json, which the app already
 // downloads for the Tournaments tab, so the data pipeline doesn't change.
-// Port: iOS/OnePieceTCG/DeckBuilding/DeckHealth.swift — keep the two
+// Port: OnePieceTCG/OnePieceTCG/DeckBuilding/DeckHealth.swift — keep the two
 // in step. Tests: deckHealth.test.ts ↔ OnePieceTCGTests/DeckHealthTests.swift.
 import type { TournamentEvent } from './tournaments';
 
