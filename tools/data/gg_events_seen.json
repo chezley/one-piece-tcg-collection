@@ -1,6 +1,11 @@
 {
  "events": [
   {
+   "slug": "ChinoizeCup%20%23147",
+   "name": "ChinoizeCup #147",
+   "date": "2026-12-09"
+  },
+  {
    "slug": "ChinoizeCup%20%23146",
    "name": "ChinoizeCup #146",
    "date": "2026-12-08"
@@ -11,9 +16,19 @@
    "date": "2026-12-07"
   },
   {
+   "slug": "Olli-Baba's%20Utrecht%20Treasure%20Cup",
+   "name": "Olli-Baba's Utrecht Treasure Cup",
+   "date": "2026-12-06"
+  },
+  {
    "slug": "Olli-Baba's%20Utrecht%20Regionals",
    "name": "Olli-Baba's Utrecht Regionals",
    "date": "2026-12-06"
+  },
+  {
+   "slug": "BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Singapore%20Championship2026%20-1on1%20",
+   "name": "BANDAI CARD GAMES Fest 26-27 in Singapore Championship2026 -1on1",
+   "date": "2026-12-05"
   },
   {
    "slug": "Flagship%20Battle%20EX%20in%20BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Singapore%20",
@@ -309,6 +324,11 @@
    "slug": "EU%20Finals%20Utrecht",
    "name": "EU Finals Utrecht",
    "date": "2026-09-05"
+  },
+  {
+   "slug": "Flame%20Flame%20Fruit%20Coliseum%20Europe%20Block%20D",
+   "name": "Flame Flame Fruit Coliseum Europe Block D",
+   "date": "2026-09-04"
   },
   {
    "slug": "Flame%20Flame%20Fruit%20Coliseum%20Europe%20Block%20C",
