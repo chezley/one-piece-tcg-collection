@@ -19,7 +19,11 @@ import java.util.UUID
  * Export / import of the backup file shared with the website and iOS app
  * ([Backup]), and "delete all data". Mirrors `BackupService` on iOS.
  */
-class BackupRepository(private val database: AppDatabase) {
+class BackupRepository(
+    private val database: AppDatabase,
+    /** The binder's art picks, which travel in the backup too. */
+    private val binderArt: BinderArtStore = BinderArtStore(),
+) {
 
     data class RestoreResult(
         val collectionEntries: Int,
@@ -56,20 +60,27 @@ class BackupRepository(private val database: AppDatabase) {
                     updatedAt = BackupCodec.formatDate(it.updatedAt),
                 )
             },
+            binderArt = binderArt.art.value.ifEmpty { null },
         )
     }
 
-    /** Deletes the whole collection and every deck. The catalog is untouched. */
-    suspend fun deleteAll() = database.withTransaction {
-        database.ownedCardDao().deleteAll()
-        database.deckDao().deleteAll() // cascades to deck entries
+    /** Deletes the whole collection, every deck and the binder's art picks. The catalog is untouched. */
+    suspend fun deleteAll() {
+        database.withTransaction {
+            database.ownedCardDao().deleteAll()
+            database.deckDao().deleteAll() // cascades to deck entries
+        }
+        binderArt.replace(emptyMap())
     }
 
     /**
      * Replaces the collection and decks with the backup's, all or nothing.
      * Cards that aren't in the catalog are skipped (and counted).
      */
-    suspend fun restore(backup: Backup, now: Long = System.currentTimeMillis()): RestoreResult = database.withTransaction {
+    suspend fun restore(backup: Backup, now: Long = System.currentTimeMillis()): RestoreResult =
+        restoreData(backup, now).also { binderArt.replace(backup.binderArt.orEmpty()) }
+
+    private suspend fun restoreData(backup: Backup, now: Long): RestoreResult = database.withTransaction {
         val known = database.cardDao().getAll().map { it.id }.toSet()
         database.ownedCardDao().deleteAll()
         database.deckDao().deleteAll()
