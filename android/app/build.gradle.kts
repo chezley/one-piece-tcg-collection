@@ -29,7 +29,9 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.chezley.onepiecetcg"
+        // The Play Console app is com.logposedeck.android (fixed for good once uploaded).
+        // The Kotlin packages / namespace stay com.chezley.onepiecetcg; they are independent.
+        applicationId = "com.logposedeck.android"
         minSdk = 26
         targetSdk = 36
         versionCode = playVersionCode ?: appVersionCode

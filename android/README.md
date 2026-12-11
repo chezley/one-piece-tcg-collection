@@ -108,7 +108,9 @@ TestFlight: up to 100 testers invited by email, no store review wait) from the
 Actions → *Google Play (internal testing)* → Run workflow, on `testing`). It
 builds a signed App Bundle and uploads it to the internal track.
 
-- **App:** `com.chezley.onepiecetcg`, named **LogPoseDeck** like the iOS app.
+- **App:** package `com.logposedeck.android` (the `applicationId`; the Kotlin
+  code stays in `com.chezley.onepiecetcg`), named **LogPoseDeck** like the iOS app.
+  The package name is fixed for good on Play: never change it.
   Keep "One Piece" out of the name, icon and short description (trademark).
 - **versionName** is `VERSION`. **versionCode** on CI is `1_000_000 + the
   commit count of testing`, so every upload is higher than the last, also
