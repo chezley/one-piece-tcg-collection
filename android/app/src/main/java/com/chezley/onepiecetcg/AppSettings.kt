@@ -3,12 +3,16 @@ package com.chezley.onepiecetcg
 import android.content.Context
 import com.chezley.onepiecetcg.domain.CollectionSort
 import com.chezley.onepiecetcg.domain.Marketplace
+import com.chezley.onepiecetcg.domain.PocketsPerPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** App appearance. Same choices as the website and iOS theme setting. */
 enum class ThemeSetting(val title: String) { SYSTEM("Match system"), LIGHT("Light"), DARK("Dark") }
+
+/** How the Collection tab shows the collection. Same as the website and iOS. */
+enum class CollectionViewMode(val title: String) { LIST("List"), BINDER("Binder") }
 
 /** Small per-device preferences, persisted in SharedPreferences and observable as flows. */
 class AppSettings(context: Context) {
@@ -34,4 +38,28 @@ class AppSettings(context: Context) {
     private val _collectionSort = MutableStateFlow(read("collectionSort", CollectionSort.RECENT)!!)
     val collectionSort: StateFlow<CollectionSort> = _collectionSort.asStateFlow()
     fun setCollectionSort(value: CollectionSort) { prefs.edit().putString("collectionSort", value.name).apply(); _collectionSort.value = value }
+
+    /** Collection tab: list or binder. */
+    private val _collectionView = MutableStateFlow(read("collectionView", CollectionViewMode.LIST)!!)
+    val collectionView: StateFlow<CollectionViewMode> = _collectionView.asStateFlow()
+    fun setCollectionView(value: CollectionViewMode) { prefs.edit().putString("collectionView", value.name).apply(); _collectionView.value = value }
+
+    /** The binder's set code; empty means the default set (`Binder.defaultSet`). */
+    private val _binderSet = MutableStateFlow(prefs.getString("binderSet", null) ?: "")
+    val binderSet: StateFlow<String> = _binderSet.asStateFlow()
+    fun setBinderSet(value: String) { prefs.edit().putString("binderSet", value).apply(); _binderSet.value = value }
+
+    private val _binderPockets = MutableStateFlow(read("binderPockets", PocketsPerPage.NINE)!!)
+    val binderPockets: StateFlow<PocketsPerPage> = _binderPockets.asStateFlow()
+    fun setBinderPockets(value: PocketsPerPage) { prefs.edit().putString("binderPockets", value.name).apply(); _binderPockets.value = value }
+
+    /** Binder: every alt art in a pocket of its own. */
+    private val _binderAltArts = MutableStateFlow(prefs.getBoolean("binderAltArts", false))
+    val binderAltArts: StateFlow<Boolean> = _binderAltArts.asStateFlow()
+    fun setBinderAltArts(value: Boolean) { prefs.edit().putBoolean("binderAltArts", value).apply(); _binderAltArts.value = value }
+
+    /** Binder: only the cards (or arts) the user owns. */
+    private val _binderOwnedOnly = MutableStateFlow(prefs.getBoolean("binderOwnedOnly", false))
+    val binderOwnedOnly: StateFlow<Boolean> = _binderOwnedOnly.asStateFlow()
+    fun setBinderOwnedOnly(value: Boolean) { prefs.edit().putBoolean("binderOwnedOnly", value).apply(); _binderOwnedOnly.value = value }
 }

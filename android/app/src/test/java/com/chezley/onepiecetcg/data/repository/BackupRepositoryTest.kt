@@ -10,6 +10,9 @@ import com.chezley.onepiecetcg.domain.BackupCodec
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import com.chezley.onepiecetcg.domain.NotABackupException
 import org.junit.Assert.assertNotEquals
 import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.data.db.toDomain
@@ -25,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 class BackupRepositoryTest {
     private lateinit var db: AppDatabase
     private lateinit var backups: BackupRepository
+    private lateinit var binderArt: BinderArtStore
 
     /** A backup as the website writes it (JavaScript toISOString dates, a non-UUID deck ID). */
     private val websiteBackup = """
@@ -49,7 +53,8 @@ class BackupRepositoryTest {
         Rotation.setCardBlocks(emptyMap()) // Rotation is covered by RotationTest; the app registers real blocks at launch.
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
-        backups = BackupRepository(db)
+        binderArt = BinderArtStore()
+        backups = BackupRepository(db, binderArt)
         runBlocking {
             db.cardDao().insertAll(listOf("OP01-001" to "Leader", "OP01-016" to "Character", "OP01-025" to "Character").map { (id, type) ->
                 Card(id = id, name = id, setCode = "OP01", cardNumber = id, rarity = "C", type = type, colors = listOf("Red"),
@@ -117,6 +122,35 @@ class BackupRepositoryTest {
         backups.restore(BackupCodec.decode(BackupCodec.encode(exported)))
         assertEquals(owned, db.ownedCardDao().getAll()
             .map { "${it.card.id}|${it.ownedCard.printing ?: "-"}|${it.ownedCard.condition.label}|${it.ownedCard.quantity}" }.toSet())
+    }
+
+    /** Same case as "keeps the binder art…" in web/src/lib/backup.test.ts and BackupTests.swift. */
+    @Test
+    fun keepsTheBinderArtDroppingPicksThatAreNotAnAltArtOfTheirCard() = runBlocking {
+        assertNull(BackupCodec.decode(websiteBackup).binderArt)
+        fun withBinderArt(value: String) = websiteBackup.replace("\"exportedAt\":", "\"binderArt\": $value, \"exportedAt\":")
+        val backup = BackupCodec.decode(withBinderArt(
+            """{ "OP01-016": "OP01-016_p1", "OP01-025": "OP01-025", "OP01-001": "OP01-002_p1" }"""))
+        assertEquals(mapOf("OP01-016" to "OP01-016_p1"), backup.binderArt)
+        assertNull(BackupCodec.decode(withBinderArt("null")).binderArt)
+        assertNull(BackupCodec.decode(withBinderArt("{}")).binderArt)
+        assertThrows(NotABackupException::class.java) { BackupCodec.decode(withBinderArt("""{ "OP01-016": 1 }""")) }
+        assertThrows(NotABackupException::class.java) { BackupCodec.decode(withBinderArt("""[ "OP01-016_p1" ]""")) }
+
+        backups.restore(backup)
+        assertEquals(mapOf("OP01-016" to "OP01-016_p1"), binderArt.art.value)
+        val exported = backups.makeBackup("1.0.0")
+        assertEquals(mapOf("OP01-016" to "OP01-016_p1"), exported.binderArt)
+        assertEquals(exported, BackupCodec.decode(BackupCodec.encode(exported)))
+
+        // Restoring a backup without picks clears them; so does deleting everything.
+        backups.restore(BackupCodec.decode(websiteBackup))
+        assertEquals(emptyMap<String, String>(), binderArt.art.value)
+        val plain = BackupCodec.encode(backups.makeBackup("1.0.0"))
+        assertFalse(plain.contains("binderArt")) // left out when empty, like the website
+        binderArt.replace(mapOf("OP01-016" to "OP01-016_p1"))
+        backups.deleteAll()
+        assertEquals(emptyMap<String, String>(), binderArt.art.value)
     }
 
     @Test

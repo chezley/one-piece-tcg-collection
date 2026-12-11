@@ -8,6 +8,7 @@
 // parseBackup rejects the whole file when any entry has the wrong shape, and
 // skips collection entries the apps skip (no copies, unknown condition).
 
+import { parseBinderArt, type BinderArt } from './binder';
 import { APP_NAME } from './legal';
 import { baseIdOf } from './printings';
 import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
@@ -22,6 +23,12 @@ export interface Backup {
   exportedAt: string;
   collection: OwnedCard[];
   decks: Deck[];
+  /**
+   * The art picked for each card's binder pocket (lib/binder.ts). Optional:
+   * left out when empty, and absent in backups from before the binder. Older
+   * versions of the apps ignore it.
+   */
+  binderArt?: BinderArt;
 }
 
 export class NotABackupError extends Error {
@@ -131,5 +138,12 @@ export function parseBackup(text: string): Backup {
   const collection = parseCollection(data.collection);
   const decks = parseDecks(data.decks);
   if (!collection || !decks) throw new NotABackupError();
-  return { app: BACKUP_APP_ID, version: data.version, exportedAt: data.exportedAt, collection, decks };
+  const backup: Backup = { app: BACKUP_APP_ID, version: data.version, exportedAt: data.exportedAt, collection, decks };
+  if (data.binderArt !== undefined && data.binderArt !== null) {
+    const binderArt = parseBinderArt(data.binderArt);
+    // A wrong shape fails the whole file, as in the apps' typed decoders.
+    if (!binderArt) throw new NotABackupError();
+    if (Object.keys(binderArt).length) backup.binderArt = binderArt;
+  }
+  return backup;
 }

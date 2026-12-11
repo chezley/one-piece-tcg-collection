@@ -3,6 +3,7 @@ import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { banRefusal, deckFormat, describeRefusal } from '../lib/banList';
 import { blocksFromCatalog, setCardBlocks } from '../lib/rotation';
+import { parseBinderArt, withBinderArt, type BinderArt } from '../lib/binder';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
@@ -49,6 +50,12 @@ interface StoreValue extends DataState {
   /** Adds (or, when negative, removes) copies of one printing, standard art by default. */
   addOwnedCopies: (cardId: string, delta: number, printing?: string) => void;
   replaceCollection: (owned: OwnedCard[]) => void;
+
+  /** The art picked for each card's binder pocket (Collection → Binder). */
+  binderArt: BinderArt;
+  /** Picks the art a card's binder pocket shows; the standard art clears the pick. */
+  setBinderArt: (cardId: string, printing: string) => void;
+  replaceBinderArt: (art: BinderArt) => void;
 
   decks: Deck[];
   /** New deck in `format` (default tournament); callers check the Leader against the ban list first (`banRefusal`). */
@@ -135,6 +142,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [userData] = useState(() => loadAllUserData(browserStorage() ?? NO_STORAGE));
   const [owned, setOwned] = useState<OwnedCard[]>(userData.collection.value);
   const [decks, setDecks] = useState<Deck[]>(userData.decks.value);
+  const [binderArt, setBinderArtMap] = useState<BinderArt>(() => parseBinderArt(load<unknown>(KEYS.binderArt, {})) ?? {});
   const [recovered, setRecovered] = useState<RecoveredData[]>(() =>
     [userData.collection.recovered, userData.decks.recovered].filter((r): r is RecoveredData => r !== null),
   );
@@ -203,6 +211,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   usePersisted(KEYS.collection, owned, userData.collection.writable);
   usePersisted(KEYS.decks, decks, userData.decks.writable);
+  usePersisted(KEYS.binderArt, binderArt, true);
   useEffect(() => {
     save(KEYS.marketplace, marketplace);
   }, [marketplace]);
@@ -219,6 +228,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Data that doesn't read cleanly is ignored rather than replacing this tab's.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
+      if (e.key === KEYS.binderArt) {
+        let art: BinderArt | null = null;
+        try {
+          art = parseBinderArt(e.newValue === null ? {} : JSON.parse(e.newValue));
+        } catch {
+          // Unreadable: keep this tab's.
+        }
+        if (art) setBinderArtMap(art);
+        return;
+      }
       if (e.key !== KEYS.collection && e.key !== KEYS.decks) return;
       const storage = browserStorage();
       if (!storage || e.newValue === null) return;
@@ -330,6 +349,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setOwnedQuantity: (cardId, quantity, printing) => setOwned((o) => setOwnedQuantity(o, cardId, quantity, printing)),
       addOwnedCopies: (cardId, delta, printing) => setOwned((o) => addOwnedCopies(o, cardId, delta, printing)),
       replaceCollection: setOwned,
+      binderArt,
+      setBinderArt: (cardId, printing) => setBinderArtMap((art) => withBinderArt(art, cardId, printing)),
+      replaceBinderArt: setBinderArtMap,
       decks,
       createDeck,
       importDeck,
@@ -350,7 +372,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setQuickBuyOnlyMissing,
       sync,
     }),
-    [data, owned, decks, recovered, theme, marketplace, quickBuyOnlyMissing, sync, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, binderArt, decks, recovered, theme, marketplace, quickBuyOnlyMissing, sync, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

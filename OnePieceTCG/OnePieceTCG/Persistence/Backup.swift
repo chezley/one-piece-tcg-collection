@@ -15,6 +15,10 @@ struct Backup: Codable, Equatable {
     var exportedAt: String
     var collection: [OwnedEntry]
     var decks: [DeckEntryDTO]
+    /// The art picked for each card's binder pocket (`BinderArtStore`): card ID
+    /// -> printing ID. Optional: left out when empty, and absent in backups
+    /// from before the binder. Older versions of the apps ignore it.
+    var binderArt: [String: String]? = nil
 
     struct OwnedEntry: Codable, Equatable {
         var cardId: String
@@ -93,7 +97,8 @@ enum BackupService {
                                     artCopies: deck.artCopies.isEmpty ? nil : deck.artCopies,
                                     format: deck.format == .casual ? DeckFormat.casual.rawValue : nil,
                                     createdAt: string(from: deck.createdAt), updatedAt: string(from: deck.updatedAt))
-            }
+            },
+            binderArt: BinderArtStore.art.isEmpty ? nil : BinderArtStore.art
         )
     }
 
@@ -104,20 +109,24 @@ enum BackupService {
     }
 
     static func decode(_ data: Data) throws -> Backup {
-        guard let backup = try? JSONDecoder().decode(Backup.self, from: data), backup.app == Backup.appID else {
+        guard var backup = try? JSONDecoder().decode(Backup.self, from: data), backup.app == Backup.appID else {
             throw BackupError.notABackup
         }
+        // Like the website: picks that aren't an alt art of their card are dropped.
+        let art = Binder.validArt(backup.binderArt ?? [:])
+        backup.binderArt = art.isEmpty ? nil : art
         return backup
     }
 
     // MARK: Restore
 
-    /// Deletes the whole collection and every deck. The catalog is untouched.
+    /// Deletes the whole collection, every deck and the binder's art picks. The catalog is untouched.
     static func deleteAll(in context: ModelContext) throws {
         for entry in try context.fetch(FetchDescriptor<OwnedCard>()) { context.delete(entry) }
         for deck in try context.fetch(FetchDescriptor<Deck>()) { context.delete(deck) } // cascades to its entries
         try context.save()
         DeckFormatStore.removeAll()
+        BinderArtStore.removeAll()
     }
 
     /// Replaces the collection and decks with the backup's. Cards that aren't
@@ -155,6 +164,7 @@ enum BackupService {
             skipped += insertDeck(dto, id: UUID(uuidString: dto.id) ?? UUID(), cards: cards, into: context)
         }
 
+        BinderArtStore.art = Binder.validArt(backup.binderArt ?? [:])
         try context.save()
         return RestoreResult(collectionEntries: merged.count, decks: backup.decks.count, skippedCards: skipped)
     }

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.chezley.onepiecetcg.AppGraph
+import com.chezley.onepiecetcg.CollectionViewMode
 import com.chezley.onepiecetcg.domain.CollectionList
 import com.chezley.onepiecetcg.domain.CollectionRow
 import com.chezley.onepiecetcg.domain.CollectionSort
@@ -63,8 +64,8 @@ import kotlinx.coroutines.sync.withLock
  * "Collection" tab: one row per owned card and printing (standard or
  * alternate art; card condition isn't tracked), with search, sorting, an
  * All / Standard / Alternate art filter and +/− steppers that show the card's
- * total across printings as "(N)". Port of the website's CollectionPage and
- * the iOS CollectionView.
+ * total across printings as "(N)", or the binder view ([BinderContent]).
+ * Port of the website's CollectionPage and the iOS CollectionView.
  *
  * [onOpenCard] gets the card ID and the row's printing ID (null: standard art).
  */
@@ -73,6 +74,7 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
     val graph = AppGraph.get(LocalContext.current)
     val owned by remember { graph.cards.observeOwnedCards() }.collectAsState(initial = null)
     val sort by graph.settings.collectionSort.collectAsState()
+    val view by graph.settings.collectionView.collectAsState()
     var query by remember { mutableStateOf("") }
     var printingFilter by remember { mutableStateOf(PrintingFilter.ALL) }
     var sortMenu by remember { mutableStateOf(false) }
@@ -92,7 +94,7 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
             TopAppBar(
                 title = { Text("Collection") },
                 actions = {
-                    Box {
+                    if (view == CollectionViewMode.LIST) Box {
                         IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort") }
                         DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
                             CollectionSort.entries.forEach { option ->
@@ -109,6 +111,18 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
+            ChipRow(
+                options = CollectionViewMode.entries,
+                selected = view,
+                label = { it.title },
+                onSelect = { graph.settings.setCollectionView(it ?: CollectionViewMode.LIST) },
+                modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp)
+                    .semantics { contentDescription = "Collection view" },
+            )
+            if (view == CollectionViewMode.BINDER) {
+                BinderContent(all, onOpenCard)
+                return@Column
+            }
             if (owned != null && all.isEmpty()) {
                 EmptyState("Your collection is empty", "Open any card in Browse and add the copies you own.")
                 return@Column

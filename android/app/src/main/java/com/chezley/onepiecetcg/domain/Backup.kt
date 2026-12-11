@@ -20,6 +20,14 @@ data class Backup(
     val exportedAt: String,
     val collection: List<OwnedEntry>,
     val decks: List<DeckEntry>,
+    /**
+     * The art picked for each card's binder pocket (`BinderArtStore`): card ID
+     * -> printing ID. Optional: left out when empty (null), and absent in
+     * backups from before the binder. Older versions of the apps ignore it.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val binderArt: Map<String, String>? = null,
 ) {
     @Serializable
     data class OwnedEntry(
@@ -85,7 +93,12 @@ object BackupCodec {
     fun decode(text: String): Backup {
         val backup = runCatching { json.decodeFromString(Backup.serializer(), text) }.getOrNull()
         if (backup == null || backup.app != Backup.APP_ID) throw NotABackupException()
-        return backup.copy(collection = backup.collection.map { it.copy(printing = alternatePrinting(it.cardId, it.printing)) })
+        // Like the website: binder picks that aren't an alt art of their card are dropped.
+        val binderArt = Binder.validArt(backup.binderArt.orEmpty()).ifEmpty { null }
+        return backup.copy(
+            collection = backup.collection.map { it.copy(printing = alternatePrinting(it.cardId, it.printing)) },
+            binderArt = binderArt,
+        )
     }
 
     /** [printing] if it is an alternate printing of [cardId], else null (the standard art). */

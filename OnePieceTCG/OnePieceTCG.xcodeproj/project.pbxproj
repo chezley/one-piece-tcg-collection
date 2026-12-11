@@ -20,6 +20,7 @@
 		9ED5146BFD614358BDE88BE3 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4CDECACEB1F56A56C800CD5 /* RootTabView.swift */; };
 		8FFD00C9DD75B02EB40E0A5D /* DataRecoveryNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621A300423F1912296AD05FC /* DataRecoveryNotice.swift */; };
 		F64F9B0E243534D2684A1262 /* CollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BFA912B7C0E38A18D14B83E /* CollectionView.swift */; };
+		EF61CB2041A4508C6A406F48 /* BinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D06008B5AD49650F06A08E25 /* BinderView.swift */; };
 		4772B2EFD6E6B712A49EBCC0 /* CardCondition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26EFC41A8578239FCEB46DB3 /* CardCondition.swift */; };
 		F3F4C1A353EA8DC62FA0F268 /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018C1D15AA55BB5D4D6BE768 /* Card.swift */; };
 		B93E812DCA97F38D3F6637BB /* CardSet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D575E8D045B88D74859E055C /* CardSet.swift */; };
@@ -32,6 +33,7 @@
 		B7AF88CDE32A463891F368DE /* CatalogLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */; };
 		43F6F44FA56B5D11BDCB1C7F /* CardSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7861725849247DF780F33E86 /* CardSearch.swift */; };
 		B413369EEB5DDF1175716E96 /* CollectionStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704A0987AC544DA6092AA807 /* CollectionStats.swift */; };
+		7342C3380BFE18DCBC6A25D1 /* Binder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF83E39C900DC85AAB2A4423 /* Binder.swift */; };
 		7ADBB5B31695CAB21B4BF0CF /* CollectionList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432C86423E2E6E7DBB13158D /* CollectionList.swift */; };
 		41567F52D9B94B3A9BE6FFB0 /* CatalogLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C67300142D464D86EC004F /* CatalogLoaderTests.swift */; };
 		703DFFCBA0B0F62015C7419A /* Deck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1F064E5E5DC70CDB124A35 /* Deck.swift */; };
@@ -68,6 +70,7 @@
 		8BB2B633D38C78BE3CCF4785 /* CardSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B88227B7ADB54AD058F94A3A /* CardSearchTests.swift */; };
 		AD12B565132EAD09A9E211C5 /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7AF835DED8164CD4D6B4E39 /* BackupTests.swift */; };
 		A669E75EFC2F19615F7AB3F4 /* CollectionStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */; };
+		75FCE3810BF1056C5E6D2F48 /* BinderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354DACB21467846889C60C39 /* BinderTests.swift */; };
 		9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9737160B33B84FB787D347 /* CollectionListTests.swift */; };
 		6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */; };
 		67879CBD1B97C20F85777415 /* MatchupsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2130343529C161E374B0E1C8 /* MatchupsTests.swift */; };
@@ -127,6 +130,7 @@
 		2D2515A7FBF633497E393967 /* OnePieceTCG.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OnePieceTCG.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		394CBE29F88856747544F507 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		5BFA912B7C0E38A18D14B83E /* CollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionView.swift; sourceTree = "<group>"; };
+		D06008B5AD49650F06A08E25 /* BinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinderView.swift; sourceTree = "<group>"; };
 		A9EA92D50A56FD33142BD037 /* OnePieceTCGApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePieceTCGApp.swift; sourceTree = "<group>"; };
 		CAB64DE3894D428F9EEEE60D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D4DB5A54888D4094B82D63DC /* OnePieceTCGTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OnePieceTCGTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -146,6 +150,7 @@
 		ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoader.swift; sourceTree = "<group>"; };
 		7861725849247DF780F33E86 /* CardSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSearch.swift; sourceTree = "<group>"; };
 		704A0987AC544DA6092AA807 /* CollectionStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionStats.swift; sourceTree = "<group>"; };
+		EF83E39C900DC85AAB2A4423 /* Binder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Binder.swift; sourceTree = "<group>"; };
 		432C86423E2E6E7DBB13158D /* CollectionList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionList.swift; sourceTree = "<group>"; };
 		67C67300142D464D86EC004F /* CatalogLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoaderTests.swift; sourceTree = "<group>"; };
 		3A1F064E5E5DC70CDB124A35 /* Deck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Deck.swift; sourceTree = "<group>"; };
@@ -182,6 +187,7 @@
 		B88227B7ADB54AD058F94A3A /* CardSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSearchTests.swift; sourceTree = "<group>"; };
 		C7AF835DED8164CD4D6B4E39 /* BackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupTests.swift; sourceTree = "<group>"; };
 		94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionStatsTests.swift; sourceTree = "<group>"; };
+		354DACB21467846889C60C39 /* BinderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinderTests.swift; sourceTree = "<group>"; };
 		1C9737160B33B84FB787D347 /* CollectionListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionListTests.swift; sourceTree = "<group>"; };
 		A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuyTests.swift; sourceTree = "<group>"; };
 		2130343529C161E374B0E1C8 /* MatchupsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupsTests.swift; sourceTree = "<group>"; };
@@ -273,6 +279,7 @@
 				541AF2FBF404E8867998626B /* DecksView.swift */,
 				EF34AAA6DB303B369054AEC2 /* BrowseView.swift */,
 				5BFA912B7C0E38A18D14B83E /* CollectionView.swift */,
+				D06008B5AD49650F06A08E25 /* BinderView.swift */,
 				F4CDECACEB1F56A56C800CD5 /* RootTabView.swift */,
 				621A300423F1912296AD05FC /* DataRecoveryNotice.swift */,
 				D6CB14B8A2706241641503A7 /* SettingsView.swift */,
@@ -312,6 +319,7 @@
 				ADD6F68EC9D64905AB4A1F76 /* CatalogLoader.swift */,
 				7861725849247DF780F33E86 /* CardSearch.swift */,
 				704A0987AC544DA6092AA807 /* CollectionStats.swift */,
+				EF83E39C900DC85AAB2A4423 /* Binder.swift */,
 				432C86423E2E6E7DBB13158D /* CollectionList.swift */,
 				338176258F8D6DCC30C08D95 /* Prices.swift */,
 			);
@@ -365,6 +373,7 @@
 				B88227B7ADB54AD058F94A3A /* CardSearchTests.swift */,
 				C7AF835DED8164CD4D6B4E39 /* BackupTests.swift */,
 				94671BE520F3401C5AA2F744 /* CollectionStatsTests.swift */,
+				354DACB21467846889C60C39 /* BinderTests.swift */,
 				1C9737160B33B84FB787D347 /* CollectionListTests.swift */,
 				A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */,
 				123BDB59266A47664C6839D5 /* PricesTests.swift */,
@@ -575,6 +584,7 @@
 				8BB2B633D38C78BE3CCF4785 /* CardSearchTests.swift in Sources */,
 				AD12B565132EAD09A9E211C5 /* BackupTests.swift in Sources */,
 				A669E75EFC2F19615F7AB3F4 /* CollectionStatsTests.swift in Sources */,
+				75FCE3810BF1056C5E6D2F48 /* BinderTests.swift in Sources */,
 				9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */,
 				6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */,
 				F451059B190DD0D10B7C42FC /* AccountTests.swift in Sources */,
@@ -644,6 +654,7 @@
 				703DFFCBA0B0F62015C7419A /* Deck.swift in Sources */,
 				34B157334892ED86E6B3BD77 /* BrowseView.swift in Sources */,
 				F64F9B0E243534D2684A1262 /* CollectionView.swift in Sources */,
+				EF61CB2041A4508C6A406F48 /* BinderView.swift in Sources */,
 				9CF5A749AA0E82A4FE176CE8 /* OnePieceTCGApp.swift in Sources */,
 				9ED5146BFD614358BDE88BE3 /* RootTabView.swift in Sources */,
 				8FFD00C9DD75B02EB40E0A5D /* DataRecoveryNotice.swift in Sources */,
@@ -661,6 +672,7 @@
 				B7AF88CDE32A463891F368DE /* CatalogLoader.swift in Sources */,
 				43F6F44FA56B5D11BDCB1C7F /* CardSearch.swift in Sources */,
 				B413369EEB5DDF1175716E96 /* CollectionStats.swift in Sources */,
+				7342C3380BFE18DCBC6A25D1 /* Binder.swift in Sources */,
 				7ADBB5B31695CAB21B4BF0CF /* CollectionList.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -778,7 +790,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40300;
+				CURRENT_PROJECT_VERSION = 40400;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -793,7 +805,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.3.0;
+				MARKETING_VERSION = 4.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -811,7 +823,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 40300;
+				CURRENT_PROJECT_VERSION = 40400;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -826,7 +838,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.3.0;
+				MARKETING_VERSION = 4.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
