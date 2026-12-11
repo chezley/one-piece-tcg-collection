@@ -15,6 +15,7 @@ import {
   describeRefusal,
   formatChangeRefusal,
   importFormat,
+  importRefusal,
   isBanned,
 } from './banList';
 
@@ -101,6 +102,15 @@ describe('ban list', () => {
     expect(importFormat('OP01-001', ['OP01-004'])).toBe('tournament');
     expect(importFormat('OP01-001', ['OP06-116'])).toBe('casual');
     expect(importFormat('EB05-001', ['OP13-001'])).toBe('casual');
+  });
+
+  it('lets a list be imported as either deck type unless it breaks the ban list', () => {
+    expect(importRefusal('tournament', 'OP01-001', ['OP01-004'])).toBeNull();
+    expect(importRefusal('casual', 'OP01-001', ['OP01-004'])).toBeNull();
+    expect(importRefusal('casual', 'OP01-001', ['OP06-116'])).toBeNull();
+    expect(importRefusal('tournament', 'OP01-001', ['OP06-116'])).toBe(
+      'This list breaks the ban list (1 problem), so it can only be a Casual deck.',
+    );
   });
 
   it('matches the iOS app (OnePieceTCG/OnePieceTCG/DeckBuilding/BanList.swift)', () => {

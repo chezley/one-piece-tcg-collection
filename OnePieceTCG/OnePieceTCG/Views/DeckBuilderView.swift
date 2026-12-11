@@ -35,6 +35,7 @@ struct DeckBuilderView: View {
         List {
             Section { header }
             banSection
+            Section { searchField }
             Section {
                 Picker("View", selection: $tab) {
                     ForEach(Tab.allCases) { tab in
@@ -52,7 +53,10 @@ struct DeckBuilderView: View {
         .listStyle(.insetGrouped)
         .navigationTitle(model.deck.name)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $model.searchText, prompt: "Name, number or type")
+        // Searching only filters the card pool, so typing on the Deck tab shows the pool.
+        .onChange(of: model.searchText) { _, text in
+            if !text.isEmpty { tab = .pool }
+        }
         .toolbar {
             Menu {
                 Button("Move to \(model.format.other.name)") { model.switchFormat() }
@@ -197,6 +201,29 @@ struct DeckBuilderView: View {
 
     // MARK: - Pool
 
+    /// Card pool search, in the list between the Leader and the Card pool / Deck
+    /// switch so it is always visible (a `.searchable` bar on a pushed screen
+    /// stays hidden until you pull the list down).
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Name, number or type", text: $model.searchText)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .accessibilityLabel("Search the card pool")
+            if !model.searchText.isEmpty {
+                Button {
+                    model.searchText = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Clear search")
+            }
+        }
+    }
+
     private var poolFilters: some View {
         VStack(alignment: .leading, spacing: 8) {
             Picker("Category", selection: $model.categoryFilter) {
@@ -234,7 +261,7 @@ struct DeckBuilderView: View {
 
     // MARK: - Ban list
 
-    /// Warns when the deck breaks the official ban list (same as the website).
+    /// Warns when the deck breaks the official ban list or Standard rotation (same as the website).
     @ViewBuilder private var banSection: some View {
         let bans = model.banIssues
         if !bans.isEmpty {
@@ -242,16 +269,19 @@ struct DeckBuilderView: View {
                 ForEach(bans.map(model.describe), id: \.self) { message in
                     Label(message, systemImage: "nosign").font(.footnote).foregroundStyle(.red)
                 }
-                if let url = URL(string: BanList.url) {
+                if bans.contains(where: { !$0.isRotation }), let url = URL(string: BanList.url) {
                     Link("Official banned cards list", destination: url).font(.footnote)
+                }
+                if bans.contains(where: \.isRotation), let url = URL(string: Rotation.url) {
+                    Link("Standard rotation (block numbers)", destination: url).font(.footnote)
                 }
                 if model.format == .tournament {
                     Button("Move to \(DeckFormat.casual.name)") { model.switchFormat() }.font(.footnote)
                 }
             } header: {
                 Text(model.format == .tournament
-                     ? "This \(DeckFormat.tournament.name) deck breaks the ban list: remove these cards or move it to \(DeckFormat.casual.name)"
-                     : "Not tournament legal: this deck breaks the ban list")
+                     ? "This \(DeckFormat.tournament.name) deck breaks \(BanList.brokenRules(bans)): remove these cards or move it to \(DeckFormat.casual.name)"
+                     : "Not tournament legal: this deck breaks \(BanList.brokenRules(bans))")
                     .foregroundStyle(.red)
             }
         }

@@ -12,6 +12,9 @@ struct RootTabView: View {
             DecksView()
                 .tabItem { Label("Decks", systemImage: "rectangle.stack.badge.plus") }
 
+            PracticeView()
+                .tabItem { Label("Practice", systemImage: "target") }
+
             TournamentsView()
                 .tabItem { Label("Tournaments", systemImage: "trophy") }
 

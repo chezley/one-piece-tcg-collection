@@ -220,6 +220,24 @@ class RoomCardRepositoryTest {
         assertTrue(repository.fetchOwnedCards().isEmpty())
     }
 
+    /** Browse's −4 / +4 (iOS CardRepositoryTests `addOwnedCopies`). */
+    @Test
+    fun addsAndRemovesCopiesInBulkWithoutGoingBelowZero() = runBlocking {
+        db.cardDao().insertAll(listOf(luffy.toEntity()))
+
+        repository.adjustOwnedQuantity(luffy, 4)
+        repository.adjustOwnedQuantity(luffy, 4, printing = "OP01-001")
+        repository.adjustOwnedQuantity(luffy, 1, printing = "OP01-001_p1")
+        assertEquals(setOf("OP01-001|Near Mint|8", "OP01-001_p1|Near Mint|1"), entries())
+
+        repository.adjustOwnedQuantity(luffy, -4)
+        assertEquals(setOf("OP01-001|Near Mint|4", "OP01-001_p1|Near Mint|1"), entries())
+        repository.adjustOwnedQuantity(luffy, -4)
+        repository.adjustOwnedQuantity(luffy, -4) // nothing left to remove
+        repository.adjustOwnedQuantity(luffy, 0)
+        assertEquals(setOf("OP01-001_p1|Near Mint|1"), entries())
+    }
+
     @Test
     fun addsTogetherAndMergesCopiesSavedInDifferentConditions() = runBlocking {
         db.cardDao().insertAll(listOf(luffy.toEntity(), zoro.toEntity()))

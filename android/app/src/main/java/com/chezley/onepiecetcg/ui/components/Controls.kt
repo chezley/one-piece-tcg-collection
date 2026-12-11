@@ -39,9 +39,10 @@ fun QuantityStepper(
     onIncrement: () -> Unit,
     canIncrement: Boolean = true,
     total: Int? = null,
+    canDecrement: Boolean = value > 0,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onDecrement, enabled = value > 0) {
+        IconButton(onClick = onDecrement, enabled = canDecrement) {
             Icon(Icons.Outlined.RemoveCircleOutline, contentDescription = "Remove one $label")
         }
         Text("$value", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 20.dp))

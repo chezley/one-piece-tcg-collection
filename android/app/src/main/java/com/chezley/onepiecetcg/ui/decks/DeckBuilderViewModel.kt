@@ -10,11 +10,17 @@ import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.data.model.Deck
 import com.chezley.onepiecetcg.data.repository.CardRepository
 import com.chezley.onepiecetcg.data.repository.DeckRepository
+import com.chezley.onepiecetcg.data.repository.DeckBanException
+import com.chezley.onepiecetcg.data.repository.DeckFormatException
 import com.chezley.onepiecetcg.data.repository.DeckRuleException
+import com.chezley.onepiecetcg.domain.BanList
+import com.chezley.onepiecetcg.domain.BanViolation
+import com.chezley.onepiecetcg.domain.DeckFormat
+import com.chezley.onepiecetcg.domain.ArtCopies
 import com.chezley.onepiecetcg.domain.BuyLine
+import com.chezley.onepiecetcg.domain.WantedCard
 import com.chezley.onepiecetcg.domain.CardPlayRate
 import com.chezley.onepiecetcg.domain.CardSearch
-import com.chezley.onepiecetcg.domain.CollectionList
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
 import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.domain.LeaderPlayRates
@@ -125,17 +131,63 @@ class DeckBuilderViewModel(
     fun issues(s: DeckBuilderUiState = _state.value): List<DeckRuleViolation> = DeckRules.validate(s.leader, deckLines(s))
 
     fun canAdd(card: Card, s: DeckBuilderUiState = _state.value): Boolean =
-        DeckRules.additionViolation(card, s.deck?.cards.orEmpty(), s.leader) == null
+        DeckRules.additionViolation(card, s.deck?.cards.orEmpty(), s.leader) == null &&
+            BanList.refusal(s.deck?.format ?: DeckFormat.TOURNAMENT, card.id, s.leader?.id, s.deck?.cards?.keys.orEmpty()) == null
+
+    // Format (Competitive / Casual) and the ban list
+
+    /** Moves the deck to the other Decks tab (refused for a deck that breaks the ban list becoming Competitive). */
+    fun switchFormat() {
+        val target = (_state.value.deck?.format ?: return).other
+        viewModelScope.launch {
+            try {
+                decks.setFormat(deckId, target)
+                _state.update { it.copy(message = "Moved to ${target.title} decks.") }
+            } catch (e: DeckFormatException) {
+                _state.update { it.copy(message = e.message) }
+            }
+        }
+    }
+
+    /** Bans the deck breaks (banned cards, banned pairs, rotated-out cards); shown as a warning, like the website. */
+    fun banIssues(s: DeckBuilderUiState = _state.value): List<BanViolation> =
+        BanList.violations(s.leader?.id, s.deck?.cards?.keys.orEmpty())
+
+    fun describe(ban: BanViolation, s: DeckBuilderUiState = _state.value): String = BanList.describe(ban) { s.cardsById[it]?.name }
 
     /** The printing (standard or alternate art) the deck uses for [card]. */
     fun printing(card: Card, s: DeckBuilderUiState = _state.value): String =
         Printings.chosen(s.deck?.art.orEmpty(), card.id, card.variants)
 
-    fun add(card: Card) = perform { decks.addCopy(deckId, card) }
-    fun remove(card: Card) = perform { decks.removeCopy(deckId, card) }
+    /**
+     * Adds [copies] (the "+4" button passes [DeckRules.BULK_COPIES]), capped by the copy limit and
+     * the 50-card deck size. A Casual deck adds banned cards with a notice (as on the website).
+     */
+    fun add(card: Card, copies: Int = 1) {
+        val s = _state.value
+        val newBans = BanList.bansAdded(card.id, s.leader?.id, s.deck?.cards?.keys.orEmpty())
+        perform(notice = BanList.violationLabel(newBans)?.let { label -> "$label: " + newBans.joinToString(" ") { describe(it, s) } }) {
+            decks.addCopies(deckId, card, copies)
+        }
+    }
+    fun remove(card: Card, copies: Int = 1) = perform { decks.removeCopies(deckId, card, copies) }
+
+    /** Plays every copy of [card] in [printingId]. */
     fun setArt(card: Card, printingId: String) = perform { decks.setArt(deckId, card, printingId) }
+
+    /** Moves one copy of [card] from its main art to [printingId] (delta 1) or back (-1). */
+    fun stepArt(card: Card, printingId: String, delta: Int) = perform { decks.stepArt(deckId, card, printingId, delta) }
+
+    /** How the deck's copies of [card] split across its arts. */
+    fun artSplit(card: Card, s: DeckBuilderUiState = _state.value): List<ArtCopies> = s.deck?.artSplit(card).orEmpty()
+
+    /** What the art button says: "SP", "2× Standard · 1× TR · 1× SP"; null for "Choose art". */
+    fun artSummary(card: Card, s: DeckBuilderUiState = _state.value): String? =
+        Printings.summary(artSplit(card, s), card.id, card::printingLabel)
+
+    fun canStepArt(card: Card, printingId: String, delta: Int, s: DeckBuilderUiState = _state.value): Boolean =
+        s.deck?.canStepArt(printingId, delta, card) == true
     fun rename(name: String) = perform { if (name.isNotBlank()) decks.rename(deckId, name.trim()) }
-    fun changeLeader(leader: Card) = perform { decks.setLeader(deckId, leader) }
 
     fun showMessage(message: String?) = _state.update { it.copy(message = message) }
 
@@ -143,24 +195,26 @@ class DeckBuilderViewModel(
     fun deckListText(s: DeckBuilderUiState = _state.value): String =
         (listOfNotNull(s.leader?.let { "1x${it.id}" }) + deckLines(s).map { (card, count) -> "${count}x${card.id}" }).joinToString("\n")
 
-    /** Quick buy lines: the Leader and every deck card in its chosen art, optionally minus owned copies. */
+    /** Quick buy lines: the Leader and every deck card in its chosen art(s), optionally minus the copies already owned. */
     suspend fun buyLines(onlyMissing: Boolean): List<BuyLine> {
         val s = _state.value
-        val owned = if (onlyMissing) CollectionList.totalsByCard(cards.fetchOwnedCards()) else null
+        val owned = if (onlyMissing) decks.ownedCopies() else null
         return QuickBuy.lines(
-            leader = s.leader?.let { it to printing(it, s) },
-            cards = deckLines(s).map { (card, count) -> Triple(card, count, printing(card, s)) },
+            leader = s.leader?.let { WantedCard(it, artSplit(it, s)) },
+            cards = deckLines(s).map { (card, _) -> WantedCard(card, artSplit(card, s)) },
             owned = owned,
         )
     }
 
-    private fun perform(action: suspend () -> Unit) {
+    private fun perform(notice: String? = null, action: suspend () -> Unit) {
         viewModelScope.launch {
             try {
                 action()
-                _state.update { it.copy(message = null) }
+                _state.update { it.copy(message = notice) }
             } catch (e: DeckRuleException) {
                 _state.update { it.copy(message = e.violation.description) }
+            } catch (e: DeckBanException) {
+                _state.update { st -> st.copy(message = BanList.describeRefusal(e.violation) { st.cardsById[it]?.name }) }
             }
         }
     }

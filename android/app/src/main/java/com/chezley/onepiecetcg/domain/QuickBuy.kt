@@ -10,14 +10,25 @@ import java.net.URLEncoder
  * - Cardmarket: Wants → create a wants list → "Add deck list", one card per
  *   line: `1x Roronoa Zoro OP01-025 (V.2)` (V.1 = standard art, V.2… the
  *   parallels; no version = any). We copy the list and open the Wants page.
+ *   In practice the import drops the version of One Piece lines, so alt arts
+ *   must be fixed there or added from their product page ([QuickBuy.productUrl]).
  * - TCGplayer: Mass Entry, pre-filled from the URL (`c=` lines joined by `||`).
+ *
+ * The marketplace is chosen in Settings; the deck builder's Quick buy opens it
+ * straight away ([QuickBuy.url]). A card page's buy button opens the art's own
+ * product page there ([QuickBuy.productUrl]).
  */
 enum class Marketplace(val title: String, val region: String) {
     CARDMARKET("Cardmarket", "Europe"),
-    TCGPLAYER("TCGplayer", "North America"),
+    TCGPLAYER("TCGplayer", "North America");
+
+    companion object {
+        /** Marketplace Quick buy uses until the player picks one in Settings. */
+        val DEFAULT = CARDMARKET
+    }
 }
 
-/** Copies of one card to buy, in the printing the deck uses. */
+/** Copies of one card to buy in one printing. A card the deck plays in several arts gets a line per art. */
 data class BuyLine(
     val cardId: String,
     val name: String,
@@ -25,15 +36,61 @@ data class BuyLine(
     /** [cardId] (standard art) or one of the card's variants. */
     val printingId: String,
     val quantity: Int,
+    /** The card's printings and their rarities, to name the art. */
+    val variants: List<String> = emptyList(),
+    val variantRarities: Map<String, String> = emptyMap(),
+    val reprintSets: Map<String, String> = emptyMap(),
 ) {
-    /** "Parallel 1" etc. for display; null for the standard art. */
-    val artNote: String? get() = if (printingId == cardId) null else Printings.label(printingId)
+    /** Printing IDs are unique across cards, and a card has one line per printing. */
+    val id: String get() = printingId
+
+    /** "SP", "SR Alt Art" etc. for display; null for the standard art. */
+    val artNote: String?
+        get() = if (printingId == cardId) null else Printings.label(printingId, cardId, variants, variantRarities, reprintSets)
 }
+
+/** A card and how a deck's copies of it split across its arts. */
+data class WantedCard(val card: Card, val split: List<ArtCopies>)
 
 object QuickBuy {
     const val CARDMARKET_WANTS_URL = "https://www.cardmarket.com/en/OnePiece/Wants"
     const val TCGPLAYER_MASS_ENTRY_URL = "https://www.tcgplayer.com/massentry"
     private const val TCGPLAYER_PRODUCT_LINE = "One Piece Card Game"
+    const val CARDMARKET_PRODUCTS_BASE = "https://www.cardmarket.com/en/OnePiece/Products"
+    const val TCGPLAYER_BASE = "https://www.tcgplayer.com"
+
+    /** Percent-encodes everything but [keep] and ASCII letters and digits (UTF-8). */
+    private fun encode(value: String, keep: String): String = buildString {
+        for (byte in value.toByteArray(Charsets.UTF_8)) {
+            val c = (byte.toInt() and 0xFF).toChar()
+            if (c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c in keep) append(c)
+            else append('%').append("%02X".format(byte.toInt() and 0xFF))
+        }
+    }
+
+    /**
+     * The page to buy one printing on: its own product page when the price
+     * data links it ([links], from tools/fetch_prices.py), else a search for
+     * the card number, which lists every art.
+     */
+    fun productUrl(market: Marketplace, printingId: String, links: Map<String, PrintingLinks>? = null): String {
+        // Same characters as the website's encodeURIComponent leaves alone.
+        val keep = "-_.!~*'()"
+        val link = links?.get(printingId)
+        val cardId = encode(Printings.baseId(printingId), keep)
+        return when (market) {
+            Marketplace.CARDMARKET -> {
+                val path = link?.cardmarket
+                if (!path.isNullOrEmpty()) "$CARDMARKET_PRODUCTS_BASE/Singles/${path.split("/").joinToString("/") { encode(it, keep) }}"
+                else "$CARDMARKET_PRODUCTS_BASE/Search?searchString=$cardId"
+            }
+            Marketplace.TCGPLAYER -> {
+                val product = link?.tcgplayer
+                if (product != null && product > 0) "$TCGPLAYER_BASE/product/$product"
+                else "$TCGPLAYER_BASE/search/one-piece-card-game/product?productLineName=one-piece-card-game&q=$cardId"
+            }
+        }
+    }
 
     /** Standard art is V.1 and parallel N is V.(N+1); reprints (`_rN`) are "any version" (null). */
     fun cardmarketVersion(printingId: String): Int? =
@@ -60,20 +117,35 @@ object QuickBuy {
         return "$TCGPLAYER_MASS_ENTRY_URL?productline=${encode(TCGPLAYER_PRODUCT_LINE)}&c=${encode(cards)}"
     }
 
+    /** The page Quick buy opens: TCGplayer Mass Entry pre-filled, or the Cardmarket Wants page (list on the clipboard). */
+    fun url(market: Marketplace, lines: List<BuyLine>): String =
+        if (market == Marketplace.TCGPLAYER) tcgplayerMassEntryUrl(lines) else CARDMARKET_WANTS_URL
+
     /**
-     * The lines to buy for a deck: the Leader plus every main-deck card in the
-     * printing the player chose. With [owned] (card ID → copies), copies already
-     * in the collection are subtracted and cards that need nothing are dropped.
+     * The lines to buy for a deck: the Leader plus every main-deck card, one
+     * line per art the deck plays it in ([com.chezley.onepiecetcg.data.model.Deck.artSplit]).
+     * With [owned] (printing ID → copies, the standard art under the card ID),
+     * copies already in the collection are subtracted: first those of the same
+     * art, then any other printing from the first line on. Lines that need
+     * nothing are dropped.
      */
-    fun lines(
-        leader: Pair<Card, String>?,
-        cards: List<Triple<Card, Int, String>>,
-        owned: Map<String, Int>? = null,
-    ): List<BuyLine> {
-        val wanted = listOfNotNull(leader?.let { Triple(it.first, 1, it.second) }) + cards
-        return wanted.mapNotNull { (card, count, printingId) ->
-            val quantity = count - (owned?.get(card.id) ?: 0)
-            if (quantity <= 0) null else BuyLine(card.id, card.name, card.setCode, printingId, quantity)
+    fun lines(leader: WantedCard?, cards: List<WantedCard>, owned: Map<String, Int>? = null): List<BuyLine> {
+        val wanted = listOfNotNull(leader) + cards
+        return wanted.flatMap { item ->
+            val card = item.card
+            fun line(printing: String, quantity: Int) = BuyLine(card.id, card.name, card.setCode, printing, quantity,
+                card.variants, card.variantRarities, card.reprintSets)
+            if (owned == null) return@flatMap item.split.map { line(it.printing, it.copies) }
+            fun exact(p: String) = owned[p] ?: 0
+            val total = owned.entries.sumOf { if (Printings.baseId(it.key) == card.id) it.value else 0 }
+            var spare = total - item.split.sumOf { minOf(it.copies, exact(it.printing)) }
+            item.split.mapNotNull { s ->
+                var quantity = s.copies - minOf(s.copies, exact(s.printing))
+                val covered = minOf(quantity, maxOf(0, spare))
+                quantity -= covered
+                spare -= covered
+                if (quantity > 0) line(s.printing, quantity) else null
+            }
         }
     }
 }

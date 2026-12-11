@@ -7,6 +7,8 @@ import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.db.CardEntity
 import com.chezley.onepiecetcg.data.db.joinColumn
 import com.chezley.onepiecetcg.data.db.CardSetEntity
+import com.chezley.onepiecetcg.domain.Printings
+import com.chezley.onepiecetcg.domain.Rotation
 import java.io.IOException
 import org.json.JSONException
 import org.json.JSONObject
@@ -33,6 +35,8 @@ data class CatalogCardDto(
     val trigger: String? = null,
     val variants: List<String> = emptyList(),
     val products: List<String> = emptyList(),
+    val variantRarities: Map<String, String> = emptyMap(),
+    val reprintSets: Map<String, String> = emptyMap(),
 )
 
 data class CatalogSetDto(val code: String, val name: String)
@@ -79,6 +83,21 @@ object CatalogLoader {
         }
     }
 
+    /**
+     * The bundled Standard-rotation block table (assets/blocks.json: card number → block,
+     * see [Rotation]); empty, and logged, if it is missing or unreadable.
+     */
+    fun loadRotationBlocks(assets: AssetManager): Map<String, Int> = try {
+        val obj = JSONObject(assets.open(Rotation.ASSET).use { it.reader().readText() })
+        obj.keys().asSequence().associateWith { obj.getInt(it) }
+    } catch (e: IOException) {
+        Log.e(LOG_TAG, "No rotation block table", e)
+        emptyMap()
+    } catch (e: JSONException) {
+        Log.e(LOG_TAG, "Malformed rotation block table", e)
+        emptyMap()
+    }
+
     internal fun parseDataset(json: String): CatalogDataset {
         val root = JSONObject(json)
         val setObj = root.getJSONObject("set")
@@ -107,6 +126,8 @@ object CatalogLoader {
                         trigger = c.optStringOrNull("trigger"),
                         variants = c.optStringList("variants"),
                         products = c.optStringList("products"),
+                        variantRarities = c.optStringMap("variantRarities"),
+                        reprintSets = c.optStringMap("reprintSets"),
                     ),
                 )
             }
@@ -119,6 +140,11 @@ object CatalogLoader {
 
     private fun JSONObject.optIntOrNull(name: String): Int? =
         if (has(name) && !isNull(name)) getInt(name) else null
+
+    private fun JSONObject.optStringMap(name: String): Map<String, String> {
+        val obj = optJSONObject(name) ?: return emptyMap()
+        return obj.keys().asSequence().associateWith { obj.getString(it) }
+    }
 
     private fun JSONObject.optStringList(name: String): List<String> {
         val array = optJSONArray(name) ?: return emptyList()
@@ -184,6 +210,8 @@ object CatalogLoader {
                     trigger = it.trigger,
                     variants = it.variants.joinColumn(),
                     products = it.products.joinColumn(),
+                    variantRarities = Printings.encodeRarities(it.variantRarities),
+                    reprintSets = Printings.encodeRarities(it.reprintSets),
                 )
             },
         )

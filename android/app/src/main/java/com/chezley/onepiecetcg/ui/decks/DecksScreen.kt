@@ -47,22 +47,36 @@ import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.EmptyState
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.chezley.onepiecetcg.domain.BanList
+import com.chezley.onepiecetcg.domain.DeckFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** "Decks" tab: the user's decks and the entry point for a new one (pick a Leader first). */
+/**
+ * "Decks" tab: the user's decks and the entry point for a new one (pick a Leader first).
+ * Decks are split in two tabs, like the website and iOS: Competitive decks follow the ban
+ * list, Casual decks only warn about it (see [DeckFormat]).
+ */
 @Composable
-fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier, onOpenMatchups: () -> Unit = {}) {
     val graph = AppGraph.get(LocalContext.current)
     val decks by remember { graph.decks.observeDecks() }.collectAsState(initial = null)
     var picking by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<Deck?>(null) }
+    var format by rememberSaveable { mutableStateOf(DeckFormat.TOURNAMENT) }
+    val shown = decks.orEmpty().filter { it.format == format }
     val scope = rememberCoroutineScope()
 
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text("Decks") }) },
+        topBar = {
+            TopAppBar(title = { Text("Decks") }, actions = { androidx.compose.material3.TextButton(onClick = onOpenMatchups) { Text("Matchups") } })
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { picking = true },
@@ -72,9 +86,22 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier) {
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            if (decks?.isEmpty() == true) EmptyState("No decks yet", "Pick a Leader to start a 50-card deck.")
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                DeckFormat.entries.forEachIndexed { i, f ->
+                    SegmentedButton(format == f, { format = f }, SegmentedButtonDefaults.itemShape(i, DeckFormat.entries.size)) {
+                        Text("${f.title} (${decks.orEmpty().count { it.format == f }})")
+                    }
+                }
+            }
+            Text(
+                if (format == DeckFormat.TOURNAMENT) "Competitive decks follow the official ban list and Standard rotation: banned cards, banned pairs and rotated-out cards can't be added."
+                else "Casual decks are for fun: anything goes, and banned or rotated-out cards only show a warning.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            if (decks != null && shown.isEmpty()) EmptyState("No ${format.title.lowercase()} decks yet", "Pick a Leader to start a 50-card deck.")
             LazyColumn {
-                items(decks.orEmpty(), key = { it.id }) { deck ->
+                items(shown, key = { it.id }) { deck ->
                     val leader by produceState<Card?>(null, deck.leaderId) { value = deck.leaderId?.let { graph.cards.fetchCard(it) } }
                     Row(
                         Modifier.fillMaxWidth().clickable { onOpenDeck(deck.id) }.padding(start = 16.dp, top = 8.dp, bottom = 8.dp),
@@ -83,7 +110,12 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier) {
                         leader?.let { CardImage(it, width = 40.dp, contentDescription = null) }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(deck.name, fontWeight = FontWeight.SemiBold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(deck.name, fontWeight = FontWeight.SemiBold)
+                                BanList.violationLabel(BanList.violations(deck.leaderId, deck.cards.keys))?.let { issue ->
+                                    Spacer(Modifier.width(6.dp)); RedBadge("$issue cards")
+                                }
+                            }
                             leader?.let {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     ColorDots(it.colors)
@@ -105,10 +137,15 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier) {
     }
 
     if (picking) {
-        LeaderPickerDialog(onDismiss = { picking = false }) { leader ->
+        LeaderPickerDialog(
+            onDismiss = { picking = false },
+            refusal = { leader ->
+                BanList.refusal(format, leader.id, null, emptyList())?.let { (BanList.violationLabel(listOf(it)) ?: "Banned") to BanList.describeRefusal(it) }
+            },
+        ) { leader ->
             picking = false
             scope.launch {
-                val deck = graph.decks.createDeck(leader)
+                val deck = graph.decks.createDeck(leader, format)
                 withContext(Dispatchers.Main) { onOpenDeck(deck.id) } // navigation must run on the main thread
             }
         }

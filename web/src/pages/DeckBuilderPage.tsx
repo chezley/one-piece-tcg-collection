@@ -14,7 +14,20 @@ import { useQuickBuy } from './QuickBuy';
 import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
-import { BAN_LIST_URL, banRefusal, bansAddedBy, banViolations, DECK_FORMAT_NAMES, deckFormat, describeBan, formatChangeRefusal, type BanViolation } from '../lib/banList';
+import {
+  BAN_LIST_URL,
+  banRefusal,
+  bansAddedBy,
+  banViolations,
+  brokenRules,
+  DECK_FORMAT_NAMES,
+  deckFormat,
+  describeBan,
+  formatChangeRefusal,
+  violationLabel,
+  type BanViolation,
+} from '../lib/banList';
+import { ROTATION_URL } from '../lib/rotation';
 import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
@@ -155,8 +168,9 @@ export function DeckBuilderPage() {
   const otherFormat = format === 'tournament' ? 'casual' : 'tournament';
   const cardName = (cid: string) => cardsById.get(cid)?.name;
   const bans = banViolations(deck.leaderId, Object.keys(deck.cards));
-  const banNotice = (vs: BanViolation[]) => (vs.length ? `Banned: ${vs.map((v) => describeBan(v, cardName)).join(' ')}` : null);
-  // Competitive (tournament) decks refuse banned cards (addToDeck says why); casual decks add them with a notice.
+  const banNotice = (vs: BanViolation[]) => (vs.length ? `${violationLabel(vs)}: ${vs.map((v) => describeBan(v, cardName)).join(' ')}` : null);
+  const broken = brokenRules(bans);
+  // Competitive (tournament) decks refuse banned and rotated-out cards (addToDeck says why); casual decks add them with a notice.
   const add = (card: Card, copies = 1) => {
     const newBans = bansAddedBy(card.id, deck.leaderId, Object.keys(deck.cards));
     setError(addToDeck(deck.id, card, copies) ?? banNotice(newBans));
@@ -253,11 +267,14 @@ export function DeckBuilderPage() {
         <div className="issues banned" role="alert">
           <strong>
             {format === 'tournament'
-              ? `This ${DECK_FORMAT_NAMES.tournament} deck breaks the ban list: remove these cards or move it to ${DECK_FORMAT_NAMES.casual}`
-              : 'Not tournament legal: this deck breaks the ban list'}
+              ? `This ${DECK_FORMAT_NAMES.tournament} deck breaks ${broken}: remove these cards or move it to ${DECK_FORMAT_NAMES.casual}`
+              : `Not tournament legal: this deck breaks ${broken}`}
           </strong>
           <ul>{bans.map((v) => <li key={describeBan(v)}>{describeBan(v, cardName)}</li>)}</ul>
-          <a className="small" href={BAN_LIST_URL} target="_blank" rel="noreferrer">Official banned cards list</a>
+          {bans.some((v) => v.kind !== 'rotated') && <a className="small" href={BAN_LIST_URL} target="_blank" rel="noreferrer">Official banned cards list</a>}
+          {bans.some((v) => v.kind === 'rotated') && (
+            <a className="small" href={ROTATION_URL} target="_blank" rel="noreferrer">Standard rotation (block numbers)</a>
+          )}
           {format === 'tournament' && (
             <button type="button" className="btn ghost small" onClick={switchFormat}>Move to {DECK_FORMAT_NAMES.casual}</button>
           )}

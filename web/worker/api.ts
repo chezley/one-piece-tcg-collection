@@ -1,5 +1,5 @@
-// The accounts API: /api/auth/* (sign-in, sessions) and /api/account (profile, linked sign-in
-// methods, export, deletion). Routes and flows are described in web/README.md → Accounts.
+// The accounts API: /api/auth/* (sign-in, sessions), /api/account (profile, linked sign-in
+// methods, export, deletion) and /api/sync/* (collection, decks and settings across devices, sync.ts). Routes and flows are described in web/README.md → Accounts.
 // Client ports: web/src/lib/account.ts ↔ OnePieceTCG/OnePieceTCG/Account/Account.swift
 // (error codes, callback URLs, which sign-in methods can be removed).
 
@@ -10,6 +10,7 @@ import {
   type Db, type Platform, type Provider, type ProviderIdentity, type SessionRow,
 } from './db';
 import { randomToken, s256, safeEqual, sha256Hex } from './crypto';
+import { SyncError, parseChanges, pullDocs, pushDocs } from './sync';
 import type { AuthProvider, NativeAppleVerifier } from './providers';
 
 export const PROVIDERS: Provider[] = ['apple', 'google', 'discord'];
@@ -223,6 +224,19 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
       throw e;
     }
     return withRefresh(s, json({ ok: true }));
+  }
+
+  if ((path === '/api/sync/pull' || path === '/api/sync/push') && method === 'POST') {
+    const s = await requireSession();
+    if (s instanceof Response) return s;
+    const body = await readJson<{ known: unknown; changes: unknown }>(request);
+    try {
+      if (path === '/api/sync/pull') return withRefresh(s, json(await pullDocs(db, s.user_id, body.known)));
+      return withRefresh(s, json(await pushDocs(db, s.user_id, parseChanges(body), now)));
+    } catch (e) {
+      if (e instanceof SyncError) return error(e.code, e.status);
+      throw e;
+    }
   }
 
   if (path === '/api/account' && method === 'DELETE') {

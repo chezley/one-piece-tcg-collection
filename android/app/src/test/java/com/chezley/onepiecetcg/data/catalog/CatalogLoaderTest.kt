@@ -38,6 +38,14 @@ class CatalogLoaderTest {
     }
 
     @Test
+    fun `reads the bundled Standard rotation block table`() {
+        val blocks = CatalogLoader.loadRotationBlocks(context.assets)
+
+        assertTrue(blocks.size > 2000)
+        assertEquals(1, blocks["OP01-001"])
+    }
+
+    @Test
     fun `discovery finds the bundled OP01 set file`() {
         val names = CatalogLoader.discoverDatasetResourceNames(context.assets)
 

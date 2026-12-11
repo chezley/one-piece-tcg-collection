@@ -116,7 +116,8 @@ def check(version: str) -> list[str]:
 # Data refreshed by the daily workflow (catalog, play rates, prices,
 # tournaments, spoilers) and tests
 # don't: they aren't app updates.
-APP_PATHS = ("web/src/", "web/public/", "web/index.html", "OnePieceTCG/OnePieceTCG/")
+APP_PATHS = ("web/src/", "web/public/", "web/index.html", "OnePieceTCG/OnePieceTCG/",
+             "android/app/src/main/")
 NOT_APP_PATHS = (
     "OnePieceTCG/OnePieceTCG/CatalogData/",
     "OnePieceTCG/OnePieceTCG/PlayRates/",
