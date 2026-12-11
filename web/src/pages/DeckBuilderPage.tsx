@@ -15,6 +15,7 @@ import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
 import { MatchupPrep } from './MatchupPrep';
+import { DeckImage } from './DeckImage';
 import {
   BAN_LIST_URL,
   banRefusal,
@@ -123,6 +124,7 @@ export function DeckBuilderPage() {
   const [checkingHealth, setCheckingHealth] = useState(false);
   const [comparing, setComparing] = useState(false);
   const [prepping, setPrepping] = useState(false);
+  const [sharingImage, setSharingImage] = useState(false);
   const quickBuy = useQuickBuy();
 
   const stats = leader ? leaderStats(playRates, leader.id) : null;
@@ -234,6 +236,7 @@ export function DeckBuilderPage() {
             </>
           )}
           <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
+          <button type="button" className="btn ghost small" onClick={() => setSharingImage(true)} disabled={!leader && !deckLines.length}>Share as image</button>
         </ActionMenu>
       </PageHeader>
 
@@ -353,6 +356,8 @@ export function DeckBuilderPage() {
       {comparing && format === 'tournament' && <DeckDiff deck={deck} leader={leader} onClose={() => setComparing(false)} />}
 
       {prepping && leader && <MatchupPrep leader={leader} cards={deck.cards} onClose={() => setPrepping(false)} />}
+
+      {sharingImage && <DeckImage deck={deck} leader={leader} deckLines={deckLines} onClose={() => setSharingImage(false)} />}
 
       {testingHand && <TestHand leader={leader} deckLines={deckLines} onClose={() => setTestingHand(false)} />}
     </div>
