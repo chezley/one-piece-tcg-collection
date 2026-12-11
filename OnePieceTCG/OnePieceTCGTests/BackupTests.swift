@@ -7,8 +7,14 @@ import SwiftData
 final class BackupTests: XCTestCase {
     private var container: ModelContainer!
     private var context: ModelContext!
+    private var savedBinderDefaults: UserDefaults!
+    private let binderSuite = "BackupTests-binder"
 
     override func setUpWithError() throws {
+        // The binder's art picks live in UserDefaults: keep the tests' own.
+        savedBinderDefaults = BinderArtStore.defaults
+        BinderArtStore.defaults = try XCTUnwrap(UserDefaults(suiteName: binderSuite))
+        BinderArtStore.removeAll()
         container = PersistenceController.makeContainer(inMemory: true)
         context = ModelContext(container)
         for (id, type) in [("OP01-001", "Leader"), ("OP01-016", "Character"), ("OP01-025", "Character")] {
@@ -21,6 +27,8 @@ final class BackupTests: XCTestCase {
     override func tearDownWithError() throws {
         context = nil
         container = nil
+        UserDefaults(suiteName: binderSuite)?.removePersistentDomain(forName: binderSuite)
+        BinderArtStore.defaults = savedBinderDefaults
     }
 
     /// A backup as the website writes it (JavaScript toISOString dates, a non-UUID deck ID).
@@ -175,6 +183,37 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(exported.decks.first?.artCopies, ["OP01-016_p1": 1, "OP01-025": 1])
         XCTAssertEqual(try BackupService.decode(try BackupService.encode(exported)), exported)
         XCTAssertThrowsError(try BackupService.decode(try patched(deck: ["artCopies": ["OP01-016_p1": "1"]])))
+    }
+
+    /// Mirrors web/src/lib/backup.test.ts: the binder's art picks travel in the backup.
+    func testKeepsTheBinderArtDroppingPicksThatAreNotAnAltArtOfTheirCard() throws {
+        XCTAssertNil(try BackupService.decode(Data(websiteBackup.utf8)).binderArt)
+        func withBinderArt(_ value: Any) throws -> Data {
+            var root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(websiteBackup.utf8)) as? [String: Any])
+            root["binderArt"] = value
+            return try JSONSerialization.data(withJSONObject: root)
+        }
+        let backup = try BackupService.decode(try withBinderArt(
+            ["OP01-016": "OP01-016_p1", "OP01-025": "OP01-025", "OP01-001": "OP01-002_p1"]))
+        XCTAssertEqual(backup.binderArt, ["OP01-016": "OP01-016_p1"])
+        XCTAssertNil(try BackupService.decode(try withBinderArt(NSNull())).binderArt)
+        XCTAssertNil(try BackupService.decode(try withBinderArt([String: String]())).binderArt)
+        XCTAssertThrowsError(try BackupService.decode(try withBinderArt(["OP01-016": 1])))
+        XCTAssertThrowsError(try BackupService.decode(try withBinderArt(["OP01-016_p1"])))
+
+        try BackupService.restore(backup, into: context)
+        XCTAssertEqual(BinderArtStore.art, ["OP01-016": "OP01-016_p1"])
+        let exported = try BackupService.makeBackup(from: context, version: "1.0.0")
+        XCTAssertEqual(exported.binderArt, ["OP01-016": "OP01-016_p1"])
+        XCTAssertEqual(try BackupService.decode(try BackupService.encode(exported)), exported)
+
+        // Restoring a backup without picks clears them; so does deleting everything.
+        try BackupService.restore(try BackupService.decode(Data(websiteBackup.utf8)), into: context)
+        XCTAssertEqual(BinderArtStore.art, [:])
+        XCTAssertNil(try BackupService.makeBackup(from: context, version: "1.0.0").binderArt)
+        BinderArtStore.art = ["OP01-016": "OP01-016_p1"]
+        try BackupService.deleteAll(in: context)
+        XCTAssertEqual(BinderArtStore.art, [:])
     }
 
     func testDeleteAllKeepsTheCatalog() throws {

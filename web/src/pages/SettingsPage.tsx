@@ -10,7 +10,7 @@ import { useStore, type Theme } from '../state/Store';
 
 export function SettingsPage() {
   const {
-    catalog, playRates, prices, owned, decks, replaceCollection, replaceDecks, theme, setTheme,
+    catalog, playRates, prices, owned, decks, binderArt, replaceCollection, replaceDecks, replaceBinderArt, theme, setTheme,
     marketplace, setMarketplace, quickBuyOnlyMissing, setQuickBuyOnlyMissing, sync,
   } = useStore();
   const everywhere = sync.status.state !== 'off' ? ' While you’re signed in, this also changes them on your other devices.' : '';
@@ -19,6 +19,7 @@ export function SettingsPage() {
 
   const exportData = () => {
     const backup: Backup = { app: BACKUP_APP_ID, version: __APP_VERSION__, exportedAt: new Date().toISOString(), collection: owned, decks };
+    if (Object.keys(binderArt).length) backup.binderArt = binderArt;
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -33,6 +34,7 @@ export function SettingsPage() {
       if (!window.confirm(`Replace your collection and decks with this backup (${backup.collection.length} entries, ${backup.decks.length} decks)?${everywhere}`)) return;
       replaceCollection(backup.collection);
       replaceDecks(backup.decks);
+      replaceBinderArt(backup.binderArt ?? {});
       setMessage('Backup restored.');
     } catch {
       setMessage(`That file isn't a ${APP_NAME} backup.`);
@@ -43,6 +45,7 @@ export function SettingsPage() {
     if (window.confirm(`Delete your whole collection and all decks from this browser?${everywhere}`)) {
       replaceCollection([]);
       replaceDecks([]);
+      replaceBinderArt({});
       setMessage('All data deleted.');
     }
   };

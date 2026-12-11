@@ -549,3 +549,33 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .practice-choices { flex-direction: column; align-items: stretch; }
 .practice-log { margin-top: 16px; }
 .practice-best { padding-left: 20px; }
+
+/* ---------- Collection → Binder ---------- */
+.binder-toolbar { flex-wrap: wrap; }
+.binder-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 8px 0; font-size: 0.9rem; }
+.binder-nav .btn { min-width: 44px; font-size: 1.1rem; }
+.binder-page {
+  display: grid; gap: 8px; padding: 12px; max-width: 720px; margin: 0 auto;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+  touch-action: pan-y;
+}
+.binder-pocket { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.binder-pocket.blank, .binder-pocket .binder-card {
+  aspect-ratio: 5 / 7; border-radius: 6px; background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.binder-card { position: relative; display: block; text-decoration: none; color: inherit; }
+.binder-card .card-img { width: 100%; }
+.binder-card:hover .card-img, .binder-card:focus-visible .card-img { box-shadow: 0 0 0 2px var(--accent); }
+.binder-pocket.missing .binder-card { border: 2px dashed var(--border); box-shadow: none; background: transparent; }
+.binder-pocket.missing .binder-card:hover { border-color: var(--accent); }
+.binder-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 6px; text-align: center; color: var(--muted); opacity: 0.8;
+}
+.binder-number { font-weight: 700; font-size: 0.75rem; }
+.binder-name { font-size: 0.7rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.binder-art-btn {
+  position: absolute; left: 4px; bottom: 4px; padding: 2px 7px; border-radius: 999px; border: 0; cursor: pointer;
+  font-size: 0.7rem; font-weight: 600; background: rgba(0, 0, 0, 0.65); color: #fff;
+}

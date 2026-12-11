@@ -26,6 +26,10 @@ export const KEYS = {
   marketplace: 'optcg.marketplace.v1',
   quickBuyOnlyMissing: 'optcg.quickBuyOnlyMissing.v1',
   practice: 'optcg.practice.v1',
+  /** The art picked for each card's binder pocket (lib/binder.ts); in the backup. */
+  binderArt: 'optcg.binderArt.v1',
+  /** Collection view (list or binder) and binder options: set, pockets per page, alt arts, owned only. */
+  binderView: 'optcg.binderView.v1',
 } as const;
 
 /**

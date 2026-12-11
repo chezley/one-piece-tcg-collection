@@ -130,6 +130,19 @@ describe('parseBackup', () => {
     expect(() => parseBackup(text(withEntry({ printing: 1 })))).toThrow(NotABackupError);
   });
 
+  it('keeps the binder art, dropping picks that are not an alt art of their card', () => {
+    expect(parseBackup(text(websiteBackup)).binderArt).toBeUndefined();
+    const backup = parseBackup(
+      text({ ...websiteBackup, binderArt: { 'OP01-016': 'OP01-016_p1', 'OP01-025': 'OP01-025', 'OP01-001': 'OP01-002_p1' } }),
+    );
+    expect(backup.binderArt).toEqual({ 'OP01-016': 'OP01-016_p1' });
+    expect(parseBackup(text(backup))).toEqual(backup);
+    expect(parseBackup(text({ ...websiteBackup, binderArt: null })).binderArt).toBeUndefined();
+    expect(parseBackup(text({ ...websiteBackup, binderArt: {} })).binderArt).toBeUndefined();
+    expect(() => parseBackup(text({ ...websiteBackup, binderArt: { 'OP01-016': 1 } }))).toThrow(NotABackupError);
+    expect(() => parseBackup(text({ ...websiteBackup, binderArt: ['OP01-016_p1'] }))).toThrow(NotABackupError);
+  });
+
   it('drops fields that are not part of the format', () => {
     const backup = parseBackup(text(withDeck({ extra: '<script>' })));
     expect(Object.keys(backup.decks[0])).not.toContain('extra');

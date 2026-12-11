@@ -1,16 +1,31 @@
 import SwiftUI
 import SwiftData
 
+/// How the Collection tab shows the collection. Same as the website's `CollectionView`.
+enum CollectionViewMode: String, CaseIterable, Identifiable {
+    case list, binder
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .list: "List"
+        case .binder: "Binder"
+        }
+    }
+}
+
 /// "Collection" tab: one row per owned card and printing (standard or
 /// alternate art; card condition isn't tracked), with search, sorting, a
-/// standard / alternate-art filter and +/− steppers. Port of the website's
-/// `web/src/pages/CollectionPage.tsx`.
+/// standard / alternate-art filter and +/− steppers, or the binder view
+/// (`BinderView`). Port of the website's `web/src/pages/CollectionPage.tsx`.
 struct CollectionView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var owned: [OwnedCard] = []
     @State private var query = ""
     @AppStorage("collectionSort") private var sort: CollectionSort = .recent
     @State private var printingFilter: PrintingFilter = .all
+    @AppStorage("collectionView") private var mode: CollectionViewMode = .list
     /// Card whose detail page is shown (tap a row's image or name), and the
     /// printing of the row that was tapped.
     @State private var detailCard: Card?
@@ -26,52 +41,35 @@ struct CollectionView: View {
         // Each card's copies across all its printings, shown as "(3)" on its rows.
         let cardTotals = CollectionList.totalsByCard(owned)
         NavigationStack {
-            List {
-                if totals.unique == 0 {
-                    ContentUnavailableView(
-                        "Your collection is empty",
-                        systemImage: "rectangle.stack",
-                        description: Text("Open any card in Browse and add the copies you own.")
-                    )
+            Group {
+                if mode == .binder {
+                    BinderView(owned: owned, onOpen: { card, printing in
+                        detailPrinting = printing
+                        detailCard = card
+                    })
                 } else {
-                    Section {
-                        Picker("Show printings", selection: $printingFilter) {
-                            ForEach(PrintingFilter.allCases) { Text($0.title).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                    }
-                    Section {
-                        ForEach(rows) { row in
-                            CollectionRowView(
-                                row: row,
-                                // Only when the card is owned in other printings too: otherwise it would repeat the quantity.
-                                total: cardTotals[row.card.id].flatMap { $0 != row.quantity ? $0 : nil },
-                                onOpen: { detailPrinting = row.printing; detailCard = row.card },
-                                onIncrement: { setQuantity(row, row.quantity + 1) },
-                                onDecrement: { setQuantity(row, row.quantity - 1) }
-                            )
-                        }
-                        .onDelete { offsets in
-                            for index in offsets { setQuantity(rows[index], 0) }
-                        }
-                    } header: {
-                        Text("\(totals.unique) unique cards · \(totals.copies) copies"
-                             + (alternateCopies > 0 ? " · \(alternateCopies) alternate art" : ""))
-                    }
-                    if rows.isEmpty {
-                        Text("No owned cards match").foregroundStyle(.secondary)
-                    }
+                    list(rows: rows, totals: totals, alternateCopies: alternateCopies, cardTotals: cardTotals)
                 }
             }
+            .safeAreaInset(edge: .top) {
+                Picker("View", selection: $mode) {
+                    ForEach(CollectionViewMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .padding(.bottom, 6)
+                .background(.bar)
+            }
             .navigationTitle("Collection")
-            .searchable(text: $query, prompt: "Search your collection")
             .toolbar {
-                Menu {
-                    Picker("Sort", selection: $sort) {
-                        ForEach(CollectionSort.allCases) { Text($0.title).tag($0) }
+                if mode == .list {
+                    Menu {
+                        Picker("Sort", selection: $sort) {
+                            ForEach(CollectionSort.allCases) { Text($0.title).tag($0) }
+                        }
+                    } label: {
+                        Label("Sort", systemImage: "arrow.up.arrow.down")
                     }
-                } label: {
-                    Label("Sort", systemImage: "arrow.up.arrow.down")
                 }
             }
             .navigationDestination(item: $detailCard) { card in
@@ -84,6 +82,49 @@ struct CollectionView: View {
             // Card pages and Browse change the collection too.
             .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
         }
+    }
+
+    /// The list of owned cards, one row per card and printing.
+    private func list(rows: [CollectionRow], totals: (unique: Int, copies: Int), alternateCopies: Int,
+                      cardTotals: [String: Int]) -> some View {
+        List {
+            if totals.unique == 0 {
+                ContentUnavailableView(
+                    "Your collection is empty",
+                    systemImage: "rectangle.stack",
+                    description: Text("Open any card in Browse and add the copies you own.")
+                )
+            } else {
+                Section {
+                    Picker("Show printings", selection: $printingFilter) {
+                        ForEach(PrintingFilter.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                Section {
+                    ForEach(rows) { row in
+                        CollectionRowView(
+                            row: row,
+                            // Only when the card is owned in other printings too: otherwise it would repeat the quantity.
+                            total: cardTotals[row.card.id].flatMap { $0 != row.quantity ? $0 : nil },
+                            onOpen: { detailPrinting = row.printing; detailCard = row.card },
+                            onIncrement: { setQuantity(row, row.quantity + 1) },
+                            onDecrement: { setQuantity(row, row.quantity - 1) }
+                        )
+                    }
+                    .onDelete { offsets in
+                        for index in offsets { setQuantity(rows[index], 0) }
+                    }
+                } header: {
+                    Text("\(totals.unique) unique cards · \(totals.copies) copies"
+                         + (alternateCopies > 0 ? " · \(alternateCopies) alternate art" : ""))
+                }
+                if rows.isEmpty {
+                    Text("No owned cards match").foregroundStyle(.secondary)
+                }
+            }
+        }
+        .searchable(text: $query, prompt: "Search your collection")
     }
 
     private func reload() {
