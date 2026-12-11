@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -19,11 +20,28 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.chezley.onepiecetcg.ui.decks.DeckBuilderScreen
 import com.chezley.onepiecetcg.ui.decks.DecksScreen
+import com.chezley.onepiecetcg.ui.decks.MatchupsScreen
+import com.chezley.onepiecetcg.ui.screens.AccountScreen
 import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
 import com.chezley.onepiecetcg.ui.screens.CollectionScreen
+import com.chezley.onepiecetcg.ui.screens.DataSourcesScreen
+import com.chezley.onepiecetcg.ui.screens.PracticeScreen
+import com.chezley.onepiecetcg.ui.screens.PrivacyPolicyScreen
+import com.chezley.onepiecetcg.ui.screens.DecklistScreen
 import com.chezley.onepiecetcg.ui.screens.SettingsScreen
+import com.chezley.onepiecetcg.ui.screens.SpoilerCardScreen
+import com.chezley.onepiecetcg.ui.screens.SpoilerSetScreen
+import com.chezley.onepiecetcg.ui.screens.SpoilersScreen
+import com.chezley.onepiecetcg.ui.screens.TournamentDetailScreen
+import com.chezley.onepiecetcg.ui.screens.TournamentsScreen
 import com.chezley.onepiecetcg.ui.screens.StatsScreen
+
+/** Decks → Matchups. */
+private const val MATCHUPS_ROUTE = "matchups"
+
+/** Settings → Account. */
+private const val ACCOUNT_ROUTE = "account"
 
 @Composable
 fun RootScaffold() {
@@ -53,7 +71,7 @@ fun RootScaffold() {
                         },
                         // The label below names the tab; describing the icon too makes TalkBack say it twice.
                         icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(destination.label) }
+                        label = { Text(destination.label, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false) }
                     )
                 }
             }
@@ -65,13 +83,67 @@ fun RootScaffold() {
             modifier = Modifier.padding(innerPadding)
         ) {
             val openCard: (String) -> Unit = { navController.navigate(CardDetailRoute.path(it)) }
-            composable(OnePieceDestination.Browse.route) { BrowseScreen(onOpenCard = openCard) }
-            composable(OnePieceDestination.Decks.route) { DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }) }
+            composable(OnePieceDestination.Browse.route) {
+                BrowseScreen(onOpenCard = openCard, onOpenSpoilers = { navController.navigate(SpoilerRoute.LIST) })
+            }
+            composable(SpoilerRoute.LIST) {
+                SpoilersScreen(onBack = { navController.popBackStack() }, onOpenSet = { navController.navigate(SpoilerRoute.set(it)) })
+            }
+            composable(SpoilerRoute.SET, arguments = listOf(navArgument(SpoilerRoute.ARG_SET) { type = NavType.StringType })) { entry ->
+                val setId = entry.arguments?.getString(SpoilerRoute.ARG_SET) ?: return@composable
+                SpoilerSetScreen(setId, onBack = { navController.popBackStack() }, onOpenCard = { navController.navigate(SpoilerRoute.card(setId, it)) })
+            }
+            composable(
+                SpoilerRoute.CARD,
+                arguments = listOf(navArgument(SpoilerRoute.ARG_SET) { type = NavType.StringType }, navArgument(SpoilerRoute.ARG_CARD) { type = NavType.StringType }),
+            ) { entry ->
+                SpoilerCardScreen(
+                    entry.arguments?.getString(SpoilerRoute.ARG_SET) ?: return@composable,
+                    entry.arguments?.getString(SpoilerRoute.ARG_CARD) ?: return@composable,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(OnePieceDestination.Tournaments.route) {
+                TournamentsScreen(onOpenEvent = { navController.navigate(TournamentRoute.event(it)) })
+            }
+            composable(TournamentRoute.EVENT, arguments = listOf(navArgument(TournamentRoute.ARG_EVENT) { type = NavType.StringType })) { entry ->
+                val eventId = entry.arguments?.getString(TournamentRoute.ARG_EVENT) ?: return@composable
+                TournamentDetailScreen(eventId, onBack = { navController.popBackStack() },
+                    onOpenList = { navController.navigate(TournamentRoute.list(eventId, it)) })
+            }
+            composable(
+                TournamentRoute.LIST,
+                arguments = listOf(navArgument(TournamentRoute.ARG_EVENT) { type = NavType.StringType }, navArgument(TournamentRoute.ARG_STANDING) { type = NavType.IntType }),
+            ) { entry ->
+                DecklistScreen(
+                    entry.arguments?.getString(TournamentRoute.ARG_EVENT) ?: return@composable,
+                    entry.arguments?.getInt(TournamentRoute.ARG_STANDING) ?: return@composable,
+                    onBack = { navController.popBackStack() },
+                    onOpenDeck = { navController.navigate(DeckRoute.path(it)) },
+                    onOpenCard = openCard,
+                )
+            }
+            composable(OnePieceDestination.Decks.route) {
+                DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }, onOpenMatchups = { navController.navigate(MATCHUPS_ROUTE) })
+            }
+            composable(OnePieceDestination.Practice.route) { PracticeScreen() }
+            composable(MATCHUPS_ROUTE) { MatchupsScreen(onBack = { navController.popBackStack() }) }
             composable(OnePieceDestination.Collection.route) {
                 CollectionScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
             }
-            composable(OnePieceDestination.Stats.route) { StatsScreen() }
-            composable(OnePieceDestination.Settings.route) { SettingsScreen() }
+            composable(OnePieceDestination.Stats.route) {
+                StatsScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
+            }
+            composable(OnePieceDestination.Settings.route) {
+                SettingsScreen(
+                    onOpenDataSources = { navController.navigate(LegalRoute.SOURCES) },
+                    onOpenPrivacy = { navController.navigate(LegalRoute.PRIVACY) },
+                    onOpenAccount = { navController.navigate(ACCOUNT_ROUTE) },
+                )
+            }
+            composable(ACCOUNT_ROUTE) { AccountScreen(onBack = { navController.popBackStack() }) }
+            composable(LegalRoute.SOURCES) { DataSourcesScreen(onBack = { navController.popBackStack() }) }
+            composable(LegalRoute.PRIVACY) { PrivacyPolicyScreen(onBack = { navController.popBackStack() }) }
             composable(
                 route = CardDetailRoute.ROUTE,
                 arguments = listOf(
@@ -96,7 +168,10 @@ fun RootScaffold() {
                 arguments = listOf(navArgument(DeckRoute.ARG_DECK_ID) { type = NavType.StringType }),
             ) { backStackEntry ->
                 val deckId = backStackEntry.arguments?.getString(DeckRoute.ARG_DECK_ID) ?: return@composable
-                DeckBuilderScreen(deckId = deckId, onBack = { navController.popBackStack() }, onOpenCard = openCard)
+                DeckBuilderScreen(
+                    deckId = deckId, onBack = { navController.popBackStack() }, onOpenCard = openCard,
+                    onOpenDecklist = { eventId, index -> navController.navigate(TournamentRoute.list(eventId, index)) },
+                )
             }
         }
     }

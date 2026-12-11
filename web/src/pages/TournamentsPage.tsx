@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, useIncremental } from '../components/ui';
-import { importFormat } from '../lib/banList';
+import { DECK_FORMAT_NAMES, DECK_FORMATS, importRefusal } from '../lib/banList';
 import { totalCards } from '../lib/deckRules';
 import {
   buildDeckImport,
@@ -21,7 +21,7 @@ import {
   type TournamentGroup,
   type TournamentStanding,
 } from '../lib/tournaments';
-import type { Card } from '../lib/types';
+import type { Card, DeckFormat } from '../lib/types';
 import { useStore } from '../state/Store';
 import { BackButton } from './CardPage';
 import { CREDITS } from '../lib/legal';
@@ -218,11 +218,11 @@ function Decklist({ event, standing }: { event: TournamentEvent; standing: Tourn
       return costA !== costB ? costA - costB : a.id.localeCompare(b.id);
     });
   const skipped = result ? totalCards(result.skipped) : 0;
+  const [choosing, setChoosing] = useState(false);
 
-  const onImport = () => {
-    if (!result || !leader) return;
-    // Lists from before a ban (or from anything-goes events) go in Casual, so nothing is dropped.
-    const format = importFormat(result.leaderId, Object.keys(result.cards));
+  // The user picks Competitive or Casual; a list that breaks the ban list or Standard rotation can only be Casual, so nothing is dropped.
+  const onImport = (format: DeckFormat) => {
+    if (!result || !leader || importRefusal(format, result.leaderId, Object.keys(result.cards))) return;
     const deck = importDeck(importedDeckName(event, standing, leader.name), result.leaderId, result.cards, format);
     navigate(`/decks/${deck.id}`);
   };
@@ -234,10 +234,17 @@ function Decklist({ event, standing }: { event: TournamentEvent; standing: Tourn
           {totalCards(standing.cards ?? {})} cards + Leader
           {skipped > 0 && ` · ${skipped} can't be imported (not in the card list yet or against deck rules)`}
         </span>
-        <button type="button" className="btn primary" onClick={onImport} disabled={!result}>
+        <button type="button" className="btn primary" onClick={() => setChoosing(true)} disabled={!result || !leader}>
           Import to my decks
         </button>
       </div>
+      {choosing && result && (
+        <ImportChoice
+          refusal={(f) => importRefusal(f, result.leaderId, Object.keys(result.cards))}
+          onPick={onImport}
+          onClose={() => setChoosing(false)}
+        />
+      )}
       <ul className="tourney-cards">
         {entries.map(({ id, count, card }) => (
           <li key={id}>
@@ -259,6 +266,47 @@ function Decklist({ event, standing }: { event: TournamentEvent; standing: Tourn
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Asks whether an imported list becomes a Competitive or a Casual deck (iOS and Android: a confirmation dialog). */
+function ImportChoice({
+  refusal,
+  onPick,
+  onClose,
+}: {
+  refusal: (format: DeckFormat) => string | null;
+  onPick: (format: DeckFormat) => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="choice-sheet" role="dialog" aria-modal="true" aria-labelledby="import-choice-title" onClick={(e) => e.stopPropagation()}>
+        <div className="choice-group">
+          <div className="choice-head">
+            <strong id="import-choice-title">Import to which decks?</strong>
+            <span className="muted small">Competitive follows the ban list and Standard rotation. Casual allows anything.</span>
+          </div>
+          {DECK_FORMATS.map((f) => {
+            const why = refusal(f);
+            return (
+              <button key={f} type="button" className="choice" disabled={!!why} onClick={() => onPick(f)}>
+                {DECK_FORMAT_NAMES[f]}
+                {why && <span className="small">{why}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" className="choice choice-cancel" onClick={onClose} autoFocus>
+          Cancel
+        </button>
+      </div>
     </div>
   );
 }

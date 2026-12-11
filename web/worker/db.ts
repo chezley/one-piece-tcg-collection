@@ -2,6 +2,7 @@
 // Only the parts of D1's API used here are typed, so tests can run on node:sqlite (worker/testing.ts).
 
 import { randomToken, sha256Hex } from './crypto';
+import { exportDocs } from './sync';
 
 export interface Stmt {
   bind(...values: unknown[]): Stmt;
@@ -133,6 +134,7 @@ export async function deleteUser(db: Db, userId: string) {
     db.prepare('DELETE FROM login_codes WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM oauth_states WHERE link_user_id = ?').bind(userId),
     db.prepare('DELETE FROM identities WHERE user_id = ?').bind(userId),
+    db.prepare('DELETE FROM sync_docs WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]);
 }
@@ -151,6 +153,7 @@ export async function exportUser(db: Db, userId: string, now: number) {
       provider: i.provider, providerUserId: i.provider_user_id, email: i.email, emailVerified: !!i.email_verified, linkedAt: iso(i.created_at),
     })),
     sessions: sessions.map((s) => ({ platform: s.platform, createdAt: iso(s.created_at), expiresAt: iso(s.expires_at) })),
+    syncedData: await exportDocs(db, userId),
   };
 }
 

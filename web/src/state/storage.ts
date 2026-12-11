@@ -25,6 +25,7 @@ export const KEYS = {
   theme: 'optcg.theme.v1',
   marketplace: 'optcg.marketplace.v1',
   quickBuyOnlyMissing: 'optcg.quickBuyOnlyMissing.v1',
+  practice: 'optcg.practice.v1',
 } as const;
 
 /**

@@ -161,13 +161,15 @@ private struct StandingRow: View {
     }
 }
 
-/// A placing's decklist, with "Import to my decks".
+/// A placing's decklist, with "Import to my decks", which asks whether it
+/// becomes a Competitive or a Casual deck (same as the website).
 struct DecklistView: View {
     let event: TournamentEvent
     let standing: TournamentStanding
     let repository: DeckRepository
 
     @State private var importedDeck: Deck?
+    @State private var isChoosingFormat = false
     @State private var errorMessage: String?
 
     private static let categoryOrder = ["Character", "Event", "Stage"]
@@ -208,11 +210,26 @@ struct DecklistView: View {
                     }
                 }
                 Button {
-                    importDeck(leader: leader, result: result)
+                    isChoosingFormat = true
                 } label: {
                     Label("Import to my decks", systemImage: "square.and.arrow.down")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 34)
                 }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .disabled(result == nil || leader == nil)
+                .confirmationDialog("Import to which decks?", isPresented: $isChoosingFormat, titleVisibility: .visible) {
+                    // A list that breaks the ban list can only be Casual: the website greys Competitive out, iOS leaves it out and says why.
+                    ForEach(DeckFormat.allCases) { format in
+                        if refusal(format, result) == nil {
+                            Button(format.name) { importDeck(leader: leader, result: result, format: format) }
+                        }
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text(refusal(.tournament, result) ?? "Competitive follows the ban list and Standard rotation. Casual allows anything.")
+                }
             } footer: {
                 Text("\(DeckRules.totalCards(standing.cards ?? [:])) cards + Leader"
                      + (skipped > 0 ? " · \(skipped) can't be imported (not in the card list yet or against deck rules)" : ""))
@@ -241,13 +258,20 @@ struct DecklistView: View {
         } message: { Text(errorMessage ?? "") }
     }
 
-    private func importDeck(leader: Card?, result: DeckImport?) {
+    /// Why the list can't be imported as a `format` deck (it breaks the ban list), or `nil`.
+    private func refusal(_ format: DeckFormat, _ result: DeckImport?) -> String? {
+        guard let result else { return nil }
+        return BanList.importRefusal(as: format, leaderID: result.leaderID, cardIDs: result.cards.filter { $0.value > 0 }.map(\.key))
+    }
+
+    private func importDeck(leader: Card?, result: DeckImport?, format: DeckFormat) {
         guard let leader, let result else { return }
         do {
             importedDeck = try repository.importDeck(
                 name: Tournaments.importedDeckName(event: event, standing: standing, leaderName: leader.name),
                 leader: leader,
-                cards: result.cards
+                cards: result.cards,
+                format: format
             )
         } catch {
             errorMessage = error.localizedDescription

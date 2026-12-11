@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import com.chezley.onepiecetcg.ui.components.CollectionValueSection
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,12 +46,17 @@ import kotlin.math.roundToInt
  * category, rarity and set. Port of the website's StatsPage and iOS StatsView.
  */
 @Composable
-fun StatsScreen(modifier: Modifier = Modifier) {
+fun StatsScreen(modifier: Modifier = Modifier, onOpenCard: (String, String?) -> Unit = { _, _ -> }) {
     val graph = AppGraph.get(LocalContext.current)
     val cards by remember { graph.cards.observeCards() }.collectAsState(initial = emptyList())
     val sets by remember { graph.cards.observeSets() }.collectAsState(initial = emptyList())
     val owned by remember { graph.cards.observeOwnedCards() }.collectAsState(initial = emptyList())
     val stats = remember(cards, owned) { CollectionStats.of(cards, CollectionList.totalsByCard(owned)) }
+    // Printing ID -> copies owned, for the collection value.
+    val ownedByPrinting = remember(owned) {
+        owned.groupingBy { it.printing ?: it.card.id }.fold(0) { sum, o -> sum + o.quantity }
+    }
+    val cardsById = remember(cards) { cards.associateBy { it.id } }
 
     Scaffold(modifier = modifier, topBar = { TopAppBar(title = { Text("Stats") }) }) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -59,6 +65,11 @@ fun StatsScreen(modifier: Modifier = Modifier) {
                     Tile("${stats.unique}", "Unique cards", Modifier.weight(1f))
                     Tile("${stats.copies}", "Total copies", Modifier.weight(1f))
                     Tile("${stats.completion}%", "Catalog completion", Modifier.weight(1f))
+                }
+            }
+            item {
+                Section(null) {
+                    CollectionValueSection(ownedByPrinting, cardsById) { cardId, printing -> onOpenCard(cardId, printing.takeIf { it != cardId }) }
                 }
             }
             item {

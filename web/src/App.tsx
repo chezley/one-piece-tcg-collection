@@ -12,6 +12,7 @@ import { MatchupsPage } from './pages/MatchupsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SpoilerSetPage, SpoilersPage } from './pages/SpoilersPage';
 import { StatsPage } from './pages/StatsPage';
+import { PracticePage } from './pages/PracticePage';
 import { TournamentPage, TournamentsPage } from './pages/TournamentsPage';
 import { StoreProvider, useStore } from './state/Store';
 import { APP_NAME, COPYRIGHT } from './lib/legal';
@@ -20,6 +21,7 @@ import { APP_NAME, COPYRIGHT } from './lib/legal';
 const TABS = [
   { to: '/', label: 'Browse', icon: 'browse', end: true },
   { to: '/decks', label: 'Decks', icon: 'decks' },
+  { to: '/practice', label: 'Practice', icon: 'practice' },
   { to: '/tournaments', label: 'Tournaments', icon: 'trophy' },
   { to: '/collection', label: 'Collection', icon: 'collection' },
   { to: '/stats', label: 'Stats', icon: 'stats' },
@@ -124,6 +126,7 @@ function Content() {
       <Route path="/card/:id" element={<CardPage />} />
       <Route path="/decks" element={<DecksPage />} />
       <Route path="/decks/:id" element={<DeckBuilderPage />} />
+      <Route path="/practice" element={<PracticePage />} />
       <Route path="/matchups" element={<MatchupsPage />} />
       <Route path="/spoilers" element={<SpoilersPage />} />
       <Route path="/spoilers/:id" element={<SpoilerSetPage />} />

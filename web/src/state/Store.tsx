@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from '../lib/collection';
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { banRefusal, deckFormat, describeRefusal } from '../lib/banList';
+import { blocksFromCatalog, setCardBlocks } from '../lib/rotation';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
@@ -18,6 +19,8 @@ import {
 } from '../lib/types';
 import { loadAllUserData, readUserData, storedSchemaVersion, type KeyValueStorage, type RecoveredData } from './migrate';
 import { KEYS, load, requestPersistentStorage, save } from './storage';
+import { useCloudSync, type SyncControl } from './sync';
+import type { SyncData } from '../lib/sync';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -77,6 +80,9 @@ interface StoreValue extends DataState {
   /** Quick buy leaves out copies already in the collection. */
   quickBuyOnlyMissing: boolean;
   setQuickBuyOnlyMissing: (on: boolean) => void;
+
+  /** Sync across devices while signed in (state/sync.ts). */
+  sync: SyncControl;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
@@ -177,6 +183,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ])
       .then(([catalog, playRates, prices, links, tournaments, spoilers, art]) => {
         if (cancelled) return;
+        setCardBlocks(blocksFromCatalog(catalog.cards));
         setData({
           status: 'ready',
           catalog,
@@ -227,6 +234,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, []);
+
+  const syncData = useMemo<SyncData>(
+    () => ({ collection: owned, decks, settings: { marketplace, quickBuyOnlyMissing } }),
+    [owned, decks, marketplace, quickBuyOnlyMissing],
+  );
+  const applySynced = useCallback((next: SyncData) => {
+    setOwned(next.collection);
+    setDecks(next.decks);
+    if (next.settings.marketplace in MARKETPLACES) setMarketplace(next.settings.marketplace as Marketplace);
+    setQuickBuyOnlyMissing(next.settings.quickBuyOnlyMissing);
+  }, []);
+  const sync = useCloudSync({
+    data: syncData,
+    apply: applySynced,
+    writable: userData.collection.writable && userData.decks.writable,
+  });
 
   const touch = (deck: Deck, change: Partial<Deck>): Deck => ({ ...deck, ...change, updatedAt: new Date().toISOString() });
 
@@ -325,8 +348,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setMarketplace,
       quickBuyOnlyMissing,
       setQuickBuyOnlyMissing,
+      sync,
     }),
-    [data, owned, decks, recovered, theme, marketplace, quickBuyOnlyMissing, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, decks, recovered, theme, marketplace, quickBuyOnlyMissing, sync, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

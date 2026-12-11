@@ -43,5 +43,28 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+    /**
+     * v4: alt arts named by rarity and reprints by product (cards'
+     * `variantRarities` / `reprintSets`, filled in by the next catalog seed),
+     * and decks that mix arts of a card (`artCopies`, a JSON object).
+     */
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `cards` ADD COLUMN `variantRarities` TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE `cards` ADD COLUMN `reprintSets` TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE `decks` ADD COLUMN `artCopies` TEXT NOT NULL DEFAULT '{}'")
+        }
+    }
+
+    /**
+     * v5: decks are Competitive ("tournament", which follow the ban list) or
+     * Casual. Every existing deck is a tournament deck, as on the website and iOS.
+     */
+    val MIGRATION_4_5 = object : Migration(4, 5) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `decks` ADD COLUMN `format` TEXT NOT NULL DEFAULT 'tournament'")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 }

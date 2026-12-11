@@ -1,11 +1,14 @@
 package com.chezley.onepiecetcg.ui
 
+import android.content.ClipboardManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -20,6 +23,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.MainActivity
+import com.chezley.onepiecetcg.domain.Rotation
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
@@ -50,9 +55,9 @@ class AppSmokeTest {
     /** The screen's vertical list (the alternate-arts strip scrolls horizontally). */
     private val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
-    private fun waitForText(text: String, substring: Boolean = false) {
+    private fun waitForText(text: String, substring: Boolean = false, timeoutMs: Long = 20_000) {
         try {
-            compose.waitUntil(20_000) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitUntil(timeoutMs) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
         } catch (e: Throwable) {
             throw AssertionError("\"$text\" never appeared. Screen:\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 30), e)
         }
@@ -63,8 +68,11 @@ class AppSmokeTest {
 
     @Test
     fun buildsADeckWithAlternateArtAndQuickBuy() {
+        // This flow builds a Competitive deck around OP01-001 (block 1, out of Standard since
+        // April 1, 2026). Turn rotation off for it: competitiveDecksRefuseRotatedOutLeaders covers rotation.
+        Rotation.setCardBlocks(emptyMap())
         tab("Decks")
-        waitForText("No decks yet")
+        waitForText("No competitive decks yet")
         compose.onNodeWithText("New deck", useUnmergedTree = true).performClick()
         waitForText("Choose a Leader")
         waitForText("OP01-001 · Life 5", substring = true)
@@ -74,16 +82,45 @@ class AppSmokeTest {
         compose.onAllNodesWithContentDescription("Add one", substring = true).onFirst().performClick()
         waitForText("1/50 cards + Leader = 2/51")
         compose.onNodeWithText("Choose art").performClick()
-        compose.onNodeWithContentDescription("Parallel 1, OP01-001_p1").performClick()
-        waitForText("Parallel 1")
+        // Rarity names: OP01-001_p1 is the Leader alt art.
+        compose.onNodeWithContentDescription("L Alt Art, OP01-001_p1").performClick()
+        waitForText("L Alt Art", substring = true)
         compose.onNodeWithContentDescription("Deck actions").performClick()
-        compose.onNodeWithText("Quick buy").performClick()
-        compose.onNodeWithText("Cardmarket").performClick()
-        waitForText("Copy list & open Cardmarket Wants")
-        waitForText("1x Roronoa Zoro OP01-001 (V.2)", substring = true)
-        compose.onNodeWithText("Done").performClick()
+        // Quick buy opens the Settings marketplace (Cardmarket by default) and copies the list.
+        compose.onNodeWithText("Quick buy · Cardmarket").performClick()
+        waitForText("Cardmarket opened and your list is copied", substring = true)
+        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+        assertEquals("1x Roronoa Zoro OP01-001 (V.2)\n1x Izo EB01-002 (V.1)", clipboard.primaryClip?.getItemAt(0)?.text?.toString()?.trim())
+        // Deck tools: test hand, health check and the tournament-list comparison.
+        for ((item, shows) in listOf("Test hand" to "Draw odds", "Health check" to "Cost curve", "Compare with tournament lists" to "Closest list (")) {
+            compose.onNodeWithContentDescription("Deck actions").performClick()
+            compose.onNodeWithText(item).performClick()
+            waitForText(shows, substring = true)
+            compose.onNodeWithText("Done").performClick()
+        }
+        // Competitive → Casual moves the deck to the other Decks tab.
+        compose.onNodeWithContentDescription("Deck actions").performClick()
+        compose.onNodeWithText("Move to Casual").performClick()
+        waitForText("Moved to Casual decks.")
         compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Casual (1)")
+        compose.onNodeWithText("Casual (1)").performClick()
         waitForText("1/50")
+        compose.onNodeWithText("Matchups").performClick()
+        waitForText("Matchups", substring = true)
+    }
+
+    @Test
+    fun competitiveDecksRefuseRotatedOutLeaders() {
+        tab("Decks")
+        waitForText("No competitive decks yet")
+        compose.onNodeWithText("New deck", useUnmergedTree = true).performClick()
+        waitForText("Choose a Leader")
+        waitForText("OP01-001 · Life 5", substring = true)
+        compose.onAllNodes(verticalScroll).onLast().performScrollToNode(hasText("OP01-001 · Life 5", substring = true))
+        waitForText("Rotated out")
+        compose.onNode(hasText("OP01-001 · Life 5", substring = true)).performClick()
+        waitForText("is a block 1 card and left Standard on April 1, 2026", substring = true)
     }
 
     @Test
@@ -93,19 +130,22 @@ class AppSmokeTest {
         waitForText("1 cards")
         compose.onNodeWithText("Shanks").performClick()
         waitForText("In your collection · 0".uppercase())
+        // Prices and the price chart push the stepper below the fold.
+        compose.onNode(verticalScroll).performScrollToNode(hasContentDescription("Add one Standard copy"))
         compose.onNodeWithContentDescription("Add one Standard copy").performClick()
         waitForText("In your collection · 1".uppercase())
         waitForText("Total 1 · 1 standard · 0 alt art")
         compose.onNode(verticalScroll).performScrollToNode(hasText("Alternate arts · 5".uppercase()))
-        compose.onNodeWithContentDescription("Parallel 2, OP01-120_p2").performClick()
-        compose.onNode(verticalScroll).performScrollToNode(hasText("Parallel 2 · OP01-120_p2"))
-        // The stepper now edits the Parallel 2 copies; the tile shows how many you own.
-        compose.onNode(verticalScroll).performScrollToNode(hasText("Owned · Parallel 2"))
-        compose.onNodeWithContentDescription("Add one Parallel 2 copy").performClick()
+        // Rarity names: OP01-120_p2 is the Manga Rare.
+        compose.onNodeWithContentDescription("Manga Rare, OP01-120_p2").performClick()
+        compose.onNode(verticalScroll).performScrollToNode(hasText("Manga Rare · OP01-120_p2"))
+        // The stepper now edits the Manga Rare copies.
+        compose.onNode(verticalScroll).performScrollToNode(hasText("Manga Rare copies"))
+        compose.onNodeWithContentDescription("Add one Manga Rare copy").performClick()
         waitForText("In your collection · 2".uppercase())
         waitForText("Total 2 · 1 standard · 1 alt art")
         compose.onNode(verticalScroll).performScrollToNode(hasText("Alternate arts · 5".uppercase()))
-        compose.onNodeWithContentDescription("Parallel 2, OP01-120_p2, 1 owned").assertExists()
+        compose.onNodeWithContentDescription("Manga Rare, OP01-120_p2, 1 owned").assertExists()
         compose.onNodeWithContentDescription("Back").performClick()
 
         tab("Collection")
@@ -114,11 +154,39 @@ class AppSmokeTest {
         // One row per printing; each shows the card's total across printings as "(2)".
         compose.onAllNodesWithContentDescription("2 in total").assertCountEquals(2)
         compose.onNodeWithText("Alternate art").performClick()
-        waitForText("Parallel 2", substring = true)
+        waitForText("Manga Rare", substring = true)
         compose.onAllNodesWithText("Shanks").assertCountEquals(1)
         tab("Stats")
         waitForText("Catalog completion")
         tab("Settings")
         waitForText("Export backup")
+    }
+
+    @Test
+    fun importsATournamentListAndOpensSpoilers() {
+        tab("Events")
+        // Bundled results change daily: open the first event with lists, then its winner.
+        compose.waitUntil(20_000) { compose.onAllNodesWithText(" lists", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithText(" lists", substring = true).onFirst().performClick()
+        waitForText("Full results on", substring = true)
+        compose.onAllNodesWithText("1st").onFirst().performClick()
+        waitForText("Main deck")
+        // Enabled once the catalog has loaded and the list can be checked against the deck rules.
+        val importButton = hasText("Import to my decks") and isEnabled()
+        compose.waitUntil(20_000) { compose.onAllNodes(importButton).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(importButton).performClick()
+        // Asks which Decks tab; Casual always works (Competitive is left out for lists that break the ban list).
+        waitForText("Import to which decks?")
+        compose.onNodeWithText("Casual").performClick()
+        waitForText("+ Leader = ", substring = true, timeoutMs = 30_000)
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        tab("Browse")
+        // Spoilers banner: the bundled data announces sets until 2027.
+        waitForText("Next: ", substring = true)
+        compose.onNodeWithText("Next: ", substring = true).performClick()
+        waitForText("Spoilers")
+        compose.onAllNodesWithText(" revealed", substring = true).onFirst().performClick()
+        waitForText("Card list")
     }
 }

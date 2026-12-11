@@ -41,6 +41,11 @@ export interface Card {
    */
   reprintSets?: Record<string, string>;
   products: string[];
+  /**
+   * Block number printed on the card (the highest of its printings), which decides whether it
+   * is legal in Standard (see `rotation.ts`); null for block "X" and unknown. Absent in older catalogs.
+   */
+  block?: number | null;
 }
 
 export interface CardSet {

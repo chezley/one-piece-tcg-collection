@@ -59,7 +59,12 @@ import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.DropdownField
 import com.chezley.onepiecetcg.ui.components.EmptyState
 import com.chezley.onepiecetcg.ui.components.swatch
-import kotlinx.coroutines.flow.map
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.runtime.rememberCoroutineScope
+import com.chezley.onepiecetcg.domain.DeckRules
+import com.chezley.onepiecetcg.domain.Legal
+import com.chezley.onepiecetcg.ui.components.CreditText
+import kotlinx.coroutines.launch
 
 /**
  * "Browse" tab: the full catalog as a grid with search (name, number, trait,
@@ -67,17 +72,24 @@ import kotlinx.coroutines.flow.map
  * website's BrowsePage and the iOS BrowseView.
  */
 @Composable
-fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier) {
+fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier, onOpenSpoilers: () -> Unit = {}) {
     val graph = AppGraph.get(LocalContext.current)
     val cards by remember { graph.cards.observeCards() }.collectAsState(initial = null)
     val sets by remember { graph.cards.observeSets() }.collectAsState(initial = emptyList())
-    val owned by remember { graph.cards.observeOwnedCards().map(CollectionList::totalsByCard) }.collectAsState(initial = emptyMap())
+    val ownedEntries by remember { graph.cards.observeOwnedCards() }.collectAsState(initial = emptyList())
+    val owned = remember(ownedEntries) { CollectionList.totalsByCard(ownedEntries) }
+    // Standard-art copies per card: what the −4 / +4 buttons change.
+    val ownedStandard = remember(ownedEntries) {
+        ownedEntries.filter { it.printing == null }.groupingBy { it.card.id }.fold(0) { sum, o -> sum + o.quantity }
+    }
+    val scope = rememberCoroutineScope()
     var filters by remember { mutableStateOf(CardFilters()) }
     var showFilters by remember { mutableStateOf(false) }
     val results = remember(cards, filters, owned) { CardSearch.filter(cards.orEmpty(), filters, owned) }
 
     Scaffold(modifier = modifier, topBar = { TopAppBar(title = { Text("Browse") }) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
+            SpoilersBanner(onOpenSpoilers, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = filters.query,
@@ -108,7 +120,15 @@ fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    items(results, key = { it.id }) { card -> BrowseCell(card, owned[card.id] ?: 0) { onOpenCard(card.id) } }
+                    items(results, key = { it.id }) { card ->
+                        Column {
+                            BrowseCell(card, owned[card.id] ?: 0) { onOpenCard(card.id) }
+                            BulkCopiesButtons(card, ownedStandard[card.id] ?: 0) { delta ->
+                                scope.launch { graph.cards.adjustOwnedQuantity(card, delta) }
+                            }
+                        }
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) { CreditText(Legal.Credits.CATALOG) }
                 }
             }
         }
@@ -118,6 +138,19 @@ fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier) {
         ModalBottomSheet(onDismissRequest = { showFilters = false }) {
             BrowseFilters(filters, sets, cards.orEmpty(), onChange = { filters = it })
         }
+    }
+}
+
+/** −4 / +4 under a Browse card: changes its standard-art copies in the collection. */
+@Composable
+private fun BulkCopiesButtons(card: Card, standardCopies: Int, onChange: (Int) -> Unit) {
+    val n = DeckRules.BULK_COPIES
+    Row(Modifier.fillMaxWidth()) {
+        TextButton(onClick = { onChange(-n) }, enabled = standardCopies > 0, contentPadding = PaddingValues(horizontal = 4.dp),
+            modifier = Modifier.semantics { contentDescription = "Remove $n ${card.name} from your collection" }) { Text("−$n") }
+        Spacer(Modifier.weight(1f))
+        TextButton(onClick = { onChange(n) }, contentPadding = PaddingValues(horizontal = 4.dp),
+            modifier = Modifier.semantics { contentDescription = "Add $n ${card.name} to your collection" }) { Text("+$n") }
     }
 }
 

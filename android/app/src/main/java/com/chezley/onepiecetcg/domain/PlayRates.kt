@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 
 // Per-leader card play rates computed by tools/fetch_playrates.py from
 // tournament decklists, split into OPTCGSim-hosted events and all other
-// events. Port of DeckBuilding/PlayRates.swift and web/src/lib/playRates.ts.
+// events, and decklists posted on X; plus head-to-head matchups. Port of DeckBuilding/PlayRates.swift and web/src/lib/playRates.ts.
 
 @Serializable
 data class CardPlayRate(
@@ -16,6 +16,8 @@ data class CardPlayRate(
     val avgCopies: Double,
     val tournamentRate: Double? = null,
     val simRate: Double? = null,
+    /** Rate among decklists posted on X (null if none for this leader). */
+    val xRate: Double? = null,
 )
 
 @Serializable
@@ -24,10 +26,13 @@ data class LeaderPlayRates(
     val decks: Int,
     val tournamentDecks: Int,
     val simDecks: Int,
+    /** Full decklists posted on X. */
+    val xDecks: Int? = null,
     /** Every appearance, including events that publish only the Leader. */
     val entries: Int? = null,
     val tournamentEntries: Int? = null,
     val simEntries: Int? = null,
+    val xEntries: Int? = null,
     val wins: Int? = null,
     val losses: Int? = null,
     val ties: Int? = null,
@@ -44,13 +49,31 @@ data class LeaderPlayRates(
         }
 }
 
+/**
+ * One Leader's games against one opponent. The turn-order split is only
+ * present when a source records who went first.
+ */
+@Serializable
+data class MatchupRecord(
+    val games: Int,
+    val wins: Int,
+    val firstGames: Int? = null,
+    val firstWins: Int? = null,
+    val secondGames: Int? = null,
+    val secondWins: Int? = null,
+)
+
 @Serializable
 data class PlayRateDataset(
     val generatedAt: String = "",
     val windowDays: Int = 0,
     val from: String = "",
     val to: String = "",
+    /** The newest set the window covers (e.g. "OP-13"); null in older files. */
+    val set: String? = null,
     val leaders: Map<String, LeaderPlayRates> = emptyMap(),
+    /** Leader -> opponent -> that Leader's games against it. */
+    val matchups: Map<String, Map<String, MatchupRecord>>? = null,
 ) {
     companion object {
         val EMPTY = PlayRateDataset()
@@ -65,6 +88,9 @@ class PlayRateStore(val dataset: PlayRateDataset) {
 
     /** The Leader's stats only if it has full decklists, i.e. card play rates. */
     fun cardPlayRates(leaderId: String): LeaderPlayRates? = dataset.leaders[leaderId]?.takeIf { it.decks > 0 }
+
+    /** Number of full decklists for a leader (0 if none). */
+    fun sampleSize(leaderId: String): Int = dataset.leaders[leaderId]?.decks ?: 0
 
     fun appearances(leaderId: String): Int = dataset.leaders[leaderId]?.appearances ?: 0
 
@@ -90,9 +116,18 @@ class PlayRateStore(val dataset: PlayRateDataset) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
 
+        fun decode(text: String): PlayRateDataset? = runCatching { json.decodeFromString<PlayRateDataset>(text) }.getOrNull()
+
         /** An empty store if [text] can't be parsed, so the deck builder still works without stats. */
-        fun parse(text: String): PlayRateStore =
-            PlayRateStore(runCatching { json.decodeFromString<PlayRateDataset>(text) }.getOrDefault(PlayRateDataset.EMPTY))
+        fun parse(text: String): PlayRateStore = PlayRateStore(decode(text) ?: PlayRateDataset.EMPTY)
+
+        /** The newer of the downloaded and the bundled dataset (by `generatedAt`). */
+        fun preferred(cached: PlayRateDataset?, bundled: PlayRateDataset): PlayRateDataset =
+            if (cached != null && cached.generatedAt > bundled.generatedAt) cached else bundled
+
+        /** The downloaded dataset if it is newer than the bundled one. */
+        fun from(cached: String?, bundled: String?): PlayRateStore =
+            PlayRateStore(preferred(cached?.let(::decode), bundled?.let(::decode) ?: PlayRateDataset.EMPTY))
     }
 }
 

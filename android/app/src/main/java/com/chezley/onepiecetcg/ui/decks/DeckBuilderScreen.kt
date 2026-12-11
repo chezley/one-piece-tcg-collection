@@ -2,6 +2,10 @@
 
 package com.chezley.onepiecetcg.ui.decks
 
+import com.chezley.onepiecetcg.domain.DeckFormat
+import com.chezley.onepiecetcg.domain.BanList
+import com.chezley.onepiecetcg.domain.BanViolation
+import com.chezley.onepiecetcg.domain.Rotation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,11 +64,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.domain.Legal
+import com.chezley.onepiecetcg.domain.Marketplace
+import com.chezley.onepiecetcg.domain.QuickBuy
+import com.chezley.onepiecetcg.ui.components.CreditText
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.launch
 import com.chezley.onepiecetcg.domain.CardCategory
 import com.chezley.onepiecetcg.domain.CardPlayRate
 import com.chezley.onepiecetcg.domain.DeckRules
-import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.domain.percent
 import com.chezley.onepiecetcg.ui.components.Badge
 import com.chezley.onepiecetcg.ui.components.CardImage
@@ -81,16 +95,27 @@ private val OK_GREEN = Color(0xFF1F8A4C)
  * DeckBuilderPage and the iOS DeckBuilderView.
  */
 @Composable
-fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DeckBuilderScreen(
+    deckId: String,
+    onBack: () -> Unit,
+    onOpenCard: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Opens a tournament decklist (event ID, index in its standings). */
+    onOpenDecklist: (String, Int) -> Unit = { _, _ -> },
+) {
     val context = LocalContext.current
     val vm: DeckBuilderViewModel = viewModel(key = deckId, factory = DeckBuilderViewModel.factory(deckId, context))
     val s by vm.state.collectAsState()
     var tab by remember { mutableIntStateOf(0) }
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
-    var changingLeader by remember { mutableStateOf(false) }
-    var buying by remember { mutableStateOf(false) }
+    val graph = AppGraph.get(context)
+    val market by graph.settings.marketplace.collectAsState()
+    val onlyMissing by graph.settings.quickBuyOnlyMissing.collectAsState()
+    val uriHandler = LocalUriHandler.current
+    val scope = rememberCoroutineScope()
     var artFor by remember { mutableStateOf<Card?>(null) }
+    var tool by remember { mutableStateOf<String?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val clipboard = LocalClipboardManager.current
 
@@ -108,9 +133,37 @@ fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Deck actions") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("Rename") }, onClick = { menu = false; renaming = true })
-                            DropdownMenuItem(text = { Text("Change Leader") }, onClick = { menu = false; changingLeader = true })
-                            DropdownMenuItem(text = { Text("Quick buy") }, enabled = s.leader != null || s.deck?.cards?.isNotEmpty() == true,
-                                onClick = { menu = false; buying = true })
+                            s.deck?.format?.let { f ->
+                                DropdownMenuItem(text = { Text("Move to ${f.other.title}") }, onClick = { menu = false; vm.switchFormat() })
+                            }
+                            DropdownMenuItem(text = { Text("Quick buy · ${market.title}") }, enabled = s.leader != null || s.deck?.cards?.isNotEmpty() == true,
+                                onClick = {
+                                    menu = false
+                                    // Opens the marketplace chosen in Settings straight away, like iOS and the website.
+                                    scope.launch {
+                                        val lines = vm.buyLines(onlyMissing)
+                                        if (lines.isEmpty()) {
+                                            vm.showMessage(if (onlyMissing) "You already own every card in this deck." else "This deck has no cards yet.")
+                                            return@launch
+                                        }
+                                        if (market == Marketplace.CARDMARKET) {
+                                            clipboard.setText(AnnotatedString(QuickBuy.wantsListText(market, lines)))
+                                            vm.showMessage("${market.title} opened and your list is copied: create a wants list → \"Add deck list\" → paste.")
+                                        } else {
+                                            vm.showMessage("${market.title} Mass Entry opened with your list. Check the matches, then add them to your cart.")
+                                        }
+                                        uriHandler.openUri(QuickBuy.url(market, lines))
+                                    }
+                                })
+                            DropdownMenuItem(text = { Text("Test hand") }, enabled = s.deck?.cards?.isNotEmpty() == true,
+                                onClick = { menu = false; tool = "hand" })
+                            // Health check and tournament comparison are for Competitive decks only (owner's call), as on web and iOS.
+                            if (s.deck?.format == DeckFormat.TOURNAMENT) {
+                                DropdownMenuItem(text = { Text("Health check") }, enabled = s.deck?.cards?.isNotEmpty() == true,
+                                    onClick = { menu = false; tool = "health" })
+                                DropdownMenuItem(text = { Text("Compare with tournament lists") }, enabled = s.leader != null,
+                                    onClick = { menu = false; tool = "compare" })
+                            }
                             DropdownMenuItem(text = { Text("Copy list") }, enabled = s.deck?.cards?.isNotEmpty() == true, onClick = {
                                 menu = false
                                 clipboard.setText(AnnotatedString(vm.deckListText()))
@@ -134,6 +187,7 @@ fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -
         val lines = vm.deckLines(s)
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { Header(vm, s, count, onOpenCard, onPickArt = { artFor = it }) }
+            item { BanWarning(vm, s) }
             item {
                 TabRow(selectedTabIndex = tab) {
                     Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Card pool") })
@@ -144,11 +198,26 @@ fun DeckBuilderScreen(deckId: String, onBack: () -> Unit, onOpenCard: (String) -
         }
     }
 
+    when (tool) {
+        "hand" -> TestHandSheet(s.leader, vm.deckLines(s), onDismiss = { tool = null })
+        "health" -> HealthCheckSheet(s.leader?.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null })
+        "compare" -> DeckDiffSheet(
+            s.leader, s.deck?.cards.orEmpty(),
+            onApply = { card, delta -> if (delta > 0) vm.add(card, delta) else vm.remove(card, -delta) },
+            onOpenList = { event, standing -> tool = null; onOpenDecklist(event.id, event.standings.indexOf(standing)) },
+            onDismiss = { tool = null },
+        )
+    }
     if (renaming) RenameDialog(s.deck?.name.orEmpty(), onDismiss = { renaming = false }) { vm.rename(it); renaming = false }
-    if (changingLeader) LeaderPickerDialog(onDismiss = { changingLeader = false }) { changingLeader = false; vm.changeLeader(it) }
-    if (buying) QuickBuyDialog(vm, onDismiss = { buying = false })
     artFor?.let { card ->
-        ArtPickerDialog(card, vm.printing(card, s), onDismiss = { artFor = null }) { vm.setArt(card, it); artFor = null }
+        val copies = s.deck?.copies(card) ?: 0
+        ArtPickerDialog(
+            card, main = vm.printing(card, s), count = copies, split = vm.artSplit(card, s),
+            onDismiss = { artFor = null },
+            onPick = { vm.setArt(card, it); artFor = null },
+            canStep = { p, d -> vm.canStepArt(card, p, d, s) },
+            onStep = { p, d -> vm.stepArt(card, p, d) },
+        )
     }
 }
 
@@ -167,12 +236,12 @@ private fun Header(vm: DeckBuilderViewModel, s: DeckBuilderUiState, count: Int, 
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(leader.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
-                if (leader.variants.isNotEmpty()) ArtButton(vm.printing(leader, s), leader) { onPickArt(leader) }
+                if (leader.variants.isNotEmpty()) ArtButton(vm.artSummary(leader, s), leader) { onPickArt(leader) }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ColorDots(leader.colors)
                 Spacer(Modifier.width(4.dp))
-                Text("${leader.colors.joinToString("/")} · ${leader.id}", style = MaterialTheme.typography.bodySmall)
+                Text("${leader.colors.joinToString("/")} · ${leader.id} · ${s.deck?.format?.title ?: ""} deck", style = MaterialTheme.typography.bodySmall)
             }
             Text("$count/${DeckRules.MAIN_DECK_SIZE} cards + Leader = ${count + 1}/${DeckRules.MAIN_DECK_SIZE + 1}",
                 color = if (complete) OK_GREEN else MaterialTheme.colorScheme.onSurface)
@@ -184,6 +253,7 @@ private fun Header(vm: DeckBuilderViewModel, s: DeckBuilderUiState, count: Int, 
                 else "No tournament or OPTCGSim decklists for this Leader yet — cards are sorted by number.",
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (stats != null) CreditText(Legal.Credits.PLAY_RATES)
         }
     }
 }
@@ -211,7 +281,9 @@ private fun LazyListScope.poolSection(vm: DeckBuilderViewModel, s: DeckBuilderUi
     }
     items(pool, key = { "pool-${it.id}" }) { card ->
         CardRow(card, vm.playRate(card), s.deck?.cards?.get(card.id) ?: 0, vm.canAdd(card, s),
-            onAdd = { vm.add(card) }, onRemove = { vm.remove(card) }, onOpen = { onOpenCard(card.id) })
+            onAdd = { vm.add(card) }, onRemove = { vm.remove(card) },
+            onAddMany = { vm.add(card, DeckRules.BULK_COPIES) }, onRemoveMany = { vm.remove(card, DeckRules.BULK_COPIES) },
+            onOpen = { onOpenCard(card.id) })
         HorizontalDivider()
     }
 }
@@ -249,7 +321,9 @@ private fun LazyListScope.deckSection(
     }
     items(lines, key = { "deck-${it.first.id}" }) { (card, copies) ->
         CardRow(card, vm.playRate(card), copies, vm.canAdd(card, s), onAdd = { vm.add(card) }, onRemove = { vm.remove(card) },
-            onOpen = { onOpenCard(card.id) }, printing = vm.printing(card, s), onPickArt = { onPickArt(card) })
+            onAddMany = { vm.add(card, DeckRules.BULK_COPIES) }, onRemoveMany = { vm.remove(card, DeckRules.BULK_COPIES) },
+            onOpen = { onOpenCard(card.id) }, printing = vm.printing(card, s), artSummary = vm.artSummary(card, s),
+            onPickArt = { onPickArt(card) })
         HorizontalDivider()
     }
 }
@@ -263,8 +337,13 @@ private fun CardRow(
     canAdd: Boolean,
     onAdd: () -> Unit,
     onRemove: () -> Unit,
+    /** Add / remove [DeckRules.BULK_COPIES] (4) at once, capped by the rules. */
+    onAddMany: () -> Unit,
+    onRemoveMany: () -> Unit,
     onOpen: () -> Unit,
     printing: String? = null,
+    /** What the art button says: "SP", "2× Standard · 1× TR · 1× SP"; null for "Choose art". */
+    artSummary: String? = null,
     onPickArt: (() -> Unit)? = null,
 ) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -299,16 +378,32 @@ private fun CardRow(
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             QuantityStepper(copies, card.name, onDecrement = onRemove, onIncrement = onAdd, canIncrement = canAdd)
-            if (onPickArt != null && card.variants.isNotEmpty()) ArtButton(printing ?: card.id, card, onPickArt)
+            BulkButtons(card.name, canRemove = copies > 0, canAdd = canAdd, onRemoveMany = onRemoveMany, onAddMany = onAddMany)
+            if (onPickArt != null && card.variants.isNotEmpty()) ArtButton(artSummary, card, onPickArt)
         }
     }
 }
 
-/** "Choose art" / "Parallel 2": opens the art picker. */
+/** "Choose art" / "SP" / "2× Standard · 1× TR · 1× SP": opens the art picker. */
 @Composable
-private fun ArtButton(printing: String, card: Card, onClick: () -> Unit) {
-    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
-        Text(if (printing == card.id) "Choose art" else Printings.label(printing), style = MaterialTheme.typography.labelMedium)
+private fun ArtButton(summary: String?, card: Card, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+        modifier = Modifier.semantics { contentDescription = "Choose art for ${card.name}, ${summary ?: "Standard"}" },
+    ) {
+        Text(summary ?: "Choose art", style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.End)
+    }
+}
+
+/** −4 / +4: removes or adds [DeckRules.BULK_COPIES] copies at once. */
+@Composable
+fun BulkButtons(name: String, canRemove: Boolean, canAdd: Boolean, onRemoveMany: () -> Unit, onAddMany: () -> Unit) {
+    val n = DeckRules.BULK_COPIES
+    Row {
+        TextButton(onClick = onRemoveMany, enabled = canRemove, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+            modifier = Modifier.semantics { contentDescription = "Remove $n $name" }) { Text("−$n", style = MaterialTheme.typography.labelMedium) }
+        TextButton(onClick = onAddMany, enabled = canAdd, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
+            modifier = Modifier.semantics { contentDescription = "Add $n $name" }) { Text("+$n", style = MaterialTheme.typography.labelMedium) }
     }
 }
 
@@ -325,4 +420,26 @@ private fun RenameDialog(current: String, onDismiss: () -> Unit, onRename: (Stri
         confirmButton = { TextButton(onClick = { onRename(name) }, enabled = name.isNotBlank()) { Text("Rename") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
+}
+
+/** Warns when the deck breaks the official ban list or Standard rotation (same as the website and iOS). */
+@Composable
+private fun BanWarning(vm: DeckBuilderViewModel, s: DeckBuilderUiState) {
+    val bans = vm.banIssues(s)
+    if (bans.isEmpty()) return
+    val uriHandler = LocalUriHandler.current
+    val competitive = s.deck?.format == DeckFormat.TOURNAMENT
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            if (competitive) "This ${DeckFormat.TOURNAMENT.title} deck breaks ${BanList.brokenRules(bans)}: remove these cards or move it to ${DeckFormat.CASUAL.title}"
+            else "Not tournament legal: this deck breaks ${BanList.brokenRules(bans)}",
+            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error,
+        )
+        bans.forEach { Text("⊘ ${vm.describe(it, s)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp)) }
+        Row {
+            if (bans.any { it !is BanViolation.Rotated }) TextButton(onClick = { uriHandler.openUri(BanList.URL) }) { Text("Official banned cards list") }
+            if (bans.any { it is BanViolation.Rotated }) TextButton(onClick = { uriHandler.openUri(Rotation.URL) }) { Text("Standard rotation") }
+            if (competitive) TextButton(onClick = { vm.switchFormat() }) { Text("Move to ${DeckFormat.CASUAL.title}") }
+        }
+    }
 }

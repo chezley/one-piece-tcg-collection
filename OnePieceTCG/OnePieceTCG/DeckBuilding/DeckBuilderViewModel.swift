@@ -144,7 +144,7 @@ final class DeckBuilderViewModel {
         return DeckRules.validate(leader: leader?.deckCard, cards: cards)
     }
 
-    /// Bans the deck breaks (banned cards, banned pairs); shown as a warning
+    /// Bans the deck breaks (banned cards, banned pairs, rotated-out cards); shown as a warning
     /// above the tabs, like the website's deck builder.
     var banIssues: [BanViolation] {
         BanList.violations(leaderID: leader?.id, cardIDs: Array(counts.keys))
@@ -156,7 +156,7 @@ final class DeckBuilderViewModel {
 
     /// The notice shown when a change newly breaks the ban list; nil when it breaks none.
     private func banNotice(_ bans: [BanViolation]) -> String? {
-        bans.isEmpty ? nil : "Banned: " + bans.map(describe).joined(separator: " ")
+        BanList.violationLabel(bans).map { "\($0): " + bans.map(describe).joined(separator: " ") }
     }
 
     /// Adds `copies` (default 1; the "+4" button passes `DeckRules.bulkCopies`),
