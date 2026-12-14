@@ -99,6 +99,18 @@ enum DeckImage {
     /// last), each by cost (no cost last), then card number. A card played in
     /// several arts gets one tile per art, in printing order.
     static func tiles(art: [String: String], artCopies: [String: Int], lines: [Line]) -> [Tile] {
+        gridOrder(lines)
+            .flatMap { line in
+                Printings.split(art: art, artCopies: artCopies, id: line.id, variants: line.variants, count: line.count)
+                    .map { Tile(cardID: line.id, printing: $0.printing, copies: $0.copies) }
+            }
+    }
+
+    /// The order of a deck shown as a grid (the shared picture and the deck
+    /// builder's grid view): Characters, then Events, then Stages (anything
+    /// else last), each by cost (no cost last), then card number. Lines
+    /// without copies are dropped.
+    static func gridOrder(_ lines: [Line]) -> [Line] {
         lines
             .filter { $0.count > 0 }
             .sorted { a, b in
@@ -107,10 +119,6 @@ enum DeckImage {
                 let ca = a.cost ?? Int.max, cb = b.cost ?? Int.max
                 if ca != cb { return ca < cb }
                 return a.id < b.id
-            }
-            .flatMap { line in
-                Printings.split(art: art, artCopies: artCopies, id: line.id, variants: line.variants, count: line.count)
-                    .map { Tile(cardID: line.id, printing: $0.printing, copies: $0.copies) }
             }
     }
 
@@ -122,7 +130,7 @@ enum DeckImage {
 
     /// Columns, rows and tile width that make `count` tiles as large as
     /// possible (but no wider than `maxWidth`) inside `width` × `height`. Ties
-    /// go to fewer columns. Integer maths only, so every platform gets the
+    /// go to more columns (a short deck fills a row first). Integer maths only, so every platform gets the
     /// same numbers.
     static func fitGrid(count: Int, width: Int, height: Int, maxWidth: Int, gap: Int = tileGap)
         -> (columns: Int, rows: Int, tileWidth: Int) {
@@ -133,7 +141,7 @@ enum DeckImage {
             let byWidth = floorDiv(width - (columns - 1) * gap, columns)
             let byHeight = floorDiv((height - (rows - 1) * gap) * aspectW, rows * aspectH)
             let tileWidth = max(0, min(byWidth, byHeight, maxWidth))
-            if tileWidth > best.tileWidth { best = (columns, rows, tileWidth) }
+            if tileWidth >= best.tileWidth { best = (columns, rows, tileWidth) }
         }
         return best
     }
@@ -150,15 +158,13 @@ enum DeckImage {
         return Badge(cx: rect.x + rect.w - r - inset, cy: rect.y + rect.h - r - inset, r: r, fontSize: r * 9 / 10)
     }
 
-    /// Lays `count` tiles (at most `maxWidth` wide) out in `area`, centred, filling rows left to right.
+    /// Lays `count` tiles (at most `maxWidth` wide) out in `area` from its top-left corner, filling rows left to right.
     static func gridRects(count: Int, area: Rect, maxWidth: Int, gap: Int = tileGap) -> [Rect] {
         let fit = fitGrid(count: count, width: area.w, height: area.h, maxWidth: maxWidth, gap: gap)
         guard fit.columns > 0 else { return [] }
         let tileHeight = cardHeight(fit.tileWidth)
-        let gridW = fit.columns * fit.tileWidth + (fit.columns - 1) * gap
-        let gridH = fit.rows * tileHeight + (fit.rows - 1) * gap
-        let x0 = area.x + floorDiv(area.w - gridW, 2)
-        let y0 = area.y + floorDiv(area.h - gridH, 2)
+        let x0 = area.x
+        let y0 = area.y
         return (0..<count).map { i in
             Rect(x: x0 + (i % fit.columns) * (fit.tileWidth + gap),
                  y: y0 + (i / fit.columns) * (tileHeight + gap),

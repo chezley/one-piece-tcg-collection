@@ -22,6 +22,7 @@ import com.chezley.onepiecetcg.domain.WantedCard
 import com.chezley.onepiecetcg.domain.CardPlayRate
 import com.chezley.onepiecetcg.domain.CardSearch
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
+import com.chezley.onepiecetcg.domain.DeckImage
 import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.domain.LeaderPlayRates
 import com.chezley.onepiecetcg.domain.PlayRateStore
@@ -126,6 +127,14 @@ class DeckBuilderViewModel(
         val deck = s.deck ?: return emptyList()
         val ids = s.leader?.let { playRates.sortedByPlayRate(deck.cards.keys.toList(), it.id) } ?: deck.cards.keys.sorted()
         return ids.mapNotNull { id -> s.cardsById[id]?.let { it to (deck.cards[id] ?: 0) } }
+    }
+
+    /** Deck cards for the grid view: Characters, Events, Stages by cost then number ([DeckImage.gridOrder], the shared picture's order). */
+    fun deckGridLines(s: DeckBuilderUiState = _state.value): List<Pair<Card, Int>> {
+        val lines = deckLines(s)
+        val byId = lines.associateBy { it.first.id }
+        return DeckImage.gridOrder(lines.map { (c, n) -> DeckImage.Line(c.id, c.type.orEmpty(), c.cost, c.variants, n) })
+            .mapNotNull { byId[it.id] }
     }
 
     fun issues(s: DeckBuilderUiState = _state.value): List<DeckRuleViolation> = DeckRules.validate(s.leader, deckLines(s))

@@ -30,6 +30,8 @@ export const KEYS = {
   binderArt: 'optcg.binderArt.v1',
   /** Collection view (list or binder) and binder options: set, pockets per page, alt arts, owned only. */
   binderView: 'optcg.binderView.v1',
+  /** How the deck builder shows the deck: 'grid' (default) or 'list'. */
+  deckView: 'optcg.deckView.v1',
 } as const;
 
 /**

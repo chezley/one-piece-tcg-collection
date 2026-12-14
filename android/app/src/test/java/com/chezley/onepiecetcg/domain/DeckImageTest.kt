@@ -51,6 +51,21 @@ class DeckImageTest {
         assertEquals(emptyList<Tile>(), DeckImage.tiles(emptyMap(), emptyMap(), emptyList()))
     }
 
+    @Test fun `orders the grid view one entry per card, keeping the counts`() {
+        val lines = listOf(
+            line("OP01-026", "Event", 2, 2),
+            line("OP01-025", "Character", 3, 4, listOf("OP01-025_r1", "OP01-025_p2", "OP01-025_p1")),
+            line("OP02-001", "Character", null, 1),
+            line("OP01-016", "Character", 1, 4),
+            line("OP01-030", "Stage", 1, 1),
+            line("OP01-013", "Character", 1, 2),
+            line("OP01-099", "Character", 1, 0),
+        )
+        val order = DeckImage.gridOrder(lines)
+        assertEquals(listOf("OP01-013", "OP01-016", "OP01-025", "OP02-001", "OP01-026", "OP01-030"), order.map { it.id })
+        assertEquals(listOf(2, 4, 4, 1, 2, 1), order.map { it.count })
+    }
+
     // Grid maths
 
     @Test fun `sizes cards 5 wide by 7 tall`() {
@@ -66,8 +81,8 @@ class DeckImageTest {
         assertEquals(Grid(1, 1, 300), DeckImage.fitGrid(1, 984, 988, 300))
     }
 
-    @Test fun `prefers fewer columns on a tie`() {
-        assertEquals(Grid(1, 3, 100), DeckImage.fitGrid(3, 1000, 1000, 100))
+    @Test fun `prefers more columns on a tie, so rows fill first`() {
+        assertEquals(Grid(3, 1, 100), DeckImage.fitGrid(3, 1000, 1000, 100))
     }
 
     @Test fun `has no grid without tiles`() {
@@ -82,9 +97,9 @@ class DeckImageTest {
         assertEquals(Rect(40, 40, 497, 696), f.leader)
         assertEquals(24, f.leaderRadius)
         assertEquals(15, f.tiles.size)
-        assertEquals(Rect(640, 40, 160, 224), f.tiles[0].rect)
-        assertEquals(Badge(766, 230, 26, 23), f.tiles[0].badge)
-        assertEquals(Rect(1328, 512, 160, 224), f.tiles[14].rect)
+        assertEquals(Rect(569, 40, 160, 224), f.tiles[0].rect)
+        assertEquals(Badge(695, 230, 26, 23), f.tiles[0].badge)
+        assertEquals(Rect(1257, 512, 160, 224), f.tiles[14].rect)
         assertEquals(8, f.tileRadius)
         assertEquals(Rect(40, 760, 1520, 100), f.footer)
         assertEquals(Rect(40, 745, 1520, 6), f.stripe)
@@ -97,9 +112,9 @@ class DeckImageTest {
         val f = DeckImage.frame(Layout.PORTRAIT, 12)
         assertEquals(listOf(1080, 1920), listOf(f.width, f.height))
         assertEquals(Rect(311, 48, 457, 640), f.leader)
-        assertEquals(Rect(64, 722, 229, 320), f.tiles[0].rect)
-        assertEquals(Badge(243, 992, 38, 34), f.tiles[0].badge)
-        assertEquals(Rect(787, 1386, 229, 320), f.tiles[11].rect)
+        assertEquals(Rect(48, 720, 229, 320), f.tiles[0].rect)
+        assertEquals(Badge(227, 990, 38, 34), f.tiles[0].badge)
+        assertEquals(Rect(771, 1384, 229, 320), f.tiles[11].rect)
         assertEquals(11, f.tileRadius)
         assertEquals(Rect(48, 1732, 984, 140), f.footer)
         assertEquals(TextSpot(48, 1784, 52, 984), f.title)
@@ -108,15 +123,20 @@ class DeckImageTest {
     }
 
     @Test fun `keeps a few cards smaller than the Leader`() {
-        assertEquals(Rect(390, 1004, 300, 420), DeckImage.frame(Layout.PORTRAIT, 1).tiles[0].rect)
+        assertEquals(Rect(48, 720, 300, 420), DeckImage.frame(Layout.PORTRAIT, 1).tiles[0].rect)
         assertEquals(240, DeckImage.frame(Layout.LANDSCAPE, 1).tiles[0].rect.w)
+    }
+
+    @Test fun `puts a few cards side by side, from the top left`() {
+        val f = DeckImage.frame(Layout.LANDSCAPE, 2)
+        assertEquals(listOf(Rect(569, 40, 240, 336), Rect(821, 40, 240, 336)), f.tiles.map { it.rect })
     }
 
     @Test fun `fits a full deck of singles`() {
         val f = DeckImage.frame(Layout.LANDSCAPE, 50)
-        assertEquals(Rect(570, 56, 88, 123), f.tiles[0].rect)
-        assertEquals(Badge(640, 161, 14, 12), f.tiles[0].badge)
-        assertEquals(Rect(1470, 596, 88, 123), f.tiles[49].rect)
+        assertEquals(Rect(569, 40, 88, 123), f.tiles[0].rect)
+        assertEquals(Badge(639, 145, 14, 12), f.tiles[0].badge)
+        assertEquals(Rect(1469, 580, 88, 123), f.tiles[49].rect)
     }
 
     @Test fun `has no tiles for an empty deck`() {
