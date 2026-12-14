@@ -216,6 +216,45 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(BinderArtStore.art, [:])
     }
 
+    /// Mirrors web/src/lib/backup.test.ts: logged games travel in the backup.
+    func testKeepsLoggedGamesAndFailsTheFileWhenOneHasTheWrongShape() throws {
+        let suite = "BackupTests-games"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let gameLog = GameLogStore(defaults: defaults)
+        let game: [String: Any] = ["id": "g1", "date": "2026-12-01", "leaderId": "OP01-001", "opponentId": "OP02-001",
+                                   "won": true, "wentFirst": true, "venue": "optcgsim", "loggedAt": "2026-12-01T10:00:00.000Z"]
+        func withGames(_ value: Any) throws -> Data {
+            var root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(websiteBackup.utf8)) as? [String: Any])
+            root["games"] = value
+            return try JSONSerialization.data(withJSONObject: root)
+        }
+        XCTAssertNil(try BackupService.decode(Data(websiteBackup.utf8)).games)
+        var second = game
+        second["id"] = "g2"
+        second["venue"] = "worlds"
+        second["note"] = " close "
+        let backup = try BackupService.decode(try withGames([game, second]))
+        XCTAssertEqual(backup.games?.map(\.id), ["g1", "g2"])
+        XCTAssertEqual(backup.games?[1].venue, "other")
+        XCTAssertEqual(backup.games?[1].note, "close")
+        XCTAssertEqual(try BackupService.decode(try BackupService.encode(backup)), backup)
+        XCTAssertNil(try BackupService.decode(try withGames(NSNull())).games)
+        XCTAssertNil(try BackupService.decode(try withGames([Any]())).games)
+        var wrong = game
+        wrong["won"] = 1
+        XCTAssertThrowsError(try BackupService.decode(try withGames([wrong])))
+        XCTAssertThrowsError(try BackupService.decode(try withGames(["g1": game])))
+
+        // Restoring replaces the games; exporting writes them; deleting everything clears them.
+        try BackupService.restore(backup, into: context, gameLog: gameLog)
+        XCTAssertEqual(gameLog.games.map(\.id), ["g1", "g2"])
+        XCTAssertEqual(try BackupService.makeBackup(from: context, version: "1.0.0", games: gameLog.games).games, backup.games)
+        try BackupService.deleteAll(in: context, gameLog: gameLog)
+        XCTAssertEqual(gameLog.games, [])
+        XCTAssertNil(try BackupService.makeBackup(from: context, version: "1.0.0", games: gameLog.games).games)
+    }
+
     func testDeleteAllKeepsTheCatalog() throws {
         try BackupService.restore(try BackupService.decode(Data(websiteBackup.utf8)), into: context)
         try BackupService.deleteAll(in: context)

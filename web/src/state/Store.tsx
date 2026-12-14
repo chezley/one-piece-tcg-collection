@@ -8,6 +8,7 @@ import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import { EMPTY_SPOILERS, type SpoilerDataset } from '../lib/spoilers';
+import { normalizeGame, sortGames, type LoggedGame } from '../lib/gameLog';
 import { EMPTY_TOURNAMENTS, type TournamentDataset } from '../lib/tournaments';
 import {
   EMPTY_PLAY_RATES,
@@ -73,6 +74,13 @@ interface StoreValue extends DataState {
   /** Removes up to `copies` (default 1). */
   removeFromDeck: (deckId: string, cardId: string, copies?: number) => void;
   replaceDecks: (decks: Deck[]) => void;
+
+  /** Games logged in My games, newest first (lib/gameLog.ts). */
+  games: LoggedGame[];
+  /** Logs a game (the ID and logged time are filled in). */
+  logGame: (game: Omit<LoggedGame, 'id' | 'loggedAt'>) => void;
+  deleteGame: (id: string) => void;
+  replaceGames: (games: LoggedGame[]) => void;
 
   /** Saved data that couldn't be read at startup and was kept aside (see migrate.ts). */
   recovered: RecoveredData[];
@@ -142,9 +150,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [userData] = useState(() => loadAllUserData(browserStorage() ?? NO_STORAGE));
   const [owned, setOwned] = useState<OwnedCard[]>(userData.collection.value);
   const [decks, setDecks] = useState<Deck[]>(userData.decks.value);
+  const [games, setGames] = useState<LoggedGame[]>(userData.games.value);
   const [binderArt, setBinderArtMap] = useState<BinderArt>(() => parseBinderArt(load<unknown>(KEYS.binderArt, {})) ?? {});
   const [recovered, setRecovered] = useState<RecoveredData[]>(() =>
-    [userData.collection.recovered, userData.decks.recovered].filter((r): r is RecoveredData => r !== null),
+    [userData.collection.recovered, userData.decks.recovered, userData.games.recovered].filter((r): r is RecoveredData => r !== null),
   );
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = load<unknown>(KEYS.theme, 'system');
@@ -211,6 +220,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   usePersisted(KEYS.collection, owned, userData.collection.writable);
   usePersisted(KEYS.decks, decks, userData.decks.writable);
+  usePersisted(KEYS.games, games, userData.games.writable);
   usePersisted(KEYS.binderArt, binderArt, true);
   useEffect(() => {
     save(KEYS.marketplace, marketplace);
@@ -238,13 +248,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (art) setBinderArtMap(art);
         return;
       }
-      if (e.key !== KEYS.collection && e.key !== KEYS.decks) return;
+      if (e.key !== KEYS.collection && e.key !== KEYS.decks && e.key !== KEYS.games) return;
       const storage = browserStorage();
       if (!storage || e.newValue === null) return;
       const version = storedSchemaVersion(storage);
       if (e.key === KEYS.collection) {
         const value = readUserData('collection', version, e.newValue);
         if (value) setOwned(value);
+      } else if (e.key === KEYS.games) {
+        const value = readUserData('games', version, e.newValue);
+        if (value) setGames(value);
       } else {
         const value = readUserData('decks', version, e.newValue);
         if (value) setDecks(value);
@@ -340,6 +353,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const logGame = useCallback<StoreValue['logGame']>((game) => {
+    const logged = normalizeGame({ ...game, id: newId(), loggedAt: new Date().toISOString() });
+    setGames((gs) => sortGames([logged, ...gs]));
+  }, []);
+
+  const deleteGame = useCallback((id: string) => setGames((gs) => gs.filter((g) => g.id !== id)), []);
+
   const value = useMemo<StoreValue>(
     () => ({
       ...data,
@@ -362,6 +382,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addToDeck,
       removeFromDeck,
       replaceDecks: setDecks,
+      games,
+      logGame,
+      deleteGame,
+      replaceGames: (gs) => setGames(sortGames(gs)),
       recovered,
       dismissRecovered: (key) => setRecovered((rs) => rs.filter((r) => r.key !== key)),
       theme,
@@ -372,7 +396,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setQuickBuyOnlyMissing,
       sync,
     }),
-    [data, owned, binderArt, decks, recovered, theme, marketplace, quickBuyOnlyMissing, sync, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, binderArt, decks, games, recovered, theme, marketplace, quickBuyOnlyMissing, sync, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck, logGame, deleteGame],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

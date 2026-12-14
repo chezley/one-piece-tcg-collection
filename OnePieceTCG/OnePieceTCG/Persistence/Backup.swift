@@ -19,6 +19,9 @@ struct Backup: Codable, Equatable {
     /// -> printing ID. Optional: left out when empty, and absent in backups
     /// from before the binder. Older versions of the apps ignore it.
     var binderArt: [String: String]? = nil
+    /// Games logged in My games (`GameLogStore`). Optional: left out when empty, and absent in
+    /// backups from before the game log. Older versions of the apps ignore it.
+    var games: [LoggedGame]? = nil
 
     struct OwnedEntry: Codable, Equatable {
         var cardId: String
@@ -79,7 +82,8 @@ enum BackupService {
 
     // MARK: Export
 
-    static func makeBackup(from context: ModelContext, version: String, now: Date = Date()) throws -> Backup {
+    static func makeBackup(from context: ModelContext, version: String, now: Date = Date(),
+                           games: [LoggedGame] = GameLogStore.shared.games) throws -> Backup {
         let owned = try context.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.dateAdded)]))
         let decks = try context.fetch(FetchDescriptor<Deck>(sortBy: [SortDescriptor(\.createdAt)]))
         return Backup(
@@ -98,7 +102,8 @@ enum BackupService {
                                     format: deck.format == .casual ? DeckFormat.casual.rawValue : nil,
                                     createdAt: string(from: deck.createdAt), updatedAt: string(from: deck.updatedAt))
             },
-            binderArt: BinderArtStore.art.isEmpty ? nil : BinderArtStore.art
+            binderArt: BinderArtStore.art.isEmpty ? nil : BinderArtStore.art,
+            games: games.isEmpty ? nil : games
         )
     }
 
@@ -115,18 +120,24 @@ enum BackupService {
         // Like the website: picks that aren't an alt art of their card are dropped.
         let art = Binder.validArt(backup.binderArt ?? [:])
         backup.binderArt = art.isEmpty ? nil : art
+        // Like the website: a game with the wrong shape fails the whole file.
+        if let games = backup.games {
+            guard let valid = GameLog.validated(games) else { throw BackupError.notABackup }
+            backup.games = valid.isEmpty ? nil : valid
+        }
         return backup
     }
 
     // MARK: Restore
 
-    /// Deletes the whole collection, every deck and the binder's art picks. The catalog is untouched.
-    static func deleteAll(in context: ModelContext) throws {
+    /// Deletes the whole collection, every deck, the binder's art picks and the logged games. The catalog is untouched.
+    static func deleteAll(in context: ModelContext, gameLog: GameLogStore = .shared) throws {
         for entry in try context.fetch(FetchDescriptor<OwnedCard>()) { context.delete(entry) }
         for deck in try context.fetch(FetchDescriptor<Deck>()) { context.delete(deck) } // cascades to its entries
         try context.save()
         DeckFormatStore.removeAll()
         BinderArtStore.removeAll()
+        gameLog.replace([])
     }
 
     /// Replaces the collection and decks with the backup's. Cards that aren't
@@ -134,9 +145,9 @@ enum BackupService {
     /// saved first: restoring this app's own backup re-inserts decks with the
     /// same unique IDs, which must not collide with the rows being replaced.
     @discardableResult
-    static func restore(_ backup: Backup, into context: ModelContext) throws -> RestoreResult {
+    static func restore(_ backup: Backup, into context: ModelContext, gameLog: GameLogStore = .shared) throws -> RestoreResult {
         let cards = Dictionary(try context.fetch(FetchDescriptor<Card>()).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        try deleteAll(in: context)
+        try deleteAll(in: context, gameLog: gameLog)
 
         var skipped = 0
         // One entry per (card, condition, printing), like CardRepository.addOwnedCard.
@@ -165,6 +176,7 @@ enum BackupService {
         }
 
         BinderArtStore.art = Binder.validArt(backup.binderArt ?? [:])
+        gameLog.replace(backup.games ?? [])
         try context.save()
         return RestoreResult(collectionEntries: merged.count, decks: backup.decks.count, skippedCards: skipped)
     }

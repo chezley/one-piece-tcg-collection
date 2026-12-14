@@ -19,9 +19,11 @@ export function save(key: string, value: unknown): void {
 }
 
 export const KEYS = {
-  // The collection and decks are loaded through migrate.ts (versioned, validated, never overwritten when unreadable).
+  // The collection, decks and games are loaded through migrate.ts (versioned, validated, never overwritten when unreadable).
   collection: USER_DATA_KEYS.collection,
   decks: USER_DATA_KEYS.decks,
+  /** Games logged in My games (lib/gameLog.ts); in the backup. */
+  games: USER_DATA_KEYS.games,
   theme: 'optcg.theme.v1',
   marketplace: 'optcg.marketplace.v1',
   quickBuyOnlyMissing: 'optcg.quickBuyOnlyMissing.v1',

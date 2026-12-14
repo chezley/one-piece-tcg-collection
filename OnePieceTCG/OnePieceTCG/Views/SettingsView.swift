@@ -76,6 +76,7 @@ struct SettingsView: View {
                 Section {
                     LabeledContent("Collection entries", value: "\(counts.owned)")
                     LabeledContent("Decks", value: "\(counts.decks)")
+                    LabeledContent("Logged games", value: "\(GameLogStore.shared.games.count)")
                     Button("Export backup", action: export)
                     Button("Import backup") { isImporting = true }
                     Button("Delete all data", role: .destructive) { isConfirmingDelete = true }
@@ -126,7 +127,7 @@ struct SettingsView: View {
                 }
             }
             .confirmationDialog(
-                "Replace your collection and decks with this backup?",
+                "Replace your collection, decks and logged games with this backup?",
                 isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
                 titleVisibility: .visible
             ) {
@@ -134,10 +135,10 @@ struct SettingsView: View {
                 Button("Cancel", role: .cancel) { pendingImport = nil }
             } message: {
                 if let backup = pendingImport {
-                    Text("The backup has \(backup.collection.count) collection entries and \(backup.decks.count) decks.\(syncNote)")
+                    Text("The backup has \(backup.collection.count) collection entries, \(backup.decks.count) decks and \(backup.games?.count ?? 0) logged games.\(syncNote)")
                 }
             }
-            .confirmationDialog("Delete your whole collection and all decks from this device?",
+            .confirmationDialog("Delete your whole collection, all decks and logged games from this device?",
                                 isPresented: $isConfirmingDelete, titleVisibility: .visible) {
                 Button("Delete all data", role: .destructive, action: deleteAll)
             } message: {

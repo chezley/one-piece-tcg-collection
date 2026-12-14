@@ -9,6 +9,7 @@
 // skips collection entries the apps skip (no copies, unknown condition).
 
 import { parseBinderArt, type BinderArt } from './binder';
+import { parseGames, type LoggedGame } from './gameLog';
 import { APP_NAME } from './legal';
 import { baseIdOf } from './printings';
 import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
@@ -29,6 +30,11 @@ export interface Backup {
    * versions of the apps ignore it.
    */
   binderArt?: BinderArt;
+  /**
+   * Games logged in My games (lib/gameLog.ts). Optional: left out when empty, and absent in
+   * backups from before the game log. Older versions of the apps ignore it.
+   */
+  games?: LoggedGame[];
 }
 
 export class NotABackupError extends Error {
@@ -144,6 +150,11 @@ export function parseBackup(text: string): Backup {
     // A wrong shape fails the whole file, as in the apps' typed decoders.
     if (!binderArt) throw new NotABackupError();
     if (Object.keys(binderArt).length) backup.binderArt = binderArt;
+  }
+  if (data.games !== undefined && data.games !== null) {
+    const games = parseGames(data.games);
+    if (!games) throw new NotABackupError();
+    if (games.length) backup.games = games;
   }
   return backup;
 }

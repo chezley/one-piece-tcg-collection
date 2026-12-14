@@ -426,6 +426,24 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .mu-cell.bad strong { color: var(--danger); }
 .mu-cell.low { opacity: 0.5; }
 .mu-note { margin: 8px 0 0; }
+
+/* My games (MyGamesPage.tsx) */
+.game-form { display: grid; gap: 12px; }
+.game-form .segmented { margin: 0; }
+.game-field { display: grid; gap: 4px; font-size: 0.9rem; }
+.game-field textarea, .game-field input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; }
+.game-opponents { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.game-opponent { border: 2px solid transparent; border-radius: 8px; padding: 0; background: none; cursor: pointer; line-height: 0; }
+.game-opponent .card-img { width: 40px; }
+.game-opponent.active { border-color: var(--accent, #2563eb); }
+.game-deck { gap: 8px; justify-content: flex-start; flex-wrap: wrap; }
+.game-filters { gap: 8px; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 10px; }
+.game-own { display: block; text-align: left; font-weight: normal; }
+.game-row { align-items: flex-start; gap: 10px; }
+.game-row .list-text { flex: 1; min-width: 0; }
+.game-result { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.game-result.good { background: var(--ok); }
+.game-result.bad { background: var(--danger); }
 /* Matchup prep (deck builder) */
 .prep-record { margin-bottom: 8px; }
 .prep-record thead th:first-child { text-align: center; width: auto; }
