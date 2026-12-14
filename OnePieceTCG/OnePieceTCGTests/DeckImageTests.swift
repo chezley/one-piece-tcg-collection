@@ -42,6 +42,21 @@ final class DeckImageTests: XCTestCase {
         XCTAssertEqual(DeckImage.tiles(art: [:], artCopies: [:], lines: []), [])
     }
 
+    func testGridViewOrderIsOneEntryPerCardKeepingTheCounts() {
+        let lines = [
+            line("OP01-026", "Event", 2, 2),
+            line("OP01-025", "Character", 3, 4, variants: ["OP01-025_r1", "OP01-025_p2", "OP01-025_p1"]),
+            line("OP02-001", "Character", nil, 1),
+            line("OP01-016", "Character", 1, 4),
+            line("OP01-030", "Stage", 1, 1),
+            line("OP01-013", "Character", 1, 2),
+            line("OP01-099", "Character", 1, 0),
+        ]
+        let order = DeckImage.gridOrder(lines)
+        XCTAssertEqual(order.map(\.id), ["OP01-013", "OP01-016", "OP01-025", "OP02-001", "OP01-026", "OP01-030"])
+        XCTAssertEqual(order.map(\.count), [2, 4, 4, 1, 2, 1])
+    }
+
     // MARK: Grid maths
 
     func testCardsAreFiveWideBySevenTall() {
@@ -62,8 +77,8 @@ final class DeckImageTests: XCTestCase {
         XCTAssertEqual(fit(1, 984, 988, 300), [1, 1, 300])
     }
 
-    func testPrefersFewerColumnsOnATie() {
-        XCTAssertEqual(fit(3, 1000, 1000, 100), [1, 3, 100])
+    func testPrefersMoreColumnsOnATieSoRowsFillFirst() {
+        XCTAssertEqual(fit(3, 1000, 1000, 100), [3, 1, 100])
     }
 
     func testNoGridWithoutTiles() {
@@ -78,9 +93,9 @@ final class DeckImageTests: XCTestCase {
         XCTAssertEqual(f.leader, Rect(x: 40, y: 40, w: 497, h: 696))
         XCTAssertEqual(f.leaderRadius, 24)
         XCTAssertEqual(f.tiles.count, 15)
-        XCTAssertEqual(f.tiles[0].rect, Rect(x: 640, y: 40, w: 160, h: 224))
-        XCTAssertEqual(f.tiles[0].badge, DeckImage.Badge(cx: 766, cy: 230, r: 26, fontSize: 23))
-        XCTAssertEqual(f.tiles[14].rect, Rect(x: 1328, y: 512, w: 160, h: 224))
+        XCTAssertEqual(f.tiles[0].rect, Rect(x: 569, y: 40, w: 160, h: 224))
+        XCTAssertEqual(f.tiles[0].badge, DeckImage.Badge(cx: 695, cy: 230, r: 26, fontSize: 23))
+        XCTAssertEqual(f.tiles[14].rect, Rect(x: 1257, y: 512, w: 160, h: 224))
         XCTAssertEqual(f.tileRadius, 8)
         XCTAssertEqual(f.footer, Rect(x: 40, y: 760, w: 1520, h: 100))
         XCTAssertEqual(f.stripe, Rect(x: 40, y: 745, w: 1520, h: 6))
@@ -93,9 +108,9 @@ final class DeckImageTests: XCTestCase {
         let f = DeckImage.frame(.portrait, tileCount: 12)
         XCTAssertEqual([f.width, f.height], [1080, 1920])
         XCTAssertEqual(f.leader, Rect(x: 311, y: 48, w: 457, h: 640))
-        XCTAssertEqual(f.tiles[0].rect, Rect(x: 64, y: 722, w: 229, h: 320))
-        XCTAssertEqual(f.tiles[0].badge, DeckImage.Badge(cx: 243, cy: 992, r: 38, fontSize: 34))
-        XCTAssertEqual(f.tiles[11].rect, Rect(x: 787, y: 1386, w: 229, h: 320))
+        XCTAssertEqual(f.tiles[0].rect, Rect(x: 48, y: 720, w: 229, h: 320))
+        XCTAssertEqual(f.tiles[0].badge, DeckImage.Badge(cx: 227, cy: 990, r: 38, fontSize: 34))
+        XCTAssertEqual(f.tiles[11].rect, Rect(x: 771, y: 1384, w: 229, h: 320))
         XCTAssertEqual(f.tileRadius, 11)
         XCTAssertEqual(f.footer, Rect(x: 48, y: 1732, w: 984, h: 140))
         XCTAssertEqual(f.title, DeckImage.TextSpot(x: 48, baseline: 1784, fontSize: 52, maxWidth: 984))
@@ -104,15 +119,20 @@ final class DeckImageTests: XCTestCase {
     }
 
     func testKeepsAFewCardsSmallerThanTheLeader() {
-        XCTAssertEqual(DeckImage.frame(.portrait, tileCount: 1).tiles[0].rect, Rect(x: 390, y: 1004, w: 300, h: 420))
+        XCTAssertEqual(DeckImage.frame(.portrait, tileCount: 1).tiles[0].rect, Rect(x: 48, y: 720, w: 300, h: 420))
         XCTAssertEqual(DeckImage.frame(.landscape, tileCount: 1).tiles[0].rect.w, 240)
+    }
+
+    func testPutsAFewCardsSideBySideFromTheTopLeft() {
+        let f = DeckImage.frame(.landscape, tileCount: 2)
+        XCTAssertEqual(f.tiles.map(\.rect), [Rect(x: 569, y: 40, w: 240, h: 336), Rect(x: 821, y: 40, w: 240, h: 336)])
     }
 
     func testFitsAFullDeckOfSingles() {
         let f = DeckImage.frame(.landscape, tileCount: 50)
-        XCTAssertEqual(f.tiles[0].rect, Rect(x: 570, y: 56, w: 88, h: 123))
-        XCTAssertEqual(f.tiles[0].badge, DeckImage.Badge(cx: 640, cy: 161, r: 14, fontSize: 12))
-        XCTAssertEqual(f.tiles[49].rect, Rect(x: 1470, y: 596, w: 88, h: 123))
+        XCTAssertEqual(f.tiles[0].rect, Rect(x: 569, y: 40, w: 88, h: 123))
+        XCTAssertEqual(f.tiles[0].badge, DeckImage.Badge(cx: 639, cy: 145, r: 14, fontSize: 12))
+        XCTAssertEqual(f.tiles[49].rect, Rect(x: 1469, y: 580, w: 88, h: 123))
     }
 
     func testEmptyDeckHasNoTilesInTheFrame() {

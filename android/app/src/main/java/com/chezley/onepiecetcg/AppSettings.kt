@@ -14,6 +14,9 @@ enum class ThemeSetting(val title: String) { SYSTEM("Match system"), LIGHT("Ligh
 /** How the Collection tab shows the collection. Same as the website and iOS. */
 enum class CollectionViewMode(val title: String) { LIST("List"), BINDER("Binder") }
 
+/** How the deck builder's Deck tab shows the deck. Same as the website and iOS. */
+enum class DeckViewMode(val title: String) { GRID("Grid"), LIST("List") }
+
 /** Small per-device preferences, persisted in SharedPreferences and observable as flows. */
 class AppSettings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -43,6 +46,11 @@ class AppSettings(context: Context) {
     private val _collectionView = MutableStateFlow(read("collectionView", CollectionViewMode.LIST)!!)
     val collectionView: StateFlow<CollectionViewMode> = _collectionView.asStateFlow()
     fun setCollectionView(value: CollectionViewMode) { prefs.edit().putString("collectionView", value.name).apply(); _collectionView.value = value }
+
+    /** Deck builder: the deck as a grid of pictures (default) or as detailed rows. */
+    private val _deckView = MutableStateFlow(read("deckView", DeckViewMode.GRID)!!)
+    val deckView: StateFlow<DeckViewMode> = _deckView.asStateFlow()
+    fun setDeckView(value: DeckViewMode) { prefs.edit().putString("deckView", value.name).apply(); _deckView.value = value }
 
     /** The binder's set code; empty means the default set (`Binder.defaultSet`). */
     private val _binderSet = MutableStateFlow(prefs.getString("binderSet", null) ?: "")

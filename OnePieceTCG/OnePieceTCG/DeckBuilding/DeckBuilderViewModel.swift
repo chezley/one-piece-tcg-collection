@@ -119,6 +119,17 @@ final class DeckBuilderViewModel {
         var id: String { card.id }
     }
 
+    /// Deck cards for the grid view: Characters, Events, Stages by cost then
+    /// number (`DeckImage.gridOrder`, the order of the shared picture).
+    var deckGridCards: [DeckLine] {
+        let lines = deckCards
+        let byID = Dictionary(lines.map { ($0.card.id, $0) }, uniquingKeysWith: { a, _ in a })
+        return DeckImage.gridOrder(lines.map {
+            DeckImage.Line(id: $0.card.id, category: $0.card.type ?? "", cost: $0.card.cost,
+                           variants: $0.card.variants, count: $0.count)
+        }).compactMap { byID[$0.id] }
+    }
+
     /// Deck cards, sorted the same way as the pool (by play rate).
     var deckCards: [DeckLine] {
         let counts = self.counts

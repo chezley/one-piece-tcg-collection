@@ -8,6 +8,7 @@ import { MARKETPLACES } from '../lib/quickBuy';
 import { matchesQuery } from '../lib/search';
 import { MAIN_DECK_CATEGORIES, type Card, type CardPlayRate } from '../lib/types';
 import { useStore } from '../state/Store';
+import { KEYS, load, save } from '../state/storage';
 import { BackButton } from './CardPage';
 import { ArtPicker } from './ArtPicker';
 import { useQuickBuy } from './QuickBuy';
@@ -16,6 +17,7 @@ import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
 import { MatchupPrep } from './MatchupPrep';
 import { DeckImage } from './DeckImage';
+import { deckGridOrder } from '../lib/deckImage';
 import {
   BAN_LIST_URL,
   banRefusal,
@@ -34,6 +36,40 @@ import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
 type CategoryFilter = 'All' | 'Character' | 'Event' | 'Stage';
+
+/** How the deck column shows the deck: a compact grid of pictures (fits a whole deck on screen) or detailed rows. */
+type DeckView = 'grid' | 'list';
+const savedDeckView = (): DeckView => (load<unknown>(KEYS.deckView, 'grid') === 'list' ? 'list' : 'grid');
+
+/** One card of the deck's grid view: its picture with the copy count, and − / + underneath. */
+function DeckTile({
+  card,
+  copies,
+  printing,
+  canAdd,
+  onAdd,
+  onRemove,
+}: {
+  card: Card;
+  copies: number;
+  printing: string;
+  canAdd: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <li className="deck-tile">
+      <Link to={`/card/${card.id}`} className="deck-tile-art" title={card.name}>
+        <CardImage card={card} printing={printing} />
+        <span className="deck-tile-count" aria-label={`${copies} copies`}>×{copies}</span>
+      </Link>
+      <div className="deck-tile-steps">
+        <button type="button" onClick={onRemove} aria-label={`Remove one ${card.name}`}>−</button>
+        <button type="button" onClick={onAdd} disabled={!canAdd} aria-label={`Add one ${card.name}`}>+</button>
+      </div>
+    </li>
+  );
+}
 
 function CardRow({
   card,
@@ -125,6 +161,11 @@ export function DeckBuilderPage() {
   const [comparing, setComparing] = useState(false);
   const [prepping, setPrepping] = useState(false);
   const [sharingImage, setSharingImage] = useState(false);
+  const [deckView, setDeckViewState] = useState<DeckView>(savedDeckView);
+  const setDeckView = (v: DeckView) => {
+    setDeckViewState(v);
+    save(KEYS.deckView, v);
+  };
   const quickBuy = useQuickBuy();
 
   const stats = leader ? leaderStats(playRates, leader.id) : null;
@@ -189,13 +230,15 @@ export function DeckBuilderPage() {
     removeFromDeck(deck.id, card.id, copies);
     setError(null);
   };
+  const canAdd = (card: Card) =>
+    additionViolation(card, deck.cards, leader) === null && !banRefusal(format, card.id, deck.leaderId, Object.keys(deck.cards));
   const row = (card: Card, copies: number, inDeck = false) => (
     <CardRow
       key={card.id}
       card={card}
       rate={rateOf(card)}
       copies={copies}
-      canAdd={additionViolation(card, deck.cards, leader) === null && !banRefusal(format, card.id, deck.leaderId, Object.keys(deck.cards))}
+      canAdd={canAdd(card)}
       onAdd={() => add(card)}
       onRemove={() => remove(card)}
       onAddMany={() => add(card, BULK_COPIES)}
@@ -292,7 +335,7 @@ export function DeckBuilderPage() {
         <button role="tab" aria-selected={tab === 'deck'} className={tab === 'deck' ? 'active' : ''} onClick={() => setTab('deck')}>Deck ({count})</button>
       </div>
 
-      <div className="builder-columns">
+      <div className={`builder-columns${deckView === 'grid' && deckLines.length ? ' grid-view' : ''}`}>
         <section className={`builder-col${tab === 'pool' ? ' shown' : ''}`}>
           <h2 className="desktop-only">Card pool</h2>
           <input className="search" type="search" placeholder="Name, number or type" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the card pool" />
@@ -326,7 +369,29 @@ export function DeckBuilderPage() {
           {deckLines.length === 0 ? (
             <p className="muted">No cards yet — add some from the card pool.</p>
           ) : (
-            <ul className="list">{deckLines.map((l) => row(l.card, l.count, true))}</ul>
+            <>
+              <div className="segmented compact" role="tablist" aria-label="Deck view">
+                <button role="tab" aria-selected={deckView === 'grid'} className={deckView === 'grid' ? 'active' : ''} onClick={() => setDeckView('grid')}>Grid</button>
+                <button role="tab" aria-selected={deckView === 'list'} className={deckView === 'list' ? 'active' : ''} onClick={() => setDeckView('list')}>List</button>
+              </div>
+              {deckView === 'grid' ? (
+                <ul className="deck-grid">
+                  {deckGridOrder(deckLines).map((l) => (
+                    <DeckTile
+                      key={l.card.id}
+                      card={l.card}
+                      copies={l.count}
+                      printing={chosenPrinting(deck, l.card)}
+                      canAdd={canAdd(l.card)}
+                      onAdd={() => add(l.card)}
+                      onRemove={() => remove(l.card)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <ul className="list">{deckLines.map((l) => row(l.card, l.count, true))}</ul>
+              )}
+            </>
           )}
         </section>
       </div>

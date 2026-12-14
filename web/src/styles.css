@@ -287,6 +287,29 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   .builder-col { display: block; }
   .builder-col:last-child { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
 }
+.segmented.compact { max-width: 200px; }
+.segmented.compact button { padding: 4px 7px; font-size: 0.85rem; }
+/* The deck as a grid of pictures, filled row by row, small enough that a whole deck fits on screen. */
+.deck-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; }
+@media (min-width: 900px) {
+  .deck-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+  /* The grid needs more room than the list to show a whole deck at once. */
+  .builder-columns.grid-view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.deck-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.deck-tile-art { position: relative; display: block; }
+.deck-tile-art .card-img { width: 100%; border-radius: 5px; }
+.deck-tile-art:hover .card-img { box-shadow: 0 0 0 2px var(--accent); }
+.deck-tile-count {
+  position: absolute; right: 3px; bottom: 3px; min-width: 20px; padding: 0 4px; border-radius: 999px; text-align: center;
+  background: rgba(0, 0, 0, 0.82); color: #fff; font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.deck-tile-steps { display: flex; gap: 3px; }
+.deck-tile-steps button {
+  flex: 1; border: 1px solid var(--border); background: var(--surface); color: inherit; border-radius: 6px;
+  padding: 0; font-size: 0.85rem; line-height: 1.15; cursor: pointer;
+}
+.deck-tile-steps button:disabled { opacity: 0.4; cursor: default; }
 .rate-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .badge { font-weight: 700; padding: 0 7px; border-radius: 999px; font-variant-numeric: tabular-nums; background: var(--surface-2); color: var(--muted); }
 .badge.high { color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }

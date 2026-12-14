@@ -2,9 +2,11 @@
 // "Share as image".
 //
 // The picture shows the Leader large (left in landscape, top in portrait),
-// then a grid of the main deck with one tile per art played and a copy-count
+// then a grid of the main deck (filled row by row from the top left) with one tile per art played and a copy-count
 // badge on each, then a footer with the deck's name, the Leader's colours and
 // name, the card count and the app's name and address.
+//
+// `deckGridOrder` is also the order of the deck builder's grid view.
 //
 // Everything here is plain numbers so every platform draws the same picture:
 // the website draws it on a canvas (DeckImage.tsx), iOS with ImageRenderer
@@ -89,12 +91,13 @@ function categoryRank(category: string): number {
 }
 
 /**
- * The grid's tiles: Characters, then Events, then Stages (anything else
- * last), each by cost (no cost last), then card number. A card played in
- * several arts gets one tile per art, in printing order.
+ * The order of a deck shown as a grid (the shared picture and the deck
+ * builder's grid view): Characters, then Events, then Stages (anything else
+ * last), each by cost (no cost last), then card number. Lines without copies
+ * are dropped.
  */
-export function deckImageTiles(deck: Pick<Deck, 'art' | 'artCopies'>, lines: Array<{ card: TileCard; count: number }>): DeckImageTile[] {
-  const sorted = lines
+export function deckGridOrder<T extends { card: Pick<Card, 'id' | 'category' | 'cost'>; count: number }>(lines: T[]): T[] {
+  return lines
     .filter((l) => l.count > 0)
     .slice()
     .sort((a, b) => {
@@ -105,15 +108,22 @@ export function deckImageTiles(deck: Pick<Deck, 'art' | 'artCopies'>, lines: Arr
       if (ca !== cb) return ca - cb;
       return a.card.id < b.card.id ? -1 : a.card.id > b.card.id ? 1 : 0;
     });
-  return sorted.flatMap(({ card, count }) =>
+}
+
+/**
+ * The picture's tiles, in `deckGridOrder`. A card played in several arts gets
+ * one tile per art, in printing order.
+ */
+export function deckImageTiles(deck: Pick<Deck, 'art' | 'artCopies'>, lines: Array<{ card: TileCard; count: number }>): DeckImageTile[] {
+  return deckGridOrder(lines).flatMap(({ card, count }) =>
     artSplit(deck, card, count).map((s) => ({ cardId: card.id, printing: s.printing, copies: s.copies })),
   );
 }
 
 /**
  * Columns, rows and tile width that make `count` tiles as large as possible
- * (but no wider than `maxWidth`) inside `width` × `height`. Ties go to fewer
- * columns. Integer maths only, so every platform gets the same numbers.
+ * (but no wider than `maxWidth`) inside `width` × `height`. Ties go to more
+ * columns, so a short deck fills a row before starting the next. Integer maths only, so every platform gets the same numbers.
  */
 export function fitGrid(
   count: number,
@@ -129,7 +139,7 @@ export function fitGrid(
     const byWidth = Math.floor((width - (columns - 1) * gap) / columns);
     const byHeight = Math.floor(((height - (rows - 1) * gap) * ASPECT_W) / (rows * ASPECT_H));
     const tileWidth = Math.max(0, Math.min(byWidth, byHeight, maxWidth));
-    if (tileWidth > best.tileWidth) best = { columns, rows, tileWidth };
+    if (tileWidth >= best.tileWidth) best = { columns, rows, tileWidth };
   }
   return best;
 }
@@ -150,15 +160,13 @@ function badgeFor(rect: Rect): DeckImageBadge {
   return { cx: rect.x + rect.w - r - inset, cy: rect.y + rect.h - r - inset, r, fontSize: Math.floor((r * 9) / 10) };
 }
 
-/** Lays `count` tiles (at most `maxWidth` wide) out in `area`, centred, filling rows left to right. */
+/** Lays `count` tiles (at most `maxWidth` wide) out in `area` from its top-left corner, filling rows left to right. */
 export function gridRects(count: number, area: Rect, maxWidth: number, gap = GAP): Rect[] {
-  const { columns, rows, tileWidth } = fitGrid(count, area.w, area.h, maxWidth, gap);
+  const { columns, tileWidth } = fitGrid(count, area.w, area.h, maxWidth, gap);
   if (!columns) return [];
   const tileHeight = cardHeight(tileWidth);
-  const gridW = columns * tileWidth + (columns - 1) * gap;
-  const gridH = rows * tileHeight + (rows - 1) * gap;
-  const x0 = area.x + Math.floor((area.w - gridW) / 2);
-  const y0 = area.y + Math.floor((area.h - gridH) / 2);
+  const x0 = area.x;
+  const y0 = area.y;
   return Array.from({ length: count }, (_, i) => ({
     x: x0 + (i % columns) * (tileWidth + gap),
     y: y0 + Math.floor(i / columns) * (tileHeight + gap),

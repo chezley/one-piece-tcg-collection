@@ -7,6 +7,7 @@ import {
   cardWidth,
   deckImageCaption,
   deckImageFileName,
+  deckGridOrder,
   deckImageFrame,
   deckImageTiles,
   fitGrid,
@@ -48,6 +49,17 @@ describe('deckImageTiles', () => {
   it('is empty for an empty deck', () => {
     expect(deckImageTiles({}, [])).toEqual([]);
   });
+
+  it('orders the grid view one entry per card, keeping the counts', () => {
+    expect(deckGridOrder(lines).map((l) => [l.card.id, l.count])).toEqual([
+      ['OP01-013', 2],
+      ['OP01-016', 4],
+      ['OP01-025', 4],
+      ['OP02-001', 1],
+      ['OP01-026', 2],
+      ['OP01-030', 1],
+    ]);
+  });
 });
 
 describe('grid maths', () => {
@@ -64,8 +76,8 @@ describe('grid maths', () => {
     expect(fitGrid(1, 984, 988, 300)).toEqual({ columns: 1, rows: 1, tileWidth: 300 });
   });
 
-  it('prefers fewer columns on a tie', () => {
-    expect(fitGrid(3, 1000, 1000, 100)).toEqual({ columns: 1, rows: 3, tileWidth: 100 });
+  it('prefers more columns on a tie, so rows fill first', () => {
+    expect(fitGrid(3, 1000, 1000, 100)).toEqual({ columns: 3, rows: 1, tileWidth: 100 });
   });
 
   it('has no grid without tiles', () => {
@@ -80,8 +92,8 @@ describe('deckImageFrame', () => {
     expect(f.leader).toEqual({ x: 40, y: 40, w: 497, h: 696 });
     expect(f.leaderRadius).toBe(24);
     expect(f.tiles).toHaveLength(15);
-    expect(f.tiles[0]).toEqual({ rect: { x: 640, y: 40, w: 160, h: 224 }, badge: { cx: 766, cy: 230, r: 26, fontSize: 23 } });
-    expect(f.tiles[14].rect).toEqual({ x: 1328, y: 512, w: 160, h: 224 });
+    expect(f.tiles[0]).toEqual({ rect: { x: 569, y: 40, w: 160, h: 224 }, badge: { cx: 695, cy: 230, r: 26, fontSize: 23 } });
+    expect(f.tiles[14].rect).toEqual({ x: 1257, y: 512, w: 160, h: 224 });
     expect(f.tileRadius).toBe(8);
     expect(f.footer).toEqual({ x: 40, y: 760, w: 1520, h: 100 });
     expect(f.stripe).toEqual({ x: 40, y: 745, w: 1520, h: 6 });
@@ -94,8 +106,8 @@ describe('deckImageFrame', () => {
     const f = deckImageFrame('portrait', 12);
     expect([f.width, f.height]).toEqual([1080, 1920]);
     expect(f.leader).toEqual({ x: 311, y: 48, w: 457, h: 640 });
-    expect(f.tiles[0]).toEqual({ rect: { x: 64, y: 722, w: 229, h: 320 }, badge: { cx: 243, cy: 992, r: 38, fontSize: 34 } });
-    expect(f.tiles[11].rect).toEqual({ x: 787, y: 1386, w: 229, h: 320 });
+    expect(f.tiles[0]).toEqual({ rect: { x: 48, y: 720, w: 229, h: 320 }, badge: { cx: 227, cy: 990, r: 38, fontSize: 34 } });
+    expect(f.tiles[11].rect).toEqual({ x: 771, y: 1384, w: 229, h: 320 });
     expect(f.tileRadius).toBe(11);
     expect(f.footer).toEqual({ x: 48, y: 1732, w: 984, h: 140 });
     expect(f.title).toEqual({ x: 48, baseline: 1784, fontSize: 52, maxWidth: 984 });
@@ -104,15 +116,23 @@ describe('deckImageFrame', () => {
   });
 
   it('keeps a few cards smaller than the Leader', () => {
-    expect(deckImageFrame('portrait', 1).tiles[0].rect).toEqual({ x: 390, y: 1004, w: 300, h: 420 });
+    expect(deckImageFrame('portrait', 1).tiles[0].rect).toEqual({ x: 48, y: 720, w: 300, h: 420 });
     expect(deckImageFrame('landscape', 1).tiles[0].rect.w).toBe(240);
+  });
+
+  it('puts a few cards side by side, from the top left', () => {
+    const f = deckImageFrame('landscape', 2);
+    expect(f.tiles.map((t) => t.rect)).toEqual([
+      { x: 569, y: 40, w: 240, h: 336 },
+      { x: 821, y: 40, w: 240, h: 336 },
+    ]);
   });
 
   it('fits a full deck of singles', () => {
     const f = deckImageFrame('landscape', 50);
-    expect(f.tiles[0].rect).toEqual({ x: 570, y: 56, w: 88, h: 123 });
-    expect(f.tiles[0].badge).toEqual({ cx: 640, cy: 161, r: 14, fontSize: 12 });
-    expect(f.tiles[49].rect).toEqual({ x: 1470, y: 596, w: 88, h: 123 });
+    expect(f.tiles[0].rect).toEqual({ x: 569, y: 40, w: 88, h: 123 });
+    expect(f.tiles[0].badge).toEqual({ cx: 639, cy: 145, r: 14, fontSize: 12 });
+    expect(f.tiles[49].rect).toEqual({ x: 1469, y: 580, w: 88, h: 123 });
   });
 
   it('has no tiles for an empty deck', () => {

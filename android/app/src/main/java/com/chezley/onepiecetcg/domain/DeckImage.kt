@@ -84,16 +84,25 @@ object DeckImage {
      * several arts gets one tile per art, in printing order.
      */
     fun tiles(art: Map<String, String>, artCopies: Map<String, Int>, lines: List<Line>): List<Tile> =
-        lines.filter { it.count > 0 }
-            .sortedWith(compareBy<Line>({ categoryRank(it.category) }, { it.cost ?: Int.MAX_VALUE }, { it.id }))
+        gridOrder(lines)
             .flatMap { line ->
                 Printings.split(art, artCopies, line.id, line.variants, line.count)
                     .map { Tile(line.id, it.printing, it.copies) }
             }
 
     /**
+     * The order of a deck shown as a grid (the shared picture and the deck
+     * builder's grid view): Characters, then Events, then Stages (anything else
+     * last), each by cost (no cost last), then card number. Lines without
+     * copies are dropped.
+     */
+    fun gridOrder(lines: List<Line>): List<Line> =
+        lines.filter { it.count > 0 }
+            .sortedWith(compareBy<Line>({ categoryRank(it.category) }, { it.cost ?: Int.MAX_VALUE }, { it.id }))
+
+    /**
      * Columns, rows and tile width that make [count] tiles as large as possible
-     * (but no wider than [maxWidth]) inside [width] × [height]. Ties go to fewer
+     * (but no wider than [maxWidth]) inside [width] × [height]. Ties go to more
      * columns. Integer maths only, so every platform gets the same numbers.
      */
     fun fitGrid(count: Int, width: Int, height: Int, maxWidth: Int, gap: Int = GAP): Grid {
@@ -104,7 +113,7 @@ object DeckImage {
             val byWidth = Math.floorDiv(width - (columns - 1) * gap, columns)
             val byHeight = Math.floorDiv((height - (rows - 1) * gap) * ASPECT_W, rows * ASPECT_H)
             val tileWidth = maxOf(0, minOf(byWidth, byHeight, maxWidth))
-            if (tileWidth > best.tileWidth) best = Grid(columns, rows, tileWidth)
+            if (tileWidth >= best.tileWidth) best = Grid(columns, rows, tileWidth)
         }
         return best
     }
@@ -121,15 +130,13 @@ object DeckImage {
         return Badge(rect.x + rect.w - r - inset, rect.y + rect.h - r - inset, r, r * 9 / 10)
     }
 
-    /** Lays [count] tiles (at most [maxWidth] wide) out in [area], centred, filling rows left to right. */
+    /** Lays [count] tiles (at most [maxWidth] wide) out in [area] from its top-left corner, filling rows left to right. */
     fun gridRects(count: Int, area: Rect, maxWidth: Int, gap: Int = GAP): List<Rect> {
         val fit = fitGrid(count, area.w, area.h, maxWidth, gap)
         if (fit.columns == 0) return emptyList()
         val tileHeight = cardHeight(fit.tileWidth)
-        val gridW = fit.columns * fit.tileWidth + (fit.columns - 1) * gap
-        val gridH = fit.rows * tileHeight + (fit.rows - 1) * gap
-        val x0 = area.x + Math.floorDiv(area.w - gridW, 2)
-        val y0 = area.y + Math.floorDiv(area.h - gridH, 2)
+        val x0 = area.x
+        val y0 = area.y
         return List(count) { i ->
             Rect(x0 + (i % fit.columns) * (fit.tileWidth + gap), y0 + (i / fit.columns) * (tileHeight + gap), fit.tileWidth, tileHeight)
         }

@@ -63,6 +63,15 @@ class AppSmokeTest {
         }
     }
 
+    /** Waits until one of [texts] (substrings) is on screen. */
+    private fun waitForAnyText(texts: List<String>, timeoutMs: Long = 20_000) {
+        try {
+            compose.waitUntil(timeoutMs) { texts.any { compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() } }
+        } catch (e: Throwable) {
+            throw AssertionError("None of $texts appeared. Screen:\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 30), e)
+        }
+    }
+
     private fun tab(label: String) =
         compose.onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
 
@@ -91,11 +100,17 @@ class AppSmokeTest {
         waitForText("Cardmarket opened and your list is copied", substring = true)
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
         assertEquals("1x Roronoa Zoro OP01-001 (V.2)\n1x Izo EB01-002 (V.1)", clipboard.primaryClip?.getItemAt(0)?.text?.toString()?.trim())
-        // Deck tools: test hand, health check and the tournament-list comparison.
-        for ((item, shows) in listOf("Test hand" to "Draw odds", "Health check" to "Cost curve", "Compare with tournament lists" to "Closest list (")) {
+        // Deck tools: test hand, health check and the tournament-list comparison. The comparison
+        // shows the closest list, or (when the daily data has no lists for this Leader, which
+        // happens as it rotates out) says there is nothing to compare with: either means it opened.
+        for ((item, shows) in listOf(
+            "Test hand" to listOf("Draw odds"),
+            "Health check" to listOf("Cost curve"),
+            "Compare with tournament lists" to listOf("Closest list (", "so there is nothing to compare with"),
+        )) {
             compose.onNodeWithContentDescription("Deck actions").performClick()
             compose.onNodeWithText(item).performClick()
-            waitForText(shows, substring = true)
+            waitForAnyText(shows)
             compose.onNodeWithText("Done").performClick()
         }
         // Competitive → Casual moves the deck to the other Decks tab.
@@ -108,6 +123,10 @@ class AppSmokeTest {
         waitForText("1/50")
         compose.onNodeWithText("Matchups").performClick()
         waitForText("Matchups", substring = true)
+        // Leave Matchups before the test ends: left open, it keeps the next test's Compose from
+        // ever going idle (importsATournamentListAndOpensSpoilers then times out).
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Casual (1)")
     }
 
     @Test
