@@ -7,6 +7,7 @@ import com.chezley.onepiecetcg.data.repository.BackupRepository
 import com.chezley.onepiecetcg.data.repository.BinderArtStore
 import com.chezley.onepiecetcg.data.repository.CardRepository
 import com.chezley.onepiecetcg.data.repository.DeckRepository
+import com.chezley.onepiecetcg.data.repository.GameLogStore
 import com.chezley.onepiecetcg.data.repository.RoomCardRepository
 import com.chezley.onepiecetcg.data.remote.RemoteData
 import com.chezley.onepiecetcg.data.sync.SyncManager
@@ -23,7 +24,9 @@ class AppGraph private constructor(context: Context) {
     val decks: DeckRepository = DeckRepository(database)
     /** The art picked for each card's binder pocket (Collection → Binder); in the backup. */
     val binderArt: BinderArtStore = BinderArtStore(context.getSharedPreferences("binder", Context.MODE_PRIVATE))
-    val backups: BackupRepository = BackupRepository(database, binderArt)
+    /** Games logged in My games (Decks → My games); in the backup. */
+    val gameLog: GameLogStore = GameLogStore(context.getSharedPreferences("games", Context.MODE_PRIVATE))
+    val backups: BackupRepository = BackupRepository(database, binderArt, gameLog)
     val settings: AppSettings = AppSettings(context)
     /** The optional account (sign-in); its session token is kept out of backups. */
     val account: AccountStore = AccountStore(context.noBackupFilesDir)

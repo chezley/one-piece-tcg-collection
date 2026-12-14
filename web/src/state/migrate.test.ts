@@ -127,6 +127,21 @@ describe('loadAllUserData', () => {
     expect(storage.getItem(SCHEMA_VERSION_KEY)).toBe('99');
   });
 
+  it('loads logged games, and keeps unreadable ones aside like the rest', () => {
+    const game = { id: 'g1', date: '2026-12-01', leaderId: 'OP01-001', opponentId: 'OP02-001', won: true, wentFirst: false, venue: 'locals', loggedAt: '2026-12-01T10:00:00.000Z' };
+    const ok = loadAllUserData(new FakeStorage({ [USER_DATA_KEYS.games]: JSON.stringify([game]) }), NOW);
+    expect(ok.games.value).toEqual([game]);
+    // Saved before games existed: none, nothing to recover.
+    expect(loadAllUserData(new FakeStorage({ [USER_DATA_KEYS.decks]: V1_DECKS }), NOW).games).toEqual({ value: [], writable: true, recovered: null });
+    const bad = JSON.stringify([{ ...game, won: 'yes' }]);
+    const storage = new FakeStorage({ [USER_DATA_KEYS.games]: bad });
+    const data = loadAllUserData(storage, NOW);
+    expect(data.games.value).toEqual([]);
+    expect(data.games.recovered?.kind).toBe('games');
+    expect(storage.getItem(USER_DATA_KEYS.games)).toBe(bad);
+    expect(storage.recoveryKeys(USER_DATA_KEYS.games)).toHaveLength(1);
+  });
+
   it('blocks saving when the bad data could not be copied aside', () => {
     const storage = new FakeStorage({ [USER_DATA_KEYS.collection]: 'not json' });
     storage.failWrites = true;

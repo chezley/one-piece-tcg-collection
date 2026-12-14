@@ -23,6 +23,8 @@ class BackupRepository(
     private val database: AppDatabase,
     /** The binder's art picks, which travel in the backup too. */
     private val binderArt: BinderArtStore = BinderArtStore(),
+    /** The logged games (My games), which travel in the backup too. */
+    private val gameLog: GameLogStore = GameLogStore(),
 ) {
 
     data class RestoreResult(
@@ -61,16 +63,18 @@ class BackupRepository(
                 )
             },
             binderArt = binderArt.art.value.ifEmpty { null },
+            games = gameLog.games.value.ifEmpty { null },
         )
     }
 
-    /** Deletes the whole collection, every deck and the binder's art picks. The catalog is untouched. */
+    /** Deletes the whole collection, every deck, the binder's art picks and the logged games. The catalog is untouched. */
     suspend fun deleteAll() {
         database.withTransaction {
             database.ownedCardDao().deleteAll()
             database.deckDao().deleteAll() // cascades to deck entries
         }
         binderArt.replace(emptyMap())
+        gameLog.replace(emptyList())
     }
 
     /**
@@ -78,7 +82,10 @@ class BackupRepository(
      * Cards that aren't in the catalog are skipped (and counted).
      */
     suspend fun restore(backup: Backup, now: Long = System.currentTimeMillis()): RestoreResult =
-        restoreData(backup, now).also { binderArt.replace(backup.binderArt.orEmpty()) }
+        restoreData(backup, now).also {
+            binderArt.replace(backup.binderArt.orEmpty())
+            gameLog.replace(backup.games.orEmpty())
+        }
 
     private suspend fun restoreData(backup: Backup, now: Long): RestoreResult = database.withTransaction {
         val known = database.cardDao().getAll().map { it.id }.toSet()

@@ -143,6 +143,18 @@ describe('parseBackup', () => {
     expect(() => parseBackup(text({ ...websiteBackup, binderArt: ['OP01-016_p1'] }))).toThrow(NotABackupError);
   });
 
+  it('keeps logged games, and fails the file when one has the wrong shape', () => {
+    const game = { id: 'g1', date: '2026-12-01', leaderId: 'OP01-001', opponentId: 'OP02-001', won: true, wentFirst: true, venue: 'optcgsim', loggedAt: '2026-12-01T10:00:00.000Z' };
+    expect(parseBackup(text(websiteBackup)).games).toBeUndefined();
+    const backup = parseBackup(text({ ...websiteBackup, games: [game, { ...game, id: 'g2', venue: 'worlds', note: ' close ' }] }));
+    expect(backup.games).toEqual([game, { ...game, id: 'g2', venue: 'other', note: 'close' }]);
+    expect(parseBackup(text(backup))).toEqual(backup);
+    expect(parseBackup(text({ ...websiteBackup, games: null })).games).toBeUndefined();
+    expect(parseBackup(text({ ...websiteBackup, games: [] })).games).toBeUndefined();
+    expect(() => parseBackup(text({ ...websiteBackup, games: [{ ...game, won: 1 }] }))).toThrow(NotABackupError);
+    expect(() => parseBackup(text({ ...websiteBackup, games: { g1: game } }))).toThrow(NotABackupError);
+  });
+
   it('drops fields that are not part of the format', () => {
     const backup = parseBackup(text(withDeck({ extra: '<script>' })));
     expect(Object.keys(backup.decks[0])).not.toContain('extra');

@@ -21,6 +21,7 @@ import androidx.navigation.navArgument
 import com.chezley.onepiecetcg.ui.decks.DeckBuilderScreen
 import com.chezley.onepiecetcg.ui.decks.DecksScreen
 import com.chezley.onepiecetcg.ui.decks.MatchupsScreen
+import com.chezley.onepiecetcg.ui.decks.MyGamesScreen
 import com.chezley.onepiecetcg.ui.screens.AccountScreen
 import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
@@ -39,6 +40,8 @@ import com.chezley.onepiecetcg.ui.screens.StatsScreen
 
 /** Decks → Matchups. */
 private const val MATCHUPS_ROUTE = "matchups"
+/** Decks → My games. */
+private const val MY_GAMES_ROUTE = "my-games"
 
 /** Settings → Account. */
 private const val ACCOUNT_ROUTE = "account"
@@ -124,10 +127,12 @@ fun RootScaffold() {
                 )
             }
             composable(OnePieceDestination.Decks.route) {
-                DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }, onOpenMatchups = { navController.navigate(MATCHUPS_ROUTE) })
+                DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }, onOpenMatchups = { navController.navigate(MATCHUPS_ROUTE) },
+                    onOpenMyGames = { navController.navigate(MY_GAMES_ROUTE) })
             }
             composable(OnePieceDestination.Practice.route) { PracticeScreen() }
             composable(MATCHUPS_ROUTE) { MatchupsScreen(onBack = { navController.popBackStack() }) }
+            composable(MY_GAMES_ROUTE) { MyGamesScreen(onBack = { navController.popBackStack() }) }
             composable(OnePieceDestination.Collection.route) {
                 CollectionScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
             }
