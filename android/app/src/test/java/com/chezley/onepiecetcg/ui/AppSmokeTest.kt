@@ -123,6 +123,10 @@ class AppSmokeTest {
         waitForText("1/50")
         compose.onNodeWithText("Matchups").performClick()
         waitForText("Matchups", substring = true)
+        // Leave Matchups before the test ends: left open, it keeps the next test's Compose from
+        // ever going idle (importsATournamentListAndOpensSpoilers then times out).
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Casual (1)")
     }
 
     @Test
