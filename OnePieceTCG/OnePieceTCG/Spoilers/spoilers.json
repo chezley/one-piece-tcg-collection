@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T19:59:26Z",
+ "generatedAt": "2026-12-14T10:57:05Z",
  "sets": [
   {
    "id": "ST37",
@@ -876,6 +876,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/26e0936e-f96b-4666-bffc-755424c28bb6.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-007"
+    },
+    {
+     "id": "EB06-008",
+     "name": "Lucky.Roux",
+     "rarity": "?",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/62ed2318-7f7a-48a0-9d30-439c73f797a1.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-008"
     },
     {
      "id": "EB06-009",
