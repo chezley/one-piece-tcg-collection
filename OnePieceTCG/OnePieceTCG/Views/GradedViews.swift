@@ -7,7 +7,7 @@ import SwiftData
 // web/src/pages/CollectionPage.tsx — change them together.
 
 /// A small slab-style badge: "PSA 10".
-struct GradeBadge: View {
+struct SlabBadge: View {
     let grading: Grading
     var small = false
 
@@ -37,7 +37,7 @@ struct GradedThumbnail: View {
     var body: some View {
         CardThumbnail(urlString: urlString, width: width)
             .overlay(alignment: .top) {
-                if let grading { GradeBadge(grading: grading, small: width < 80).padding(.top, width < 80 ? 2 : 8) }
+                if let grading { SlabBadge(grading: grading, small: width < 80).padding(.top, width < 80 ? 2 : 8) }
             }
     }
 }
@@ -129,7 +129,7 @@ struct GradedCopiesSection: View {
             ForEach(entries) { entry in
                 if let g = entry.grading {
                     HStack(spacing: 8) {
-                        GradeBadge(grading: g)
+                        SlabBadge(grading: g)
                         Text([g.label, entry.printingID.map { card.printingLabel($0) }, g.certNumber.map { "Cert \($0)" },
                               entry.quantity > 1 ? "×\(entry.quantity)" : nil].compactMap { $0 }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(.secondary)
@@ -214,7 +214,7 @@ struct GradedCollectionView: View {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(row.card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                                         HStack(spacing: 4) {
-                                            GradeBadge(grading: row.grading)
+                                            SlabBadge(grading: row.grading)
                                             Text(([row.grading.label, row.printing] + [row.grading.certNumber.map { "Cert \($0)" }])
                                                 .compactMap { $0 }.joined(separator: " · "))
                                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)

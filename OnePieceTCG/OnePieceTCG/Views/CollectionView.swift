@@ -179,7 +179,7 @@ private struct CollectionRowView: View {
                         Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         HStack(spacing: 4) {
                             ColorDots(colors: card.colors)
-                            if let grading = row.grading { GradeBadge(grading: grading) }
+                            if let grading = row.grading { SlabBadge(grading: grading) }
                             Text("\(row.printing) · \(row.isAlternateArt ? card.printingLabel(row.printing) : card.rarity)")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }
