@@ -57,3 +57,20 @@ if (existsSync(tournaments)) writeFileSync(join(out, 'tournaments.json'), readFi
 const spoilers = join(app, 'Spoilers', 'spoilers.json');
 if (existsSync(spoilers)) writeFileSync(join(out, 'spoilers.json'), readFileSync(spoilers));
 console.log(`synced ${cards.length} cards in ${sets.length} sets + play rates + prices + tournaments + spoilers -> public/data`);
+
+// Text recognition for Collection → Scan (pages/ScanPage.tsx): self-host tesseract.js's worker,
+// its WebAssembly cores and the English language data in public/ocr, so the scanner never
+// loads code or data from a CDN. Only the scan page downloads them.
+const modules = join(here, '..', 'node_modules');
+const ocr = join(here, '..', 'public', 'ocr');
+mkdirSync(ocr, { recursive: true });
+const ocrFiles = [
+  ['tesseract.js/dist/worker.min.js', 'worker.min.js'],
+  ['tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract-core-lstm.wasm.js'],
+  ['tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'],
+  ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', 'eng.traineddata.gz'],
+];
+for (const [from, to] of ocrFiles) {
+  if (existsSync(join(modules, from))) writeFileSync(join(ocr, to), readFileSync(join(modules, from)));
+}
+console.log('synced text recognition files -> public/ocr');

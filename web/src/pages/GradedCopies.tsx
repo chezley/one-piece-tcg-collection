@@ -21,7 +21,7 @@ import { printingLabel } from '../lib/printings';
 import type { Card } from '../lib/types';
 import { useStore } from '../state/Store';
 
-interface Draft {
+export interface Draft {
   company: GradingCompany;
   companyName: string;
   grade: string;
@@ -29,9 +29,9 @@ interface Draft {
   blackLabel: boolean;
 }
 
-const emptyDraft: Draft = { company: 'PSA', companyName: '', grade: '10', certNumber: '', blackLabel: false };
+export const emptyDraft: Draft = { company: 'PSA', companyName: '', grade: '10', certNumber: '', blackLabel: false };
 
-const toDraft = (g: Grading): Draft => ({
+export const toDraft = (g: Grading): Draft => ({
   company: g.company,
   companyName: g.companyName ?? '',
   grade: formatGradeNumber(g.grade),
@@ -45,7 +45,7 @@ function fromDraft(d: Draft): Grading | null {
   return { company: d.company, companyName: d.companyName, grade, certNumber: d.certNumber, blackLabel: d.blackLabel };
 }
 
-function GradingForm({
+export function GradingForm({
   initial,
   submitLabel,
   rawCopies,

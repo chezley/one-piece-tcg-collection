@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Icon } from '../components/Icon';
 import { CardImage, Chip, ColorDots, Empty, GradeBadge, PageHeader, RarityChips, Stepper } from '../components/ui';
 import { raritiesIn } from '../lib/search';
 import { DEFAULT_BINDER_OPTIONS, POCKETS_PER_PAGE, type PocketsPerPage } from '../lib/binder';
@@ -48,7 +49,11 @@ export function CollectionPage() {
   const { view, ...binderPrefs } = prefs;
   return (
     <div className="page">
-      <PageHeader title="Collection" />
+      <PageHeader title="Collection">
+        <Link to="/scan" className="btn small">
+          <Icon name="camera" /> Scan
+        </Link>
+      </PageHeader>
       <div className="chips" role="group" aria-label="Collection view">
         <Chip active={view === 'list'} onClick={() => setPrefs((p) => ({ ...p, view: 'list' }))}>
           List
