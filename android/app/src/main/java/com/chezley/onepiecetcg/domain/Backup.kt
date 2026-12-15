@@ -20,6 +20,21 @@ data class Backup(
     val exportedAt: String,
     val collection: List<OwnedEntry>,
     val decks: List<DeckEntry>,
+    /**
+     * The art picked for each card's binder pocket (`BinderArtStore`): card ID
+     * -> printing ID. Optional: left out when empty (null), and absent in
+     * backups from before the binder. Older versions of the apps ignore it.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val binderArt: Map<String, String>? = null,
+    /**
+     * Games logged in My games (`GameLogStore`). Optional: left out when empty (null), and absent
+     * in backups from before the game log. Older versions of the apps ignore it.
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val games: List<LoggedGame>? = null,
 ) {
     @Serializable
     data class OwnedEntry(
@@ -35,6 +50,10 @@ data class Backup(
         @OptIn(ExperimentalSerializationApi::class)
         @EncodeDefault(EncodeDefault.Mode.NEVER)
         val printing: String? = null,
+        /** Set for a graded copy (a slab), Grading.kt. Older app versions ignore it. Left out when null. */
+        @OptIn(ExperimentalSerializationApi::class)
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val grading: Grading? = null,
     )
 
     @Serializable
@@ -85,7 +104,19 @@ object BackupCodec {
     fun decode(text: String): Backup {
         val backup = runCatching { json.decodeFromString(Backup.serializer(), text) }.getOrNull()
         if (backup == null || backup.app != Backup.APP_ID) throw NotABackupException()
-        return backup.copy(collection = backup.collection.map { it.copy(printing = alternatePrinting(it.cardId, it.printing)) })
+        // Like the website: binder picks that aren't an alt art of their card are dropped.
+        val binderArt = Binder.validArt(backup.binderArt.orEmpty()).ifEmpty { null }
+        // Like the website: a game with the wrong shape fails the whole file.
+        val games = backup.games?.let { GameLog.validated(it) ?: throw NotABackupException() }?.ifEmpty { null }
+        // Like the website: a grading that isn't valid fails the whole file.
+        val collection = backup.collection.map {
+            it.copy(printing = alternatePrinting(it.cardId, it.printing), grading = it.grading?.let { g -> g.normalized() ?: throw NotABackupException() })
+        }
+        return backup.copy(
+            collection = collection,
+            binderArt = binderArt,
+            games = games,
+        )
     }
 
     /** [printing] if it is an alternate printing of [cardId], else null (the standard art). */

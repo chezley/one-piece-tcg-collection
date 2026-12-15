@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { formatGrading, gradeLabel, type Grading } from '../lib/grading';
 import type { Card } from '../lib/types';
+import { RARITY_LABELS, toggleRarity } from '../lib/search';
 import { useStore } from '../state/Store';
 
 export const COLOR_SWATCH: Record<string, string> = {
@@ -25,11 +27,14 @@ export function CardImage({
   card,
   size = 'md',
   printing,
+  grading,
 }: {
   card: Card;
   size?: 'sm' | 'md' | 'lg';
   /** Alternate-art printing to show (`OP01-001_p1`); defaults to the standard art. */
   printing?: string;
+  /** A graded copy: shows its slab badge ("PSA 10") on the image. */
+  grading?: Grading;
 }) {
   // Remember which image failed (not a boolean) so a fast error isn't reset by an effect.
   const [failedId, setFailedId] = useState<string | null>(null);
@@ -55,6 +60,49 @@ export function CardImage({
             </span>
           )}
         </div>
+      )}
+      {grading && <GradeBadge grading={grading} />}
+    </div>
+  );
+}
+
+/** A small slab-style badge: "PSA 10", with the grade's name as its tooltip. */
+export function GradeBadge({ grading, inline = false }: { grading: Grading; inline?: boolean }) {
+  const label = gradeLabel(grading);
+  const text = formatGrading(grading);
+  return (
+    <span className={`grade-badge${inline ? ' inline' : ''}${grading.blackLabel ? ' black-label' : ''}`} title={label ? `${text} · ${label}` : text}>
+      {text}
+    </span>
+  );
+}
+
+/**
+ * Multi-select rarity chips: tap rarities to show only those (none = all).
+ * Used by Browse, My Collection and the deck builder; iOS `RarityChips`,
+ * Android `RarityChips`.
+ */
+export function RarityChips({
+  options,
+  selected,
+  onChange,
+}: {
+  options: readonly string[];
+  selected: readonly string[];
+  onChange: (next: string[]) => void;
+}) {
+  if (options.length < 2) return null;
+  return (
+    <div className="chips" role="group" aria-label="Rarity">
+      {options.map((r) => (
+        <Chip key={r} active={selected.includes(r)} onClick={() => onChange(toggleRarity(selected, r))}>
+          <span title={RARITY_LABELS[r] ?? r}>{r === 'SP CARD' ? 'SP' : r}</span>
+        </Chip>
+      ))}
+      {selected.length > 0 && (
+        <button type="button" className="btn ghost small" onClick={() => onChange([])}>
+          All rarities
+        </button>
       )}
     </div>
   );

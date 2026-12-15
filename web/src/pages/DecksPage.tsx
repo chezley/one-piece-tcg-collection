@@ -25,6 +25,9 @@ export function DecksPage() {
         <Link to="/matchups" className="btn">
           Matchups
         </Link>
+        <Link to="/games" className="btn">
+          My games
+        </Link>
         <button type="button" className="btn primary" onClick={() => setPicking(true)}>
           <Icon name="plus" size={18} /> New deck
         </button>

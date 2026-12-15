@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +26,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.domain.CardSearch
 
 /**
  * − value + with the plus disabled when [canIncrement] is false. [total] is
@@ -80,6 +83,32 @@ fun <T> ChipRow(
                     ?: FilterChipDefaults.filterChipColors(),
             )
         }
+    }
+}
+
+/**
+ * Multi-select rarity chips: tap rarities to show only those (none = all).
+ * Used by Browse, Collection and the deck builder. Port of `RarityChips` in
+ * web/src/components/ui.tsx and iOS LeaderPickerView.swift.
+ */
+@Composable
+fun RarityChips(options: List<String>, selected: List<String>, onChange: (List<String>) -> Unit, modifier: Modifier = Modifier) {
+    if (options.size < 2) return
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        options.forEach { rarity ->
+            val name = Card.RARITY_LABELS[rarity] ?: rarity
+            FilterChip(
+                selected = rarity in selected,
+                onClick = { onChange(CardSearch.toggleRarity(selected, rarity)) },
+                label = { Text(if (rarity == "SP CARD") "SP" else rarity) },
+                modifier = Modifier.semantics { contentDescription = name },
+            )
+        }
+        if (selected.isNotEmpty()) TextButton(onClick = { onChange(emptyList()) }) { Text("All rarities") }
     }
 }
 

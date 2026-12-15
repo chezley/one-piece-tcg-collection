@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.chezley.onepiecetcg.data.catalog.CatalogLoader
+import com.chezley.onepiecetcg.navigation.AppLinks
 import com.chezley.onepiecetcg.navigation.RootScaffold
 import com.chezley.onepiecetcg.ui.theme.OnePieceTCGTheme
 import com.chezley.onepiecetcg.domain.Rotation
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
         // Sync across devices while signed in (after sign-in and changes; onResume covers coming back).
         lifecycleScope.launch { graph.sync.watch() }
         handleSignInCallback(intent)
+        handleAppLink(intent)
 
         setContent {
             val theme by graph.settings.theme.collectAsState()
@@ -70,6 +72,15 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleSignInCallback(intent)
+        handleAppLink(intent)
+    }
+
+    /** https://logposedeck.com/scan (the website's QR code) opens the scanner, also from a cold start. */
+    private fun handleAppLink(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (!AppLinks.isScanLink(uri.scheme, uri.host, uri.path)) return
+        setIntent(Intent(intent).setData(null))
+        AppLinks.requestScanner()
     }
 
     /** Finishes a sign-in when the browser returns to logposedeck://auth?…. */

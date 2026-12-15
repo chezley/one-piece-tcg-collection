@@ -19,7 +19,7 @@ struct AccountSection: View {
             } header: {
                 Text("Account")
             } footer: {
-                Text("Signing in is optional: everything works without an account, and your collection and decks stay on this device. Sign in to sync your collection, decks and marketplace settings with the website and your other devices.")
+                Text("Signing in is optional: everything works without an account, and your collection and decks stay on this device. Sign in to sync your collection, decks, logged games and marketplace settings with the website and your other devices.")
             }
         case .signedIn(let account):
             Section("Account") {
@@ -68,7 +68,7 @@ private struct SyncSection: View {
         } header: {
             Text("Sync")
         } footer: {
-            Text("Your collection, decks and marketplace settings sync with the website and your other devices while you’re signed in. Changes made offline upload when you’re back online.")
+            Text("Your collection, decks, logged games and marketplace settings sync with the website and your other devices while you’re signed in. Changes made offline upload when you’re back online.")
         }
     }
 

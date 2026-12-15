@@ -267,4 +267,25 @@ final class DeckRepositoryTests: XCTestCase {
                                                        cards: ["RED-1": 4, "OP06-116": 2], format: .tournament))
         XCTAssertEqual(try repository.fetchDecks().count, before)
     }
+
+    // MARK: unique names (DeckNames)
+
+    func testNewDecksGetAUniqueName() throws {
+        let first = try repository.createDeck(name: "Zoro", leader: redLeader)
+        let second = try repository.createDeck(name: "zoro", leader: redLeader)
+        XCTAssertEqual(first.name, "Zoro")
+        XCTAssertEqual(second.name, "zoro (2)")
+    }
+
+    func testRenameRefusesATakenOrEmptyName() throws {
+        let zoro = try repository.createDeck(name: "Zoro", leader: redLeader)
+        let nami = try repository.createDeck(name: "Nami", leader: blueLeader)
+        XCTAssertThrowsError(try repository.rename(nami, to: " ZORO ")) { error in
+            XCTAssertEqual(error as? DeckRepositoryError, .name("You already have a deck called “ZORO”. Pick another name."))
+        }
+        XCTAssertThrowsError(try repository.rename(nami, to: "  "))
+        try repository.rename(zoro, to: "  Zoro   Red ")
+        XCTAssertEqual(zoro.name, "Zoro Red")
+        XCTAssertEqual(nami.name, "Nami")
+    }
 }

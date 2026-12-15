@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files shared through the FileProvider in AndroidManifest.xml. -->
+<paths>
+    <!-- Deck pictures (ui/decks/DeckImageRenderer.kt). -->
+    <cache-path name="shared" path="shared/" />
+</paths>

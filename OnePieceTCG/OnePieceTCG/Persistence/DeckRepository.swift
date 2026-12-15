@@ -8,6 +8,8 @@ enum DeckRepositoryError: Error, Equatable, LocalizedError {
     case banned(BanViolation)
     /// The deck can't become a tournament deck: it breaks the ban list.
     case breaksBanList(String)
+    /// The name is empty or another deck has it (`DeckNames.error`).
+    case name(String)
 
     var errorDescription: String? {
         switch self {
@@ -15,6 +17,7 @@ enum DeckRepositoryError: Error, Equatable, LocalizedError {
         case .rule(let violation): return violation.description
         case .banned(let violation): return BanList.describeRefusal(violation)
         case .breaksBanList(let message): return message
+        case .name(let message): return message
         }
     }
 }
@@ -30,7 +33,7 @@ protocol DeckRepository {
     /// Characters/Events/Stages sharing a color with `leader` and allowed by its deckbuilding rules.
     func eligibleCards(for leader: Card) throws -> [Card]
 
-    /// Throws `.banned` for a banned Leader in a tournament deck.
+    /// Throws `.banned` for a banned Leader in a tournament deck. A taken name gets " (2)", " (3)"… (`DeckNames.unique`).
     @discardableResult
     func createDeck(name: String, leader: Card, format: DeckFormat) throws -> Deck
     /// Saves a new deck holding `cards` (card ID -> copies), e.g. a tournament
@@ -45,6 +48,7 @@ protocol DeckRepository {
     /// Moves the deck to the other Decks tab. Throws `.breaksBanList` when a
     /// deck that breaks the ban list would become a tournament deck.
     func setFormat(_ format: DeckFormat, for deck: Deck) throws
+    /// Throws `.name` when the name is empty or another deck has it (names are unique, `DeckNames`).
     func rename(_ deck: Deck, to name: String) throws
     /// Changing the Leader drops main-deck cards that no longer match its colors.
     func setLeader(_ leader: Card, for deck: Deck) throws
@@ -120,7 +124,7 @@ final class SwiftDataDeckRepository: DeckRepository {
         if let banned = BanList.refusal(format: format, adding: leader.id, leaderID: nil, cardIDs: []) {
             throw DeckRepositoryError.banned(banned)
         }
-        let deck = Deck(name: name, leaderID: leader.id)
+        let deck = Deck(name: DeckNames.unique(try fetchDecks().map(\.named), name), leaderID: leader.id)
         modelContext.insert(deck)
         try modelContext.save()
         deck.format = format
@@ -143,7 +147,10 @@ final class SwiftDataDeckRepository: DeckRepository {
     }
 
     func rename(_ deck: Deck, to name: String) throws {
-        deck.name = name
+        if let problem = DeckNames.error(try fetchDecks().map(\.named), name, exceptId: deck.id.uuidString) {
+            throw DeckRepositoryError.name(problem)
+        }
+        deck.name = DeckNames.clean(name)
         deck.updatedAt = Date()
         try modelContext.save()
     }

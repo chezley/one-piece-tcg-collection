@@ -1,5 +1,6 @@
 package com.chezley.onepiecetcg.data.account
 
+import android.os.Build
 import com.chezley.onepiecetcg.domain.Account
 import com.chezley.onepiecetcg.domain.AccountInfo
 import com.chezley.onepiecetcg.domain.AuthProvider
@@ -15,6 +16,7 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -200,9 +202,15 @@ class AccountStore(
         Account.json.encodeToString(MapSerializer(String.serializer(), String.serializer()), values)
 }
 
-/** [AccountStore.Transport] over HttpURLConnection. */
+/**
+ * [AccountStore.Transport] over HttpURLConnection. Under Robolectric it never
+ * reaches the network, like [com.chezley.onepiecetcg.data.remote.RemoteData]:
+ * every request fails as if offline, so app tests behave the same with or
+ * without network access (ticket #203).
+ */
 class HttpTransport(private val origin: String) : AccountStore.Transport {
     override suspend fun send(method: String, path: String, body: String?, token: String?): Pair<Int, String> = withContext(Dispatchers.IO) {
+        if (Build.FINGERPRINT == "robolectric") throw IOException("No network in tests")
         val connection = URL(origin + path).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = method

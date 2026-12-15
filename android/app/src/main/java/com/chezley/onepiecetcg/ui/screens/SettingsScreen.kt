@@ -65,6 +65,7 @@ fun SettingsScreen(
     val onlyMissing by graph.settings.quickBuyOnlyMissing.collectAsState()
     val ownedCount by remember { graph.cards.observeOwnedCards().map { it.size } }.collectAsState(initial = 0)
     val deckCount by remember { graph.decks.observeDecks().map { it.size } }.collectAsState(initial = 0)
+    val loggedGames by graph.gameLog.games.collectAsState()
     val cardCount by remember { graph.cards.observeCards().map { it.size } }.collectAsState(initial = 0)
     val setCount by remember { graph.cards.observeSets().map { it.size } }.collectAsState(initial = 0)
     var message by remember { mutableStateOf<String?>(null) }
@@ -118,10 +119,11 @@ fun SettingsScreen(
             }
             item {
                 Section("Your data") {
-                    Text("Your collection and decks are saved on this device. A backup is the same file the website and iOS app use, so you can move your data between them.",
+                    Text("Your collection, decks and logged games are saved on this device. A backup is the same file the website and iOS app use, so you can move your data between them.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     LabeledRow("Collection entries", "$ownedCount")
                     LabeledRow("Decks", "$deckCount")
+                    LabeledRow("Logged games", "${loggedGames.size}")
                     OutlinedButton(onClick = { exporter.launch("logposedeck-backup-${BackupCodec.formatDate(System.currentTimeMillis()).take(10)}.json") }) {
                         Text("Export backup")
                     }
@@ -159,8 +161,8 @@ fun SettingsScreen(
     pendingImport?.let { backup ->
         AlertDialog(
             onDismissRequest = { pendingImport = null },
-            title = { Text("Replace your collection and decks with this backup?") },
-            text = { Text("The backup has ${backup.collection.size} collection entries and ${backup.decks.size} decks.$syncNote") },
+            title = { Text("Replace your collection, decks and logged games with this backup?") },
+            text = { Text("The backup has ${backup.collection.size} collection entries, ${backup.decks.size} decks and ${backup.games?.size ?: 0} logged games.$syncNote") },
             confirmButton = {
                 TextButton(onClick = {
                     pendingImport = null
@@ -181,7 +183,7 @@ fun SettingsScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete your whole collection and all decks from this device?") },
+            title = { Text("Delete your whole collection, all decks and logged games from this device?") },
             text = if (syncNote.isEmpty()) null else ({ Text(syncNote.trim()) }),
             confirmButton = {
                 TextButton(onClick = {

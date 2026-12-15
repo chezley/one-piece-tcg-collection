@@ -10,7 +10,7 @@ import { useStore, type Theme } from '../state/Store';
 
 export function SettingsPage() {
   const {
-    catalog, playRates, prices, owned, decks, replaceCollection, replaceDecks, theme, setTheme,
+    catalog, playRates, prices, owned, decks, binderArt, games, replaceCollection, replaceDecks, replaceBinderArt, replaceGames, theme, setTheme,
     marketplace, setMarketplace, quickBuyOnlyMissing, setQuickBuyOnlyMissing, sync,
   } = useStore();
   const everywhere = sync.status.state !== 'off' ? ' While you’re signed in, this also changes them on your other devices.' : '';
@@ -19,6 +19,8 @@ export function SettingsPage() {
 
   const exportData = () => {
     const backup: Backup = { app: BACKUP_APP_ID, version: __APP_VERSION__, exportedAt: new Date().toISOString(), collection: owned, decks };
+    if (Object.keys(binderArt).length) backup.binderArt = binderArt;
+    if (games.length) backup.games = games;
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -30,9 +32,11 @@ export function SettingsPage() {
   const importData = async (file: File) => {
     try {
       const backup = parseBackup(await file.text());
-      if (!window.confirm(`Replace your collection and decks with this backup (${backup.collection.length} entries, ${backup.decks.length} decks)?${everywhere}`)) return;
+      if (!window.confirm(`Replace your collection, decks and logged games with this backup (${backup.collection.length} entries, ${backup.decks.length} decks, ${backup.games?.length ?? 0} logged games)?${everywhere}`)) return;
       replaceCollection(backup.collection);
       replaceDecks(backup.decks);
+      replaceBinderArt(backup.binderArt ?? {});
+      replaceGames(backup.games ?? []);
       setMessage('Backup restored.');
     } catch {
       setMessage(`That file isn't a ${APP_NAME} backup.`);
@@ -40,9 +44,11 @@ export function SettingsPage() {
   };
 
   const reset = () => {
-    if (window.confirm(`Delete your whole collection and all decks from this browser?${everywhere}`)) {
+    if (window.confirm(`Delete your whole collection, all decks and logged games from this browser?${everywhere}`)) {
       replaceCollection([]);
       replaceDecks([]);
+      replaceBinderArt({});
+      replaceGames([]);
       setMessage('All data deleted.');
     }
   };
@@ -88,9 +94,10 @@ export function SettingsPage() {
       </section>
       <section className="panel">
         <h2>Your data</h2>
-        <p className="muted small">Your collection and decks are saved in this browser. Export a backup to move them to another browser or to the iOS app (Settings → Import backup).</p>
+        <p className="muted small">Your collection, decks and logged games are saved in this browser. Export a backup to move them to another browser or to the iOS app (Settings → Import backup).</p>
         <div className="row"><span>Collection entries</span><span className="muted">{owned.length}</span></div>
         <div className="row"><span>Decks</span><span className="muted">{decks.length}</span></div>
+        <div className="row"><span>Logged games</span><span className="muted">{games.length}</span></div>
         <div className="button-row">
           <button type="button" className="btn" onClick={exportData}>Export backup</button>
           <button type="button" className="btn" onClick={() => fileInput.current?.click()}>Import backup</button>

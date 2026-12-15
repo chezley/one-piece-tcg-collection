@@ -19,7 +19,13 @@ import java.util.UUID
  * Export / import of the backup file shared with the website and iOS app
  * ([Backup]), and "delete all data". Mirrors `BackupService` on iOS.
  */
-class BackupRepository(private val database: AppDatabase) {
+class BackupRepository(
+    private val database: AppDatabase,
+    /** The binder's art picks, which travel in the backup too. */
+    private val binderArt: BinderArtStore = BinderArtStore(),
+    /** The logged games (My games), which travel in the backup too. */
+    private val gameLog: GameLogStore = GameLogStore(),
+) {
 
     data class RestoreResult(
         val collectionEntries: Int,
@@ -41,6 +47,7 @@ class BackupRepository(private val database: AppDatabase) {
                     quantity = it.ownedCard.quantity,
                     dateAdded = BackupCodec.formatDate(it.ownedCard.dateAdded),
                     printing = it.ownedCard.printing,
+                    grading = it.ownedCard.grading,
                 )
             },
             decks = decks.map {
@@ -56,27 +63,39 @@ class BackupRepository(private val database: AppDatabase) {
                     updatedAt = BackupCodec.formatDate(it.updatedAt),
                 )
             },
+            binderArt = binderArt.art.value.ifEmpty { null },
+            games = gameLog.games.value.ifEmpty { null },
         )
     }
 
-    /** Deletes the whole collection and every deck. The catalog is untouched. */
-    suspend fun deleteAll() = database.withTransaction {
-        database.ownedCardDao().deleteAll()
-        database.deckDao().deleteAll() // cascades to deck entries
+    /** Deletes the whole collection, every deck, the binder's art picks and the logged games. The catalog is untouched. */
+    suspend fun deleteAll() {
+        database.withTransaction {
+            database.ownedCardDao().deleteAll()
+            database.deckDao().deleteAll() // cascades to deck entries
+        }
+        binderArt.replace(emptyMap())
+        gameLog.replace(emptyList())
     }
 
     /**
      * Replaces the collection and decks with the backup's, all or nothing.
      * Cards that aren't in the catalog are skipped (and counted).
      */
-    suspend fun restore(backup: Backup, now: Long = System.currentTimeMillis()): RestoreResult = database.withTransaction {
+    suspend fun restore(backup: Backup, now: Long = System.currentTimeMillis()): RestoreResult =
+        restoreData(backup, now).also {
+            binderArt.replace(backup.binderArt.orEmpty())
+            gameLog.replace(backup.games.orEmpty())
+        }
+
+    private suspend fun restoreData(backup: Backup, now: Long): RestoreResult = database.withTransaction {
         val known = database.cardDao().getAll().map { it.id }.toSet()
         database.ownedCardDao().deleteAll()
         database.deckDao().deleteAll()
 
         var skipped = 0
-        // One entry per (card, condition, printing), like addOwnedCard.
-        val merged = linkedMapOf<Triple<String, CardCondition, String?>, OwnedCardEntity>()
+        // One entry per (card, condition, printing, grading), like addOwnedCard.
+        val merged = linkedMapOf<List<Any?>, OwnedCardEntity>()
         for (item in backup.collection) {
             if (item.quantity <= 0) continue
             val condition = CardCondition.entries.firstOrNull { it.label == item.condition }
@@ -86,11 +105,12 @@ class BackupRepository(private val database: AppDatabase) {
             }
             // Only an alternate printing of this card counts; anything else is the standard art.
             val printing = BackupCodec.alternatePrinting(item.cardId, item.printing)
-            val key = Triple(item.cardId, condition, printing)
+            val key = listOf(item.cardId, condition, printing, item.grading?.key)
             val existing = merged[key]
             merged[key] = existing?.copy(quantity = existing.quantity + item.quantity)
                 ?: OwnedCardEntity(cardId = item.cardId, quantity = item.quantity, condition = condition,
                                    dateAdded = BackupCodec.parseDate(item.dateAdded) ?: now, printing = printing)
+                    .withGrading(item.grading)
         }
         merged.values.forEach { database.ownedCardDao().insert(it) }
 

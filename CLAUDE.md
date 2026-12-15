@@ -69,9 +69,9 @@ versions by hand (it updates web, iOS and Android together):
 python3 tools/version.py bump patch|minor|major
 ```
 
-Bump from `testing`'s version (your PR's base, see below): after merging
-`testing` into your branch, if `testing` moved on, re-run the bump from
-`testing`'s version (`python3 tools/version.py
+Bump from `develop`'s version (your PR's base, see below): after merging
+`develop` into your branch, if `develop` moved on, re-run the bump from
+`develop`'s version (`python3 tools/version.py
 set X.Y.Z`). CI (`require-bump` in `web.yml`) fails a PR that changes the app
 without exactly one step up from its base. State the bump and why in the PR
 description and in `pm done`.
@@ -82,28 +82,33 @@ Standing instruction from the repo owner (2026-12-04): **at the end of every
 piece of work, tell the owner the app's version number** in your final
 message, even when your work didn't change it. Give the version on your branch
 (`python3 tools/version.py`) and say whether you bumped it (from what, to what,
-and why). If you didn't touch the app, give `testing`'s current version.
+and why). If you didn't touch the app, give `develop`'s current version.
 
-## Testing, Staging, Production: PRs go to `testing`
+## Develop, Testing, Staging, Production: PRs go to `develop`
 
-Standing instruction from the repo owner (2026-12-01): **every change goes to
-Testing first.** The website has three stages, one Cloudflare Worker each
-(`web/wrangler.jsonc`, deployed by `.github/workflows/deploy.yml` on every push):
+Standing instruction from the repo owner (2026-12-15, replaces the 2026-12-01
+"PRs go to `testing`" rule): **every change goes to Develop first.** The
+website has four stages, one Cloudflare Worker each (`web/wrangler.jsonc`,
+deployed by `.github/workflows/deploy.yml` on every push):
 
 | branch    | stage      | URL                                            | who can open it |
 |-----------|------------|------------------------------------------------|-----------------|
+| `develop` | Develop    | https://optcg-develop.chezley-1997.workers.dev | owner only      |
 | `testing` | Testing    | https://optcg-testing.chezley-1997.workers.dev | owner only      |
 | `staging` | Staging    | https://optcg-staging.chezley-1997.workers.dev | owner only      |
 | `main`    | Production | https://optcg.chezley-1997.workers.dev         | everyone        |
 
-- Branch from `testing` and open every PR **into `testing`**, never into
-  `staging` or `main`.
-- Only the owner promotes: a PR `testing` → `staging`, later `staging` →
-  `main`, merged with **"Create a merge commit"** (never squash or rebase, or
-  the branches drift apart). Don't open or merge promotion PRs unless the owner
-  asks you to.
+- Branch from `develop` and open every PR **into `develop`**, never into
+  `testing`, `staging` or `main`. Wherever this file says to bump from or
+  merge "`testing`" as your PR's base, read `develop`.
+- Branches are **only promoted when the owner says so**: a PR `develop` →
+  `testing`, `testing` → `staging`, `staging` → `main`, merged with
+  **"Create a merge commit"** (never squash or rebase, or the branches drift
+  apart). Never open or merge a promotion PR unless the owner asks you to.
+- Google Play internal testing still ships from `testing`, so Android
+  testers only get a change once the owner promotes it there.
 - The daily data refresh (`playrates.yml`) commits to `main` and merges the
-  data into `staging` and `testing` itself; data isn't an app change.
+  data into `staging`, `testing` and `develop` itself; data isn't an app change.
 
 ## You work tickets through `pm` (GitHub Issues)
 

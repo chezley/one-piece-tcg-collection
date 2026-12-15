@@ -1,0 +1,258 @@
+import Foundation
+
+// Card scanning: reads card numbers and grading-slab labels from camera text
+// (OCR). Port of web/src/lib/cardScan.ts; Android has the same logic in
+// android/app/src/main/java/com/chezley/onepiecetcg/domain/CardScan.kt. Change
+// them together, and keep CardScanTests.swift, cardScan.test.ts and
+// CardScanTest.kt on the same cases.
+//
+// The scanner (Collection → Scan, Views/ScanView.swift) runs VisionKit text
+// recognition on the camera picture and hands the text to `CardScan.matchCardIDs`,
+// which finds the card number printed bottom-right (`OP05-119`, `ST01-001`,
+// `EB01-001`, `PRB01-001`, `P-001`) despite OCR noise (O/0, I/1/l, S/5, B/8, stray
+// spaces, a missing hyphen). Only IDs that exist in the catalog count.
+// `CardScan.parseSlabLabel` reads a grading slab's label (company, grade, cert
+// number). `ScanStabilizer` decides when a read is steady enough to add, and when
+// the same card number may count again (the next copy in a stack).
+
+/// What a slab's label says. `company` is never `.other`.
+struct SlabReading: Equatable {
+    var company: GradingCompany
+    var grade: Double
+    var certNumber: String?
+    /// BGS 10 Black Label.
+    var blackLabel: Bool = false
+
+    /// As a collection grading.
+    var grading: Grading { Grading(company: company, grade: grade, certNumber: certNumber, blackLabel: blackLabel) }
+}
+
+enum CardScan {
+    // Card number templates: L = letter, D = digit, "-" = optional separator.
+    private static let templates: [[Character]] = ["LLDD-DDD", "LLLDD-DDD", "L-DDD"].map { Array($0) }
+
+    // What OCR commonly reads in place of a letter / a digit.
+    private static let asLetter: [Character: Character] = ["0": "O", "1": "I", "5": "S", "8": "B", "6": "G", "2": "Z"]
+    private static let asDigit: [Character: Character] = [
+        "O": "0", "Q": "0", "D": "0", "U": "0",
+        "I": "1", "L": "1", "|": "1", "!": "1",
+        "S": "5", "B": "8", "Z": "2", "G": "6",
+    ]
+    private static let separators: Set<Character> = ["-", "#"]
+
+    private static func isLetter(_ c: Character?) -> Bool { guard let c else { return false }; return c >= "A" && c <= "Z" }
+    private static func isDigit(_ c: Character?) -> Bool { guard let c else { return false }; return c >= "0" && c <= "9" }
+
+    /// OCR text in the form the matcher reads: upper case, dashes and the
+    /// underscore made "-", and each run of whitespace one space.
+    static func normalizeScanText(_ text: String) -> String {
+        var s = text.uppercased()
+        s = s.replacingOccurrences(of: "[\\u2010-\\u2015\\u2212_~=]", with: "-", options: .regularExpression)
+        return s.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+    }
+
+    /// Reads one template at `start` of normalized text: the card ID it spells, or nil.
+    private static func readTemplate(_ s: [Character], _ start: Int, _ template: [Character]) -> String? {
+        func at(_ i: Int) -> Character? { i >= 0 && i < s.count ? s[i] : nil }
+        var out = ""
+        var i = start
+        for kind in template {
+            // A stray space inside the number ("OP05 - 119", "OP05 119").
+            if i > start && at(i) == " " { i += 1 }
+            let c = at(i)
+            if kind == "-" {
+                if let c, separators.contains(c) { i += 1 }
+                out.append("-")
+                continue
+            }
+            guard let c else { return nil }
+            let mapped: Character? = kind == "L" ? (isLetter(c) ? c : asLetter[c]) : (isDigit(c) ? c : asDigit[c])
+            guard let mapped else { return nil }
+            out.append(mapped)
+            i += 1
+        }
+        // A longer number ("OP05-1190") isn't this card.
+        if isDigit(at(i)) { return nil }
+        return out
+    }
+
+    /// The catalog card IDs in OCR text, in the order they appear, each once.
+    static func matchCardIDs(_ text: String, catalogIDs: Set<String>) -> [String] {
+        let s = Array(normalizeScanText(text))
+        var found: [String] = []
+        for i in s.indices {
+            // An ID starts a word: not right after another letter ("UP001", "STOP05-…").
+            if i > 0 && isLetter(s[i - 1]) { continue }
+            for template in templates {
+                if let id = readTemplate(s, i, template), catalogIDs.contains(id), !found.contains(id) {
+                    found.append(id)
+                }
+            }
+        }
+        return found
+    }
+
+    // MARK: Grading slabs
+
+    private static func regex(_ pattern: String) -> NSRegularExpression {
+        // swiftlint:disable:next force_try
+        try! NSRegularExpression(pattern: pattern)
+    }
+
+    // Company names as printed on labels, in the order they're checked.
+    private static let companyPatterns: [(GradingCompany, NSRegularExpression)] = [
+        (.psa, regex("\\bPSA\\b|PROFESSIONAL SPORTS AUTHENTICATOR")),
+        (.bgs, regex("\\bBGS\\b|BECKETT")),
+        (.cgc, regex("\\bCGC\\b")),
+        (.tag, regex("\\bTAG\\b")),
+        (.ars, regex("\\bARS\\b")),
+    ]
+    // A grade name right before the number ("GEM MT 10", "NM-MT 8") …
+    private static let wordBefore = regex("(?<![A-Z])(MI?NT|MT|PRISTINE|PERFECT|NM|EX|VG|GOOD|FAIR|POOR|AUTHENTIC)\\+?\\s*$")
+    // … or right after it ("9.5 GEM MINT", "10 PRISTINE", "10 BLACK LABEL").
+    private static let wordAfter = regex("^\\+?\\s*(GEM|PRISTINE|PERFECT|MINT|NM|NEAR|EX|VG|GOOD|FAIR|POOR|BLACK)(?![A-Z])")
+    // The company right before the number ("ARS 10+", "TAG 9").
+    private static let companyBefore = regex("(?<![A-Z])(PSA|BGS|CGC|TAG|ARS)\\s*$")
+    // BGS / CGC subgrades: the number after these isn't the overall grade.
+    private static let subgradeBefore = regex("(CENTERING|CENTRING|CORNERS|EDGES|SURFACE)\\s*$")
+    // Grade candidates: 1–2 characters (digits, or O/I/L read for 0/1) and maybe
+    // ".5", standing alone: not part of a longer number, a card number or a word.
+    private static let gradeCandidate = regex("(?<![0-9A-Z.,])([0-9OIL|]{1,2})(?:\\s*[.,]\\s*([0-9]))?(?![0-9A-Z])")
+    private static let certNumberPattern = regex("(?<![0-9])[0-9]{7,12}(?![0-9])")
+    private static let companyThenDigit = regex("(PSA|BGS|CGC|TAG|ARS)(?=[0-9])")
+    private static let blackLabelPattern = regex("BLACK\\s*LABEL")
+
+    private static func matches(_ re: NSRegularExpression, _ s: String) -> Bool {
+        re.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil
+    }
+
+    /// A grade written with OCR noise ("1O", "9 .5", "9,5"): 1 to 10 in halves, or nil.
+    private static func gradeValue(_ whole: String, _ half: String?) -> Double? {
+        guard whole.contains(where: { $0.isASCII && $0.isNumber }) else { return nil } // "IO" is a word, not a grade
+        let digits = String(whole.map { c -> Character in
+            switch c {
+            case "O": return "0"
+            case "I", "L", "|": return "1"
+            default: return c
+            }
+        })
+        guard var n = Double(digits) else { return nil }
+        if let half {
+            guard half == "0" || half == "5" else { return nil }
+            if half == "5" { n += 0.5 }
+        }
+        return n >= 1 && n <= 10 ? n : nil
+    }
+
+    /// Reads a grading slab's label from OCR text: the company (PSA, BGS/Beckett,
+    /// CGC, TAG, ARS), the grade (halves allowed) and the cert number. Nil when no
+    /// company or no grade is found: the scan is then treated as a raw card.
+    ///
+    /// The grade is the first candidate next to a grade name ("GEM MT 10") or
+    /// right after the company ("ARS10+"); otherwise the first candidate that isn't
+    /// a subgrade. The cert number is the first run of 7 to 12 digits.
+    static func parseSlabLabel(_ text: String) -> SlabReading? {
+        var upper = text.uppercased()
+            .replacingOccurrences(of: "[\\u2010-\\u2015\\u2212]", with: "-", options: .regularExpression)
+        // "ARS10+" → "ARS 10+", so the grade stands alone.
+        upper = companyThenDigit.stringByReplacingMatches(
+            in: upper, range: NSRange(location: 0, length: (upper as NSString).length), withTemplate: "$1 ")
+        let ns = upper as NSString
+        let all = NSRange(location: 0, length: ns.length)
+
+        var company: GradingCompany?
+        var companyAt = Int.max
+        for (c, re) in companyPatterns {
+            if let m = re.firstMatch(in: upper, range: all), m.range.location < companyAt {
+                company = c
+                companyAt = m.range.location
+            }
+        }
+        guard let company else { return nil }
+
+        var named: Double?
+        var first: Double?
+        for m in gradeCandidate.matches(in: upper, range: all) {
+            let whole = ns.substring(with: m.range(at: 1))
+            let half = m.range(at: 2).location == NSNotFound ? nil : ns.substring(with: m.range(at: 2))
+            guard let value = gradeValue(whole, half) else { continue }
+            let before = ns.substring(to: m.range.location)
+            if matches(subgradeBefore, before) { continue }
+            let after = ns.substring(from: m.range.location + m.range.length)
+            if matches(wordBefore, before) || matches(wordAfter, after) || matches(companyBefore, before) {
+                named = value
+                break
+            }
+            if first == nil { first = value }
+        }
+        guard let grade = named ?? first else { return nil }
+
+        let cert = certNumberPattern.firstMatch(in: upper, range: all).map { ns.substring(with: $0.range) }
+        return SlabReading(
+            company: company,
+            grade: grade,
+            certNumber: cert,
+            blackLabel: company == .bgs && grade == 10 && matches(blackLabelPattern, upper)
+        )
+    }
+
+    /// A tally line in continuous mode: "OP05-119", "OP05-119_p1", "OP05-119 · PSA 10".
+    static func tallyLabel(_ printing: String, grading: Grading? = nil) -> String {
+        guard let grading else { return printing }
+        return "\(printing) · \(grading.badge)"
+    }
+}
+
+/// Turns per-frame reads into scans. A card number counts once it is read in
+/// `requiredReads` frames in a row. The same number then doesn't count again
+/// until it has been out of view for `clearFrames` frames in a row (take the
+/// card away, show the next copy) or another card has counted.
+struct ScanStabilizer {
+    let requiredReads: Int
+    let clearFrames: Int
+    private var candidate: String?
+    private var streak = 0
+    private var locked: String?
+    private var missing = 0
+
+    init(requiredReads: Int = 2, clearFrames: Int = 3) {
+        self.requiredReads = requiredReads
+        self.clearFrames = clearFrames
+    }
+
+    /// The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
+    mutating func push(_ ids: [String]) -> String? {
+        let id = ids.first
+        if let locked {
+            if ids.contains(locked) {
+                missing = 0
+            } else {
+                missing += 1
+                if missing >= clearFrames { self.locked = nil }
+            }
+        }
+        guard let id else {
+            candidate = nil
+            streak = 0
+            return nil
+        }
+        if id == candidate {
+            streak += 1
+        } else {
+            candidate = id
+            streak = 1
+        }
+        if streak < requiredReads || id == locked { return nil }
+        locked = id
+        missing = 0
+        return id
+    }
+
+    /// Forgets everything (after a pause, or when the user closes the confirm sheet).
+    mutating func reset() {
+        candidate = nil
+        streak = 0
+        locked = nil
+        missing = 0
+    }
+}

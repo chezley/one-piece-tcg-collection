@@ -26,8 +26,26 @@ class CardSearchTest {
     @Test fun `combines filters`() {
         assertEquals(listOf("OP01-016", "OP01-120"), ids(CardFilters(setCode = "OP01", category = "Character")))
         assertEquals(listOf("ST03-001"), ids(CardFilters(color = "Blue")))
-        assertEquals(listOf("OP01-001", "ST03-001"), ids(CardFilters(rarity = "L")))
+        assertEquals(listOf("OP01-001", "ST03-001"), ids(CardFilters(rarities = listOf("L"))))
     }
+
+    @Test fun `shows any of several picked rarities, all when none is picked`() {
+        assertEquals(listOf("OP01-016", "OP01-120", "EB01-002"), ids(CardFilters(rarities = listOf("R", "SEC"))))
+        assertEquals(emptyList<String>(), ids(CardFilters(setCode = "EB01", rarities = listOf("SEC"))))
+        assertEquals(5, ids(CardFilters(rarities = emptyList())).size)
+        assertEquals(true, CardSearch.matchesRarities("SR", emptyList()))
+        assertEquals(false, CardSearch.matchesRarities("SR", listOf("R")))
+    }
+
+    @Test fun `toggles rarities, keeping display order`() {
+        assertEquals(listOf("SEC"), CardSearch.toggleRarity(emptyList(), "SEC"))
+        assertEquals(listOf("C", "SEC"), CardSearch.toggleRarity(listOf("SEC"), "C"))
+        assertEquals(listOf("SEC"), CardSearch.toggleRarity(listOf("C", "SEC"), "C"))
+        assertEquals(listOf("L", "P", "AA", "ZZ"), CardSearch.sortRarities(listOf("ZZ", "P", "L", "AA")))
+    }
+
+    @Test fun `lists the rarities present, in display order`() =
+        assertEquals(listOf("L", "R", "SEC"), CardSearch.raritiesIn(cards))
 
     @Test fun `uses life for Leaders, and 10 means 10 or more`() {
         assertEquals(listOf("OP01-001", "ST03-001", "EB01-002"), ids(CardFilters(cost = 5)))

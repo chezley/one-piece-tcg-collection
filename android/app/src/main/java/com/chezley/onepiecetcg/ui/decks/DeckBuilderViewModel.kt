@@ -12,6 +12,7 @@ import com.chezley.onepiecetcg.data.repository.CardRepository
 import com.chezley.onepiecetcg.data.repository.DeckRepository
 import com.chezley.onepiecetcg.data.repository.DeckBanException
 import com.chezley.onepiecetcg.data.repository.DeckFormatException
+import com.chezley.onepiecetcg.data.repository.DeckNameException
 import com.chezley.onepiecetcg.data.repository.DeckRuleException
 import com.chezley.onepiecetcg.domain.BanList
 import com.chezley.onepiecetcg.domain.BanViolation
@@ -22,6 +23,7 @@ import com.chezley.onepiecetcg.domain.WantedCard
 import com.chezley.onepiecetcg.domain.CardPlayRate
 import com.chezley.onepiecetcg.domain.CardSearch
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
+import com.chezley.onepiecetcg.domain.DeckImage
 import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.domain.LeaderPlayRates
 import com.chezley.onepiecetcg.domain.PlayRateStore
@@ -45,6 +47,8 @@ data class DeckBuilderUiState(
     val cardsById: Map<String, Card> = emptyMap(),
     val query: String = "",
     val category: CategoryFilter = CategoryFilter.ALL,
+    /** Rarities to show in the pool; empty means all. */
+    val rarities: List<String> = emptyList(),
     /** Cards without a play rate are hidden by default when the Leader has data. */
     val showUnplayed: Boolean = false,
     val message: String? = null,
@@ -91,6 +95,7 @@ class DeckBuilderViewModel(
 
     fun setQuery(query: String) = _state.update { it.copy(query = query) }
     fun setCategory(category: CategoryFilter) = _state.update { it.copy(category = category) }
+    fun setRarities(rarities: List<String>) = _state.update { it.copy(rarities = rarities) }
     fun setShowUnplayed(show: Boolean) = _state.update { it.copy(showUnplayed = show) }
 
     fun playRate(card: Card): CardPlayRate? = _state.value.leader?.let { playRates.playRate(card.id, it.id) }
@@ -100,6 +105,12 @@ class DeckBuilderViewModel(
 
     private fun inCategory(card: Card, category: CategoryFilter) = category == CategoryFilter.ALL || card.type == category.title
 
+    /** Category and rarity filters together. */
+    private fun inFilters(card: Card, s: DeckBuilderUiState) = inCategory(card, s.category) && CardSearch.matchesRarities(card.rarity, s.rarities)
+
+    /** The rarities in this Leader's pool, for the rarity chips. */
+    fun poolRarities(s: DeckBuilderUiState = _state.value): List<String> = CardSearch.raritiesIn(s.pool)
+
     fun hidesUnplayed(s: DeckBuilderUiState = _state.value): Boolean =
         s.leader?.let { playRates.cardPlayRates(it.id) } != null && !s.showUnplayed
 
@@ -107,16 +118,16 @@ class DeckBuilderViewModel(
         val leaderId = s.leader?.id ?: return emptyList()
         val hide = hidesUnplayed(s)
         return s.pool.filter { card ->
-            inCategory(card, s.category) &&
+            inFilters(card, s) &&
                 !(hide && playRates.playRate(card.id, leaderId) == null) &&
                 CardSearch.matchesQuery(card, s.query)
         }
     }
 
-    /** Eligible cards with no play rate (respecting the category), i.e. what the toggle reveals. */
+    /** Eligible cards with no play rate (respecting the category and rarity filters), i.e. what the toggle reveals. */
     fun unplayedCount(s: DeckBuilderUiState = _state.value): Int {
         val leaderId = s.leader?.id ?: return 0
-        return s.pool.count { inCategory(it, s.category) && playRates.playRate(it.id, leaderId) == null }
+        return s.pool.count { inFilters(it, s) && playRates.playRate(it.id, leaderId) == null }
     }
 
     // Deck
@@ -126,6 +137,14 @@ class DeckBuilderViewModel(
         val deck = s.deck ?: return emptyList()
         val ids = s.leader?.let { playRates.sortedByPlayRate(deck.cards.keys.toList(), it.id) } ?: deck.cards.keys.sorted()
         return ids.mapNotNull { id -> s.cardsById[id]?.let { it to (deck.cards[id] ?: 0) } }
+    }
+
+    /** Deck cards for the grid view: Characters, Events, Stages by cost then number ([DeckImage.gridOrder], the shared picture's order). */
+    fun deckGridLines(s: DeckBuilderUiState = _state.value): List<Pair<Card, Int>> {
+        val lines = deckLines(s)
+        val byId = lines.associateBy { it.first.id }
+        return DeckImage.gridOrder(lines.map { (c, n) -> DeckImage.Line(c.id, c.type.orEmpty(), c.cost, c.variants, n) })
+            .mapNotNull { byId[it.id] }
     }
 
     fun issues(s: DeckBuilderUiState = _state.value): List<DeckRuleViolation> = DeckRules.validate(s.leader, deckLines(s))
@@ -187,7 +206,7 @@ class DeckBuilderViewModel(
 
     fun canStepArt(card: Card, printingId: String, delta: Int, s: DeckBuilderUiState = _state.value): Boolean =
         s.deck?.canStepArt(printingId, delta, card) == true
-    fun rename(name: String) = perform { if (name.isNotBlank()) decks.rename(deckId, name.trim()) }
+    fun rename(name: String) = perform { decks.rename(deckId, name) }
 
     fun showMessage(message: String?) = _state.update { it.copy(message = message) }
 
@@ -215,6 +234,8 @@ class DeckBuilderViewModel(
                 _state.update { it.copy(message = e.violation.description) }
             } catch (e: DeckBanException) {
                 _state.update { st -> st.copy(message = BanList.describeRefusal(e.violation) { st.cardsById[it]?.name }) }
+            } catch (e: DeckNameException) {
+                _state.update { it.copy(message = e.message) }
             }
         }
     }

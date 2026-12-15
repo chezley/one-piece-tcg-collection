@@ -3,10 +3,13 @@ import { addOwnedCopies, setOwnedQuantity, totalsByCard, totalsByPrinting } from
 import { addableCopies, additionViolation, describeViolation } from '../lib/deckRules';
 import { banRefusal, deckFormat, describeRefusal } from '../lib/banList';
 import { blocksFromCatalog, setCardBlocks } from '../lib/rotation';
+import { parseBinderArt, withBinderArt, type BinderArt } from '../lib/binder';
 import { steppedArtCopies, withArt, withoutArtCopies } from '../lib/printings';
 import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../lib/prices';
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import { EMPTY_SPOILERS, type SpoilerDataset } from '../lib/spoilers';
+import { normalizeGame, sortGames, type LoggedGame } from '../lib/gameLog';
+import { uniqueDeckName } from '../lib/deckNames';
 import { EMPTY_TOURNAMENTS, type TournamentDataset } from '../lib/tournaments';
 import {
   EMPTY_PLAY_RATES,
@@ -49,6 +52,14 @@ interface StoreValue extends DataState {
   /** Adds (or, when negative, removes) copies of one printing, standard art by default. */
   addOwnedCopies: (cardId: string, delta: number, printing?: string) => void;
   replaceCollection: (owned: OwnedCard[]) => void;
+  /** Applies a change to the collection (graded copies: lib/grading.ts). */
+  editCollection: (change: (owned: OwnedCard[]) => OwnedCard[]) => void;
+
+  /** The art picked for each card's binder pocket (Collection → Binder). */
+  binderArt: BinderArt;
+  /** Picks the art a card's binder pocket shows; the standard art clears the pick. */
+  setBinderArt: (cardId: string, printing: string) => void;
+  replaceBinderArt: (art: BinderArt) => void;
 
   decks: Deck[];
   /** New deck in `format` (default tournament); callers check the Leader against the ban list first (`banRefusal`). */
@@ -66,6 +77,13 @@ interface StoreValue extends DataState {
   /** Removes up to `copies` (default 1). */
   removeFromDeck: (deckId: string, cardId: string, copies?: number) => void;
   replaceDecks: (decks: Deck[]) => void;
+
+  /** Games logged in My games, newest first (lib/gameLog.ts). */
+  games: LoggedGame[];
+  /** Logs a game (the ID and logged time are filled in). */
+  logGame: (game: Omit<LoggedGame, 'id' | 'loggedAt'>) => void;
+  deleteGame: (id: string) => void;
+  replaceGames: (games: LoggedGame[]) => void;
 
   /** Saved data that couldn't be read at startup and was kept aside (see migrate.ts). */
   recovered: RecoveredData[];
@@ -135,8 +153,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [userData] = useState(() => loadAllUserData(browserStorage() ?? NO_STORAGE));
   const [owned, setOwned] = useState<OwnedCard[]>(userData.collection.value);
   const [decks, setDecks] = useState<Deck[]>(userData.decks.value);
+  const [games, setGames] = useState<LoggedGame[]>(userData.games.value);
+  const [binderArt, setBinderArtMap] = useState<BinderArt>(() => parseBinderArt(load<unknown>(KEYS.binderArt, {})) ?? {});
   const [recovered, setRecovered] = useState<RecoveredData[]>(() =>
-    [userData.collection.recovered, userData.decks.recovered].filter((r): r is RecoveredData => r !== null),
+    [userData.collection.recovered, userData.decks.recovered, userData.games.recovered].filter((r): r is RecoveredData => r !== null),
   );
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = load<unknown>(KEYS.theme, 'system');
@@ -203,6 +223,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   usePersisted(KEYS.collection, owned, userData.collection.writable);
   usePersisted(KEYS.decks, decks, userData.decks.writable);
+  usePersisted(KEYS.games, games, userData.games.writable);
+  usePersisted(KEYS.binderArt, binderArt, true);
   useEffect(() => {
     save(KEYS.marketplace, marketplace);
   }, [marketplace]);
@@ -219,13 +241,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Data that doesn't read cleanly is ignored rather than replacing this tab's.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== KEYS.collection && e.key !== KEYS.decks) return;
+      if (e.key === KEYS.binderArt) {
+        let art: BinderArt | null = null;
+        try {
+          art = parseBinderArt(e.newValue === null ? {} : JSON.parse(e.newValue));
+        } catch {
+          // Unreadable: keep this tab's.
+        }
+        if (art) setBinderArtMap(art);
+        return;
+      }
+      if (e.key !== KEYS.collection && e.key !== KEYS.decks && e.key !== KEYS.games) return;
       const storage = browserStorage();
       if (!storage || e.newValue === null) return;
       const version = storedSchemaVersion(storage);
       if (e.key === KEYS.collection) {
         const value = readUserData('collection', version, e.newValue);
         if (value) setOwned(value);
+      } else if (e.key === KEYS.games) {
+        const value = readUserData('games', version, e.newValue);
+        if (value) setGames(value);
       } else {
         const value = readUserData('decks', version, e.newValue);
         if (value) setDecks(value);
@@ -236,35 +271,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const syncData = useMemo<SyncData>(
-    () => ({ collection: owned, decks, settings: { marketplace, quickBuyOnlyMissing } }),
-    [owned, decks, marketplace, quickBuyOnlyMissing],
+    () => ({ collection: owned, decks, games, settings: { marketplace, quickBuyOnlyMissing } }),
+    [owned, decks, games, marketplace, quickBuyOnlyMissing],
   );
   const applySynced = useCallback((next: SyncData) => {
     setOwned(next.collection);
     setDecks(next.decks);
+    setGames(next.games);
     if (next.settings.marketplace in MARKETPLACES) setMarketplace(next.settings.marketplace as Marketplace);
     setQuickBuyOnlyMissing(next.settings.quickBuyOnlyMissing);
   }, []);
   const sync = useCloudSync({
     data: syncData,
     apply: applySynced,
-    writable: userData.collection.writable && userData.decks.writable,
+    writable: userData.collection.writable && userData.decks.writable && userData.games.writable,
   });
 
   const touch = (deck: Deck, change: Partial<Deck>): Deck => ({ ...deck, ...change, updatedAt: new Date().toISOString() });
 
+  // Deck names are unique (lib/deckNames.ts): a taken name gets " (2)", " (3)"…
+  const decksRef = useRef(decks);
+  decksRef.current = decks;
+
   const createDeck = useCallback((leader: Card, format: DeckFormat = 'tournament') => {
     const now = new Date().toISOString();
-    const deck: Deck = { id: newId(), name: leader.name, leaderId: leader.id, cards: {}, createdAt: now, updatedAt: now };
+    const deck: Deck = { id: newId(), name: uniqueDeckName(decksRef.current, leader.name), leaderId: leader.id, cards: {}, createdAt: now, updatedAt: now };
     if (format === 'casual') deck.format = 'casual';
+    decksRef.current = [deck, ...decksRef.current];
     setDecks((ds) => [deck, ...ds]);
     return deck;
   }, []);
 
   const importDeck = useCallback<StoreValue['importDeck']>((name, leaderId, cards, format = 'tournament') => {
     const now = new Date().toISOString();
-    const deck: Deck = { id: newId(), name, leaderId, cards: { ...cards }, createdAt: now, updatedAt: now };
+    const deck: Deck = { id: newId(), name: uniqueDeckName(decksRef.current, name), leaderId, cards: { ...cards }, createdAt: now, updatedAt: now };
     if (format === 'casual') deck.format = 'casual';
+    decksRef.current = [deck, ...decksRef.current];
     setDecks((ds) => [deck, ...ds]);
     return deck;
   }, []);
@@ -321,6 +363,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const logGame = useCallback<StoreValue['logGame']>((game) => {
+    const logged = normalizeGame({ ...game, id: newId(), loggedAt: new Date().toISOString() });
+    setGames((gs) => sortGames([logged, ...gs]));
+  }, []);
+
+  const deleteGame = useCallback((id: string) => setGames((gs) => gs.filter((g) => g.id !== id)), []);
+
   const value = useMemo<StoreValue>(
     () => ({
       ...data,
@@ -330,6 +379,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setOwnedQuantity: (cardId, quantity, printing) => setOwned((o) => setOwnedQuantity(o, cardId, quantity, printing)),
       addOwnedCopies: (cardId, delta, printing) => setOwned((o) => addOwnedCopies(o, cardId, delta, printing)),
       replaceCollection: setOwned,
+      editCollection: (change) => setOwned(change),
+      binderArt,
+      setBinderArt: (cardId, printing) => setBinderArtMap((art) => withBinderArt(art, cardId, printing)),
+      replaceBinderArt: setBinderArtMap,
       decks,
       createDeck,
       importDeck,
@@ -340,6 +393,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addToDeck,
       removeFromDeck,
       replaceDecks: setDecks,
+      games,
+      logGame,
+      deleteGame,
+      replaceGames: (gs) => setGames(sortGames(gs)),
       recovered,
       dismissRecovered: (key) => setRecovered((rs) => rs.filter((r) => r.key !== key)),
       theme,
@@ -350,7 +407,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setQuickBuyOnlyMissing,
       sync,
     }),
-    [data, owned, decks, recovered, theme, marketplace, quickBuyOnlyMissing, sync, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck],
+    [data, owned, binderArt, decks, games, recovered, theme, marketplace, quickBuyOnlyMissing, sync, createDeck, importDeck, updateDeck, setDeckArt, stepDeckArt, deleteDeck, addToDeck, removeFromDeck, logGame, deleteGame],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

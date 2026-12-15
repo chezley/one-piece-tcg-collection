@@ -125,7 +125,7 @@ private fun CardDetailContent(
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                CardImage(card, width = 240.dp, printing = shown)
+                GradedCardImage(card, 240.dp, shown, state.bestGrading)
                 if (card.printings.size > 1) {
                     Text("${card.printingTitle(shown)} · $shown", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -160,7 +160,8 @@ private fun CardDetailContent(
                 }
                 BuyButton(card, shown)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (hasPrintings) "${card.printingLabel(shown)} copies" else "Copies", modifier = Modifier.weight(1f))
+                    val copies = if (state.graded.isEmpty()) "copies" else "raw copies"
+                    Text(if (hasPrintings) "${card.printingLabel(shown)} $copies" else copies.replaceFirstChar { it.uppercase() }, modifier = Modifier.weight(1f))
                     QuantityStepper(
                         value = state.quantity,
                         label = if (hasPrintings) "${card.printingLabel(shown)} copy" else "copy",
@@ -170,6 +171,7 @@ private fun CardDetailContent(
                 }
             }
         }
+        item { GradedCopiesSection(card, state, viewModel) }
         item { Section(null) { stats(card, state.setName).forEach { (k, v) -> LabeledRow(k, v) } } }
         card.effect?.takeIf { it.isNotBlank() }?.let { effect ->
             item {

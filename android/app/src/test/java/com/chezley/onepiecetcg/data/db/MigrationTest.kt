@@ -90,6 +90,40 @@ class MigrationTest {
         }
     }
 
+    /** An install from before graded copies (schema v5) keeps its copies as raw copies, and can then save slabs. */
+    @Test
+    fun migratesVersion5KeepingOwnedCardsRaw() = runBlocking {
+        // Build exactly the v5 schema: v1 plus MIGRATION_1_2 … MIGRATION_4_5.
+        val config = SupportSQLiteOpenHelper.Configuration.builder(context).name(name)
+            .callback(object : SupportSQLiteOpenHelper.Callback(5) {
+                override fun onCreate(db: SupportSQLiteDatabase) {
+                    createVersion1 { db.execSQL(it) }
+                    listOf(Migrations.MIGRATION_1_2, Migrations.MIGRATION_2_3, Migrations.MIGRATION_3_4, Migrations.MIGRATION_4_5)
+                        .forEach { it.migrate(db) }
+                }
+                override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+            })
+            .build()
+        FrameworkSQLiteOpenHelperFactory().create(config).use { it.writableDatabase }
+
+        val migrated = Room.databaseBuilder(context, AppDatabase::class.java, name)
+            .addMigrations(*Migrations.ALL)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val owned = migrated.ownedCardDao().getAll().single()
+            assertEquals(3, owned.ownedCard.quantity)
+            assertNull(owned.ownedCard.grading)
+            assertEquals(3, migrated.ownedCardDao().getPrintingEntries("OP01-001", null).single().quantity)
+            val slab = owned.ownedCard.copy(id = 0, quantity = 1).withGrading(com.chezley.onepiecetcg.domain.Grading(com.chezley.onepiecetcg.domain.GradingCompany.PSA, grade = 10.0))
+            migrated.ownedCardDao().insert(slab)
+            assertEquals("PSA 10", migrated.ownedCardDao().getGradedEntries("OP01-001").single().grading?.badge)
+            assertEquals(3, migrated.ownedCardDao().getPrintingEntries("OP01-001", null).single().quantity)
+        } finally {
+            migrated.close()
+        }
+    }
+
     /** The v1 schema exactly as Room 2.6 created it for the first Android release, with one owned card. */
     private fun createVersion1(execSQL: (String) -> Unit) {
         execSQL("CREATE TABLE IF NOT EXISTS `cards` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `setCode` TEXT NOT NULL, `cardNumber` TEXT NOT NULL, `rarity` TEXT NOT NULL, `cost` INTEGER, `power` INTEGER, `attribute` TEXT, `type` TEXT, `imageUrl` TEXT, PRIMARY KEY(`id`))")

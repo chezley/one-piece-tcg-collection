@@ -7,7 +7,7 @@ import SwiftData
 /// Port of the website's `web/src/state/sync.ts`; Android: `data/sync/SyncManager.kt`.
 ///
 /// - Syncs while signed in: after signing in, when the app comes to the front, a few seconds after
-///   every change to the collection, decks or marketplace settings.
+///   every change to the collection, decks, logged games or marketplace settings.
 /// - Offline first: the data on this device is always the one shown; what differs from the last
 ///   sync uploads next time (`Sync` keeps the last-synced copy of each document, in `stateURL`).
 /// - The first sync with an account asks first when both the device and the account have data
@@ -223,15 +223,17 @@ final class SyncService: ObservableObject {
 
     // MARK: - The device's data
 
-    /// The collection, decks and synced settings on this device.
-    static func snapshot(_ context: ModelContext, defaults: UserDefaults = .standard) throws -> Sync.SyncData {
+    /// The collection, decks, logged games and synced settings on this device.
+    static func snapshot(_ context: ModelContext, defaults: UserDefaults = .standard,
+                         gameLog: GameLogStore = .shared) throws -> Sync.SyncData {
         let owned = try context.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.dateAdded)]))
         let decks = try context.fetch(FetchDescriptor<Deck>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
         return Sync.SyncData(
             collection: owned.compactMap { entry in
                 guard let card = entry.card else { return nil }
                 return Sync.OwnedEntry(cardId: card.id, condition: entry.condition.rawValue, quantity: entry.quantity,
-                                       dateAdded: Sync.isoString(entry.dateAdded), printing: entry.printingID)
+                                       dateAdded: Sync.isoString(entry.dateAdded), printing: entry.printingID,
+                                       grading: entry.grading)
             },
             decks: decks.map { deck in
                 Sync.DeckDoc(id: deck.id.uuidString.lowercased(), name: deck.name, leaderId: deck.leaderID, cards: deck.counts,
@@ -239,6 +241,7 @@ final class SyncService: ObservableObject {
                              format: deck.format == .casual ? DeckFormat.casual.rawValue : nil,
                              createdAt: Sync.isoString(deck.createdAt), updatedAt: Sync.isoString(deck.updatedAt))
             },
+            games: gameLog.games,
             settings: Sync.Settings(marketplace: defaults.string(forKey: Marketplace.storageKey) ?? Marketplace.default.rawValue,
                                     quickBuyOnlyMissing: defaults.bool(forKey: Marketplace.onlyMissingKey))
         )
@@ -285,7 +288,7 @@ final class SyncService: ObservableObject {
 
     /// Writes what changed between `current` (the device's data) and `next`.
     static func apply(_ next: Sync.SyncData, over current: Sync.SyncData, context: ModelContext, catalog: Set<String>,
-                      defaults: UserDefaults = .standard) throws {
+                      defaults: UserDefaults = .standard, gameLog: GameLogStore = .shared) throws {
         let cards = Dictionary(try context.fetch(FetchDescriptor<Card>()).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
         if Sync.normalizeCollection(next.collection) != Sync.normalizeCollection(current.collection) {
@@ -293,7 +296,8 @@ final class SyncService: ObservableObject {
             for item in Sync.normalizeCollection(next.collection) {
                 guard let card = cards[item.cardId], let condition = CardCondition(rawValue: item.condition) else { continue }
                 context.insert(OwnedCard(card: card, quantity: item.quantity, condition: condition,
-                                         dateAdded: BackupService.date(from: item.dateAdded) ?? Date(), printingID: item.printing))
+                                         dateAdded: BackupService.date(from: item.dateAdded) ?? Date(), printingID: item.printing,
+                                         grading: item.grading))
             }
         }
 
@@ -312,6 +316,10 @@ final class SyncService: ObservableObject {
             }
         }
         try context.save()
+
+        if next.games.map(GameLog.normalize) != current.games.map(GameLog.normalize) {
+            gameLog.replace(next.games)
+        }
 
         if next.settings != current.settings {
             if Marketplace(rawValue: next.settings.marketplace) != nil {

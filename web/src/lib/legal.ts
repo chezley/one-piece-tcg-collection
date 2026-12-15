@@ -96,18 +96,18 @@ export interface PolicySection {
 }
 
 /** Date the privacy policy last changed (YYYY-MM-DD). Update it with every change below. */
-export const PRIVACY_UPDATED = '2026-12-10';
+export const PRIVACY_UPDATED = '2026-12-15';
 
 /**
  * The privacy policy, in plain language. Add a section (and update PRIVACY_UPDATED, the iOS privacy
  * manifest and the App Store privacy answers in OnePieceTCG/README.md) before shipping anything that
- * collects data: sync, analytics, ads or payments. Accounts (ticket #132), sync (#133) and practice statistics (#168) are covered.
+ * collects data: sync, analytics, ads or payments. Accounts (ticket #132), sync (#133), practice statistics (#168) and friends (#191) are covered.
  */
 export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: 'The short version',
     paragraphs: [
-      'Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store what is needed to sign you in, and your collection, decks and marketplace settings so they sync between your devices (see Accounts and Sync). Practice rounds add to anonymous totals that show how other players decided (see Practice statistics). There are no analytics, no ads and no tracking, and we never sell or share your personal data.',
+      'Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store what is needed to sign you in, and your collection, decks, logged games and marketplace settings so they sync between your devices (see Accounts and Sync). If you add friends, they see the name you choose for them and the games you log against them (see Friends). Practice rounds add to anonymous totals that show how other players decided (see Practice statistics). There are no analytics, no ads and no tracking, and we never sell or share your personal data.',
     ],
   },
   {
@@ -131,8 +131,16 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: 'Sync',
     paragraphs: [
-      'While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates) and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).',
+      'While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates), the games you log in My games (date, Leaders, deck, result, who went first, venue and note) and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).',
       'Each device also keeps the copy it last synced, and before its first sync a backup of the data it had. Your synced data is part of Export account data and is deleted straight away with Delete account. Signing out stops syncing; the data on your device stays.',
+    ],
+  },
+  {
+    title: 'Friends',
+    paragraphs: [
+      'Friends need an account. To add someone you enter their friend code or open their invite link; you then become friends with each other. For this we store your friend code, the name you choose to show your friends (if any), and who your friends are and since when.',
+      'Your friends see that name, never the name or email address of your sign-in, and of your logged games only the ones you log against them: the date, both Leaders, the result and who went first, never your notes, decks or other games. This lets both of you see your head-to-head score. We process it because you chose to add friends (to provide the service).',
+      'You can remove a friend at any time, which ends the friendship for both of you, and make a new friend code, which stops the old one and its invite links working. Your friends are part of Export account data and are removed straight away with Delete account.',
     ],
   },
   {

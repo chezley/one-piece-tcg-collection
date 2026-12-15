@@ -12,9 +12,20 @@ struct DeckBuilderView: View {
 
     @State private var model: DeckBuilderViewModel
     @State private var tab: Tab = .pool
+    /// How the Deck tab shows the deck: a compact grid of pictures (a whole
+    /// deck fits on screen) or detailed rows. Remembered, as on the website.
+    enum DeckViewMode: String, CaseIterable, Identifiable {
+        case grid = "Grid", list = "List"
+        var id: String { rawValue }
+    }
+    @AppStorage("deckView") private var deckViewRaw = DeckViewMode.grid.rawValue
     @State private var isTestingHand = false
     @State private var isCheckingHealth = false
     @State private var isComparing = false
+    @State private var isPrepping = false
+    @State private var isSharingImage = false
+    @State private var isRenaming = false
+    @State private var newName = ""
     @State private var artCard: Card?
     /// Marketplace and option chosen in Settings → Quick buy.
     @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
@@ -59,11 +70,19 @@ struct DeckBuilderView: View {
         }
         .toolbar {
             Menu {
+                Button("Rename…") {
+                    newName = model.deck.name
+                    isRenaming = true
+                }
                 Button("Move to \(model.format.other.name)") { model.switchFormat() }
                 Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
                 Button("Test hand") { isTestingHand = true }
                     .disabled(model.deckCards.isEmpty)
+                Button("Matchup prep") { isPrepping = true }
+                    .disabled(model.leader == nil)
+                Button("Share as image") { isSharingImage = true }
+                    .disabled(model.leader == nil && model.deckCards.isEmpty)
                 // Health check and tournament comparison are for Competitive decks only (owner's call), as on the website.
                 if model.format == .tournament {
                     Button("Health check") { isCheckingHealth = true }
@@ -73,6 +92,12 @@ struct DeckBuilderView: View {
                 }
             } label: { Image(systemName: "ellipsis.circle") }
         }
+        // Deck names are unique (DeckNames): a taken or empty name is refused with a message, as on the website and Android.
+        .alert("Rename deck", isPresented: $isRenaming) {
+            TextField("Deck name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") { model.rename(to: newName) }
+        }
         .sheet(isPresented: $isTestingHand) {
             NavigationStack {
                 TestHandView(leader: model.leader, lines: model.deckCards)
@@ -81,6 +106,26 @@ struct DeckBuilderView: View {
         .sheet(isPresented: $isCheckingHealth) {
             NavigationStack {
                 HealthCheckView(leaderID: model.leader?.id, cards: model.counts, lookup: model.healthCard)
+            }
+        }
+        .sheet(isPresented: $isPrepping) {
+            if let leader = model.leader {
+                NavigationStack {
+                    MatchupPrepView(leaderID: leader.id, cards: model.counts, playRates: model.playRates, card: model.card)
+                }
+            }
+        }
+        .sheet(isPresented: $isSharingImage) {
+            NavigationStack {
+                DeckImageView(
+                    deckName: model.deck.name,
+                    leader: model.leader,
+                    leaderPrinting: model.leader.map { model.printing(of: $0) },
+                    lines: model.deckCards,
+                    art: model.deck.art,
+                    artCopies: model.deck.artCopies,
+                    mainDeckCount: model.mainDeckCount
+                )
             }
         }
         .sheet(isPresented: $isComparing) {
@@ -230,6 +275,7 @@ struct DeckBuilderView: View {
                 ForEach(DeckBuilderViewModel.CategoryFilter.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
+            RarityChips(options: model.poolRarities, selected: $model.rarityFilter)
             if model.hasPlayRateData {
                 Toggle("Show \(model.unplayedCardCount) cards without play rate", isOn: $model.showUnplayedCards)
                     .font(.subheadline)
@@ -296,6 +342,40 @@ struct DeckBuilderView: View {
                 ForEach(issues, id: \.description) { Label($0.description, systemImage: "exclamationmark.triangle").font(.footnote) }
             }
         }
+        if !model.deckCards.isEmpty {
+            Section {
+                Picker("Deck view", selection: Binding(
+                    get: { DeckViewMode(rawValue: deckViewRaw) ?? .grid },
+                    set: { deckViewRaw = $0.rawValue }
+                )) {
+                    ForEach(DeckViewMode.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+        if (DeckViewMode(rawValue: deckViewRaw) ?? .grid) == .grid && !model.deckCards.isEmpty {
+            Section(categoryBreakdown) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 52, maximum: 90), spacing: 5)], spacing: 6) {
+                    ForEach(model.deckGridCards) { entry in
+                        DeckTile(
+                            card: entry.card,
+                            copies: entry.count,
+                            printing: model.printing(of: entry.card),
+                            canAdd: model.canAdd(entry.card),
+                            onAdd: { model.add(entry.card) },
+                            onRemove: { model.remove(entry.card) },
+                            onOpen: { detailCard = entry.card }
+                        )
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        } else {
+            deckListSection
+        }
+    }
+
+    private var deckListSection: some View {
         Section(categoryBreakdown) {
             ForEach(model.deckCards) { entry in
                 CardRow(
@@ -320,6 +400,60 @@ struct DeckBuilderView: View {
         var totals: [String: Int] = [:]
         for entry in model.deckCards { totals[entry.card.type ?? "?", default: 0] += entry.count }
         return CardCategory.mainDeck.compactMap { c in totals[c.rawValue].map { "\($0) \(c.rawValue)s" } }.joined(separator: " · ")
+    }
+}
+
+/// One card of the deck's grid view: its picture with the copy count, and − / + underneath.
+private struct DeckTile: View {
+    let card: Card
+    let copies: Int
+    let printing: String
+    let canAdd: Bool
+    let onAdd: () -> Void
+    let onRemove: () -> Void
+    let onOpen: () -> Void
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Button(action: onOpen) {
+                Color.clear
+                    .aspectRatio(5.0 / 7.0, contentMode: .fit)
+                    .overlay {
+                        AsyncImage(url: card.printingImageURL(printing).flatMap(URL.init(string:))) { image in
+                            image.resizable().scaledToFill()
+                        } placeholder: {
+                            Rectangle().fill(.quaternary)
+                                .overlay(Text(card.name).font(.caption2).multilineTextAlignment(.center).padding(2))
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .overlay(alignment: .bottomTrailing) {
+                        Text("×\(copies)")
+                            .font(.caption2.weight(.bold).monospacedDigit())
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5).padding(.vertical, 1)
+                            .background(.black.opacity(0.82), in: Capsule())
+                            .padding(3)
+                    }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(card.name), \(copies) copies")
+            .accessibilityHint("Shows the card's details")
+            HStack(spacing: 3) {
+                Button(action: onRemove) {
+                    Image(systemName: "minus").frame(maxWidth: .infinity, minHeight: 20)
+                }
+                .accessibilityLabel("Remove one \(card.name)")
+                Button(action: onAdd) {
+                    Image(systemName: "plus").frame(maxWidth: .infinity, minHeight: 20)
+                }
+                .disabled(!canAdd)
+                .accessibilityLabel("Add one \(card.name)")
+            }
+            .font(.caption.weight(.semibold))
+            .buttonStyle(.bordered)
+            .controlSize(.mini)
+        }
     }
 }
 

@@ -12,7 +12,7 @@ import org.junit.Test
  */
 class CollectionTest {
     private val nami = card("OP01-016", "Nami", traits = listOf("Straw Hat Crew"))
-    private val zoro = card("OP01-001", "Zoro")
+    private val zoro = card("OP01-001", "Zoro", rarity = "L")
     private val izo = card("EB01-002", "Izo")
     private fun day(d: Int) = 1_767_225_600_000L + d * 86_400_000L // day(1) = 2026-01-01
 
@@ -27,8 +27,8 @@ class CollectionTest {
         OwnedCard(6, nami, 1, CardCondition.NEAR_MINT, day(0), printing = "OP01-016_p1"),
     )
 
-    private fun keys(query: String = "", sort: CollectionSort, filter: PrintingFilter = PrintingFilter.ALL) =
-        CollectionList.rows(owned, query, sort, filter).map { "${it.printing}/${it.quantity}" }
+    private fun keys(query: String = "", sort: CollectionSort, filter: PrintingFilter = PrintingFilter.ALL, rarities: List<String> = emptyList()) =
+        CollectionList.rows(owned, query, sort, filter, rarities).map { "${it.printing}/${it.quantity}" }
 
     @Test fun `adds conditions together - one row per card and printing`() {
         val rows = CollectionList.rows(owned, "nami", CollectionSort.NUMBER)
@@ -51,6 +51,13 @@ class CollectionTest {
     @Test fun `filters standard or alternate art`() {
         assertEquals(listOf("EB01-002/3", "OP01-016/3"), keys(sort = CollectionSort.NUMBER, filter = PrintingFilter.STANDARD))
         assertEquals(listOf("OP01-001_p2/1", "OP01-016_p1/1", "OP01-016_r1/1"), keys(sort = CollectionSort.NUMBER, filter = PrintingFilter.ALTERNATE))
+    }
+
+    @Test fun `filters by the card's rarity, any of several`() {
+        assertEquals(listOf("OP01-001_p2/1"), keys(sort = CollectionSort.NUMBER, rarities = listOf("L")))
+        assertEquals(listOf("EB01-002/3", "OP01-016/3"), keys(sort = CollectionSort.NUMBER, filter = PrintingFilter.STANDARD, rarities = listOf("L", "C")))
+        assertEquals(emptyList<String>(), keys(sort = CollectionSort.NUMBER, rarities = listOf("SEC")))
+        assertEquals(5, keys(sort = CollectionSort.NUMBER, rarities = emptyList()).size)
     }
 
     @Test fun `counts copies per printing, adding conditions together`() {

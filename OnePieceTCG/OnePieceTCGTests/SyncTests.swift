@@ -16,8 +16,14 @@ final class SyncTests: XCTestCase {
         Sync.DeckDoc(id: id, name: name, leaderId: "OP01-001", cards: cards, createdAt: d1, updatedAt: updatedAt ?? d1)
     }
 
-    private func data(_ collection: [Sync.OwnedEntry], _ decks: [Sync.DeckDoc] = [], _ s: Sync.Settings? = nil) -> Sync.SyncData {
-        Sync.SyncData(collection: collection, decks: decks, settings: s ?? settings)
+    private func game(_ id: String, _ date: String = "2026-12-01", _ loggedAt: String? = nil) -> LoggedGame {
+        LoggedGame(id: id, date: date, leaderId: "OP01-001", opponentId: "OP02-001", won: true, wentFirst: false,
+                   venue: "locals", loggedAt: loggedAt ?? d1)
+    }
+
+    private func data(_ collection: [Sync.OwnedEntry], _ decks: [Sync.DeckDoc] = [], _ s: Sync.Settings? = nil,
+                      _ games: [LoggedGame] = []) -> Sync.SyncData {
+        Sync.SyncData(collection: collection, decks: decks, games: games, settings: s ?? settings)
     }
 
     /// The bases a device has after syncing `d` at version 1.
@@ -65,6 +71,14 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(Sync.parseRemoteBody(id: "settings", body: raw(#"{"marketplace":"tcgplayer"}"#), deleted: false),
                        .value(.settings(Sync.Settings(marketplace: "tcgplayer", quickBuyOnlyMissing: false))))
         XCTAssertEqual(Sync.parseRemoteBody(id: "settings", body: raw(#"{"marketplace":3}"#), deleted: false), .unreadable)
+        var noted = game("g")
+        noted.note = "  gg  "
+        var trimmed = game("g")
+        trimmed.note = "gg"
+        XCTAssertEqual(Sync.parseRemoteBody(id: "game:g", body: json(noted), deleted: false), .value(.game(trimmed)))
+        XCTAssertEqual(Sync.parseRemoteBody(id: "game:g", body: json(game("h")), deleted: false), .unreadable)
+        XCTAssertEqual(Sync.parseRemoteBody(id: "game:g", body: raw(#"{"id":"g"}"#), deleted: false), .unreadable)
+        XCTAssertEqual(Sync.parseRemoteBody(id: "game:g", body: nil, deleted: true), .deleted)
     }
 
     // MARK: Merging
@@ -95,6 +109,13 @@ final class SyncTests: XCTestCase {
     }
 
     // MARK: Reconcile
+
+    func testLetsADeletedGameStayDeleted() {
+        XCTAssertEqual(Sync.mergeGame(local: game("g"), remote: game("g")), game("g"))
+        XCTAssertNil(Sync.mergeGame(local: nil, remote: game("g")))
+        XCTAssertNil(Sync.mergeGame(local: game("g"), remote: nil))
+        XCTAssertNil(Sync.mergeGame(local: nil, remote: nil))
+    }
 
     func testUploadsWhatChangedOfflineAndNothingElse() {
         let before = data([own("A", 1)], [deck("a")])
@@ -185,6 +206,32 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(r.pushes.map(\.baseVersion), [3, 1, 0])
     }
 
+    func testUploadsLoggedGamesAndTakesOtherDevicesGamesNewestFirst() {
+        let before = data([], [], nil, [game("a")])
+        let r = Sync.reconcile(data([], [], nil, [game("b", "2026-12-02"), game("a")]), base: synced(before),
+                               remote: [remote("game:c", 1, json(game("c", "2026-12-03")))])
+        XCTAssertEqual(r.pushes, [Sync.PushChange(id: "game:b", baseVersion: 0, body: .game(game("b", "2026-12-02")))])
+        XCTAssertEqual(r.data.games.map(\.id), ["c", "b", "a"])
+    }
+
+    func testDeletesGamesBothWaysAndADeletionWins() {
+        let before = data([], [], nil, [game("a"), game("b")])
+        let r = Sync.reconcile(data([], [], nil, [game("b")]), base: synced(before), remote: [remote("game:b", 2, nil, deleted: true)])
+        XCTAssertEqual(r.pushes, [Sync.PushChange(id: "game:a", baseVersion: 1, body: nil)])
+        XCTAssertEqual(r.data.games, [])
+        // A device that still has the game (even on its first sync) drops it.
+        let first = Sync.reconcile(data([], [], nil, [game("a")]), base: [:], remote: [remote("game:a", 2, nil, deleted: true)])
+        XCTAssertEqual(first.data.games, [])
+        XCTAssertEqual(first.pushes.map(\.id), ["collection", "settings"])
+    }
+
+    func testKeepsGamesWhoseIDTheServerCantStoreOnThisDeviceOnly() {
+        let odd = game("not a uuid")
+        let r = Sync.reconcile(data([], [], nil, [odd]), base: [:], remote: [])
+        XCTAssertEqual(r.pushes.map(\.id), ["collection", "settings"])
+        XCTAssertEqual(r.data.games, [odd])
+    }
+
     func testIgnoresServerDocumentsItAlreadyHas() {
         let before = data([own("A", 1)])
         let r = Sync.reconcile(before, base: synced(before), remote: [remote("collection", 1, json([own("Z", 9)]))])
@@ -267,11 +314,21 @@ final class SyncTests: XCTestCase {
         XCTAssertNil(Sync.firstSyncPreview(data([]), remote: account))
         XCTAssertNil(Sync.firstSyncPreview(data([own("A", 1)]), remote: []))
         let preview = Sync.firstSyncPreview(data([own("A", 3)], [deck("a")]), remote: account)!
-        XCTAssertEqual(preview, Sync.FirstSyncPreview(device: Sync.Summary(cards: 3, decks: 1), account: Sync.Summary(cards: 3, decks: 1),
-                                                      merged: Sync.Summary(cards: 5, decks: 2)))
+        XCTAssertEqual(preview, Sync.FirstSyncPreview(device: Sync.Summary(cards: 3, decks: 1, games: 0),
+                                                      account: Sync.Summary(cards: 3, decks: 1, games: 0),
+                                                      merged: Sync.Summary(cards: 5, decks: 2, games: 0)))
         XCTAssertEqual(Sync.firstSyncMessage(preview),
                        "This device has 3 cards and 1 deck; your account has 3 cards and 1 deck. They will be merged into 5 cards and 2 decks: "
                        + "nothing is deleted, and for cards in both the larger count is kept. A backup of this device’s data is saved first.")
+    }
+
+    func testCountsLoggedGamesAsDataAndNamesThemWhenThereAreSome() {
+        let preview = Sync.firstSyncPreview(data([], [], nil, [game("a")]), remote: [remote("game:b", 1, json(game("b")))])!
+        XCTAssertEqual(preview, Sync.FirstSyncPreview(device: Sync.Summary(cards: 0, decks: 0, games: 1),
+                                                      account: Sync.Summary(cards: 0, decks: 0, games: 1),
+                                                      merged: Sync.Summary(cards: 0, decks: 0, games: 2)))
+        XCTAssertEqual(Sync.describe(preview.merged), "0 cards, 0 decks and 2 logged games")
+        XCTAssertEqual(Sync.describe(Sync.Summary(cards: 1, decks: 1, games: 1)), "1 card, 1 deck and 1 logged game")
     }
 
     func testSaysWhenTheLastSyncWas() {

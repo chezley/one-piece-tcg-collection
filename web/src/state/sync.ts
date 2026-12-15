@@ -123,7 +123,7 @@ export function useCloudSync({ data, apply, writable }: CloudSyncInput): SyncCon
         beforeFirstSync: (local) => {
           const snapshot: Backup = {
             app: BACKUP_APP_ID, version: __APP_VERSION__, exportedAt: new Date().toISOString(),
-            collection: local.collection, decks: local.decks,
+            collection: local.collection, decks: local.decks, games: local.games,
           };
           save(SYNC_KEYS.backup, snapshot);
           setBackup(snapshot);
