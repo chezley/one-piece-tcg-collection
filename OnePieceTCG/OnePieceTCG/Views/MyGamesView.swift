@@ -1,11 +1,16 @@
 import SwiftUI
+import UIKit
 
 /// My games (ticket #129): log games by hand and compare your matchups with the meta.
+/// Friends (ticket #191): log a game against a friend and see your head-to-head score.
 /// Same screen as web/src/pages/MyGamesPage.tsx and Android's MyGamesScreen.kt.
 struct MyGamesView: View {
     let repository: DeckRepository
     var playRates: PlayRateStore = .shared
     var store: GameLogStore = .shared
+    @ObservedObject var friendsStore: FriendsStore = .shared
+    @State private var isAddingFriend = false
+    @State private var openFriend: Friend?
 
     @State private var decks: [Deck] = []
     @State private var isLogging = false
@@ -26,7 +31,9 @@ struct MyGamesView: View {
         let rows = GameLog.myMatchups(games, dataset: dataset)
         let severalLeaders = Set(games.map(\.leaderId)).count > 1
         let deckNames = Dictionary(decks.map { ($0.id.uuidString.lowercased(), $0.name) }, uniquingKeysWith: { a, _ in a })
+        let friendNames = Dictionary(friendsStore.friends.map { ($0.id, Friends.name($0)) }, uniquingKeysWith: { a, _ in a })
         List {
+            friendsSection
             if store.games.isEmpty {
                 ContentUnavailableView(
                     "No games logged yet",
@@ -104,7 +111,8 @@ struct MyGamesView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(name(game.leaderId)) vs \(name(game.opponentId))").font(.subheadline.weight(.semibold))
                                 Text([game.date, game.wentFirst ? "First" : "Second", GameLog.venue(of: game).name,
-                                      game.deckId.flatMap { deckNames[$0] }].compactMap { $0 }.joined(separator: " · "))
+                                      game.deckId.flatMap { deckNames[$0] },
+                                      game.friendId.map { "vs \(friendNames[$0] ?? "a former friend")" }].compactMap { $0 }.joined(separator: " · "))
                                     .font(.caption).foregroundStyle(.secondary)
                                 if let note = game.note { Text(note).font(.caption) }
                             }
@@ -116,7 +124,7 @@ struct MyGamesView: View {
                 }
             }
             Section {
-                Text("Games are saved on this device and in your backup file. OPTCGSim has no way to export your games, so log them here by hand.")
+                Text("Games are saved on this device and in your backup file (and synced while you're signed in). OPTCGSim has no way to export your games, so log them here by hand.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             .listRowBackground(Color.clear)
@@ -130,10 +138,214 @@ struct MyGamesView: View {
         }
         .sheet(isPresented: $isLogging) {
             NavigationStack {
-                LogGameView(repository: repository, decks: decks.filter { $0.leaderID != nil }, playRates: playRates, store: store)
+                // Only complete decks (a Leader and 50 cards) can be picked.
+                LogGameView(repository: repository,
+                            decks: decks.filter { GameLog.isLoggable(leaderID: $0.leaderID, mainDeckCount: $0.mainDeckCount) },
+                            hiddenDecks: decks.contains { !GameLog.isLoggable(leaderID: $0.leaderID, mainDeckCount: $0.mainDeckCount) },
+                            friends: friendsStore.friends, playRates: playRates, store: store)
             }
         }
+        .sheet(isPresented: $isAddingFriend) {
+            NavigationStack { AddFriendView(friendsStore: friendsStore) }
+        }
+        .sheet(item: $openFriend) { friend in
+            NavigationStack { FriendView(friend: friend, repository: repository, store: store, friendsStore: friendsStore) }
+        }
         .onAppear { decks = (try? repository.fetchDecks()) ?? [] }
+        .task { await friendsStore.reload() }
+    }
+
+    /// Friends: who they are, and a way to add more. Needs an account.
+    @ViewBuilder private var friendsSection: some View {
+        switch friendsStore.status {
+        case .loading:
+            EmptyView()
+        case .signedOut:
+            Section("Friends") {
+                Text("Sign in (Settings → Account) to add friends, log games against them and keep head-to-head scores.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        case .ready, .failed:
+            Section {
+                if friendsStore.friends.isEmpty {
+                    if case .failed(let code) = friendsStore.status {
+                        Text("Couldn't reach your friends list. \(Friends.errorMessage(code))").font(.footnote).foregroundStyle(.secondary)
+                    } else {
+                        Text("Add a friend with their friend code, or send them your invite link.").font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+                ForEach(friendsStore.friends) { friend in
+                    let n = Friends.gamesAgainst(store.games, friendId: friend.id).count
+                    Button { openFriend = friend } label: {
+                        LabeledContent(Friends.name(friend), value: n == 1 ? "1 game logged by you" : "\(n) games logged by you")
+                    }
+                    .foregroundStyle(.primary)
+                }
+                if friendsStore.overview != nil {
+                    Button { isAddingFriend = true } label: { Label("Add friend", systemImage: "person.badge.plus") }
+                }
+            } header: {
+                Text("Friends")
+            }
+        }
+    }
+}
+
+/// Add a friend by code or invite link; your own code, invite link and name.
+private struct AddFriendView: View {
+    @ObservedObject var friendsStore: FriendsStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var input = ""
+    @State private var name = ""
+    @State private var message: String?
+    @State private var busy = false
+    @State private var confirmingNewCode = false
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Friend code or invite link", text: $input)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                Button("Add friend") {
+                    guard let code = Friends.parseCode(input) else { return }
+                    act {
+                        let result = await friendsStore.add(code: code)
+                        if result.hasSuffix("is now your friend.") { input = "" }
+                        return result
+                    }
+                }
+                .disabled(Friends.parseCode(input) == nil || busy)
+            } header: {
+                Text("Add a friend")
+            }
+            if let overview = friendsStore.overview {
+                Section("Your friend code") {
+                    Text(Friends.formatCode(overview.code)).font(.title3.monospaced().weight(.semibold)).textSelection(.enabled)
+                    ShareLink(item: Friends.inviteLink(overview.code)) { Label("Share invite link", systemImage: "square.and.arrow.up") }
+                    Button("Copy code") {
+                        UIPasteboard.general.string = overview.code
+                        message = "Code copied."
+                    }
+                    Button("New code", role: .destructive) { confirmingNewCode = true }.disabled(busy)
+                }
+                Section {
+                    TextField("e.g. Nami", text: $name)
+                        .onChange(of: name) { _, new in if new.count > Friends.maxFriendName { name = String(new.prefix(Friends.maxFriendName)) } }
+                    Button("Save name") { act { await friendsStore.setName(name) } }
+                        .disabled(busy || name.trimmingCharacters(in: .whitespaces) == (overview.name ?? ""))
+                } header: {
+                    Text("Your name for friends")
+                } footer: {
+                    Text("Friends see this name and the games you log against them (day, Leaders, result and who went first), never your notes, decks or other games. See the privacy policy in Settings.")
+                }
+            }
+            if let message {
+                Section { Text(message).font(.footnote) }
+            }
+        }
+        .navigationTitle("Friends")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        .onAppear { name = friendsStore.overview?.name ?? "" }
+        .confirmationDialog("Make a new code? Your old code and invite links stop working. Your friends stay.",
+                            isPresented: $confirmingNewCode, titleVisibility: .visible) {
+            Button("New code", role: .destructive) { act { await friendsStore.newCode() } }
+        }
+    }
+
+    private func act(_ action: @escaping () async -> String) {
+        busy = true
+        Task {
+            message = await action()
+            busy = false
+        }
+    }
+}
+
+/// Head-to-head score with one friend, from both players' logs.
+private struct FriendView: View {
+    let friend: Friend
+    let repository: DeckRepository
+    let store: GameLogStore
+    @ObservedObject var friendsStore: FriendsStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var theirs: [FriendGame]?
+    @State private var problem: String?
+    @State private var confirmingRemove = false
+
+    private func name(_ id: String) -> String { (try? repository.card(withID: id))?.name ?? id }
+
+    var body: some View {
+        let matched = Friends.matchGames(mine: Friends.gamesAgainst(store.games, friendId: friend.id), theirs: theirs ?? [])
+        let h2h = Friends.headToHead(matched)
+        List {
+            if theirs == nil {
+                ProgressView()
+            } else {
+                if let problem { Text(problem).font(.footnote) }
+                Section {
+                    LabeledContent("Score (you–them)", value: Friends.scoreLine(h2h.overall))
+                    LabeledContent("Win rate", value: h2h.overall.winRate.map(percent) ?? "–")
+                } footer: {
+                    if h2h.disputed > 0 {
+                        Text("\(h2h.disputed) \(h2h.disputed == 1 ? "game doesn’t" : "games don’t") count: you both logged the same result.")
+                    }
+                }
+                Section("Matchups") {
+                    if h2h.matchups.isEmpty {
+                        Text("No games against \(Friends.name(friend)) yet. Pick them as the opponent when you log a game.")
+                            .foregroundStyle(.secondary)
+                    }
+                    ForEach(h2h.matchups) { m in
+                        LabeledContent("\(name(m.leaderId)) vs \(name(m.opponentId))", value: Friends.scoreLine(m.record))
+                    }
+                }
+                if !matched.isEmpty {
+                    Section("Games") {
+                        ForEach(Array(matched.prefix(50).enumerated()), id: \.offset) { _, g in
+                            HStack(alignment: .top, spacing: 10) {
+                                Text(g.disputed ? "?" : g.won ? "W" : "L")
+                                    .font(.caption.bold()).foregroundStyle(.white)
+                                    .frame(width: 26, height: 26)
+                                    .background(g.disputed ? Color.gray : g.won ? Color.green : Color.red, in: Circle())
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("\(name(g.leaderId)) vs \(name(g.opponentId))").font(.subheadline.weight(.semibold))
+                                    Text([g.date, g.wentFirst ? "First" : "Second",
+                                          g.source == .both ? "Logged by both" : g.source == .mine ? "Logged by you" : "Logged by \(Friends.name(friend))"]
+                                        .joined(separator: " · "))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                Section {
+                    Text("A game you both logged (same day, same Leaders) counts once. Their games count once their app has synced.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Button("Remove friend", role: .destructive) { confirmingRemove = true }
+                }
+            }
+        }
+        .navigationTitle(Friends.name(friend))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        .task {
+            do {
+                theirs = try await friendsStore.games(of: friend)
+            } catch {
+                theirs = []
+                problem = "Couldn't load \(Friends.name(friend))'s games, so only yours count for now. \(FriendsStore.message(error))"
+            }
+        }
+        .confirmationDialog("Remove \(Friends.name(friend)) from your friends? Your logged games stay.",
+                            isPresented: $confirmingRemove, titleVisibility: .visible) {
+            Button("Remove friend", role: .destructive) {
+                Task {
+                    if let error = await friendsStore.remove(friend) { problem = error } else { dismiss() }
+                }
+            }
+        }
     }
 }
 
@@ -164,7 +376,11 @@ private struct RateCell: View {
 /// The form: deck (remembered), opponent's Leader, won/lost, first/second, where, date, note.
 private struct LogGameView: View {
     let repository: DeckRepository
+    /// Complete decks only.
     let decks: [Deck]
+    /// Whether some decks were left out for not being complete.
+    let hiddenDecks: Bool
+    let friends: [Friend]
     let playRates: PlayRateStore
     let store: GameLogStore
 
@@ -178,6 +394,7 @@ private struct LogGameView: View {
     @State private var date = Date()
     @State private var note = ""
     @State private var picking: PickTarget?
+    @State private var friendId = ""
 
     private enum PickTarget: String, Identifiable {
         case own, opponent
@@ -190,12 +407,24 @@ private struct LogGameView: View {
 
     var body: some View {
         Form {
-            Section("Your deck") {
+            Section {
                 Picker("Deck", selection: $deckId) {
-                    ForEach(decks) { d in Text(d.name).tag(d.id.uuidString.lowercased()) }
+                    ForEach(decks) { d in Text(GameLog.deckChoiceLabel(name: d.name, format: d.format)).tag(d.id.uuidString.lowercased()) }
                     Text(ownLeader.map { "\(card($0)?.name ?? $0) (no saved deck)" } ?? "No saved deck").tag("")
                 }
                 Button("Another Leader…") { picking = .own }
+            } header: {
+                Text("Your deck")
+            } footer: {
+                if hiddenDecks { Text("Only complete decks (a Leader and 50 cards) are listed.") }
+            }
+            if !friends.isEmpty {
+                Section("Opponent (optional)") {
+                    Picker("Opponent", selection: $friendId) {
+                        Text("Not a friend").tag("")
+                        ForEach(friends) { f in Text(Friends.name(f)).tag(f.id) }
+                    }
+                }
             }
             Section("Opponent's Leader") {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -246,7 +475,7 @@ private struct LogGameView: View {
                 Button("Save") {
                     guard let leaderId, let opponent, let won, let wentFirst else { return }
                     store.log(date: GameLog.day(of: date), leaderId: leaderId, deckId: deck.map { $0.id.uuidString.lowercased() },
-                              opponentId: opponent, won: won, wentFirst: wentFirst, venue: venue, note: note)
+                              opponentId: opponent, friendId: friendId.isEmpty ? nil : friendId, won: won, wentFirst: wentFirst, venue: venue, note: note)
                     dismiss()
                 }
                 .disabled(leaderId == nil || opponent == nil || won == nil || wentFirst == nil)

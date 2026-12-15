@@ -38,6 +38,8 @@ struct LoggedGame: Codable, Equatable, Identifiable {
     var deckId: String?
     /// The opponent's Leader.
     var opponentId: String
+    /// The opponent, when it was a friend (their account ID; ticket #191, Friends.swift).
+    var friendId: String? = nil
     var won: Bool
     var wentFirst: Bool
     /// Any text: an unknown venue reads as `.other` (see `GameLog.venue(of:)`).
@@ -101,11 +103,12 @@ enum GameLog {
 
     static func venue(of game: LoggedGame) -> Venue { Venue(rawValue: game.venue) ?? .other }
 
-    /// Only known values: an unknown venue is "other", an empty note or deck is left out, a long note is cut.
+    /// Only known values: an unknown venue is "other", an empty note, deck or friend is left out, a long note is cut.
     static func normalize(_ game: LoggedGame) -> LoggedGame {
         var out = game
         out.venue = venue(of: game).rawValue
         if out.deckId?.isEmpty == true { out.deckId = nil }
+        if out.friendId?.isEmpty == true { out.friendId = nil }
         let note = String((game.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNoteLength))
         out.note = note.isEmpty ? nil : note
         return out
@@ -225,6 +228,16 @@ enum GameLog {
         }
     }
 
+    /// Whether a game can be logged with a deck: complete ones only (a Leader and a full 50-card main deck).
+    static func isLoggable(leaderID: String?, mainDeckCount: Int) -> Bool {
+        !(leaderID ?? "").isEmpty && mainDeckCount == DeckRules.mainDeckSize
+    }
+
+    /// How a deck is offered in Log a game: its name and whether it's Competitive or Casual.
+    static func deckChoiceLabel(name: String, format: DeckFormat) -> String {
+        "\(name) (\(format.name))"
+    }
+
     /// The game logged last (by when it was logged): the form starts from its deck and venue.
     static func lastLogged(_ games: [LoggedGame]) -> LoggedGame? {
         var last: LoggedGame?
@@ -260,10 +273,10 @@ final class GameLogStore {
     }
 
     /// Logs a game: the ID and logged time are filled in.
-    func log(date: String, leaderId: String, deckId: String?, opponentId: String, won: Bool, wentFirst: Bool,
+    func log(date: String, leaderId: String, deckId: String?, opponentId: String, friendId: String? = nil, won: Bool, wentFirst: Bool,
              venue: Venue, note: String?, now: Date = Date()) {
         let game = GameLog.normalize(LoggedGame(id: UUID().uuidString.lowercased(), date: date, leaderId: leaderId, deckId: deckId,
-                                                opponentId: opponentId, won: won, wentFirst: wentFirst, venue: venue.rawValue,
+                                                opponentId: opponentId, friendId: friendId, won: won, wentFirst: wentFirst, venue: venue.rawValue,
                                                 note: note, loggedAt: BackupService.string(from: now)))
         replace([game] + games)
     }

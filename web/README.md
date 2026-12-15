@@ -209,6 +209,32 @@ the devices' side: `src/state/sync.ts`, `Sync/SyncService.swift`, `data/sync/Syn
 - Limits: 1.5 MB per document, 2,000 documents per account, 200 changes per push. Synced documents are
   part of the account export and deleted with the account.
 
+### Friends and head-to-head scores
+
+Ticket #191. Signed-in players add each other by friend code (8 characters, no look-alikes) or invite
+link (`/#/games?friend=CODE`, which opens My games and offers to add them), then pick a friend as the
+opponent when logging a game. Server: `worker/friends.ts`, tables `friend_profiles` and `friendships`
+(migration `0004_friends.sql`). Logic: `src/lib/friends.ts` ↔ `DeckBuilding/Friends.swift` ↔
+`domain/Friends.kt` (same tests); network: `src/state/friends.ts`, `Account/FriendsService.swift`,
+`data/account/FriendsClient.kt`.
+
+| Route | What it does |
+|---|---|
+| `GET /api/friends` | `{code, name, friends: [{id, name, since}]}` (makes the code on first use) |
+| `POST /api/friends` | `{code}`: adds that player, both ways (`not_found`, `self`, `already_friends`, `too_many_friends`) |
+| `PUT /api/friends/name` | `{name}`: the name friends see (max 30; `null` clears it) |
+| `POST /api/friends/code` | a new code; the old one and its invite links stop working |
+| `DELETE /api/friends/:id` | removes the friend, both ways |
+| `GET /api/friends/:id/games` | the friend's synced games logged against you: `{games: [{id, date, leaderId, opponentId, won, wentFirst, loggedAt}]}` |
+
+- A logged game carries `friendId` (the friend's account ID). The friend's games are read from their
+  synced `game:<id>` documents, so they count once their device has synced. Notes, decks and other
+  games are never shared; friends never see sign-in names or emails.
+- Head-to-head (`matchGames`): two logs are the same game when they're on the same day with the two
+  Leaders the other way round, paired in logging order; such a game counts once. If both players
+  logged the same result it's *disputed* and left out of the score.
+- Friends are part of the account export and removed with the account. 200 friends at most.
+
 ### Practice statistics (no sign-in)
 
 `worker/practice.ts`, ticket #168: after a Practice round the apps send the *kind* of hand they
