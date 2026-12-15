@@ -24,6 +24,8 @@ struct DeckBuilderView: View {
     @State private var isComparing = false
     @State private var isPrepping = false
     @State private var isSharingImage = false
+    @State private var isRenaming = false
+    @State private var newName = ""
     @State private var artCard: Card?
     /// Marketplace and option chosen in Settings → Quick buy.
     @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
@@ -68,6 +70,10 @@ struct DeckBuilderView: View {
         }
         .toolbar {
             Menu {
+                Button("Rename…") {
+                    newName = model.deck.name
+                    isRenaming = true
+                }
                 Button("Move to \(model.format.other.name)") { model.switchFormat() }
                 Button("Quick buy · \(market.name)", action: quickBuy)
                     .disabled(model.leader == nil && model.deckCards.isEmpty)
@@ -85,6 +91,12 @@ struct DeckBuilderView: View {
                         .disabled(model.leader == nil)
                 }
             } label: { Image(systemName: "ellipsis.circle") }
+        }
+        // Deck names are unique (DeckNames): a taken or empty name is refused with a message, as on the website and Android.
+        .alert("Rename deck", isPresented: $isRenaming) {
+            TextField("Deck name", text: $newName)
+            Button("Cancel", role: .cancel) {}
+            Button("Rename") { model.rename(to: newName) }
         }
         .sheet(isPresented: $isTestingHand) {
             NavigationStack {
