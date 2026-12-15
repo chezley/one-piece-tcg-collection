@@ -165,7 +165,8 @@ final class MigrationTests: XCTestCase {
     func testMigrationPlanStartsAtVersionOne() {
         XCTAssertEqual(AppMigrationPlan.schemas.first?.versionIdentifier, Schema.Version(1, 0, 0))
         XCTAssertEqual(CurrentSchema.versionIdentifier, Schema.Version(2, 0, 0))
-        XCTAssertEqual(AppMigrationPlan.schemas.count, 1)
-        XCTAssertTrue(AppMigrationPlan.stages.isEmpty)
+        // V1 -> V2 (graded copies): one lightweight stage.
+        XCTAssertEqual(AppMigrationPlan.schemas.map { $0.versionIdentifier }, [Schema.Version(1, 0, 0), Schema.Version(2, 0, 0)])
+        XCTAssertEqual(AppMigrationPlan.stages.count, 1)
     }
 }
