@@ -57,7 +57,7 @@ export function AccountPanel() {
         <>
           <p className="muted small">
             Signing in is optional: everything works without an account, and your collection and decks stay in this browser.
-            Sign in to sync your collection, decks and marketplace settings with the iOS and Android apps and your other browsers.
+            Sign in to sync your collection, decks, logged games and marketplace settings with the iOS and Android apps and your other browsers.
           </p>
           <SignInButtons providers={AUTH_PROVIDERS.map((p) => p.id).filter((p) => state.config.providers.includes(p))} onPress={signIn} />
         </>

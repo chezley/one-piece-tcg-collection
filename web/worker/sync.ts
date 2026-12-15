@@ -5,12 +5,12 @@
 
 import type { Db, Stmt } from './db';
 
-/** collection | settings | deck:<id>. Deck IDs are UUIDs (older browsers made shorter ones). */
-export const DOC_ID = /^(collection|settings|deck:[A-Za-z0-9_-]{1,100})$/;
+/** collection | settings | deck:<id> | game:<id>. Deck and game IDs are UUIDs (older browsers made shorter deck IDs). */
+export const DOC_ID = /^(collection|settings|(deck|game):[A-Za-z0-9_-]{1,100})$/;
 /** Largest document body (JSON text). A 5,000-entry collection is about 500 KB; D1 rows hold 2 MB. */
 export const MAX_BODY_BYTES = 1_500_000;
-/** Most documents one account keeps (decks and their tombstones, plus collection and settings). */
-export const MAX_DOCS = 2_000;
+/** Most documents one account keeps (decks, logged games and their tombstones, plus collection and settings). */
+export const MAX_DOCS = 10_000;
 /** Most changes one push may carry. */
 export const MAX_CHANGES = 200;
 
@@ -69,8 +69,8 @@ export function parseChanges(body: unknown): Change[] {
     if (typeof id !== 'string' || !DOC_ID.test(id) || seen.has(id)) throw new SyncError('bad_request');
     if (!Number.isSafeInteger(baseVersion) || (baseVersion as number) < 0) throw new SyncError('bad_request');
     const isDeleted = deleted === true;
-    // Only decks can be deleted; the collection and settings always exist.
-    if (isDeleted && !id.startsWith('deck:')) throw new SyncError('bad_request');
+    // Only decks and games can be deleted; the collection and settings always exist.
+    if (isDeleted && !id.startsWith('deck:') && !id.startsWith('game:')) throw new SyncError('bad_request');
     if (!isDeleted && (docBody === undefined || docBody === null || typeof docBody !== 'object')) throw new SyncError('bad_request');
     seen.add(id);
     return { id, baseVersion: baseVersion as number, body: isDeleted ? null : docBody, deleted: isDeleted };

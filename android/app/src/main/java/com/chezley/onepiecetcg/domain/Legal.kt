@@ -43,12 +43,12 @@ object Legal {
     }
 
     /** Date the privacy policy last changed (YYYY-MM-DD). */
-    const val PRIVACY_UPDATED = "2026-12-10"
+    const val PRIVACY_UPDATED = "2026-12-15"
 
     /** The privacy policy, in plain language. */
     val PRIVACY_POLICY: List<PolicySection> = listOf(
         PolicySection("The short version", listOf(
-            "Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store what is needed to sign you in, and your collection, decks and marketplace settings so they sync between your devices (see Accounts and Sync). Practice rounds add to anonymous totals that show how other players decided (see Practice statistics). There are no analytics, no ads and no tracking, and we never sell or share your personal data.",
+            "Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store what is needed to sign you in, and your collection, decks, logged games and marketplace settings so they sync between your devices (see Accounts and Sync). Practice rounds add to anonymous totals that show how other players decided (see Practice statistics). There are no analytics, no ads and no tracking, and we never sell or share your personal data.",
         )),
         PolicySection("What is stored, and where", listOf(
             "Your collection, decks and settings are saved on your device: in your browser storage on the website, and in the app on iOS and Android. Signed out, they are never sent to us. Signed in, they are synced through your account (see Sync).",
@@ -63,7 +63,7 @@ object Legal {
             "You can download everything we store about your account with Settings → Account → Export account data, and delete your account at any time with Settings → Account → Delete account, which deletes all of its data straight away. Deleting your account does not delete the collection and decks on your device.",
         )),
         PolicySection("Sync", listOf(
-            "While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates) and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).",
+            "While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates), the games you log in My games (date, Leaders, deck, result, who went first, venue and note) and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).",
             "Each device also keeps the copy it last synced, and before its first sync a backup of the data it had. Your synced data is part of Export account data and is deleted straight away with Delete account. Signing out stops syncing; the data on your device stays.",
         )),
         PolicySection("Practice statistics", listOf(

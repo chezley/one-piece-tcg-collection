@@ -86,10 +86,18 @@ describe('sync API', () => {
     expect((await push([{ id: 'collection', baseVersion: 0, body: [{ cardId: 'X' }] }], other)).results[0].ok).toBe(true);
   });
 
+  it('stores logged games and their deletions', async () => {
+    expect((await push([{ id: 'game:g1', baseVersion: 0, body: { id: 'g1' } }])).results[0]).toEqual({ id: 'game:g1', ok: true, version: 1 });
+    expect((await push([{ id: 'game:g1', baseVersion: 1, deleted: true }])).results[0]).toEqual({ id: 'game:g1', ok: true, version: 2 });
+    expect((await pull({ 'game:g1': 1 })).docs).toEqual([{ id: 'game:g1', version: 2, body: null, deleted: true, updatedAt: now }]);
+  });
+
   it('rejects malformed changes', async () => {
     const bad = [
       [{ id: 'other', baseVersion: 0, body: {} }],
       [{ id: 'deck:a/b', baseVersion: 0, body: {} }],
+      [{ id: 'game:a b', baseVersion: 0, body: {} }],
+      [{ id: 'match:a', baseVersion: 0, body: {} }],
       [{ id: 'collection', baseVersion: -1, body: [] }],
       [{ id: 'collection', baseVersion: 1.5, body: [] }],
       [{ id: 'collection', baseVersion: 1, deleted: true }],
