@@ -101,7 +101,7 @@ final class FriendsStore: ObservableObject {
         Friends.errorMessage((error as? AccountStore.APIError)?.code ?? "failed")
     }
 
-    private func run(_ action: @escaping () async throws -> String) async -> String {
+    private func run(_ action: @MainActor () async throws -> String) async -> String {
         do {
             let message = try await action()
             await reload()
