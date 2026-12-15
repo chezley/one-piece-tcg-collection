@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { setCardTrail, useListNav } from '../components/Shortcuts';
 import { CardImage, Chip, COLOR_SWATCH, Empty, PageHeader, RarityChips, useIncremental } from '../components/ui';
 import { totalsByPrinting } from '../lib/collection';
 import { BULK_COPIES } from '../lib/deckRules';
@@ -57,6 +58,10 @@ export function BrowsePage() {
   const results = useMemo(() => filterCards(catalog.cards, filters, ownedTotals), [catalog.cards, filters, ownedTotals]);
   const { visible, more, sentinel } = useIncremental(results);
   const rarities = useMemo(() => raritiesIn(catalog.cards), [catalog.cards]);
+  // Keyboard: j / k / arrows move between cards, Enter opens, + / − add or remove one standard copy.
+  const grid = useRef<HTMLDivElement>(null);
+  useListNav(grid, (cardId, delta) => addOwnedCopies(cardId, delta));
+  useEffect(() => setCardTrail(results.map((c) => c.id)), [results]);
   const activeCount =
     [filters.set, filters.color, filters.category, filters.cost].filter((v) => v !== null).length +
     (filters.rarities.length ? 1 : 0) +
@@ -137,12 +142,12 @@ export function BrowsePage() {
       {results.length === 0 ? (
         <Empty title="No cards match">Try a different search or clear the filters.</Empty>
       ) : (
-        <div className="card-grid">
+        <div className="card-grid" ref={grid}>
           {visible.map((card) => {
             const owned = ownedTotals.get(card.id) ?? 0;
             const standard = byPrinting.get(card.id) ?? 0;
             return (
-              <div key={card.id} className="grid-cell">
+              <div key={card.id} className="grid-cell" data-nav-item data-card-id={card.id}>
                 <Link to={`/card/${card.id}`} className="grid-card">
                   <CardImage card={card} />
                   {owned > 0 && <span className="owned-badge">×{owned}</span>}

@@ -33,6 +33,11 @@ class AppSettings(context: Context) {
     val marketplace: StateFlow<Marketplace> = _marketplace.asStateFlow()
     fun setMarketplace(value: Marketplace) { prefs.edit().putString("marketplace", value.name).apply(); _marketplace.value = value }
 
+    /** Settings → Keyboard: Ctrl+1 to Ctrl+7 switch tabs, Ctrl+/ shows every shortcut (domain/Shortcuts.kt). On by default. */
+    private val _shortcutsEnabled = MutableStateFlow(prefs.getBoolean("shortcutsEnabled", true))
+    val shortcutsEnabled: StateFlow<Boolean> = _shortcutsEnabled.asStateFlow()
+    fun setShortcutsEnabled(value: Boolean) { prefs.edit().putBoolean("shortcutsEnabled", value).apply(); _shortcutsEnabled.value = value }
+
     /** Quick buy: "Only cards I don't own yet". */
     private val _quickBuyOnlyMissing = MutableStateFlow(prefs.getBoolean("quickBuyOnlyMissing", false))
     val quickBuyOnlyMissing: StateFlow<Boolean> = _quickBuyOnlyMissing.asStateFlow()

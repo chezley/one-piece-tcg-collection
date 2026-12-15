@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { setCardTrail, useListNav } from '../components/Shortcuts';
 import { CardImage, Chip, ColorDots, Empty, GradeBadge, PageHeader, RarityChips, Stepper } from '../components/ui';
 import { raritiesIn } from '../lib/search';
 import { DEFAULT_BINDER_OPTIONS, POCKETS_PER_PAGE, type PocketsPerPage } from '../lib/binder';
@@ -92,6 +93,10 @@ function CollectionListView() {
     () => raritiesIn(owned.flatMap((o) => (o.quantity > 0 ? [cardsById.get(o.cardId)] : [])).filter((c) => c !== undefined)),
     [owned, cardsById],
   );
+  // Keyboard: j / k / arrows move between rows, Enter opens, + / − step the row's copies.
+  const list = useRef<HTMLUListElement>(null);
+  useListNav(list);
+  useEffect(() => setCardTrail([...new Set(rows.map((r) => r.card.id))]), [rows]);
   const altCopies = owned.filter((o) => matchesPrintingFilter(o, 'alternate')).reduce((s, o) => s + o.quantity, 0);
 
   const copies = owned.reduce((s, o) => s + o.quantity, 0);
@@ -133,13 +138,13 @@ function CollectionListView() {
             ))}
           </div>
           <RarityChips options={ownedRarities} selected={rarities} onChange={setRarities} />
-          <ul className="list">
+          <ul className="list" ref={list}>
             {rows.map(({ card, printing, quantity, grading }) => {
               const alternate = printing !== card.id;
               if (grading) {
                 const key = `${card.id}|${printing}|${gradingKey(grading)}`;
                 return (
-                  <li key={key} className="list-row">
+                  <li key={key} className="list-row" data-nav-item data-card-id={card.id}>
                     <Link to={`/card/${card.id}`} state={{ printing }} className="list-main">
                       <CardImage card={card} size="sm" printing={printing} grading={grading} />
                       <span className="list-text">
@@ -163,7 +168,7 @@ function CollectionListView() {
               // The card's copies across all its printings, shown as "(3)" in the stepper.
               const total = ownedTotals.get(card.id) ?? quantity;
               return (
-                <li key={`${card.id}|${printing}`} className="list-row">
+                <li key={`${card.id}|${printing}`} className="list-row" data-nav-item data-card-id={card.id}>
                   <Link to={`/card/${card.id}`} state={{ printing }} className="list-main">
                     <CardImage card={card} size="sm" printing={printing} />
                     <span className="list-text">

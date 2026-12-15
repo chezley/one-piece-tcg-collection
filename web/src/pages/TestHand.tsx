@@ -1,3 +1,4 @@
+import { usePageKeys } from '../components/Shortcuts';
 import { useMemo, useState } from 'react';
 import { CardImage, Modal } from '../components/ui';
 import {
@@ -59,6 +60,8 @@ export function TestHand({
     setRandom(() => r);
     setHand(dealHand(cards, r, first, life));
   };
+  // n deals a new hand (components/Shortcuts.tsx).
+  usePageKeys((e) => (e.key === 'n' ? (deal(), true) : false), { modal: true });
   const setTurnOrder = (first: boolean) => {
     setGoingFirst(first);
     deal(first);

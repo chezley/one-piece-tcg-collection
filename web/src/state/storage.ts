@@ -34,6 +34,8 @@ export const KEYS = {
   binderView: 'optcg.binderView.v1',
   /** How the deck builder shows the deck: 'grid' (default) or 'list'. */
   deckView: 'optcg.deckView.v1',
+  /** Keyboard shortcuts on/off and whether the bottom-right hint shows (components/Shortcuts.tsx). */
+  shortcuts: 'optcg.shortcuts.v1',
 } as const;
 
 /**
