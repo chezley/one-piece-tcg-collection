@@ -9,6 +9,7 @@ import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.data.model.CardCondition
 import com.chezley.onepiecetcg.data.model.CardSet
 import com.chezley.onepiecetcg.data.model.OwnedCard
+import com.chezley.onepiecetcg.domain.Grading
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -99,6 +100,48 @@ class RoomCardRepository(
         setOwnedQuantity(card, current + delta, printing)
     }
 
+    override suspend fun addGradedCopy(card: Card, grading: Grading, printing: String?): Boolean {
+        val g = grading.normalized() ?: return false
+        val stored = storedPrinting(card, printing)
+        val same = ownedCardDao.getGradedEntries(card.id).firstOrNull { it.printing == stored && it.grading?.key == g.key }
+        if (same != null) {
+            if (g.certNumber != null) return false
+            ownedCardDao.update(same.copy(quantity = same.quantity + 1))
+        } else {
+            ownedCardDao.insert(
+                OwnedCardEntity(cardId = card.id, quantity = 1, condition = CardCondition.NEAR_MINT,
+                                dateAdded = System.currentTimeMillis(), printing = stored).withGrading(g),
+            )
+        }
+        return true
+    }
+
+    override suspend fun editGrading(entry: OwnedCard, grading: Grading) {
+        val g = grading.normalized() ?: return
+        val current = ownedCardDao.getById(entry.id) ?: return
+        val old = current.grading ?: return
+        if (old.key == g.key) {
+            ownedCardDao.update(current.withGrading(g))
+            return
+        }
+        val target = ownedCardDao.getGradedEntries(entry.card.id)
+            .firstOrNull { it.id != current.id && it.printing == current.printing && it.grading?.key == g.key }
+        if (target == null) {
+            ownedCardDao.update(current.withGrading(g))
+        } else if (g.certNumber == null) {
+            ownedCardDao.update(target.copy(quantity = target.quantity + current.quantity))
+            ownedCardDao.delete(current)
+        } // else: that certification number is already in the collection
+    }
+
+    override suspend fun gradeRawCopy(card: Card, grading: Grading, printing: String?): Boolean {
+        val stored = storedPrinting(card, printing)
+        val from = ownedCardDao.getPrintingEntries(card.id, stored).maxByOrNull { it.dateAdded } ?: return false
+        if (grading.normalized() == null || !addGradedCopy(card, grading, printing)) return false
+        if (from.quantity > 1) ownedCardDao.update(from.copy(quantity = from.quantity - 1)) else ownedCardDao.delete(from)
+        return true
+    }
+
     /** How a printing is stored: null for the standard art (the card's own ID or no printing). */
     private fun storedPrinting(card: Card, printing: String?): String? = printing?.takeIf { it != card.id }
 
@@ -109,7 +152,7 @@ class RoomCardRepository(
         condition = condition,
         dateAdded = dateAdded,
         printing = printing,
-    )
+    ).withGrading(grading)
 
     private fun OwnedCardEntity.toDomainWith(card: Card): OwnedCard = OwnedCard(
         id = id,
@@ -118,5 +161,6 @@ class RoomCardRepository(
         condition = condition,
         dateAdded = dateAdded,
         printing = printing,
+        grading = grading,
     )
 }

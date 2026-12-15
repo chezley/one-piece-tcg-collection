@@ -3,6 +3,9 @@
 
     <!-- Card art is loaded from the official card list. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Collection → Scan reads cards with the camera (asked for when the scanner opens). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -28,7 +31,31 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="logposedeck" android:host="auth" />
             </intent-filter>
+            <!-- The website's QR code (Collection → Scan) opens the scanner: a verified App Link.
+                 Needs /.well-known/assetlinks.json on the site (web/worker/appLinks.ts, set
+                 ANDROID_CERT_SHA256); unverified, Android opens the link in the browser scanner. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="logposedeck.com" />
+                <data android:host="www.logposedeck.com" />
+                <data android:path="/scan" />
+                <data android:path="/scan/" />
+            </intent-filter>
         </activity>
+
+        <!-- Shares files the app makes (Decks → Share as image) from the cache. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

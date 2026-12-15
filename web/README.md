@@ -20,8 +20,8 @@ npm run build    # -> web/dist
 
 ## Deployment
 
-Hosted on Cloudflare Workers in three stages (`wrangler.jsonc`):
-Testing (`testing` branch, private), Staging (`staging`, private) and
+Hosted on Cloudflare Workers in four stages (`wrangler.jsonc`):
+Develop (`develop` branch, private), Testing (`testing`, private), Staging (`staging`, private) and
 Production (`main`, public) at **https://optcg.chezley-1997.workers.dev**.
 `.github/workflows/deploy.yml` rebuilds and publishes a stage whenever its
 branch changes `web/`, `VERSION`, the catalog, play rates or prices; you can
@@ -134,6 +134,38 @@ needs `pip install pillow`):
 npm run fetch-art   # writes public/art/ (gitignored)
 ```
 
+## Scanner (Collection → Scan)
+
+On a phone, `#/scan` (`src/pages/ScanPage.tsx`) opens the rear camera and reads the card number
+(and a grading slab's label) with tesseract.js; the matching rules are `src/lib/cardScan.ts`,
+shared with iOS and Android. The OCR worker, its WebAssembly cores and the English data (~11 MB,
+only downloaded when the scanner opens) are copied from `node_modules` into `public/ocr/` by
+`scripts/sync-data.mjs` (gitignored), so nothing loads from a CDN. Camera pictures never leave
+the device.
+
+On a computer the page shows a QR code for `<this site>/scan`. The Worker (`worker/appLinks.ts`)
+redirects `/scan` to `/#/scan`, and serves the files that let the phone open the app's scanner
+instead of the browser:
+
+### Scanner app links (owner setup)
+
+| File | Needs | Where it comes from |
+|------|-------|--------------------|
+| `/.well-known/apple-app-site-association` | `APPLE_TEAM_ID` | Apple Developer → Membership (already set if Sign in with Apple is configured); optional `APPLE_APP_ID` (default `com.chezley.onepiecetcg`) |
+| `/.well-known/assetlinks.json` | `ANDROID_CERT_SHA256` | Play Console → Test and release → App integrity → App signing → *App signing key certificate* SHA-256 (`AB:CD:…`, several allowed, comma-separated) |
+
+Set them as Worker secrets so deploys keep them (plain `vars` in the dashboard are replaced on
+every `wrangler deploy`), e.g. for production:
+
+```bash
+npx wrangler secret put ANDROID_CERT_SHA256
+```
+
+Until a value is set its file is a 404 and the QR link simply opens the browser scanner. The
+iOS App ID also needs the **Associated Domains** capability (`OnePieceTCG/README.md`). App links
+only cover `logposedeck.com` and `www.`: the Develop/Testing/Staging hosts are behind Cloudflare
+Access, so there the QR code always opens the browser scanner.
+
 ## Accounts (optional sign-in)
 
 Signing in is optional: everything works signed out. Settings → Account signs in with **Apple,
@@ -209,6 +241,32 @@ the devices' side: `src/state/sync.ts`, `Sync/SyncService.swift`, `data/sync/Syn
 - Limits: 1.5 MB per document, 2,000 documents per account, 200 changes per push. Synced documents are
   part of the account export and deleted with the account.
 
+### Friends and head-to-head scores
+
+Ticket #191. Signed-in players add each other by friend code (8 characters, no look-alikes) or invite
+link (`/#/games?friend=CODE`, which opens My games and offers to add them), then pick a friend as the
+opponent when logging a game. Server: `worker/friends.ts`, tables `friend_profiles` and `friendships`
+(migration `0004_friends.sql`). Logic: `src/lib/friends.ts` ↔ `DeckBuilding/Friends.swift` ↔
+`domain/Friends.kt` (same tests); network: `src/state/friends.ts`, `Account/FriendsService.swift`,
+`data/account/FriendsClient.kt`.
+
+| Route | What it does |
+|---|---|
+| `GET /api/friends` | `{code, name, friends: [{id, name, since}]}` (makes the code on first use) |
+| `POST /api/friends` | `{code}`: adds that player, both ways (`not_found`, `self`, `already_friends`, `too_many_friends`) |
+| `PUT /api/friends/name` | `{name}`: the name friends see (max 30; `null` clears it) |
+| `POST /api/friends/code` | a new code; the old one and its invite links stop working |
+| `DELETE /api/friends/:id` | removes the friend, both ways |
+| `GET /api/friends/:id/games` | the friend's synced games logged against you: `{games: [{id, date, leaderId, opponentId, won, wentFirst, loggedAt}]}` |
+
+- A logged game carries `friendId` (the friend's account ID). The friend's games are read from their
+  synced `game:<id>` documents, so they count once their device has synced. Notes, decks and other
+  games are never shared; friends never see sign-in names or emails.
+- Head-to-head (`matchGames`): two logs are the same game when they're on the same day with the two
+  Leaders the other way round, paired in logging order; such a game counts once. If both players
+  logged the same result it's *disputed* and left out of the score.
+- Friends are part of the account export and removed with the account. 200 friends at most.
+
 ### Practice statistics (no sign-in)
 
 `worker/practice.ts`, ticket #168: after a Practice round the apps send the *kind* of hand they
@@ -226,18 +284,18 @@ is limited to 30 requests per IP per 10 minutes. The apps show percentages from 
 
 ### Owner setup checklist
 
-Do this once per stage (Testing, Staging, Production). Testing and Staging sit behind Cloudflare
+Do this once per stage (Develop, Testing, Staging, Production). Develop, Testing and Staging sit behind Cloudflare
 Access, so the iOS app always talks to Production (`https://logposedeck.com`); test the app flows
 against Production, or temporarily change `Account.apiOrigin`.
 
 1. **Cloudflare**: switch to the Workers Paid plan ($5/month). Create the databases:
-   `npx wrangler d1 create optcg-testing`, `optcg-staging`, `optcg`. In GitHub → Settings →
-   Environments → `testing` / `staging` / `production`, add the **variable** `D1_DATABASE_ID`
+   `npx wrangler d1 create optcg-develop`, `optcg-testing`, `optcg-staging`, `optcg`. In GitHub → Settings →
+   Environments → `develop` / `testing` / `staging` / `production`, add the **variable** `D1_DATABASE_ID`
    with each database's ID. The next deploy binds it and applies `migrations/`.
    The `CLOUDFLARE_API_TOKEN` secret needs the **D1 Edit** permission as well as Workers.
 2. **Google**: Google Cloud Console → APIs & Services → Credentials → OAuth client ID, type *Web
    application*. Authorized redirect URIs: `https://logposedeck.com/api/auth/google/callback`
-   (and the `testing.` / `staging.` hosts). Consent screen scopes: `openid`, `email`, `profile`.
+   (and the `develop.` / `testing.` / `staging.` hosts). Consent screen scopes: `openid`, `email`, `profile`.
 3. **Discord**: discord.com/developers → New Application → OAuth2. Redirect:
    `https://logposedeck.com/api/auth/discord/callback` (and the other stages). Scopes used:
    `identify email`.

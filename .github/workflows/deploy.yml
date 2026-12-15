@@ -3,12 +3,14 @@ name: Deploy website to Cloudflare
 # Builds web/ and deploys it to the Cloudflare Worker for the branch's stage
 # (config: web/wrangler.jsonc):
 #
+#   develop    -> https://optcg-develop.chezley-1997.workers.dev  (private)
 #   testing    -> https://optcg-testing.chezley-1997.workers.dev  (private)
 #   staging    -> https://optcg-staging.chezley-1997.workers.dev  (private)
 #   main       -> https://optcg.chezley-1997.workers.dev          (public, Production)
 #
-# Changes flow testing -> staging -> main through pull requests (see CLAUDE.md
-# "Testing, Staging, Production"). Testing and Staging are locked with
+# Changes flow develop -> testing -> staging -> main through pull requests (see
+# CLAUDE.md "Develop, Testing, Staging, Production"). Develop, Testing and
+# Staging are locked with
 # Cloudflare Access in the Cloudflare dashboard.
 #
 # Needs the repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
@@ -17,7 +19,7 @@ name: Deploy website to Cloudflare
 
 on:
   push:
-    branches: [testing, staging, main]
+    branches: [develop, testing, staging, main]
     paths:
       - web/**
       - VERSION
@@ -39,7 +41,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: contains(fromJSON('["testing", "staging", "main"]'), github.ref_name)
+    if: contains(fromJSON('["develop", "testing", "staging", "main"]'), github.ref_name)
     runs-on: ubuntu-latest
     environment:
       name: ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
@@ -53,6 +55,7 @@ jobs:
             main)    env="";        worker=optcg ;;
             staging) env=staging;   worker=optcg-staging ;;
             testing) env=testing;   worker=optcg-testing ;;
+            develop) env=develop;   worker=optcg-develop ;;
           esac
           echo "env=$env" >> "$GITHUB_OUTPUT"
           echo "url=https://$worker.chezley-1997.workers.dev" >> "$GITHUB_OUTPUT"
@@ -88,7 +91,7 @@ jobs:
       - run: cp -r card-art web/dist/art && du -sh web/dist/art
       # Accounts (web/worker): bind the stage's D1 database and the shared OAuth keys in the
       # Cloudflare Secrets Store, and bring the database schema up to date. The
-      # database ID is the variable D1_DATABASE_ID of this GitHub environment (testing, staging,
+      # database ID is the variable D1_DATABASE_ID of this GitHub environment (develop, testing, staging,
       # production); until the owner sets it, the stage deploys with accounts off. See web/README.md.
       - name: Bind D1 and Secrets Store, apply migrations
         working-directory: web

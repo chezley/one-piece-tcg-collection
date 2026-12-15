@@ -21,6 +21,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
+import androidx.test.core.app.ApplicationProvider
+import coil.Coil
+import coil.ImageLoader
+import coil.intercept.Interceptor
+import coil.request.ErrorResult
+import coil.request.ImageResult
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.MainActivity
 import com.chezley.onepiecetcg.domain.Rotation
@@ -32,11 +38,20 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 /**
  * Runs the real app (catalog seeding, Room, navigation) and walks through
  * every tab and the main flows, so a screen that crashes or loses its wiring
- * fails the build. Card art can't load here; cards render as colored tiles.
+ * fails the build.
+ *
+ * The tests never touch the network, so they behave the same on every machine
+ * (ticket #203). Card art fails at once (cards render as colored tiles), and
+ * the account, sync and data downloads stay offline under Robolectric (see
+ * `RemoteData` and `HttpTransport`). CI runners do have network access: the
+ * real card art used to download there, and decoding dozens of images kept
+ * the main thread busy until a wait timed out (ComposeTimeoutException /
+ * AppNotIdleException), depending on how fast the image server answered.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -44,13 +59,33 @@ import org.robolectric.annotation.Config
 class AppSmokeTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
-    /** Each test starts a fresh app: forget the previous test's database before the activity launches. */
+    /**
+     * Each test starts a fresh app: forget the previous test's database before the
+     * activity launches, and load no card art (see the class comment).
+     */
     @get:Rule val rules: RuleChain = RuleChain
         .outerRule(object : ExternalResource() {
-            override fun before() = AppGraph.resetForTests()
-            override fun after() = AppGraph.resetForTests()
+            override fun before() {
+                AppGraph.resetForTests()
+                Coil.setImageLoader(offlineImageLoader())
+            }
+            override fun after() {
+                AppGraph.resetForTests()
+                Coil.reset()
+            }
         })
         .around(compose)
+
+    /** An image loader that fails every request at once, without going to the network. */
+    private fun offlineImageLoader(): ImageLoader =
+        ImageLoader.Builder(ApplicationProvider.getApplicationContext())
+            .components {
+                add(object : Interceptor {
+                    override suspend fun intercept(chain: Interceptor.Chain): ImageResult =
+                        ErrorResult(null, chain.request, IOException("No network in tests"))
+                })
+            }
+            .build()
 
     /** The screen's vertical list (the alternate-arts strip scrolls horizontally). */
     private val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
@@ -60,6 +95,15 @@ class AppSmokeTest {
             compose.waitUntil(timeoutMs) { compose.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
         } catch (e: Throwable) {
             throw AssertionError("\"$text\" never appeared. Screen:\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 30), e)
+        }
+    }
+
+    /** Waits until one of [texts] (substrings) is on screen. */
+    private fun waitForAnyText(texts: List<String>, timeoutMs: Long = 20_000) {
+        try {
+            compose.waitUntil(timeoutMs) { texts.any { compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() } }
+        } catch (e: Throwable) {
+            throw AssertionError("None of $texts appeared. Screen:\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 30), e)
         }
     }
 
@@ -91,11 +135,17 @@ class AppSmokeTest {
         waitForText("Cardmarket opened and your list is copied", substring = true)
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
         assertEquals("1x Roronoa Zoro OP01-001 (V.2)\n1x Izo EB01-002 (V.1)", clipboard.primaryClip?.getItemAt(0)?.text?.toString()?.trim())
-        // Deck tools: test hand, health check and the tournament-list comparison.
-        for ((item, shows) in listOf("Test hand" to "Draw odds", "Health check" to "Cost curve", "Compare with tournament lists" to "Closest list (")) {
+        // Deck tools: test hand, health check and the tournament-list comparison. The comparison
+        // shows the closest list, or (when the daily data has no lists for this Leader, which
+        // happens as it rotates out) says there is nothing to compare with: either means it opened.
+        for ((item, shows) in listOf(
+            "Test hand" to listOf("Draw odds"),
+            "Health check" to listOf("Cost curve"),
+            "Compare with tournament lists" to listOf("Closest list (", "so there is nothing to compare with"),
+        )) {
             compose.onNodeWithContentDescription("Deck actions").performClick()
             compose.onNodeWithText(item).performClick()
-            waitForText(shows, substring = true)
+            waitForAnyText(shows)
             compose.onNodeWithText("Done").performClick()
         }
         // Competitive → Casual moves the deck to the other Decks tab.
@@ -108,6 +158,10 @@ class AppSmokeTest {
         waitForText("1/50")
         compose.onNodeWithText("Matchups").performClick()
         waitForText("Matchups", substring = true)
+        // Leave Matchups before the test ends: left open, it keeps the next test's Compose from
+        // ever going idle (importsATournamentListAndOpensSpoilers then times out).
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Casual (1)")
     }
 
     @Test
@@ -168,7 +222,9 @@ class AppSmokeTest {
         // Bundled results change daily: open the first event with lists, then its winner.
         compose.waitUntil(20_000) { compose.onAllNodesWithText(" lists", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText(" lists", substring = true).onFirst().performClick()
-        waitForText("Full results on", substring = true)
+        // Wait for the standings themselves: the "Full results on …" link sits
+        // below them and is off screen (never composed) for big events.
+        waitForText("1st")
         compose.onAllNodesWithText("1st").onFirst().performClick()
         waitForText("Main deck")
         // Enabled once the catalog has loaded and the list can be checked against the deck rules.

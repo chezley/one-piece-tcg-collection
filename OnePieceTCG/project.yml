@@ -27,8 +27,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chezley.onepiecetcg
         # Managed by tools/version.py from the repo-root VERSION file — do not edit by hand.
-        MARKETING_VERSION: "4.2.2"
-        CURRENT_PROJECT_VERSION: "40202"
+        MARKETING_VERSION: "5.2.0"
+        CURRENT_PROJECT_VERSION: "50200"
         PRODUCT_NAME: OnePieceTCG
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
@@ -36,6 +36,8 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "LogPoseDeck"
+        # Collection → Scan (Views/ScanView.swift).
+        INFOPLIST_KEY_NSCameraUsageDescription: "LogPoseDeck uses the camera to scan your cards and add them to your collection."
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

@@ -185,6 +185,22 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-img-sm { width: 40px; border-radius: 4px; }
 .card-img-lg { width: 100%; max-width: 360px; border-radius: 14px; }
+/* Slab badge on a graded copy ("PSA 10"). */
+.grade-badge {
+  position: absolute; left: 50%; top: 4%; transform: translateX(-50%); z-index: 1;
+  padding: 1px 6px; border-radius: 4px; border: 1px solid #b8bcc4;
+  background: linear-gradient(#ffffff, #dfe3ea); color: #9b1c1c;
+  font-weight: 800; font-size: 0.72rem; line-height: 1.3; white-space: nowrap; letter-spacing: 0.02em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.grade-badge.black-label { background: linear-gradient(#2a2a2a, #000); color: #e8c766; border-color: #555; }
+.grade-badge.inline { position: static; transform: none; display: inline-block; vertical-align: middle; }
+.card-img-sm .grade-badge { font-size: 0.5rem; padding: 0 2px; top: 2px; }
+.card-img-lg .grade-badge { font-size: 1rem; padding: 2px 10px; }
+.graded-form { display: grid; gap: 8px; margin-top: 8px; }
+.graded-form .row { flex-wrap: wrap; gap: 8px; }
+.graded-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.graded-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .card-tile {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 8%;
   color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -287,6 +303,29 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
   .builder-col { display: block; }
   .builder-col:last-child { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
 }
+.segmented.compact { max-width: 200px; }
+.segmented.compact button { padding: 4px 7px; font-size: 0.85rem; }
+/* The deck as a grid of pictures, filled row by row, small enough that a whole deck fits on screen. */
+.deck-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 5px; }
+@media (min-width: 900px) {
+  .deck-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+  /* The grid needs more room than the list to show a whole deck at once. */
+  .builder-columns.grid-view { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.deck-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.deck-tile-art { position: relative; display: block; }
+.deck-tile-art .card-img { width: 100%; border-radius: 5px; }
+.deck-tile-art:hover .card-img { box-shadow: 0 0 0 2px var(--accent); }
+.deck-tile-count {
+  position: absolute; right: 3px; bottom: 3px; min-width: 20px; padding: 0 4px; border-radius: 999px; text-align: center;
+  background: rgba(0, 0, 0, 0.82); color: #fff; font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.deck-tile-steps { display: flex; gap: 3px; }
+.deck-tile-steps button {
+  flex: 1; border: 1px solid var(--border); background: var(--surface); color: inherit; border-radius: 6px;
+  padding: 0; font-size: 0.85rem; line-height: 1.15; cursor: pointer;
+}
+.deck-tile-steps button:disabled { opacity: 0.4; cursor: default; }
 .rate-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .badge { font-weight: 700; padding: 0 7px; border-radius: 999px; font-variant-numeric: tabular-nums; background: var(--surface-2); color: var(--muted); }
 .badge.high { color: var(--ok); background: color-mix(in srgb, var(--ok) 18%, transparent); }
@@ -403,6 +442,38 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .mu-cell.bad strong { color: var(--danger); }
 .mu-cell.low { opacity: 0.5; }
 .mu-note { margin: 8px 0 0; }
+
+/* My games (MyGamesPage.tsx) */
+.game-form { display: grid; gap: 12px; }
+.game-form .segmented { margin: 0; }
+.game-field { display: grid; gap: 4px; font-size: 0.9rem; }
+.game-field textarea, .game-field input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; }
+.game-opponents { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.game-opponent { border: 2px solid transparent; border-radius: 8px; padding: 0; background: none; cursor: pointer; line-height: 0; }
+.game-opponent .card-img { width: 40px; }
+.game-opponent.active { border-color: var(--accent, #2563eb); }
+.game-deck { gap: 8px; justify-content: flex-start; flex-wrap: wrap; }
+.game-filters { gap: 8px; justify-content: flex-start; flex-wrap: wrap; margin-bottom: 10px; }
+.game-own { display: block; text-align: left; font-weight: normal; }
+.game-row { align-items: flex-start; gap: 10px; }
+.game-row .list-text { flex: 1; min-width: 0; }
+.game-result { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.game-result.good { background: var(--ok); }
+.game-result.bad { background: var(--danger); }
+.game-result:not(.good):not(.bad) { background: var(--muted, #888); }
+.friend-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15em; letter-spacing: 0.08em; }
+/* Matchup prep (deck builder) */
+.prep-record { margin-bottom: 8px; }
+.prep-record thead th:first-child { text-align: center; width: auto; }
+.prep-heading { font-size: 0.9rem; margin: 10px 0 6px; }
+.prep-threats { list-style: none; margin: 0; padding: 0; }
+.prep-threat { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.prep-threat:last-child { border-bottom: none; }
+.prep-threat .card-img { width: 40px; flex: none; }
+.prep-answers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.prep-answer { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--text); }
+.prep-answer.rested { background: var(--surface-2); color: var(--muted); }
+.prep-none { color: var(--warn); margin-top: 2px; }
 
 /* ---------- Tournaments ---------- */
 .tourney-lists { flex: none; white-space: nowrap; }
@@ -549,3 +620,49 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .practice-choices { flex-direction: column; align-items: stretch; }
 .practice-log { margin-top: 16px; }
 .practice-best { padding-left: 20px; }
+
+/* ---------- Collection → Binder ---------- */
+.binder-toolbar { flex-wrap: wrap; }
+.binder-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 8px 0; font-size: 0.9rem; }
+.binder-nav .btn { min-width: 44px; font-size: 1.1rem; }
+.binder-page {
+  display: grid; gap: 8px; padding: 12px; max-width: 720px; margin: 0 auto;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius);
+  touch-action: pan-y;
+}
+.binder-pocket { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.binder-pocket.blank, .binder-pocket .binder-card {
+  aspect-ratio: 5 / 7; border-radius: 6px; background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.binder-card { position: relative; display: block; text-decoration: none; color: inherit; }
+.binder-card .card-img { width: 100%; }
+.binder-card:hover .card-img, .binder-card:focus-visible .card-img { box-shadow: 0 0 0 2px var(--accent); }
+.binder-pocket.missing .binder-card { border: 2px dashed var(--border); box-shadow: none; background: transparent; }
+.binder-pocket.missing .binder-card:hover { border-color: var(--accent); }
+.binder-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 6px; text-align: center; color: var(--muted); opacity: 0.8;
+}
+.binder-number { font-weight: 700; font-size: 0.75rem; }
+.binder-name { font-size: 0.7rem; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.binder-art-btn {
+  position: absolute; left: 4px; bottom: 4px; padding: 2px 7px; border-radius: 999px; border: 0; cursor: pointer;
+  font-size: 0.7rem; font-weight: 600; background: rgba(0, 0, 0, 0.65); color: #fff;
+}
+
+/* Share as image (DeckImage.tsx) */
+.deck-image-preview { display: flex; align-items: center; justify-content: center; min-height: 200px; background: var(--surface-2); border-radius: 10px; padding: 8px; margin: 8px 0 12px; }
+.deck-image-preview img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+.deck-image-preview.portrait img { max-height: 60vh; width: auto; }
+.deck-image-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ---------- Scan (pages/ScanPage.tsx) ---------- */
+.scan-qr { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin-top: 12px; }
+.scan-qr-code { width: 220px; height: 220px; background: #fff; border-radius: 12px; padding: 8px; flex: none; }
+.scan-qr-code svg { width: 100%; height: 100%; display: block; }
+.scan-qr > div:last-child { flex: 1 1 280px; }
+.scan-camera { position: relative; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 4; max-height: 70vh; margin: 8px auto; max-width: 560px; }
+.scan-camera video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scan-frame { position: absolute; inset: 10% 12%; border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 14px; pointer-events: none; }
+.scan-status { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 12px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 0.9rem; }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Icon } from './components/Icon';
 import { AccountPage } from './pages/AccountPage';
@@ -9,11 +9,14 @@ import { DeckBuilderPage } from './pages/DeckBuilderPage';
 import { DecksPage } from './pages/DecksPage';
 import { DataSourcesPage, PrivacyPage } from './pages/LegalPages';
 import { MatchupsPage } from './pages/MatchupsPage';
+import { MyGamesPage } from './pages/MyGamesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SpoilerSetPage, SpoilersPage } from './pages/SpoilersPage';
 import { StatsPage } from './pages/StatsPage';
 import { PracticePage } from './pages/PracticePage';
 import { TournamentPage, TournamentsPage } from './pages/TournamentsPage';
+// The scanner loads its own code (and text recognition) only when opened.
+const ScanPage = lazy(() => import('./pages/ScanPage').then((m) => ({ default: m.ScanPage })));
 import { StoreProvider, useStore } from './state/Store';
 import { APP_NAME, COPYRIGHT } from './lib/legal';
 
@@ -54,7 +57,7 @@ function ScrollToTop() {
   return null;
 }
 
-const RECOVERED_LABEL = { collection: 'collection', decks: 'decks' } as const;
+const RECOVERED_LABEL = { collection: 'collection', decks: 'decks', games: 'games' } as const;
 
 /** Shown when saved data couldn't be read at startup (see state/migrate.ts): it was kept, not deleted. */
 function RecoveryNotice() {
@@ -128,11 +131,20 @@ function Content() {
       <Route path="/decks/:id" element={<DeckBuilderPage />} />
       <Route path="/practice" element={<PracticePage />} />
       <Route path="/matchups" element={<MatchupsPage />} />
+      <Route path="/games" element={<MyGamesPage />} />
       <Route path="/spoilers" element={<SpoilersPage />} />
       <Route path="/spoilers/:id" element={<SpoilerSetPage />} />
       <Route path="/tournaments" element={<TournamentsPage />} />
       <Route path="/tournaments/:id" element={<TournamentPage />} />
       <Route path="/collection" element={<CollectionPage />} />
+      <Route
+        path="/scan"
+        element={
+          <Suspense fallback={<div className="loading" role="status">Loading the scanner…</div>}>
+            <ScanPage />
+          </Suspense>
+        }
+      />
       <Route path="/stats" element={<StatsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="*" element={<BrowsePage />} />

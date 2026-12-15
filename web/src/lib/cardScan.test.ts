@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest';
+import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, slabGrading } from './cardScan';
+
+// Same cases as OnePieceTCGTests/CardScanTests.swift and android/.../domain/CardScanTest.kt.
+const CATALOG = new Set(['OP05-119', 'OP01-120', 'OP01-001', 'ST01-001', 'EB01-001', 'PRB01-001', 'P-001']);
+const match = (text: string) => matchCardIds(text, CATALOG);
+
+describe('matchCardIds', () => {
+  it('reads clean card numbers of every format', () => {
+    expect(match('OP05-119 SEC')).toEqual(['OP05-119']);
+    expect(match('ST01-001')).toEqual(['ST01-001']);
+    expect(match('EB01-001')).toEqual(['EB01-001']);
+    expect(match('PRB01-001')).toEqual(['PRB01-001']);
+    expect(match('P-001 P')).toEqual(['P-001']);
+    expect(match('op05-119')).toEqual(['OP05-119']);
+  });
+
+  it('allows for OCR noise', () => {
+    expect(match('0P05-ll9')).toEqual(['OP05-119']);
+    expect(match('OPO5-1I9')).toEqual(['OP05-119']);
+    expect(match('OP05 119')).toEqual(['OP05-119']);
+    expect(match('OP05119')).toEqual(['OP05-119']);
+    expect(match('OP05 - 119')).toEqual(['OP05-119']);
+    expect(match('ST01–001')).toEqual(['ST01-001']);
+    expect(match('5T01-001')).toEqual(['ST01-001']);
+    expect(match('E801-001')).toEqual(['EB01-001']);
+    expect(match('PR801-OO1')).toEqual(['PRB01-001']);
+    expect(match('P001')).toEqual(['P-001']);
+  });
+
+  it('only accepts catalog IDs, whole and at the start of a word', () => {
+    expect(match('OP99-999')).toEqual([]);
+    expect(match('OP05-1190')).toEqual([]);
+    expect(match('UP-001')).toEqual([]);
+    expect(match('MONKEY.D.LUFFY 5000 +1000')).toEqual([]);
+    expect(match('')).toEqual([]);
+  });
+
+  it('lists every card number once, in reading order', () => {
+    expect(match('OP01-120 SR\nST01-001 C\nOP01-120')).toEqual(['OP01-120', 'ST01-001']);
+  });
+});
+
+describe('parseSlabLabel', () => {
+  it('reads a PSA label', () => {
+    const text = '2022 ONE PIECE JAPANESE ROMANCE DAWN\n#120 SHANKS - ALT ART\nGEM MT 10\n71234567\nPSA';
+    expect(parseSlabLabel(text)).toEqual({ company: 'PSA', grade: 10, certNumber: '71234567' });
+  });
+
+  it('reads a PSA label with OCR noise', () => {
+    expect(parseSlabLabel('PSA OP05-119 MONKEY.D.LUFFY\nGEM MT 1O\n81234567')).toEqual({ company: 'PSA', grade: 10, certNumber: '81234567' });
+    expect(parseSlabLabel('psa\nNM-MT 8\n61234567')).toEqual({ company: 'PSA', grade: 8, certNumber: '61234567' });
+  });
+
+  it('reads a BGS label and skips the subgrades', () => {
+    const text = 'BECKETT GRADING SERVICES\nONE PIECE OP01-120 SHANKS\nCENTERING 9.5 CORNERS 9.0\nEDGES 9.5 SURFACE 9.5\n9 .5 GEM MINT\n0012345678';
+    expect(parseSlabLabel(text)).toEqual({ company: 'BGS', grade: 9.5, certNumber: '0012345678' });
+  });
+
+  it('reads a BGS Black Label', () => {
+    expect(parseSlabLabel('BECKETT BLACK LABEL\n10 PRISTINE\n0012345679')).toEqual({
+      company: 'BGS',
+      grade: 10,
+      certNumber: '0012345679',
+      blackLabel: true,
+    });
+  });
+
+  it('reads CGC, TAG and ARS labels', () => {
+    expect(parseSlabLabel('CGC\nPRISTINE 10\nONE PIECE\nST01-001 MONKEY.D.LUFFY\n4012345001')).toEqual({
+      company: 'CGC',
+      grade: 10,
+      certNumber: '4012345001',
+    });
+    expect(parseSlabLabel('TAG GRADING\nONE PIECE 2023 OP05-119\nMONKEY D LUFFY SEC\n9 MINT\n82345671')).toEqual({
+      company: 'TAG',
+      grade: 9,
+      certNumber: '82345671',
+    });
+    expect(parseSlabLabel('ARS10+\nOP01-120')).toEqual({ company: 'ARS', grade: 10 });
+  });
+
+  it('is null without a company or a grade', () => {
+    expect(parseSlabLabel('OP05-119 MONKEY.D.LUFFY 5000 +1000')).toBeNull();
+    expect(parseSlabLabel('PSA\n12345678')).toBeNull();
+    expect(parseSlabLabel('')).toBeNull();
+  });
+
+  it('turns a reading into a grading', () => {
+    expect(slabGrading({ company: 'PSA', grade: 10, certNumber: '71234567' })).toEqual({ company: 'PSA', grade: 10, certNumber: '71234567' });
+    expect(slabGrading({ company: 'BGS', grade: 10, blackLabel: true })).toEqual({ company: 'BGS', grade: 10, blackLabel: true });
+  });
+});
+
+describe('ScanStabilizer', () => {
+  it('counts a card once it is read twice in a row', () => {
+    const s = new ScanStabilizer(2, 3);
+    expect(s.push(['A'])).toBeNull();
+    expect(s.push(['A'])).toBe('A');
+    expect(s.push(['A'])).toBeNull();
+  });
+
+  it('ignores a read that flickers between cards', () => {
+    const s = new ScanStabilizer(2, 3);
+    expect(s.push(['A'])).toBeNull();
+    expect(s.push(['B'])).toBeNull();
+    expect(s.push(['A'])).toBeNull();
+    expect(s.push([])).toBeNull();
+  });
+
+  it('counts the same card again only after it was out of view', () => {
+    const s = new ScanStabilizer(2, 3);
+    s.push(['A']);
+    expect(s.push(['A'])).toBe('A');
+    // Out of view for two frames only: still the same copy.
+    expect(s.push([])).toBeNull();
+    expect(s.push([])).toBeNull();
+    expect(s.push(['A'])).toBeNull();
+    expect(s.push(['A'])).toBeNull();
+    // Out of view for three frames: the next copy counts.
+    s.push([]);
+    s.push([]);
+    s.push([]);
+    expect(s.push(['A'])).toBeNull();
+    expect(s.push(['A'])).toBe('A');
+  });
+
+  it('counts another card right away, and starts over after a reset', () => {
+    const s = new ScanStabilizer(2, 3);
+    s.push(['A']);
+    expect(s.push(['A'])).toBe('A');
+    expect(s.push(['B', 'A'])).toBeNull();
+    expect(s.push(['B'])).toBe('B');
+    s.reset();
+    expect(s.push(['B'])).toBeNull();
+    expect(s.push(['B'])).toBe('B');
+  });
+});
+
+describe('scanTallyLabel', () => {
+  it('names the printing and the slab', () => {
+    expect(scanTallyLabel('OP05-119')).toBe('OP05-119');
+    expect(scanTallyLabel('OP05-119_p1')).toBe('OP05-119_p1');
+    expect(scanTallyLabel('OP05-119', { company: 'PSA', grade: 10 })).toBe('OP05-119 · PSA 10');
+    expect(scanTallyLabel('OP05-119', { company: 'BGS', grade: 9.5 })).toBe('OP05-119 · BGS 9.5');
+    expect(scanTallyLabel('OP05-119', { company: 'Other', companyName: 'SGC', grade: 8 })).toBe('OP05-119 · SGC 8');
+  });
+});

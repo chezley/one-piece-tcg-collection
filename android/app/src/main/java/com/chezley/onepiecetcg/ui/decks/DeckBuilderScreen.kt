@@ -65,6 +65,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.chezley.onepiecetcg.AppGraph
+import com.chezley.onepiecetcg.DeckViewMode
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.ui.unit.Dp
 import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.domain.Legal
 import com.chezley.onepiecetcg.domain.Marketplace
@@ -83,6 +94,7 @@ import com.chezley.onepiecetcg.domain.percent
 import com.chezley.onepiecetcg.ui.components.Badge
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.ChipRow
+import com.chezley.onepiecetcg.ui.components.RarityChips
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.QuantityStepper
 
@@ -112,6 +124,7 @@ fun DeckBuilderScreen(
     val graph = AppGraph.get(context)
     val market by graph.settings.marketplace.collectAsState()
     val onlyMissing by graph.settings.quickBuyOnlyMissing.collectAsState()
+    val deckView by graph.settings.deckView.collectAsState()
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     var artFor by remember { mutableStateOf<Card?>(null) }
@@ -157,6 +170,8 @@ fun DeckBuilderScreen(
                                 })
                             DropdownMenuItem(text = { Text("Test hand") }, enabled = s.deck?.cards?.isNotEmpty() == true,
                                 onClick = { menu = false; tool = "hand" })
+                            DropdownMenuItem(text = { Text("Matchup prep") }, enabled = s.leader != null,
+                                onClick = { menu = false; tool = "prep" })
                             // Health check and tournament comparison are for Competitive decks only (owner's call), as on web and iOS.
                             if (s.deck?.format == DeckFormat.TOURNAMENT) {
                                 DropdownMenuItem(text = { Text("Health check") }, enabled = s.deck?.cards?.isNotEmpty() == true,
@@ -169,6 +184,8 @@ fun DeckBuilderScreen(
                                 clipboard.setText(AnnotatedString(vm.deckListText()))
                                 vm.showMessage("Deck list copied to the clipboard.")
                             })
+                            DropdownMenuItem(text = { Text("Share as image") }, enabled = s.leader != null || s.deck?.cards?.isNotEmpty() == true,
+                                onClick = { menu = false; tool = "image" })
                         }
                     }
                 },
@@ -194,12 +211,15 @@ fun DeckBuilderScreen(
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Deck ($count)") })
                 }
             }
-            if (tab == 0) poolSection(vm, s, onOpenCard) else deckSection(vm, s, lines, onOpenCard, onPickArt = { artFor = it })
+            if (tab == 0) poolSection(vm, s, onOpenCard)
+            else deckSection(vm, s, lines, deckView, graph.settings::setDeckView, onOpenCard, onPickArt = { artFor = it })
         }
     }
 
     when (tool) {
         "hand" -> TestHandSheet(s.leader, vm.deckLines(s), onDismiss = { tool = null })
+        "prep" -> s.leader?.let { MatchupPrepSheet(it.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null }) }
+        "image" -> s.deck?.let { DeckImageSheet(it, s.leader, vm.deckLines(s), onDismiss = { tool = null }) }
         "health" -> HealthCheckSheet(s.leader?.id, s.deck?.cards.orEmpty(), onDismiss = { tool = null })
         "compare" -> DeckDiffSheet(
             s.leader, s.deck?.cards.orEmpty(),
@@ -269,6 +289,7 @@ private fun LazyListScope.poolSection(vm: DeckBuilderViewModel, s: DeckBuilderUi
                 modifier = Modifier.fillMaxWidth(),
             )
             ChipRow(CategoryFilter.entries, s.category, { it.title }, { vm.setCategory(it ?: CategoryFilter.ALL) })
+            RarityChips(vm.poolRarities(s), s.rarities, vm::setRarities)
             if (vm.leaderStats != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Show ${vm.unplayedCount(s)} cards without play rate", modifier = Modifier.weight(1f))
@@ -292,6 +313,8 @@ private fun LazyListScope.deckSection(
     vm: DeckBuilderViewModel,
     s: DeckBuilderUiState,
     lines: List<Pair<Card, Int>>,
+    view: DeckViewMode,
+    onViewChange: (DeckViewMode) -> Unit,
     onOpenCard: (String) -> Unit,
     onPickArt: (Card) -> Unit,
 ) {
@@ -319,12 +342,85 @@ private fun LazyListScope.deckSection(
         Text(if (lines.isEmpty()) "No cards yet — add some from the card pool." else breakdown,
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 8.dp))
     }
+    if (lines.isNotEmpty()) {
+        item {
+            SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 16.dp).width(220.dp)) {
+                DeckViewMode.entries.forEachIndexed { i, mode ->
+                    SegmentedButton(
+                        selected = view == mode, onClick = { onViewChange(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(i, DeckViewMode.entries.size),
+                    ) { Text(mode.title) }
+                }
+            }
+        }
+    }
+    if (view == DeckViewMode.GRID) {
+        if (lines.isNotEmpty()) item { DeckGrid(vm, s, onOpenCard) }
+        return
+    }
     items(lines, key = { "deck-${it.first.id}" }) { (card, copies) ->
         CardRow(card, vm.playRate(card), copies, vm.canAdd(card, s), onAdd = { vm.add(card) }, onRemove = { vm.remove(card) },
             onAddMany = { vm.add(card, DeckRules.BULK_COPIES) }, onRemoveMany = { vm.remove(card, DeckRules.BULK_COPIES) },
             onOpen = { onOpenCard(card.id) }, printing = vm.printing(card, s), artSummary = vm.artSummary(card, s),
             onPickArt = { onPickArt(card) })
         HorizontalDivider()
+    }
+}
+
+private val TILE_MIN = 52.dp
+private val TILE_GAP = 5.dp
+
+/** The deck as a grid of pictures, filled row by row, small enough that a whole deck fits on screen. */
+@Composable
+private fun DeckGrid(vm: DeckBuilderViewModel, s: DeckBuilderUiState, onOpenCard: (String) -> Unit) {
+    val lines = vm.deckGridLines(s)
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        val columns = maxOf(1, ((maxWidth + TILE_GAP) / (TILE_MIN + TILE_GAP)).toInt())
+        val tileWidth: Dp = (maxWidth - TILE_GAP * (columns - 1)) / columns
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            lines.chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+                    row.forEach { (card, copies) ->
+                        DeckTile(card, copies, vm.printing(card, s), tileWidth, vm.canAdd(card, s),
+                            onAdd = { vm.add(card) }, onRemove = { vm.remove(card) }, onOpen = { onOpenCard(card.id) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One card of the grid: its picture with the copy count, and − / + underneath. */
+@Composable
+private fun DeckTile(
+    card: Card,
+    copies: Int,
+    printing: String,
+    width: Dp,
+    canAdd: Boolean,
+    onAdd: () -> Unit,
+    onRemove: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    Column(Modifier.width(width), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Box(Modifier.clickable(onClick = onOpen).semantics { contentDescription = "${card.name}, $copies copies" }) {
+            CardImage(card, width = width, printing = printing, contentDescription = null)
+            Text(
+                "×$copies",
+                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp)
+                    .background(Color.Black.copy(alpha = 0.82f), RoundedCornerShape(50))
+                    .padding(horizontal = 5.dp),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            val pad = PaddingValues(0.dp)
+            val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            OutlinedButton(onClick = onRemove, contentPadding = pad, border = border, shape = RoundedCornerShape(6.dp),
+                modifier = Modifier.weight(1f).height(22.dp).semantics { contentDescription = "Remove one ${card.name}" }) { Text("−") }
+            OutlinedButton(onClick = onAdd, enabled = canAdd, contentPadding = pad, border = border, shape = RoundedCornerShape(6.dp),
+                modifier = Modifier.weight(1f).height(22.dp).semantics { contentDescription = "Add one ${card.name}" }) { Text("+") }
+        }
     }
 }
 

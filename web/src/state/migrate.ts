@@ -13,6 +13,7 @@
 //   that key, and the problem is reported so the page can offer a download.
 
 import { parseCollection, parseDecks } from '../lib/backup';
+import { parseGames, type LoggedGame } from '../lib/gameLog';
 import type { Deck, OwnedCard } from '../lib/types';
 
 /** The format this version of the app reads and writes. Bump it with a new step in MIGRATIONS. */
@@ -28,7 +29,14 @@ export interface KeyValueStorage {
   key(index: number): string | null;
 }
 
-export type UserDataKind = 'collection' | 'decks';
+export type UserDataKind = 'collection' | 'decks' | 'games';
+
+/** What each kind of data loads as. Games (ticket #129) came after version 1 but need no step: older data simply has none. */
+export interface UserDataTypes {
+  collection: OwnedCard[];
+  decks: Deck[];
+  games: LoggedGame[];
+}
 
 /**
  * Migration steps: MIGRATIONS[n] turns version-n data into version n+1.
@@ -84,15 +92,16 @@ export interface LoadResult<T> {
   recovered: RecoveredData | null;
 }
 
-const VALIDATORS: { [K in UserDataKind]: (v: unknown) => (K extends 'collection' ? OwnedCard[] : Deck[]) | null } = {
+const VALIDATORS: { [K in UserDataKind]: (v: unknown) => UserDataTypes[K] | null } = {
   collection: parseCollection,
   decks: parseDecks,
+  games: parseGames,
 };
 
 /** Parses, migrates and validates the raw text stored for one kind of data. Null when it can't be read. */
 export function readUserData<K extends UserDataKind>(kind: K, version: number, raw: string) {
   try {
-    return VALIDATORS[kind](migrate(kind, version, JSON.parse(raw))) as (K extends 'collection' ? OwnedCard[] : Deck[]) | null;
+    return VALIDATORS[kind](migrate(kind, version, JSON.parse(raw))) as UserDataTypes[K] | null;
   } catch {
     return null;
   }
@@ -110,8 +119,8 @@ export function loadUserData<K extends UserDataKind>(
   kind: K,
   key: string,
   now: Date = new Date(),
-): LoadResult<K extends 'collection' ? OwnedCard[] : Deck[]> {
-  type T = K extends 'collection' ? OwnedCard[] : Deck[];
+): LoadResult<UserDataTypes[K]> {
+  type T = UserDataTypes[K];
   const empty = [] as unknown as T;
   const raw = safeGet(storage, key);
   if (raw === null) return { value: empty, writable: true, recovered: null };
@@ -144,15 +153,17 @@ function keepAside(storage: KeyValueStorage, key: string, raw: string, now: Date
 export const USER_DATA_KEYS: { [K in UserDataKind]: string } = {
   collection: 'optcg.collection.v1',
   decks: 'optcg.decks.v1',
+  games: 'optcg.games.v1',
 };
 
 export interface UserData {
   collection: LoadResult<OwnedCard[]>;
   decks: LoadResult<Deck[]>;
+  games: LoadResult<LoggedGame[]>;
 }
 
 /**
- * Loads the collection and decks at startup. When both read cleanly, data
+ * Loads the collection, decks and logged games at startup. When both read cleanly, data
  * migrated from an older format is written back and the format version is
  * recorded. When either couldn't be read, nothing is written except the
  * recovery copy, so the version keeps describing the data that is stored.
@@ -161,13 +172,14 @@ export function loadAllUserData(storage: KeyValueStorage, now: Date = new Date()
   const data: UserData = {
     collection: loadUserData(storage, 'collection', USER_DATA_KEYS.collection, now),
     decks: loadUserData(storage, 'decks', USER_DATA_KEYS.decks, now),
+    games: loadUserData(storage, 'games', USER_DATA_KEYS.games, now),
   };
-  if (data.collection.recovered || data.decks.recovered) return data;
+  if (data.collection.recovered || data.decks.recovered || data.games.recovered) return data;
   const version = storedSchemaVersion(storage);
   if (version === SCHEMA_VERSION && safeGet(storage, SCHEMA_VERSION_KEY) !== null) return data;
   try {
     if (version < SCHEMA_VERSION) {
-      for (const kind of ['collection', 'decks'] as const) {
+      for (const kind of ['collection', 'decks', 'games'] as const) {
         if (safeGet(storage, USER_DATA_KEYS[kind]) !== null) storage.setItem(USER_DATA_KEYS[kind], JSON.stringify(data[kind].value));
       }
     }

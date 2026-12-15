@@ -58,11 +58,15 @@ import com.chezley.onepiecetcg.domain.DeckDiff
 import com.chezley.onepiecetcg.domain.DeckHealth
 import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.domain.HandOdds
+import com.chezley.onepiecetcg.domain.MatchupPrep
+import com.chezley.onepiecetcg.domain.MatchupSplit
+import com.chezley.onepiecetcg.domain.Matchups
 import com.chezley.onepiecetcg.domain.TournamentEvent
 import com.chezley.onepiecetcg.domain.TournamentStanding
 import com.chezley.onepiecetcg.domain.Tournaments
 import com.chezley.onepiecetcg.domain.healthCard
 import com.chezley.onepiecetcg.domain.percent
+import com.chezley.onepiecetcg.domain.prepCard
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.DropdownField
 import kotlinx.coroutines.flow.map
@@ -70,9 +74,10 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 /*
- * The deck builder's tools: Test hand (HandOdds), Health check (DeckHealth)
- * and Compare with tournament lists (DeckDiff). Same screens as the website's
- * TestHand / HealthCheck / DeckDiff and iOS TestHandView / HealthCheckView / DeckDiffView.
+ * The deck builder's tools: Test hand (HandOdds), Matchup prep (MatchupPrep),
+ * Health check (DeckHealth) and Compare with tournament lists (DeckDiff). Same
+ * screens as the website's TestHand / MatchupPrep / HealthCheck / DeckDiff and
+ * iOS TestHandView / MatchupPrepView / HealthCheckView / DeckDiffView.
  */
 
 private val GOOD = Color(0xFF1F8A4C)
@@ -386,5 +391,131 @@ fun DeckDiffSheet(
             }
         }
         items(missing, key = { "s-" + it.id }) { ChangeRow(it.id, it.copies, "In ${percent(it.share)} of top lists · usually ×${it.copies}") }
+    }
+}
+
+// Matchup prep
+
+/** A win rate and its games; green when favoured, red when not, faded when the sample is small. */
+@Composable
+private fun WinStat(label: String, split: MatchupSplit?, modifier: Modifier = Modifier) {
+    val rate = split?.winRate
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Caption(label)
+        if (split == null || rate == null) {
+            Text("–", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            val low = split.games < Matchups.LOW_SAMPLE_GAMES
+            val color = when {
+                rate >= 0.55 -> GOOD
+                rate <= 0.45 -> BAD
+                else -> MaterialTheme.colorScheme.onSurface
+            }
+            Text(percent(rate), fontWeight = FontWeight.Bold, color = if (low) color.copy(alpha = 0.5f) else color)
+            Caption("${split.games} games")
+        }
+    }
+}
+
+/**
+ * The Leaders this deck is most likely to face, its record against each,
+ * their key cards and which cards in the deck can deal with them.
+ */
+@Composable
+fun MatchupPrepSheet(leaderId: String, cards: Map<String, Int>, onDismiss: () -> Unit) {
+    val catalog = rememberCatalog()
+    val dataset = AppGraph.get(LocalContext.current).playRates.dataset
+    val rows = remember(leaderId, cards, catalog) {
+        MatchupPrep.rows(dataset, leaderId, listOf(leaderId) + cards.keys.sorted(), { catalog[it]?.prepCard })
+    }
+    var expanded by remember(rows.firstOrNull()?.opponent) { mutableStateOf(rows.firstOrNull()?.opponent) }
+
+    ToolSheet("Matchup prep", onDismiss) {
+        if (rows.isEmpty()) {
+            item { Caption("No play-rate data yet. The daily refresh adds tournament and OPTCGSim results.") }
+            return@ToolSheet
+        }
+        item {
+            val which = if (rows.size == MatchupPrep.OPPONENTS) "${MatchupPrep.OPPONENTS} most played" else "most played"
+            Caption("The $which Leaders${dataset.set?.let { " in $it" } ?: ""}, your record against them, their key cards and the cards in this deck that can deal with each.")
+        }
+        rows.forEach { row ->
+            val open = expanded == row.opponent
+            item(key = row.opponent) {
+                val opp = catalog[row.opponent]
+                val overall = row.record.overall
+                Column(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { expanded = if (open) null else row.opponent }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        opp?.let { CardImage(it, 36.dp, contentDescription = null) }
+                        Column(Modifier.weight(1f)) {
+                            Text(opp?.name ?: row.opponent, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Caption("${row.opponent} · ${percent(row.playShare)} of play")
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            val rate = overall.winRate
+                            if (rate == null) Caption("No games yet") else {
+                                Text("${percent(rate)} wins", style = MaterialTheme.typography.bodySmall)
+                                Caption("${overall.games} games")
+                            }
+                        }
+                        Text(if (open) "▾" else "▸", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (open) {
+                        if (row.record.first != null || row.record.second != null) {
+                            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                                WinStat("Overall", overall, Modifier.weight(1f))
+                                WinStat("Going 1st", row.record.first, Modifier.weight(1f))
+                                WinStat("Going 2nd", row.record.second, Modifier.weight(1f))
+                            }
+                        }
+                        val rate = overall.winRate
+                        if (rate != null && overall.games < Matchups.LOW_SAMPLE_GAMES) {
+                            Caption("Only ${overall.games} games on record: treat the win rate with care.")
+                        }
+                        Text("Their key cards", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                        if (row.threats.isEmpty()) Caption("No decklists for this Leader yet.")
+                        row.threats.forEach { threat -> ThreatRow(threat, row.lists, catalog) }
+                    }
+                }
+            }
+        }
+        item {
+            Caption("Answers are a hint from simple rules over the card text (K.O., return to hand, bottom of deck, trash and rest effects by cost and power; Blockers against Rush). Conditions on your side (Leader, Life, DON!!) aren’t checked, and effects with limits the rules can’t read are left out.")
+        }
+    }
+}
+
+@Composable
+private fun ThreatRow(threat: MatchupPrep.Threat, lists: Int, catalog: Map<String, Card>) {
+    val card = catalog[threat.cardId]
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        card?.let { CardImage(it, 40.dp, contentDescription = null) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(card?.name ?: threat.cardId, fontWeight = FontWeight.Bold)
+            val stats = listOfNotNull(card?.type, card?.cost?.let { "cost $it" }, card?.power?.let { "$it power" }).joinToString(" · ")
+            if (stats.isNotEmpty()) Caption(stats)
+            Caption("In ${percent(threat.rate)} of $lists lists · ${"%.1f".format(threat.avgCopies)} copies")
+            when {
+                !threat.answerable -> Caption("Event: nothing to remove")
+                threat.answers.isEmpty() -> Text("No answer found in your deck", style = MaterialTheme.typography.bodySmall, color = Color(0xFFB26A00))
+                else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    threat.answers.forEach { answer ->
+                        val name = catalog[answer.cardId]?.name ?: answer.cardId
+                        Text(
+                            "$name · ${answer.kind.label}${if (answer.restedOnly) " (if rested)" else ""}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (answer.restedOnly) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.clip(RoundedCornerShape(999.dp))
+                                .background(if (answer.restedOnly) MaterialTheme.colorScheme.surfaceVariant else GOOD.copy(alpha = 0.18f))
+                                .padding(horizontal = 8.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+            }
+        }
     }
 }

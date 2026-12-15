@@ -50,4 +50,22 @@ class BackupCodecTest {
         assertEquals("2026-11-30T17:31:36.123Z", BackupCodec.formatDate(BackupCodec.parseDate("2026-11-30T17:31:36.123Z")!!))
         assertEquals(BackupCodec.parseDate("2026-11-04T10:00:00.000Z"), BackupCodec.parseDate("2026-11-04T10:00:00Z"))
     }
+
+    /** Same case as "keeps logged games…" in web/src/lib/backup.test.ts and BackupTests.swift. */
+    @Test fun `keeps logged games and fails the file when one has the wrong shape`() {
+        val game = """{"id":"g1","date":"2026-12-01","leaderId":"OP01-001","opponentId":"OP02-001","won":true,"wentFirst":true,"venue":"optcgsim","loggedAt":"2026-12-01T10:00:00.000Z"}"""
+        fun withGames(value: String) = website.trimEnd().dropLast(1) + ",\"games\":$value}"
+        assertEquals(null, BackupCodec.decode(website).games)
+        val second = game.replace("\"g1\"", "\"g2\"").replace("\"optcgsim\"", "\"worlds\"").dropLast(1) + ",\"note\":\" close \"}"
+        val backup = BackupCodec.decode(withGames("[$game,$second]"))
+        assertEquals(listOf("g1", "g2"), backup.games?.map { it.id })
+        assertEquals("other", backup.games?.get(1)?.venue)
+        assertEquals("close", backup.games?.get(1)?.note)
+        assertEquals(backup, BackupCodec.decode(BackupCodec.encode(backup)))
+        assertEquals(null, BackupCodec.decode(withGames("null")).games)
+        assertEquals(null, BackupCodec.decode(withGames("[]")).games)
+        assertThrows(NotABackupException::class.java) { BackupCodec.decode(withGames("[${game.replace("\"won\":true", "\"won\":1")}]")) }
+        assertThrows(NotABackupException::class.java) { BackupCodec.decode(withGames("{\"g1\":$game}")) }
+        assertEquals(false, BackupCodec.encode(BackupCodec.decode(website)).contains("\"games\""))
+    }
 }

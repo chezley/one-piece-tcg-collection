@@ -8,7 +8,10 @@
 // parseBackup rejects the whole file when any entry has the wrong shape, and
 // skips collection entries the apps skip (no copies, unknown condition).
 
+import { parseBinderArt, type BinderArt } from './binder';
+import { parseGames, type LoggedGame } from './gameLog';
 import { APP_NAME } from './legal';
+import { parseGrading } from './grading';
 import { baseIdOf } from './printings';
 import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
 
@@ -22,6 +25,17 @@ export interface Backup {
   exportedAt: string;
   collection: OwnedCard[];
   decks: Deck[];
+  /**
+   * The art picked for each card's binder pocket (lib/binder.ts). Optional:
+   * left out when empty, and absent in backups from before the binder. Older
+   * versions of the apps ignore it.
+   */
+  binderArt?: BinderArt;
+  /**
+   * Games logged in My games (lib/gameLog.ts). Optional: left out when empty, and absent in
+   * backups from before the game log. Older versions of the apps ignore it.
+   */
+  games?: LoggedGame[];
 }
 
 export class NotABackupError extends Error {
@@ -44,14 +58,15 @@ function isRecordOf<T>(v: unknown, isValue: (x: unknown) => x is T): v is Record
 
 function isOwnedEntry(
   v: unknown,
-): v is Json & { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null } {
+): v is Json & { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null; grading?: unknown } {
   return (
     isObject(v) &&
     isString(v.cardId) &&
     isString(v.condition) &&
     isInt(v.quantity) &&
     isString(v.dateAdded) &&
-    (v.printing === undefined || v.printing === null || isString(v.printing))
+    (v.printing === undefined || v.printing === null || isString(v.printing)) &&
+    parseGrading(v.grading) !== null
   );
 }
 
@@ -60,9 +75,12 @@ function isOwnedEntry(
  * alternate printing of the entry's card (`OP01-001_p1` for `OP01-001`);
  * anything else means the standard art, as in the apps.
  */
-function toOwned(o: { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null }): OwnedCard {
+function toOwned(o: { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null; grading?: unknown }): OwnedCard {
   const entry: OwnedCard = { cardId: o.cardId, condition: o.condition as Condition, quantity: o.quantity, dateAdded: o.dateAdded };
   if (o.printing && o.printing !== o.cardId && baseIdOf(o.printing) === o.cardId) entry.printing = o.printing;
+  // A graded copy (slab). Older app versions ignore it and read the entry as a raw copy.
+  const grading = parseGrading(o.grading);
+  if (grading) entry.grading = grading;
   return entry;
 }
 
@@ -131,5 +149,17 @@ export function parseBackup(text: string): Backup {
   const collection = parseCollection(data.collection);
   const decks = parseDecks(data.decks);
   if (!collection || !decks) throw new NotABackupError();
-  return { app: BACKUP_APP_ID, version: data.version, exportedAt: data.exportedAt, collection, decks };
+  const backup: Backup = { app: BACKUP_APP_ID, version: data.version, exportedAt: data.exportedAt, collection, decks };
+  if (data.binderArt !== undefined && data.binderArt !== null) {
+    const binderArt = parseBinderArt(data.binderArt);
+    // A wrong shape fails the whole file, as in the apps' typed decoders.
+    if (!binderArt) throw new NotABackupError();
+    if (Object.keys(binderArt).length) backup.binderArt = binderArt;
+  }
+  if (data.games !== undefined && data.games !== null) {
+    const games = parseGames(data.games);
+    if (!games) throw new NotABackupError();
+    if (games.length) backup.games = games;
+  }
+  return backup;
 }

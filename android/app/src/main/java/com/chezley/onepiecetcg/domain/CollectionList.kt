@@ -23,7 +23,7 @@ enum class PrintingFilter(val title: String) {
     }
 }
 
-/** One Collection tab row: the copies of one printing of a card. */
+/** One Collection tab row: the raw copies of one printing of a card, or one graded entry (slab). */
 data class CollectionRow(
     val card: Card,
     /** Printing ID; the card ID for the standard art. */
@@ -31,7 +31,14 @@ data class CollectionRow(
     val quantity: Int,
     /** When the most recent of these copies was added. */
     val dateAdded: Long,
+    /** Set on a graded entry's row. */
+    val grading: Grading? = null,
+    /** The graded entry the row shows (null for raw copies). */
+    val gradedEntry: OwnedCard? = null,
 ) {
+    /** Unique per row: card, printing and grading. */
+    val key: String get() = "${card.id}|$printing" + (grading?.let { "|${it.key}" } ?: "")
+
     val isAlternateArt: Boolean get() = printing != card.id
 }
 
@@ -56,22 +63,30 @@ data class PrintingSplit(val standard: Int, val alternate: Int) {
 object CollectionList {
     private val collator: Collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
 
-    private val byPrinting = compareBy<CollectionRow> { Printings.rank(it.printing) }
+    // Raw copies before graded ones of the same printing, then the higher grade first.
+    private val byPrinting = compareBy<CollectionRow>({ Printings.rank(it.printing) }, { it.grading != null }, { -(it.grading?.grade ?: 0.0) })
 
     /**
      * One row per card and printing (copies added together), for cards that
      * match [query] (same search as Browse) and printings that match
-     * [filter], sorted by most recently added, card number (then printing)
+     * [filter] (and, when [rarities] isn't empty, cards of those rarities), sorted by most recently added, card number (then printing)
      * or name (then number, printing).
      */
-    fun rows(owned: List<OwnedCard>, query: String, sort: CollectionSort, filter: PrintingFilter = PrintingFilter.ALL): List<CollectionRow> {
-        val rows = linkedMapOf<Pair<String, String>, CollectionRow>()
+    fun rows(
+        owned: List<OwnedCard>,
+        query: String,
+        sort: CollectionSort,
+        filter: PrintingFilter = PrintingFilter.ALL,
+        rarities: List<String> = emptyList(),
+    ): List<CollectionRow> {
+        val rows = linkedMapOf<String, CollectionRow>()
         for (o in owned) {
-            if (o.quantity <= 0 || !filter.matches(o) || !CardSearch.matchesQuery(o.card, query)) continue
-            val key = o.card.id to o.printingId
+            if (o.quantity <= 0 || !filter.matches(o) || !CardSearch.matchesRarities(o.card.rarity, rarities) ||
+                !CardSearch.matchesQuery(o.card, query)) continue
+            val key = "${o.card.id}|${o.printingId}" + (o.grading?.let { "|${it.key}" } ?: "")
             val row = rows[key]
             rows[key] = row?.copy(quantity = row.quantity + o.quantity, dateAdded = maxOf(row.dateAdded, o.dateAdded))
-                ?: CollectionRow(o.card, o.printingId, o.quantity, o.dateAdded)
+                ?: CollectionRow(o.card, o.printingId, o.quantity, o.dateAdded, o.grading, o.takeIf { it.grading != null })
         }
         val list = rows.values.toList()
         return when (sort) {

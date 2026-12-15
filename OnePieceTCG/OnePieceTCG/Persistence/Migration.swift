@@ -16,9 +16,127 @@
 import Foundation
 import SwiftData
 
-/// Version 1: the models as they shipped before the schema was versioned.
+/// Version 1: the models as they shipped before the schema was versioned
+/// (up to app 4.7.0). Frozen copies of their stored properties: never change
+/// them, or stores written by those versions stop opening.
 enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [Card.self, CardSet.self, OwnedCard.self, Deck.self, DeckEntry.self]
+    }
+
+    @Model
+    final class Card {
+        @Attribute(.unique) var id: String
+        var name: String
+        var setCode: String
+        var cardNumber: String
+        var rarity: String
+        var cost: Int?
+        var power: Int?
+        var attribute: String?
+        var type: String?
+        var imageURL: String?
+        var colorsRaw: String = ""
+        var life: Int?
+        var counter: Int?
+        var traitsRaw: String = ""
+        var effect: String?
+        var trigger: String?
+        var variantsRaw: String = ""
+        var productsRaw: String = ""
+        var variantRaritiesRaw: String = ""
+        var reprintSetsRaw: String = ""
+
+        init(id: String, name: String, setCode: String, cardNumber: String, rarity: String, variantsRaw: String = "") {
+            self.id = id
+            self.name = name
+            self.setCode = setCode
+            self.cardNumber = cardNumber
+            self.rarity = rarity
+            self.cost = nil
+            self.power = nil
+            self.attribute = nil
+            self.type = nil
+            self.imageURL = nil
+            self.life = nil
+            self.counter = nil
+            self.effect = nil
+            self.trigger = nil
+            self.variantsRaw = variantsRaw
+        }
+    }
+
+    @Model
+    final class CardSet {
+        @Attribute(.unique) var code: String
+        var name: String
+        var releaseDate: Date?
+
+        init(code: String, name: String, releaseDate: Date? = nil) {
+            self.code = code
+            self.name = name
+            self.releaseDate = releaseDate
+        }
+    }
+
+    @Model
+    final class OwnedCard {
+        var card: Card?
+        var quantity: Int
+        var condition: CardCondition
+        var dateAdded: Date
+        var printingID: String?
+
+        init(card: Card, quantity: Int, condition: CardCondition, dateAdded: Date, printingID: String? = nil) {
+            self.card = card
+            self.quantity = quantity
+            self.condition = condition
+            self.dateAdded = dateAdded
+            self.printingID = printingID
+        }
+    }
+
+    @Model
+    final class Deck {
+        @Attribute(.unique) var id: UUID
+        var name: String
+        var leaderID: String?
+        var createdAt: Date
+        var updatedAt: Date
+        @Relationship(deleteRule: .cascade, inverse: \DeckEntry.deck)
+        var entries: [DeckEntry] = []
+        var art: [String: String] = [:]
+        var artCopies: [String: Int] = [:]
+
+        init(id: UUID = UUID(), name: String, leaderID: String? = nil, createdAt: Date = Date()) {
+            self.id = id
+            self.name = name
+            self.leaderID = leaderID
+            self.createdAt = createdAt
+            self.updatedAt = createdAt
+        }
+    }
+
+    @Model
+    final class DeckEntry {
+        var cardID: String
+        var quantity: Int
+        var deck: Deck?
+
+        init(cardID: String, quantity: Int) {
+            self.cardID = cardID
+            self.quantity = quantity
+            self.deck = nil
+        }
+    }
+}
+
+/// Version 2 (app 5.0.0): `OwnedCard` gained the grading of graded copies
+/// (slabs, Grading.swift). Optional fields, so a lightweight migration.
+enum SchemaV2: VersionedSchema {
+    static let versionIdentifier = Schema.Version(2, 0, 0)
 
     static var models: [any PersistentModel.Type] {
         [Card.self, CardSet.self, OwnedCard.self, Deck.self, DeckEntry.self]
@@ -26,12 +144,14 @@ enum SchemaV1: VersionedSchema {
 }
 
 /// The schema this version of the app reads and writes.
-typealias CurrentSchema = SchemaV1
+typealias CurrentSchema = SchemaV2
 
-/// How older stores are brought up to `CurrentSchema`. No stages yet: there is only version 1.
+/// How older stores are brought up to `CurrentSchema`.
 enum AppMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self, SchemaV2.self] }
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: SchemaV1.self, toVersion: SchemaV2.self)]
+    }
 }
 
 /// What happened when the saved store couldn't be opened at launch.

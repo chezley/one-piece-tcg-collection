@@ -12,9 +12,11 @@ import com.chezley.onepiecetcg.data.db.encodeArtCopies
 import com.chezley.onepiecetcg.data.db.toDomain
 import com.chezley.onepiecetcg.data.model.CardCondition
 import com.chezley.onepiecetcg.data.repository.BackupRepository
+import com.chezley.onepiecetcg.data.repository.GameLogStore
 import com.chezley.onepiecetcg.domain.Backup
 import com.chezley.onepiecetcg.domain.BackupCodec
 import com.chezley.onepiecetcg.domain.DeckFormat
+import com.chezley.onepiecetcg.domain.GameLog
 import com.chezley.onepiecetcg.domain.Marketplace
 import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.domain.Sync
@@ -41,7 +43,7 @@ import java.io.IOException
  * Port of the website's `web/src/state/sync.ts` and iOS `Sync/SyncService.swift`.
  *
  * - Syncs while signed in: after signing in, when the app comes to the front, a few seconds after
- *   every change to the collection, decks or marketplace settings ([watch], run by MainActivity).
+ *   every change to the collection, decks, logged games or marketplace settings ([watch], run by MainActivity).
  * - Offline first: the data on this device is always the one shown; what differs from the last
  *   sync uploads next time ([Sync] keeps the last-synced copy of each document, in `sync-state.json`).
  * - The first sync with an account asks first when both the device and the account have data
@@ -52,6 +54,7 @@ class SyncManager(
     private val settings: AppSettings,
     private val account: AccountStore,
     private val backups: BackupRepository,
+    private val gameLog: GameLogStore,
     private val storage: File,
     private val appVersion: () -> String,
 ) {
@@ -96,8 +99,8 @@ class SyncManager(
         launch {
             combine(
                 database.ownedCardDao().observeAll(), database.deckDao().observeAll(),
-                settings.marketplace, settings.quickBuyOnlyMissing,
-            ) { _, _, _, _ -> Unit }
+                settings.marketplace, settings.quickBuyOnlyMissing, gameLog.games,
+            ) { _, _, _, _, _ -> Unit }
                 .drop(1)
                 .debounce(CHANGE_DELAY)
                 .collect {
@@ -212,13 +215,14 @@ class SyncManager(
 
     // The device's data
 
-    /** The collection, decks and synced settings on this device. */
+    /** The collection, decks, logged games and synced settings on this device. */
     suspend fun snapshot(): Sync.SyncData {
         val owned = database.ownedCardDao().getAll()
         val decks = database.deckDao().getAll().map { it.toDomain() }.sortedByDescending { it.createdAt }
         return Sync.SyncData(
             collection = owned.map {
-                Backup.OwnedEntry(it.card.id, it.ownedCard.condition.label, it.ownedCard.quantity, Sync.isoString(it.ownedCard.dateAdded), it.ownedCard.printing)
+                Backup.OwnedEntry(it.card.id, it.ownedCard.condition.label, it.ownedCard.quantity, Sync.isoString(it.ownedCard.dateAdded), it.ownedCard.printing,
+                                  it.ownedCard.grading)
             },
             decks = decks.map {
                 Backup.DeckEntry(
@@ -228,6 +232,7 @@ class SyncManager(
                 )
             },
             settings = Sync.Settings(settings.marketplace.value.name.lowercase(), settings.quickBuyOnlyMissing.value),
+            games = gameLog.games.value,
         )
     }
 
@@ -243,7 +248,8 @@ class SyncManager(
                     if (item.cardId !in catalog) continue
                     database.ownedCardDao().insert(
                         OwnedCardEntity(cardId = item.cardId, quantity = item.quantity, condition = condition,
-                                        dateAdded = Sync.parseDate(item.dateAdded) ?: now, printing = item.printing),
+                                        dateAdded = Sync.parseDate(item.dateAdded) ?: now, printing = item.printing)
+                            .withGrading(item.grading),
                     )
                 }
             }
@@ -260,6 +266,7 @@ class SyncManager(
                 database.deckDao().insertEntries(dto.cards.map { (cardId, count) -> DeckEntryEntity(id, cardId, count) })
             }
         }
+        if (next.games.map(GameLog::normalize) != current.games.map(GameLog::normalize)) gameLog.replace(next.games)
         if (next.settings != current.settings) {
             Marketplace.entries.firstOrNull { it.name.lowercase() == next.settings.marketplace }?.let { settings.setMarketplace(it) }
             settings.setQuickBuyOnlyMissing(next.settings.quickBuyOnlyMissing)

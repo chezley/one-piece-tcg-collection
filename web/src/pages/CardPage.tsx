@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
-import { printingSplits, quantitiesByPrinting, quantityOf, splitSummary } from '../lib/collection';
+import { printingOfEntry, printingSplits, quantitiesByPrinting, quantityOf, splitSummary } from '../lib/collection';
+import { rawQuantityOf } from '../lib/grading';
+import { GradedCopies } from './GradedCopies';
 import { printingLabel, printingsOf, printingTitle } from '../lib/printings';
 import { MARKETPLACES, productUrl } from '../lib/quickBuy';
 import { appearances, leaderStats, percent, sortByPlayRate, winRate } from '../lib/playRates';
@@ -91,7 +93,14 @@ export function CardPage() {
   // Copies per printing: the collection panel edits the printing being shown.
   const byPrinting = quantitiesByPrinting(owned, card.id);
   const split = printingSplits(owned).get(card.id);
-  const shownCopies = quantityOf(owned, card.id, shownPrinting);
+  // The stepper edits raw copies; graded copies (slabs) have their own list.
+  const shownCopies = rawQuantityOf(owned, card.id, shownPrinting);
+  const hasGraded = owned.some((o) => o.grading && o.cardId === card.id);
+  // The best slab of the printing shown, as a badge on the big image.
+  const bestGrading = owned
+    .filter((o) => o.grading && o.cardId === card.id && printingOfEntry(o) === shownPrinting)
+    .map((o) => o.grading!)
+    .sort((a, b) => b.grade - a.grade || Number(!!b.blackLabel) - Number(!!a.blackLabel))[0];
   const showPrinting = (printing: string) => setShown({ cardId: card.id, printing });
   // Leaders: show how many sampled decklists use it; others: the Leaders that play it most.
   // All appearances (incl. leader-only events) vs. full decklists (card play rates only).
@@ -130,7 +139,7 @@ export function CardPage() {
       <PageHeader title={card.name} back={<BackButton />} />
       <div className="detail">
         <div className="detail-art">
-          <CardImage card={card} size="lg" printing={shownPrinting} />
+          <CardImage card={card} size="lg" printing={shownPrinting} grading={bestGrading} />
           {printings.length > 1 && <p className="muted small detail-art-label">{printingTitle(shownPrinting, card)} · {shownPrinting}</p>}
           <p className="detail-art-label detail-prices"><PriceLines printing={shownPrinting} /></p>
           <CardPriceHistory printing={shownPrinting} />
@@ -169,7 +178,9 @@ export function CardPage() {
               </a>
             </div>
             <div className="row">
-              <span>{printings.length > 1 ? `${printingLabel(shownPrinting, card)} copies` : 'Copies'}</span>
+              <span>
+                {printings.length > 1 ? `${printingLabel(shownPrinting, card)} ${hasGraded ? 'raw copies' : 'copies'}` : hasGraded ? 'Raw copies' : 'Copies'}
+              </span>
               <Stepper
                 label={printings.length > 1 ? `${printingLabel(shownPrinting, card)} copy` : 'copy'}
                 value={shownCopies}
@@ -177,6 +188,7 @@ export function CardPage() {
                 onIncrement={() => setOwnedQuantity(card.id, shownCopies + 1, shownPrinting)}
               />
             </div>
+            <GradedCopies card={card} printing={shownPrinting} />
           </section>
 
           <section className="panel">

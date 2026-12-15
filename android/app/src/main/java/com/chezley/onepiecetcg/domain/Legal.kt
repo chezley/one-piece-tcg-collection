@@ -43,12 +43,12 @@ object Legal {
     }
 
     /** Date the privacy policy last changed (YYYY-MM-DD). */
-    const val PRIVACY_UPDATED = "2026-12-10"
+    const val PRIVACY_UPDATED = "2026-12-15"
 
     /** The privacy policy, in plain language. */
     val PRIVACY_POLICY: List<PolicySection> = listOf(
         PolicySection("The short version", listOf(
-            "Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store what is needed to sign you in, and your collection, decks and marketplace settings so they sync between your devices (see Accounts and Sync). Practice rounds add to anonymous totals that show how other players decided (see Practice statistics). There are no analytics, no ads and no tracking, and we never sell or share your personal data.",
+            "Signing in is optional. Without an account, LogPoseDeck collects no personal data: your collection, decks and settings stay on your device. With an account, we store what is needed to sign you in, and your collection, decks, logged games and marketplace settings so they sync between your devices (see Accounts and Sync). If you add friends, they see the name you choose for them and the games you log against them (see Friends). Practice rounds add to anonymous totals that show how other players decided (see Practice statistics). There are no analytics, no ads and no tracking, and we never sell or share your personal data.",
         )),
         PolicySection("What is stored, and where", listOf(
             "Your collection, decks and settings are saved on your device: in your browser storage on the website, and in the app on iOS and Android. Signed out, they are never sent to us. Signed in, they are synced through your account (see Sync).",
@@ -63,8 +63,13 @@ object Legal {
             "You can download everything we store about your account with Settings → Account → Export account data, and delete your account at any time with Settings → Account → Delete account, which deletes all of its data straight away. Deleting your account does not delete the collection and decks on your device.",
         )),
         PolicySection("Sync", listOf(
-            "While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates) and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).",
+            "While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates), the games you log in My games (date, Leaders, deck, result, who went first, venue and note) and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).",
             "Each device also keeps the copy it last synced, and before its first sync a backup of the data it had. Your synced data is part of Export account data and is deleted straight away with Delete account. Signing out stops syncing; the data on your device stays.",
+        )),
+        PolicySection("Friends", listOf(
+            "Friends need an account. To add someone you enter their friend code or open their invite link; you then become friends with each other. For this we store your friend code, the name you choose to show your friends (if any), and who your friends are and since when.",
+            "Your friends see that name, never the name or email address of your sign-in, and of your logged games only the ones you log against them: the date, both Leaders, the result and who went first, never your notes, decks or other games. This lets both of you see your head-to-head score. We process it because you chose to add friends (to provide the service).",
+            "You can remove a friend at any time, which ends the friendship for both of you, and make a new friend code, which stops the old one and its invite links working. Your friends are part of Export account data and are removed straight away with Delete account.",
         )),
         PolicySection("Practice statistics", listOf(
             "When you finish a round on the Practice tab, the app sends us an anonymous summary so everyone can see how other players decided with hands like theirs: the Leader, whether you went first or second, a rough profile of the opening hand (how many cards costing 2 or less, about how much counter value, how many cards costing 5 or more), whether you kept or mulliganed, and your grade.",

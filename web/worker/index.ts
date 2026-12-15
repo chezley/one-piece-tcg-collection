@@ -1,8 +1,10 @@
 // Entry point of the stage Workers (web/wrangler.jsonc). /api/* runs here (the accounts API, api.ts,
 // and the anonymous practice statistics, practice.ts);
+// /scan and the app-link files in /.well-known (appLinks.ts, the scanner's QR hand-off);
 // everything else is the static website in dist/, served by the assets binding.
 
 import { accountsUnavailable, handleApi } from './api';
+import { handleAppLinks } from './appLinks';
 import { handlePractice } from './practice';
 import { configuredProviders, makeNativeApple, makeProviders } from './providers';
 import { resolveSecrets } from './secrets';
@@ -11,6 +13,11 @@ import type { Env } from './env';
 export default {
   async fetch(request: Request, rawEnv: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/scan' || url.pathname === '/scan/') return handleAppLinks(request, rawEnv)!;
+    if (url.pathname.startsWith('/.well-known/') || url.pathname === '/apple-app-site-association') {
+      // The Team ID may live in the Secrets Store (it's shared with Sign in with Apple).
+      return handleAppLinks(request, await resolveSecrets(rawEnv)) ?? rawEnv.ASSETS.fetch(request);
+    }
     if (!url.pathname.startsWith('/api/')) return rawEnv.ASSETS.fetch(request);
     if (url.pathname.startsWith('/api/practice/')) {
       // Needs only the database, not sign-in.

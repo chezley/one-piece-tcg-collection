@@ -1,19 +1,24 @@
+import { cleanDeckName, deckNameError } from '../lib/deckNames';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
+import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, RarityChips, Stepper, useIncremental } from '../components/ui';
 import { additionViolation, BULK_COPIES, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
 import { artSplit, artSummary, chosenPrinting, printingLabel } from '../lib/printings';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
 import { MARKETPLACES } from '../lib/quickBuy';
-import { matchesQuery } from '../lib/search';
+import { matchesQuery, matchesRarities, raritiesIn } from '../lib/search';
 import { MAIN_DECK_CATEGORIES, type Card, type CardPlayRate } from '../lib/types';
 import { useStore } from '../state/Store';
+import { KEYS, load, save } from '../state/storage';
 import { BackButton } from './CardPage';
 import { ArtPicker } from './ArtPicker';
 import { useQuickBuy } from './QuickBuy';
 import { TestHand } from './TestHand';
 import { HealthCheck } from './HealthCheck';
 import { DeckDiff } from './DeckDiff';
+import { MatchupPrep } from './MatchupPrep';
+import { DeckImage } from './DeckImage';
+import { deckGridOrder } from '../lib/deckImage';
 import {
   BAN_LIST_URL,
   banRefusal,
@@ -32,6 +37,40 @@ import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
 
 type CategoryFilter = 'All' | 'Character' | 'Event' | 'Stage';
+
+/** How the deck column shows the deck: a compact grid of pictures (fits a whole deck on screen) or detailed rows. */
+type DeckView = 'grid' | 'list';
+const savedDeckView = (): DeckView => (load<unknown>(KEYS.deckView, 'grid') === 'list' ? 'list' : 'grid');
+
+/** One card of the deck's grid view: its picture with the copy count, and − / + underneath. */
+function DeckTile({
+  card,
+  copies,
+  printing,
+  canAdd,
+  onAdd,
+  onRemove,
+}: {
+  card: Card;
+  copies: number;
+  printing: string;
+  canAdd: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <li className="deck-tile">
+      <Link to={`/card/${card.id}`} className="deck-tile-art" title={card.name}>
+        <CardImage card={card} printing={printing} />
+        <span className="deck-tile-count" aria-label={`${copies} copies`}>×{copies}</span>
+      </Link>
+      <div className="deck-tile-steps">
+        <button type="button" onClick={onRemove} aria-label={`Remove one ${card.name}`}>−</button>
+        <button type="button" onClick={onAdd} disabled={!canAdd} aria-label={`Add one ${card.name}`}>+</button>
+      </div>
+    </li>
+  );
+}
 
 function CardRow({
   card,
@@ -115,12 +154,20 @@ export function DeckBuilderPage() {
   const [tab, setTab] = useState<'pool' | 'deck'>('pool');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('All');
+  const [rarities, setRarities] = useState<string[]>([]);
   const [showUnplayed, setShowUnplayed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [artFor, setArtFor] = useState<Card | null>(null);
   const [testingHand, setTestingHand] = useState(false);
   const [checkingHealth, setCheckingHealth] = useState(false);
   const [comparing, setComparing] = useState(false);
+  const [prepping, setPrepping] = useState(false);
+  const [sharingImage, setSharingImage] = useState(false);
+  const [deckView, setDeckViewState] = useState<DeckView>(savedDeckView);
+  const setDeckView = (v: DeckView) => {
+    setDeckViewState(v);
+    save(KEYS.deckView, v);
+  };
   const quickBuy = useQuickBuy();
 
   const stats = leader ? leaderStats(playRates, leader.id) : null;
@@ -133,11 +180,12 @@ export function DeckBuilderPage() {
 
   const hidesUnplayed = !!stats && !showUnplayed;
   const rateOf = (c: Card) => (leader ? playRate(playRates, c.id, leader.id) : null);
-  const inCategory = (c: Card) => category === 'All' || c.category === category;
+  const inCategory = (c: Card) => (category === 'All' || c.category === category) && matchesRarities(c, rarities);
+  const poolRarities = useMemo(() => raritiesIn(pool), [pool]);
   const filteredPool = useMemo(
     () => pool.filter((c) => inCategory(c) && !(hidesUnplayed && !rateOf(c)) && matchesQuery(c, query)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pool, category, hidesUnplayed, query],
+    [pool, category, rarities, hidesUnplayed, query],
   );
   const unplayedCount = pool.filter((c) => inCategory(c) && !rateOf(c)).length;
   const { visible, more, sentinel } = useIncremental(filteredPool);
@@ -185,13 +233,15 @@ export function DeckBuilderPage() {
     removeFromDeck(deck.id, card.id, copies);
     setError(null);
   };
+  const canAdd = (card: Card) =>
+    additionViolation(card, deck.cards, leader) === null && !banRefusal(format, card.id, deck.leaderId, Object.keys(deck.cards));
   const row = (card: Card, copies: number, inDeck = false) => (
     <CardRow
       key={card.id}
       card={card}
       rate={rateOf(card)}
       copies={copies}
-      canAdd={additionViolation(card, deck.cards, leader) === null && !banRefusal(format, card.id, deck.leaderId, Object.keys(deck.cards))}
+      canAdd={canAdd(card)}
       onAdd={() => add(card)}
       onRemove={() => remove(card)}
       onAddMany={() => add(card, BULK_COPIES)}
@@ -216,13 +266,17 @@ export function DeckBuilderPage() {
         <ActionMenu label="Deck actions">
           <button type="button" className="btn ghost small" onClick={() => {
             const name = window.prompt('Deck name', deck.name);
-            if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
+            if (name === null) return;
+            const problem = deckNameError(decks, name, deck.id);
+            if (problem) setError(problem);
+            else updateDeck(deck.id, { name: cleanDeckName(name) });
           }}>Rename</button>
           <button type="button" className="btn ghost small" onClick={switchFormat}>Move to {DECK_FORMAT_NAMES[otherFormat]}</button>
           <button type="button" className="btn ghost small" onClick={() => quickBuy(deck, leader, deckLines).then(setError)} disabled={!leader && !deckLines.length}>
             Quick buy · {MARKETPLACES[marketplace].name}
           </button>
           <button type="button" className="btn ghost small" onClick={() => setTestingHand(true)} disabled={!deckLines.length}>Test hand</button>
+          <button type="button" className="btn ghost small" onClick={() => setPrepping(true)} disabled={!leader}>Matchup prep</button>
           {/* Health check and tournament comparison are for Competitive decks only (owner's call). */}
           {format === 'tournament' && (
             <>
@@ -231,6 +285,7 @@ export function DeckBuilderPage() {
             </>
           )}
           <button type="button" className="btn ghost small" onClick={exportList} disabled={!deckLines.length}>Copy list</button>
+          <button type="button" className="btn ghost small" onClick={() => setSharingImage(true)} disabled={!leader && !deckLines.length}>Share as image</button>
         </ActionMenu>
       </PageHeader>
 
@@ -286,7 +341,7 @@ export function DeckBuilderPage() {
         <button role="tab" aria-selected={tab === 'deck'} className={tab === 'deck' ? 'active' : ''} onClick={() => setTab('deck')}>Deck ({count})</button>
       </div>
 
-      <div className="builder-columns">
+      <div className={`builder-columns${deckView === 'grid' && deckLines.length ? ' grid-view' : ''}`}>
         <section className={`builder-col${tab === 'pool' ? ' shown' : ''}`}>
           <h2 className="desktop-only">Card pool</h2>
           <input className="search" type="search" placeholder="Name, number or type" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the card pool" />
@@ -295,6 +350,7 @@ export function DeckBuilderPage() {
               <Chip key={c} active={category === c} onClick={() => setCategory(c)}>{c}</Chip>
             ))}
           </div>
+          <RarityChips options={poolRarities} selected={rarities} onChange={setRarities} />
           {stats && (
             <label className="toggle">
               <input type="checkbox" checked={showUnplayed} onChange={(e) => setShowUnplayed(e.target.checked)} />
@@ -320,7 +376,29 @@ export function DeckBuilderPage() {
           {deckLines.length === 0 ? (
             <p className="muted">No cards yet — add some from the card pool.</p>
           ) : (
-            <ul className="list">{deckLines.map((l) => row(l.card, l.count, true))}</ul>
+            <>
+              <div className="segmented compact" role="tablist" aria-label="Deck view">
+                <button role="tab" aria-selected={deckView === 'grid'} className={deckView === 'grid' ? 'active' : ''} onClick={() => setDeckView('grid')}>Grid</button>
+                <button role="tab" aria-selected={deckView === 'list'} className={deckView === 'list' ? 'active' : ''} onClick={() => setDeckView('list')}>List</button>
+              </div>
+              {deckView === 'grid' ? (
+                <ul className="deck-grid">
+                  {deckGridOrder(deckLines).map((l) => (
+                    <DeckTile
+                      key={l.card.id}
+                      card={l.card}
+                      copies={l.count}
+                      printing={chosenPrinting(deck, l.card)}
+                      canAdd={canAdd(l.card)}
+                      onAdd={() => add(l.card)}
+                      onRemove={() => remove(l.card)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <ul className="list">{deckLines.map((l) => row(l.card, l.count, true))}</ul>
+              )}
+            </>
           )}
         </section>
       </div>
@@ -348,6 +426,10 @@ export function DeckBuilderPage() {
       {checkingHealth && format === 'tournament' && <HealthCheck leader={leader} cards={deck.cards} onClose={() => setCheckingHealth(false)} />}
 
       {comparing && format === 'tournament' && <DeckDiff deck={deck} leader={leader} onClose={() => setComparing(false)} />}
+
+      {prepping && leader && <MatchupPrep leader={leader} cards={deck.cards} onClose={() => setPrepping(false)} />}
+
+      {sharingImage && <DeckImage deck={deck} leader={leader} deckLines={deckLines} onClose={() => setSharingImage(false)} />}
 
       {testingHand && <TestHand leader={leader} deckLines={deckLines} onClose={() => setTestingHand(false)} />}
     </div>

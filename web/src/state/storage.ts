@@ -19,13 +19,21 @@ export function save(key: string, value: unknown): void {
 }
 
 export const KEYS = {
-  // The collection and decks are loaded through migrate.ts (versioned, validated, never overwritten when unreadable).
+  // The collection, decks and games are loaded through migrate.ts (versioned, validated, never overwritten when unreadable).
   collection: USER_DATA_KEYS.collection,
   decks: USER_DATA_KEYS.decks,
+  /** Games logged in My games (lib/gameLog.ts); in the backup. */
+  games: USER_DATA_KEYS.games,
   theme: 'optcg.theme.v1',
   marketplace: 'optcg.marketplace.v1',
   quickBuyOnlyMissing: 'optcg.quickBuyOnlyMissing.v1',
   practice: 'optcg.practice.v1',
+  /** The art picked for each card's binder pocket (lib/binder.ts); in the backup. */
+  binderArt: 'optcg.binderArt.v1',
+  /** Collection view (list or binder) and binder options: set, pockets per page, alt arts, owned only. */
+  binderView: 'optcg.binderView.v1',
+  /** How the deck builder shows the deck: 'grid' (default) or 'list'. */
+  deckView: 'optcg.deckView.v1',
 } as const;
 
 /**

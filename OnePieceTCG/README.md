@@ -70,16 +70,16 @@ update all of them **before** shipping anything else that collects data (analyti
    About (`Views/LegalViews.swift`). The website serves the same policy at
    `https://logposedeck.com/#/privacy`: use that as the App Store **Privacy Policy URL**.
 2. **Privacy manifest**: `OnePieceTCG/App/PrivacyInfo.xcprivacy`. No tracking, no tracking domains.
-   Collected data types: Email Address, Name, User ID and Other User Content (synced collection, decks
-   and settings), each linked to the user, not used for tracking, purpose App Functionality; Gameplay Content (anonymous practice statistics, ticket #168), **not**
+   Collected data types: Email Address, Name, User ID and Other User Content (synced collection, decks,
+   logged games and settings; friends, their friend code and the name shown to them, ticket #191), each linked to the user, not used for tracking, purpose App Functionality; Gameplay Content (anonymous practice statistics, ticket #168), **not**
    linked to the user, not used for tracking, purpose App Functionality. Required-reason APIs: `UserDefaults` only (`@AppStorage` settings),
    reason `CA92.1` (the app's own data). Add an entry if the app ever uses file timestamps, system
    boot time, disk space or active keyboards.
 3. **App Store Connect → App Privacy** answers:
    - Do you or your third-party partners collect data from this app? **Yes**.
    - Contact Info → **Email Address**; Contact Info → **Name**; Identifiers → **User ID**; User Content →
-     **Other User Content** (the collection, decks and marketplace settings synced while signed in,
-     ticket #133). For each: used for **App Functionality** only; **linked** to the user's identity;
+     **Other User Content** (the collection, decks, logged games and marketplace settings synced while signed in,
+     tickets #133 and #190; friends, the friend code and the name shown to friends, ticket #191). For each: used for **App Functionality** only; **linked** to the user's identity;
      **not** used for tracking.
    - User Content → **Gameplay Content** (Practice tab: the Leader, first/second, a rough hand profile,
      keep or mulligan, the grade): **App Functionality** only; **not linked** to the user; **not** used
@@ -93,6 +93,14 @@ update all of them **before** shipping anything else that collects data (analyti
 **Sign in with Apple** needs the capability on the App ID `com.chezley.onepiecetcg` (the entitlement
 is in `OnePieceTCG/OnePieceTCG.entitlements`). Google and Discord open in `ASWebAuthenticationSession`
 and come back to `logposedeck://auth`. Setup of the server side: `web/README.md` → Accounts.
+
+**Scanner (Collection → Scan)** reads cards with VisionKit's `DataScannerViewController` on the
+device; camera pictures never leave the phone (no privacy-label change). The camera prompt text is
+`INFOPLIST_KEY_NSCameraUsageDescription`. The website's QR code (`https://logposedeck.com/scan`)
+opens the scanner through **Universal Links**: the App ID needs the **Associated Domains**
+capability (the entitlement lists `applinks:logposedeck.com` and `www.`), and the site must serve
+`/.well-known/apple-app-site-association`, which it does once the Worker has `APPLE_TEAM_ID`
+(see `web/README.md` → Scanner app links). Without it the link opens the browser scanner instead.
 
 App Store listing: name **LogPoseDeck**. Keep "One Piece" out of the app name, subtitle and icon (Apple
 guideline 5.2: third-party trademarks). A description saying it's an *unofficial* companion for the

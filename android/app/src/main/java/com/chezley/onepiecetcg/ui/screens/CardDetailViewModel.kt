@@ -7,8 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.data.model.Card
+import com.chezley.onepiecetcg.data.model.OwnedCard
 import com.chezley.onepiecetcg.data.repository.CardRepository
 import com.chezley.onepiecetcg.domain.CollectionList
+import com.chezley.onepiecetcg.domain.Grading
 import com.chezley.onepiecetcg.domain.PrintingSplit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,8 +25,12 @@ data class CardDetailUiState(
     val isLoading: Boolean = true,
     val card: Card? = null,
     val setName: String? = null,
-    /** Printing ID -> copies owned, for printings that have any (conditions added together). */
+    /** Printing ID -> copies owned, graded ones included, for printings that have any (conditions added together). */
     val byPrinting: Map<String, Int> = emptyMap(),
+    /** Printing ID -> raw (ungraded) copies, which the stepper edits. */
+    val rawByPrinting: Map<String, Int> = emptyMap(),
+    /** Graded copies (slabs) of the card, any printing. */
+    val graded: List<OwnedCard> = emptyList(),
     /**
      * Which printing the big image shows and the stepper edits (null: the
      * standard art).
@@ -37,8 +43,13 @@ data class CardDetailUiState(
     /** Copies across every printing. */
     val total: Int get() = byPrinting.values.sum()
 
-    /** Copies of the shown printing. */
-    val quantity: Int get() = byPrinting[printing] ?: 0
+    /** Raw copies of the shown printing. */
+    val quantity: Int get() = rawByPrinting[printing] ?: 0
+
+    /** The best slab of the printing shown, as a badge on the big image. */
+    val bestGrading: Grading?
+        get() = graded.filter { it.printingId == printing }.mapNotNull { it.grading }
+            .maxWithOrNull(compareBy<Grading>({ it.grade }, { it.blackLabel }))
 
     /** Copies split into standard and alternate art. */
     val split: PrintingSplit
@@ -77,7 +88,11 @@ class CardDetailViewModel(
             _uiState.update { it.copy(shownPrinting = it.shownPrinting ?: linked) }
             repository.observeOwnedCards().collect { all ->
                 val byPrinting = CollectionList.quantitiesByPrinting(all, cardId)
-                _uiState.update { it.copy(isLoading = false, card = card, setName = setName, byPrinting = byPrinting) }
+                val raw = CollectionList.quantitiesByPrinting(all.filter { !it.isGraded }, cardId)
+                val graded = all.filter { it.isGraded && it.card.id == cardId }
+                _uiState.update {
+                    it.copy(isLoading = false, card = card, setName = setName, byPrinting = byPrinting, rawByPrinting = raw, graded = graded)
+                }
             }
         }
     }
@@ -87,7 +102,13 @@ class CardDetailViewModel(
         val state = _uiState.value
         val card = state.card ?: return
         val printing = state.printing
-        _uiState.update { it.copy(byPrinting = (it.byPrinting + (printing to quantity)).filterValues { q -> q > 0 }) }
+        _uiState.update {
+            val delta = quantity.coerceAtLeast(0) - it.quantity
+            it.copy(
+                rawByPrinting = (it.rawByPrinting + (printing to quantity)).filterValues { q -> q > 0 },
+                byPrinting = (it.byPrinting + (printing to (it.byPrinting[printing] ?: 0) + delta)).filterValues { q -> q > 0 },
+            )
+        }
         viewModelScope.launch {
             writes.withLock { repository.setOwnedQuantity(card, quantity.coerceAtLeast(0), printing) }
         }
@@ -96,6 +117,26 @@ class CardDetailViewModel(
     fun increment() = setQuantity(_uiState.value.quantity + 1)
 
     fun decrement() = setQuantity(_uiState.value.quantity - 1)
+
+    /** Adds a slab of the shown printing, or grades one of its raw copies ([fromRaw]). */
+    fun addGraded(grading: Grading, fromRaw: Boolean) {
+        val state = _uiState.value
+        val card = state.card ?: return
+        viewModelScope.launch {
+            writes.withLock {
+                if (fromRaw) repository.gradeRawCopy(card, grading, state.printing) else repository.addGradedCopy(card, grading, state.printing)
+            }
+        }
+    }
+
+    fun editGrading(entry: OwnedCard, grading: Grading) {
+        viewModelScope.launch { writes.withLock { repository.editGrading(entry, grading) } }
+    }
+
+    /** Removes one copy of a graded entry. */
+    fun removeGraded(entry: OwnedCard) {
+        viewModelScope.launch { writes.withLock { repository.updateOwnedCard(entry, entry.quantity - 1) } }
+    }
 
     fun showPrinting(printingId: String) = _uiState.update { it.copy(shownPrinting = printingId) }
 

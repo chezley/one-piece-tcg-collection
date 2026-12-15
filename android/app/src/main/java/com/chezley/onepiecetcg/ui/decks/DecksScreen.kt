@@ -63,7 +63,12 @@ import kotlinx.coroutines.withContext
  * list, Casual decks only warn about it (see [DeckFormat]).
  */
 @Composable
-fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier, onOpenMatchups: () -> Unit = {}) {
+fun DecksScreen(
+    onOpenDeck: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenMatchups: () -> Unit = {},
+    onOpenMyGames: () -> Unit = {},
+) {
     val graph = AppGraph.get(LocalContext.current)
     val decks by remember { graph.decks.observeDecks() }.collectAsState(initial = null)
     var picking by remember { mutableStateOf(false) }
@@ -75,7 +80,10 @@ fun DecksScreen(onOpenDeck: (String) -> Unit, modifier: Modifier = Modifier, onO
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(title = { Text("Decks") }, actions = { androidx.compose.material3.TextButton(onClick = onOpenMatchups) { Text("Matchups") } })
+            TopAppBar(title = { Text("Decks") }, actions = {
+                androidx.compose.material3.TextButton(onClick = onOpenMatchups) { Text("Matchups") }
+                androidx.compose.material3.TextButton(onClick = onOpenMyGames) { Text("My games") }
+            })
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(

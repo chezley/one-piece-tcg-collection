@@ -7,6 +7,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -21,6 +23,7 @@ import androidx.navigation.navArgument
 import com.chezley.onepiecetcg.ui.decks.DeckBuilderScreen
 import com.chezley.onepiecetcg.ui.decks.DecksScreen
 import com.chezley.onepiecetcg.ui.decks.MatchupsScreen
+import com.chezley.onepiecetcg.ui.decks.MyGamesScreen
 import com.chezley.onepiecetcg.ui.screens.AccountScreen
 import com.chezley.onepiecetcg.ui.screens.BrowseScreen
 import com.chezley.onepiecetcg.ui.screens.CardDetailScreen
@@ -29,6 +32,7 @@ import com.chezley.onepiecetcg.ui.screens.DataSourcesScreen
 import com.chezley.onepiecetcg.ui.screens.PracticeScreen
 import com.chezley.onepiecetcg.ui.screens.PrivacyPolicyScreen
 import com.chezley.onepiecetcg.ui.screens.DecklistScreen
+import com.chezley.onepiecetcg.ui.screens.ScanScreen
 import com.chezley.onepiecetcg.ui.screens.SettingsScreen
 import com.chezley.onepiecetcg.ui.screens.SpoilerCardScreen
 import com.chezley.onepiecetcg.ui.screens.SpoilerSetScreen
@@ -39,6 +43,11 @@ import com.chezley.onepiecetcg.ui.screens.StatsScreen
 
 /** Decks → Matchups. */
 private const val MATCHUPS_ROUTE = "matchups"
+/** Decks → My games. */
+private const val MY_GAMES_ROUTE = "my-games"
+
+/** Collection → Scan, also opened by https://logposedeck.com/scan (AppLinks). */
+const val SCAN_ROUTE = "scan"
 
 /** Settings → Account. */
 private const val ACCOUNT_ROUTE = "account"
@@ -46,6 +55,17 @@ private const val ACCOUNT_ROUTE = "account"
 @Composable
 fun RootScaffold() {
     val navController = rememberNavController()
+    // A scan link (the website's QR code) opens Collection → Scan.
+    val openScanner by AppLinks.openScanner.collectAsState()
+    LaunchedEffect(openScanner) {
+        if (!openScanner) return@LaunchedEffect
+        AppLinks.consumeScanner()
+        navController.navigate(OnePieceDestination.Collection.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+        }
+        navController.navigate(SCAN_ROUTE) { launchSingleTop = true }
+    }
 
     Scaffold(
         bottomBar = {
@@ -124,13 +144,19 @@ fun RootScaffold() {
                 )
             }
             composable(OnePieceDestination.Decks.route) {
-                DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }, onOpenMatchups = { navController.navigate(MATCHUPS_ROUTE) })
+                DecksScreen(onOpenDeck = { navController.navigate(DeckRoute.path(it)) }, onOpenMatchups = { navController.navigate(MATCHUPS_ROUTE) },
+                    onOpenMyGames = { navController.navigate(MY_GAMES_ROUTE) })
             }
             composable(OnePieceDestination.Practice.route) { PracticeScreen() }
             composable(MATCHUPS_ROUTE) { MatchupsScreen(onBack = { navController.popBackStack() }) }
+            composable(MY_GAMES_ROUTE) { MyGamesScreen(onBack = { navController.popBackStack() }) }
             composable(OnePieceDestination.Collection.route) {
-                CollectionScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
+                CollectionScreen(
+                    onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) },
+                    onScan = { navController.navigate(SCAN_ROUTE) },
+                )
             }
+            composable(SCAN_ROUTE) { ScanScreen(onBack = { navController.popBackStack() }) }
             composable(OnePieceDestination.Stats.route) {
                 StatsScreen(onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) })
             }

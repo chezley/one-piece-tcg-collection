@@ -11,8 +11,10 @@ struct CardDetailView: View {
     var initialPrinting: String? = nil
 
     @Environment(\.modelContext) private var modelContext
-    /// Copies of the shown printing.
+    /// Raw copies of the shown printing.
     @State private var owned = 0
+    /// Graded copies (slabs) of this card, any printing.
+    @State private var graded: [OwnedCard] = []
     /// Printing ID -> copies across conditions.
     @State private var ownedByPrinting: [String: Int] = [:]
     @State private var setName: String?
@@ -44,6 +46,8 @@ struct CardDetailView: View {
             }
 
             collectionSection
+            GradedCopiesSection(card: card, printing: printing, entries: graded, rawCopies: owned,
+                                repository: repository, onChange: reload)
             statsSection
 
             if let effect = card.effect, !effect.isEmpty {
@@ -95,14 +99,21 @@ struct CardDetailView: View {
     private func reload() {
         owned = (try? repository.ownedQuantity(of: card, printingID: printing)) ?? 0
         ownedByPrinting = (try? repository.ownedQuantitiesByPrinting(of: card)) ?? [:]
+        graded = ((try? repository.fetchOwnedCards()) ?? []).filter { $0.isGraded && $0.card?.id == card.id }
         setName = (try? repository.cardSet(code: card.setCode))?.name
     }
 
     // MARK: - Art
 
+    private var bestGrading: Grading? {
+        graded.filter { $0.printing == printing }.compactMap(\.grading)
+            .max { a, b in a.grade != b.grade ? a.grade < b.grade : (!a.blackLabel && b.blackLabel) }
+    }
+
     private var art: some View {
         VStack(spacing: 6) {
-            CardThumbnail(urlString: card.printingImageURL(printing), width: 240)
+            // The best slab of the printing shown, as a badge on the big image.
+            GradedThumbnail(urlString: card.printingImageURL(printing), width: 240, grading: bestGrading)
                 .shadow(radius: 4, y: 2)
                 .accessibilityLabel("\(card.name), \(card.printingTitle(printing))")
             if card.printings.count > 1 {
@@ -139,7 +150,8 @@ struct CardDetailView: View {
             buyLink
             Stepper(value: Binding(get: { owned }, set: { setQuantity($0) }), in: 0...999) {
                 HStack {
-                    Text(hasPrintings ? "\(card.printingLabel(printing)) copies" : "Copies")
+                    Text(hasPrintings ? "\(card.printingLabel(printing)) \(graded.isEmpty ? "copies" : "raw copies")"
+                                      : graded.isEmpty ? "Copies" : "Raw copies")
                     Spacer()
                     Text("\(owned)").monospacedDigit().foregroundStyle(.secondary)
                 }

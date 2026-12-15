@@ -4,6 +4,7 @@ import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.data.model.CardCondition
 import com.chezley.onepiecetcg.data.model.CardSet
 import com.chezley.onepiecetcg.data.model.OwnedCard
+import com.chezley.onepiecetcg.domain.Grading
 import kotlinx.coroutines.flow.Flow
 
 /** Thrown when an owned-card operation is given an invalid quantity. */
@@ -58,14 +59,29 @@ interface CardRepository {
     suspend fun removeOwnedCard(ownedCard: OwnedCard)
 
     /**
-     * Sets the copies of one printing of [card] (standard art by default); 0
-     * or less removes it. Its entries (one per condition saved before
+     * Sets the raw copies of one printing of [card] (standard art by default); 0
+     * or less removes them; graded copies (slabs) are never touched. Its entries (one per condition saved before
      * conditions were dropped) become a single Near Mint entry that keeps the
      * most recent dateAdded, so the card doesn't jump around in "Recently
      * added". Same as `setOwnedQuantity` on the website and iOS.
      */
     suspend fun setOwnedQuantity(card: Card, quantity: Int, printing: String? = null)
 
-    /** Adds [delta] (may be negative) to the copies of one printing of [card], reading the current count first. */
+    /** Adds [delta] (may be negative) to the raw copies of one printing of [card], reading the current count first. */
     suspend fun adjustOwnedQuantity(card: Card, delta: Int, printing: String? = null)
+
+    // Graded copies (slabs), domain/Grading.kt. Same as web/src/lib/grading.ts.
+
+    /**
+     * Adds one graded copy of a printing. It joins an identical slab without a
+     * certification number; a slab whose certification number is already in
+     * the collection isn't added twice. Returns whether anything changed.
+     */
+    suspend fun addGradedCopy(card: Card, grading: Grading, printing: String? = null): Boolean
+
+    /** Changes a graded entry's grading. When it then matches another slab without a certification number, the two become one entry. */
+    suspend fun editGrading(entry: OwnedCard, grading: Grading)
+
+    /** Turns one raw copy of a printing into a graded one. Does nothing (false) without a raw copy. */
+    suspend fun gradeRawCopy(card: Card, grading: Grading, printing: String? = null): Boolean
 }
