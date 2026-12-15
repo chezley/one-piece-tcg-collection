@@ -95,6 +95,10 @@ account, theme, marketplace, backup export / import in the format shared
 with the website and iOS, delete all data, catalog info, data sources,
 privacy policy, version).
 
+The scanner picks the art by comparing the card in the guide with each
+printing's art (`domain/ArtMatch.kt`, shared with web and iOS): a clear match is
+added straight away, otherwise you're asked with the best guess selected.
+
 The website's QR code (`https://logposedeck.com/scan`) opens the scanner as a
 verified **App Link** (`AndroidManifest.xml`). Verification needs the site's
 `/.well-known/assetlinks.json`, which the Worker serves once it has

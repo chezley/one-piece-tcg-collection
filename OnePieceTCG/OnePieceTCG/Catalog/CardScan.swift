@@ -71,8 +71,8 @@ enum CardScan {
             out.append(mapped)
             i += 1
         }
-        // A longer number ("OP05-1190") isn't this card.
-        if isDigit(at(i)) { return nil }
+        // Digits right after the number don't rule it out: OCR often glues the
+        // rarity printed next to it on as digits ("OP05-119 SEC" → "OP05-11968").
         return out
     }
 

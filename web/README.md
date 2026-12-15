@@ -141,7 +141,14 @@ On a phone, `#/scan` (`src/pages/ScanPage.tsx`) opens the rear camera and reads 
 shared with iOS and Android. The OCR worker, its WebAssembly cores and the English data (~11 MB,
 only downloaded when the scanner opens) are copied from `node_modules` into `public/ocr/` by
 `scripts/sync-data.mjs` (gitignored), so nothing loads from a CDN. Camera pictures never leave
-the device.
+the device. Two OCR workers run per frame: one reads the whole picture (number and slab label),
+one just the enlarged number corner of the guide, which small numbers on real cards need.
+
+Once a card number is read, `src/lib/artMatch.ts` (shared with iOS and Android) picks the art: the
+card inside the on-screen guide is compared with each printing's art (`art/<printing>.webp`) as
+an 8 × 11 grid of normalised colours. When one art is clearly closest it is added straight away;
+otherwise (or when an art isn't mirrored) the confirm dialog opens with the best guess selected.
+Continuous mode never asks and adds the closest art.
 
 On a computer the page shows a QR code for `<this site>/scan`. The Worker (`worker/appLinks.ts`)
 redirects `/scan` to `/#/scan`, and serves the files that let the phone open the app's scanner
