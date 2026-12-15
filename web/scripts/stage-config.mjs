@@ -1,6 +1,6 @@
 // Adds the stage's D1 database to wrangler.jsonc before a deploy (run by .github/workflows/deploy.yml).
 //
-//   node scripts/stage-config.mjs <stage>      stage: testing | staging | production
+//   node scripts/stage-config.mjs <stage>      stage: develop | testing | staging | production
 //
 // Also binds the OAuth keys from the Cloudflare Secrets Store (STORE_SECRETS, as STORE_<NAME>) when
 // SECRETS_STORE_ID (the store's ID, from the dashboard's Secrets Store page) is set; see
@@ -61,7 +61,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const stage = process.argv[2];
   const id = (process.env.D1_DATABASE_ID ?? '').trim();
   const storeId = (process.env.SECRETS_STORE_ID ?? '').trim();
-  if (!['testing', 'staging', 'production'].includes(stage)) throw new Error('usage: stage-config.mjs testing|staging|production');
+  if (!['develop', 'testing', 'staging', 'production'].includes(stage)) throw new Error('usage: stage-config.mjs develop|testing|staging|production');
   const path = fileURLToPath(new URL('../wrangler.jsonc', import.meta.url));
   let config = JSON.parse(stripJsonc(readFileSync(path, 'utf8')));
   if (id) config = bindDatabase(config, stage, id);

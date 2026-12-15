@@ -104,16 +104,16 @@ jobs:
       # Pushes made with GITHUB_TOKEN don't start other workflows, so start
       # the website deploy explicitly.
       # Data isn't an app change, so it goes live straight away (on main) and
-      # is also merged into staging and testing so they don't fall behind.
+      # is also merged into staging, testing and develop so they don't fall behind.
       # A failed merge only skips that branch; the next refresh tries again.
-      - name: Merge new data into staging and testing
+      - name: Merge new data into staging, testing and develop
         id: sync
         if: steps.commit.outputs.changed == 'true'
         run: |
           main_sha=$(git rev-parse HEAD) # the data commit just pushed to main
           git fetch --unshallow origin || true # merging needs the history
           synced=""
-          for branch in staging testing; do
+          for branch in staging testing develop; do
             if ! git fetch origin "$branch:$branch" 2>/dev/null; then
               echo "No $branch branch; skipping."
               continue
