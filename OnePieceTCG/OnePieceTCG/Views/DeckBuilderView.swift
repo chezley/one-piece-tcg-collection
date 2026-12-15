@@ -263,6 +263,7 @@ struct DeckBuilderView: View {
                 ForEach(DeckBuilderViewModel.CategoryFilter.allCases) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
+            RarityChips(options: model.poolRarities, selected: $model.rarityFilter)
             if model.hasPlayRateData {
                 Toggle("Show \(model.unplayedCardCount) cards without play rate", isOn: $model.showUnplayedCards)
                     .font(.subheadline)

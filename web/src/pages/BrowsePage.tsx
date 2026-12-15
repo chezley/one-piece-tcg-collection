@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CardImage, Chip, COLOR_SWATCH, Empty, PageHeader, useIncremental } from '../components/ui';
+import { CardImage, Chip, COLOR_SWATCH, Empty, PageHeader, RarityChips, useIncremental } from '../components/ui';
 import { totalsByPrinting } from '../lib/collection';
 import { BULK_COPIES } from '../lib/deckRules';
-import { EMPTY_FILTERS, filterCards, RARITY_LABELS, RARITY_ORDER, type CardFilters } from '../lib/search';
+import { EMPTY_FILTERS, filterCards, raritiesIn, sortRarities, type CardFilters } from '../lib/search';
 import { CATEGORIES, COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
 import { SpoilersBanner } from './SpoilersPage';
@@ -25,7 +25,8 @@ function useFilters(): [CardFilters, (change: Partial<CardFilters>) => void] {
       set: params.get('set'),
       color: params.get('color'),
       category: params.get('type'),
-      rarity: params.get('rarity'),
+      // `rarity=SR,SEC`; a single code (older bookmarks) still works.
+      rarities: sortRarities((params.get('rarity') ?? '').split(',').filter(Boolean)),
       cost: params.has('cost') ? Number(params.get('cost')) : null,
       ownedOnly: params.get('owned') === '1',
     }),
@@ -39,7 +40,7 @@ function useFilters(): [CardFilters, (change: Partial<CardFilters>) => void] {
     if (next.set) p.set('set', next.set);
     if (next.color) p.set('color', next.color);
     if (next.category) p.set('type', next.category);
-    if (next.rarity) p.set('rarity', next.rarity);
+    if (next.rarities.length) p.set('rarity', next.rarities.join(','));
     if (next.cost !== null) p.set('cost', String(next.cost));
     if (next.ownedOnly) p.set('owned', '1');
     setParams(p, { replace: true });
@@ -55,11 +56,11 @@ export function BrowsePage() {
   const [showFilters, setShowFilters] = useState(false);
   const results = useMemo(() => filterCards(catalog.cards, filters, ownedTotals), [catalog.cards, filters, ownedTotals]);
   const { visible, more, sentinel } = useIncremental(results);
-  const rarities = useMemo(
-    () => RARITY_ORDER.filter((r) => catalog.cards.some((c) => c.rarity === r)),
-    [catalog.cards],
-  );
-  const activeCount = [filters.set, filters.color, filters.category, filters.rarity, filters.cost].filter((v) => v !== null).length + (filters.ownedOnly ? 1 : 0);
+  const rarities = useMemo(() => raritiesIn(catalog.cards), [catalog.cards]);
+  const activeCount =
+    [filters.set, filters.color, filters.category, filters.cost].filter((v) => v !== null).length +
+    (filters.rarities.length ? 1 : 0) +
+    (filters.ownedOnly ? 1 : 0);
 
   return (
     <div className="page">
@@ -93,17 +94,6 @@ export function BrowsePage() {
             </select>
           </label>
           <label className="select">
-            <span>Rarity</span>
-            <select value={filters.rarity ?? ''} onChange={(e) => setFilters({ rarity: e.target.value || null })}>
-              <option value="">All rarities</option>
-              {rarities.map((r) => (
-                <option key={r} value={r}>
-                  {RARITY_LABELS[r] ?? r}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="select">
             <span>Cost / life</span>
             <select
               value={filters.cost ?? ''}
@@ -118,6 +108,7 @@ export function BrowsePage() {
             </select>
           </label>
         </div>
+        <RarityChips options={rarities} selected={filters.rarities} onChange={(rarities) => setFilters({ rarities })} />
         <div className="chips">
           {COLORS.map((c) => (
             <Chip key={c} tint={COLOR_SWATCH[c]} active={filters.color === c} onClick={() => setFilters({ color: filters.color === c ? null : c })}>

@@ -12,7 +12,7 @@
 // Android app: new copies are saved as Near Mint, and older entries in other
 // conditions are added together (and merged into one entry when edited).
 import { printingRank } from './printings';
-import { matchesQuery } from './search';
+import { matchesQuery, matchesRarities } from './search';
 import type { Card, OwnedCard } from './types';
 
 /** The printing an entry is: its printing ID, or the card ID for the standard art. */
@@ -156,12 +156,14 @@ export function collectionRows(
   query: string,
   sort: CollectionSort,
   filter: PrintingFilter = 'all',
+  /** Only cards of these rarities (the card's rarity); empty means all. */
+  rarities: readonly string[] = [],
 ): CollectionRow[] {
   const rows = new Map<string, CollectionRow>();
   for (const o of owned) {
     if (o.quantity <= 0 || !matchesPrintingFilter(o, filter)) continue;
     const card = cardsById.get(o.cardId);
-    if (!card || !matchesQuery(card, query)) continue;
+    if (!card || !matchesRarities(card, rarities) || !matchesQuery(card, query)) continue;
     const printing = printingOfEntry(o);
     const key = `${o.cardId}|${printing}`;
     const row = rows.get(key);

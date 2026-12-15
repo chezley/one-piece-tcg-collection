@@ -21,6 +21,8 @@ final class DeckBuilderViewModel {
     private(set) var cardsByID: [String: Card] = [:]
     var searchText = ""
     var categoryFilter: CategoryFilter = .all
+    /// Rarities to show in the pool; empty means all.
+    var rarityFilter: [String] = []
     /// Cards with no play rate for this Leader are hidden by default;
     /// this reveals them. Ignored when the Leader has no play-rate data at
     /// all (then every eligible card is shown).
@@ -56,6 +58,7 @@ final class DeckBuilderViewModel {
         let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
         return pool.filter { card in
             if categoryFilter != .all, card.type != categoryFilter.rawValue { return false }
+            if !CardSearch.matchesRarities(card.rarity, rarityFilter) { return false }
             if hidesUnplayedCards, playRate(of: card) == nil { return false }
             if query.isEmpty { return true }
             return card.name.lowercased().contains(query)
@@ -72,8 +75,14 @@ final class DeckBuilderViewModel {
     /// Eligible cards with no play rate for this Leader (respecting the
     /// category filter), i.e. what the toggle reveals.
     var unplayedCardCount: Int {
-        pool.filter { (categoryFilter == .all || $0.type == categoryFilter.rawValue) && playRate(of: $0) == nil }.count
+        pool.filter {
+            (categoryFilter == .all || $0.type == categoryFilter.rawValue)
+                && CardSearch.matchesRarities($0.rarity, rarityFilter) && playRate(of: $0) == nil
+        }.count
     }
+
+    /// The rarities in this Leader's pool, for the rarity chips.
+    var poolRarities: [String] { CardSearch.raritiesIn(pool) }
 
     func playRate(of card: Card) -> CardPlayRate? {
         guard let leaderID = leader?.id else { return nil }

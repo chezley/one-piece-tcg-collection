@@ -109,6 +109,32 @@ struct FilterChip: View {
     }
 }
 
+/// Multi-select rarity chips: tap rarities to show only those (none = all).
+/// Used by Browse, Collection and the deck builder. Port of `RarityChips` in
+/// `web/src/components/ui.tsx` (Android: `RarityChips` in `ui/components/Controls.kt`).
+struct RarityChips: View {
+    let options: [String]
+    @Binding var selected: [String]
+
+    var body: some View {
+        if options.count > 1 {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    ForEach(options, id: \.self) { rarity in
+                        FilterChip(title: rarity == "SP CARD" ? "SP" : rarity, isSelected: selected.contains(rarity)) {
+                            selected = CardSearch.toggleRarity(selected, rarity)
+                        }
+                        .accessibilityLabel(Card.rarityLabels[rarity] ?? rarity)
+                    }
+                    if !selected.isEmpty {
+                        Button("All rarities") { selected = [] }.font(.subheadline)
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct ColorDots: View {
     let colors: [String]
 

@@ -11,13 +11,13 @@ final class CollectionListTests: XCTestCase {
     override func setUp() {
         // SwiftData needs a container for the model types before models can be created.
         container = PersistenceController.makeContainer(inMemory: true)
-        func card(_ id: String, _ name: String, traits: [String] = []) -> Card {
-            Card(id: id, name: name, setCode: String(id.prefix(4)), cardNumber: id, rarity: "C", cost: 1,
+        func card(_ id: String, _ name: String, traits: [String] = [], rarity: String = "C") -> Card {
+            Card(id: id, name: name, setCode: String(id.prefix(4)), cardNumber: id, rarity: rarity, cost: 1,
                  type: "Character", colors: ["Red"], traits: traits)
         }
         func day(_ d: Int) -> Date { Date(timeIntervalSince1970: 1_767_225_600 + Double(d) * 86_400) }
         let nami = card("OP01-016", "Nami", traits: ["Straw Hat Crew"])
-        let zoro = card("OP01-001", "Zoro")
+        let zoro = card("OP01-001", "Zoro", rarity: "L")
         let izo = card("EB01-002", "Izo")
         let gone = OwnedCard(card: card("GONE-001", "Gone"), quantity: 1, condition: .nearMint, dateAdded: day(5))
         gone.card = nil // its card is no longer in the catalog
@@ -40,8 +40,9 @@ final class CollectionListTests: XCTestCase {
         container = nil
     }
 
-    private func keys(_ sort: CollectionSort, query: String = "", filter: PrintingFilter = .all) -> [String] {
-        CollectionList.rows(owned, query: query, sort: sort, filter: filter).map { "\($0.printing)/\($0.quantity)" }
+    private func keys(_ sort: CollectionSort, query: String = "", filter: PrintingFilter = .all,
+                      rarities: [String] = []) -> [String] {
+        CollectionList.rows(owned, query: query, sort: sort, filter: filter, rarities: rarities).map { "\($0.printing)/\($0.quantity)" }
     }
 
     func testAddsConditionsTogetherOneRowPerCardAndPrinting() {
@@ -69,6 +70,13 @@ final class CollectionListTests: XCTestCase {
     func testFiltersStandardOrAlternateArt() {
         XCTAssertEqual(keys(.number, filter: .standard), ["EB01-002/3", "OP01-016/3"])
         XCTAssertEqual(keys(.number, filter: .alternate), ["OP01-001_p2/1", "OP01-016_p1/1", "OP01-016_r1/1"])
+    }
+
+    func testFiltersByTheCardsRarityAnyOfSeveral() {
+        XCTAssertEqual(keys(.number, rarities: ["L"]), ["OP01-001_p2/1"])
+        XCTAssertEqual(keys(.number, filter: .standard, rarities: ["L", "C"]), ["EB01-002/3", "OP01-016/3"])
+        XCTAssertEqual(keys(.number, rarities: ["SEC"]), [])
+        XCTAssertEqual(keys(.number, rarities: []).count, 5)
     }
 
     /// Mirrors 'totals standard and alternate art per card' in web/src/lib/collection.test.ts.
