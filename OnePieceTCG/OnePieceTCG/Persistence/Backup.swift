@@ -31,6 +31,8 @@ struct Backup: Codable, Equatable {
         /// Printing ID of alternate-art copies (`OP01-001_p1`); absent for the
         /// standard art and in backups made before printings were tracked.
         var printing: String?
+        /// Set for a graded copy (a slab), Grading.swift. Older app versions ignore it.
+        var grading: Grading? = nil
     }
 
     struct DeckEntryDTO: Codable, Equatable {
@@ -93,7 +95,7 @@ enum BackupService {
                 guard let card = entry.card else { return nil }
                 return Backup.OwnedEntry(cardId: card.id, condition: entry.condition.rawValue,
                                          quantity: entry.quantity, dateAdded: string(from: entry.dateAdded),
-                                         printing: entry.printingID)
+                                         printing: entry.printingID, grading: entry.grading)
             },
             decks: decks.map { deck in
                 Backup.DeckEntryDTO(id: deck.id.uuidString.lowercased(), name: deck.name, leaderId: deck.leaderID,
@@ -120,6 +122,11 @@ enum BackupService {
         // Like the website: picks that aren't an alt art of their card are dropped.
         let art = Binder.validArt(backup.binderArt ?? [:])
         backup.binderArt = art.isEmpty ? nil : art
+        // Like the website: a grading that isn't valid fails the whole file.
+        for (i, entry) in backup.collection.enumerated() where entry.grading != nil {
+            guard let g = entry.grading?.normalized() else { throw BackupError.notABackup }
+            backup.collection[i].grading = g
+        }
         // Like the website: a game with the wrong shape fails the whole file.
         if let games = backup.games {
             guard let valid = GameLog.validated(games) else { throw BackupError.notABackup }
@@ -150,7 +157,7 @@ enum BackupService {
         try deleteAll(in: context, gameLog: gameLog)
 
         var skipped = 0
-        // One entry per (card, condition, printing), like CardRepository.addOwnedCard.
+        // One entry per (card, condition, printing, grading), like CardRepository.addOwnedCard.
         var merged: [String: OwnedCard] = [:]
         for item in backup.collection where item.quantity > 0 {
             guard let card = cards[item.cardId], let condition = CardCondition(rawValue: item.condition) else {
@@ -159,12 +166,13 @@ enum BackupService {
             }
             // Only an alternate printing of this card counts; anything else is the standard art.
             let printing = item.printing.flatMap { $0 != card.id && Printings.baseID(of: $0) == card.id ? $0 : nil }
-            let key = "\(card.id)|\(condition.rawValue)|\(printing ?? "")"
+            let key = "\(card.id)|\(condition.rawValue)|\(printing ?? "")|\(item.grading?.key ?? "")"
             if let existing = merged[key] {
                 existing.quantity += item.quantity
             } else {
                 let owned = OwnedCard(card: card, quantity: item.quantity, condition: condition,
-                                      dateAdded: date(from: item.dateAdded) ?? Date(), printingID: printing)
+                                      dateAdded: date(from: item.dateAdded) ?? Date(), printingID: printing,
+                                      grading: item.grading)
                 context.insert(owned)
                 merged[key] = owned
             }

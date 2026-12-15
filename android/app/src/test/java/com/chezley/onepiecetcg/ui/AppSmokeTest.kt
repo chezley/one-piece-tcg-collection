@@ -187,7 +187,9 @@ class AppSmokeTest {
         // Bundled results change daily: open the first event with lists, then its winner.
         compose.waitUntil(20_000) { compose.onAllNodesWithText(" lists", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText(" lists", substring = true).onFirst().performClick()
-        waitForText("Full results on", substring = true)
+        // Wait for the standings themselves: the "Full results on …" link sits
+        // below them and is off screen (never composed) for big events.
+        waitForText("1st")
         compose.onAllNodesWithText("1st").onFirst().performClick()
         waitForText("Main deck")
         // Enabled once the catalog has loaded and the list can be checked against the deck rules.

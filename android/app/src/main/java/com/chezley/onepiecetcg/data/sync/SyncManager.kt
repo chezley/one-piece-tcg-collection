@@ -218,7 +218,8 @@ class SyncManager(
         val decks = database.deckDao().getAll().map { it.toDomain() }.sortedByDescending { it.createdAt }
         return Sync.SyncData(
             collection = owned.map {
-                Backup.OwnedEntry(it.card.id, it.ownedCard.condition.label, it.ownedCard.quantity, Sync.isoString(it.ownedCard.dateAdded), it.ownedCard.printing)
+                Backup.OwnedEntry(it.card.id, it.ownedCard.condition.label, it.ownedCard.quantity, Sync.isoString(it.ownedCard.dateAdded), it.ownedCard.printing,
+                                  it.ownedCard.grading)
             },
             decks = decks.map {
                 Backup.DeckEntry(
@@ -243,7 +244,8 @@ class SyncManager(
                     if (item.cardId !in catalog) continue
                     database.ownedCardDao().insert(
                         OwnedCardEntity(cardId = item.cardId, quantity = item.quantity, condition = condition,
-                                        dateAdded = Sync.parseDate(item.dateAdded) ?: now, printing = item.printing),
+                                        dateAdded = Sync.parseDate(item.dateAdded) ?: now, printing = item.printing)
+                            .withGrading(item.grading),
                     )
                 }
             }

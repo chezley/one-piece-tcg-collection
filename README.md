@@ -80,13 +80,15 @@ for build/run/test instructions. The Android shell lives in `android/` — see
 
 The website lives in `web/` — see [`web/README.md`](web/README.md)
 (`cd web && npm install && npm run dev`). It is published to Cloudflare in
-three stages (see `CLAUDE.md` "Testing, Staging, Production"):
+four stages (see `CLAUDE.md` "Develop, Testing, Staging, Production"):
 
-- **Testing** (private): https://optcg-testing.chezley-1997.workers.dev, from `testing`. Every PR lands here first.
+- **Develop** (private): https://optcg-develop.chezley-1997.workers.dev, from `develop`. Every PR lands here first.
+- **Testing** (private): https://optcg-testing.chezley-1997.workers.dev, from `testing`.
 - **Staging** (private): https://optcg-staging.chezley-1997.workers.dev, from `staging`.
 - **Production** (public): **https://optcg.chezley-1997.workers.dev**, from `main`.
 
-To promote, open a PR [testing → staging](https://github.com/chezley/one-piece-tcg-collection/compare/staging...testing?expand=1)
+To promote, open a PR [develop → testing](https://github.com/chezley/one-piece-tcg-collection/compare/testing...develop?expand=1),
+[testing → staging](https://github.com/chezley/one-piece-tcg-collection/compare/staging...testing?expand=1)
 or [staging → main](https://github.com/chezley/one-piece-tcg-collection/compare/main...staging?expand=1)
 and merge it with "Create a merge commit".
 

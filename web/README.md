@@ -20,8 +20,8 @@ npm run build    # -> web/dist
 
 ## Deployment
 
-Hosted on Cloudflare Workers in three stages (`wrangler.jsonc`):
-Testing (`testing` branch, private), Staging (`staging`, private) and
+Hosted on Cloudflare Workers in four stages (`wrangler.jsonc`):
+Develop (`develop` branch, private), Testing (`testing`, private), Staging (`staging`, private) and
 Production (`main`, public) at **https://optcg.chezley-1997.workers.dev**.
 `.github/workflows/deploy.yml` rebuilds and publishes a stage whenever its
 branch changes `web/`, `VERSION`, the catalog, play rates or prices; you can
@@ -226,18 +226,18 @@ is limited to 30 requests per IP per 10 minutes. The apps show percentages from 
 
 ### Owner setup checklist
 
-Do this once per stage (Testing, Staging, Production). Testing and Staging sit behind Cloudflare
+Do this once per stage (Develop, Testing, Staging, Production). Develop, Testing and Staging sit behind Cloudflare
 Access, so the iOS app always talks to Production (`https://logposedeck.com`); test the app flows
 against Production, or temporarily change `Account.apiOrigin`.
 
 1. **Cloudflare**: switch to the Workers Paid plan ($5/month). Create the databases:
-   `npx wrangler d1 create optcg-testing`, `optcg-staging`, `optcg`. In GitHub → Settings →
-   Environments → `testing` / `staging` / `production`, add the **variable** `D1_DATABASE_ID`
+   `npx wrangler d1 create optcg-develop`, `optcg-testing`, `optcg-staging`, `optcg`. In GitHub → Settings →
+   Environments → `develop` / `testing` / `staging` / `production`, add the **variable** `D1_DATABASE_ID`
    with each database's ID. The next deploy binds it and applies `migrations/`.
    The `CLOUDFLARE_API_TOKEN` secret needs the **D1 Edit** permission as well as Workers.
 2. **Google**: Google Cloud Console → APIs & Services → Credentials → OAuth client ID, type *Web
    application*. Authorized redirect URIs: `https://logposedeck.com/api/auth/google/callback`
-   (and the `testing.` / `staging.` hosts). Consent screen scopes: `openid`, `email`, `profile`.
+   (and the `develop.` / `testing.` / `staging.` hosts). Consent screen scopes: `openid`, `email`, `profile`.
 3. **Discord**: discord.com/developers → New Application → OAuth2. Redirect:
    `https://logposedeck.com/api/auth/discord/callback` (and the other stages). Scopes used:
    `identify email`.

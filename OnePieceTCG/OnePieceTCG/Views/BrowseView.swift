@@ -81,8 +81,7 @@ struct BrowseView: View {
 
     /// Rarities that exist in the catalog, in display order.
     private var rarities: [String] {
-        let present = Set(cards.map(\.rarity))
-        return CardSearch.rarityOrder.filter { present.contains($0) }
+        CardSearch.raritiesIn(cards)
     }
 
     private func reload() {
@@ -162,17 +161,16 @@ private struct BrowseFiltersView: View {
                         Text("\(set.code) · \(set.name)").tag(String?.some(set.code))
                     }
                 }
-                Picker("Rarity", selection: $filters.rarity) {
-                    Text("All rarities").tag(String?.none)
-                    ForEach(rarities, id: \.self) { rarity in
-                        Text(Card.rarityLabels[rarity] ?? rarity).tag(String?.some(rarity))
-                    }
-                }
                 Picker("Cost / life", selection: $filters.cost) {
                     Text("Any").tag(Int?.none)
                     ForEach(CardSearch.costs, id: \.self) { cost in
                         Text(cost == 10 ? "10+" : "\(cost)").tag(Int?.some(cost))
                     }
+                }
+            }
+            if rarities.count > 1 {
+                Section("Rarity") {
+                    RarityChips(options: rarities, selected: $filters.rarities)
                 }
             }
             Section("Color") {

@@ -19,6 +19,7 @@
 
 import { parseCollection, parseDecks } from './backup';
 import { baseIdOf } from './printings';
+import { gradingKey } from './grading';
 import type { Deck, OwnedCard } from './types';
 
 export interface SyncSettings {
@@ -83,9 +84,9 @@ export function normalizeDate(value: string): string {
   return Number.isNaN(t) ? value : new Date(t).toISOString();
 }
 
-const entryKey = (o: OwnedCard) => `${o.cardId}|${o.condition}|${o.printing ?? ''}`;
+const entryKey = (o: OwnedCard) => `${o.cardId}|${o.condition}|${o.printing ?? ''}${o.grading ? `|${gradingKey(o.grading)}` : ''}`;
 
-/** One entry per card, condition and printing (copies added up, earliest date), sorted, no empty ones. */
+/** One entry per card, condition, printing and grading (copies added up, earliest date), sorted, no empty ones. */
 export function normalizeCollection(collection: OwnedCard[]): OwnedCard[] {
   const byKey = new Map<string, OwnedCard>();
   for (const o of collection) {
@@ -99,6 +100,7 @@ export function normalizeCollection(collection: OwnedCard[]): OwnedCard[] {
     } else {
       const entry: OwnedCard = { cardId: o.cardId, condition: o.condition, quantity: o.quantity, dateAdded: date };
       if (o.printing) entry.printing = o.printing;
+      if (o.grading) entry.grading = o.grading;
       byKey.set(key, entry);
     }
   }

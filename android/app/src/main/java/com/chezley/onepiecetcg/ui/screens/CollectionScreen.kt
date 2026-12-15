@@ -48,7 +48,9 @@ import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.CollectionViewMode
 import com.chezley.onepiecetcg.domain.CollectionList
 import com.chezley.onepiecetcg.domain.CollectionRow
+import com.chezley.onepiecetcg.domain.GradedCollection
 import com.chezley.onepiecetcg.domain.CollectionSort
+import com.chezley.onepiecetcg.domain.CardSearch
 import com.chezley.onepiecetcg.domain.PrintingFilter
 import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.ui.components.CardImage
@@ -56,6 +58,7 @@ import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.EmptyState
 import com.chezley.onepiecetcg.ui.components.QuantityStepper
+import com.chezley.onepiecetcg.ui.components.RarityChips
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -77,12 +80,16 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
     val view by graph.settings.collectionView.collectAsState()
     var query by remember { mutableStateOf("") }
     var printingFilter by remember { mutableStateOf(PrintingFilter.ALL) }
+    var rarities by remember { mutableStateOf(emptyList<String>()) }
     var sortMenu by remember { mutableStateOf(false) }
+    var gradedSort by remember { mutableStateOf(GradedCollection.Sort.GRADE) }
     val scope = rememberCoroutineScope()
     // Applies +/− taps one at a time from the current count, so quick taps are never lost.
     val writes = remember { Mutex() }
     val all = owned.orEmpty()
-    val rows = remember(all, query, sort, printingFilter) { CollectionList.rows(all, query, sort, printingFilter) }
+    val rows = remember(all, query, sort, printingFilter, rarities) { CollectionList.rows(all, query, sort, printingFilter, rarities) }
+    // Only the rarities you own a card of.
+    val ownedRarities = remember(all) { CardSearch.raritiesIn(all.filter { it.quantity > 0 }.map { it.card }) }
     val (unique, copies) = remember(all) { CollectionList.totals(all) }
     val altCopies = remember(all) { CollectionList.alternateArtCopies(all) }
     // Each card's copies across all its printings, shown as "(3)" on its rows.
@@ -106,6 +113,18 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
                             }
                         }
                     }
+                    if (view == CollectionViewMode.GRADED) Box {
+                        IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort") }
+                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                            GradedCollection.Sort.entries.forEach { option ->
+                                DropdownMenuItem(
+                                    text = { Text(option.title) },
+                                    leadingIcon = { if (option == gradedSort) Icon(Icons.Filled.Check, contentDescription = null) },
+                                    onClick = { gradedSort = option; sortMenu = false },
+                                )
+                            }
+                        }
+                    }
                 },
             )
         },
@@ -121,6 +140,10 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
             )
             if (view == CollectionViewMode.BINDER) {
                 BinderContent(all, onOpenCard)
+                return@Column
+            }
+            if (view == CollectionViewMode.GRADED) {
+                GradedCollectionContent(all, gradedSort, graph.cards, onOpenCard)
                 return@Column
             }
             if (owned != null && all.isEmpty()) {
@@ -143,12 +166,13 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
                 modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)
                     .semantics { contentDescription = "Show printings" },
             )
+            RarityChips(ownedRarities, rarities, { rarities = it }, Modifier.padding(horizontal = 16.dp).padding(top = 4.dp))
             val alt = if (altCopies > 0) " · $altCopies alternate art" else ""
             Text("$unique unique cards · $copies copies$alt", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp))
             if (rows.isEmpty()) EmptyState("No owned cards match")
             LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-                items(rows, key = { "${it.card.id}|${it.printing}" }) { row ->
+                items(rows, key = { it.key }) { row ->
                     val total = cardTotals[row.card.id]
                     CollectionRowItem(
                         row,
@@ -156,7 +180,14 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
                         total = total?.takeIf { it != row.quantity },
                         onOpen = { onOpenCard(row.card.id, row.printing.takeIf { row.isAlternateArt }) },
                         onAdjust = { delta ->
-                            scope.launch { writes.withLock { graph.cards.adjustOwnedQuantity(row.card, delta, row.printing) } }
+                            scope.launch {
+                                writes.withLock {
+                                    val entry = row.gradedEntry
+                                    if (entry == null) graph.cards.adjustOwnedQuantity(row.card, delta, row.printing)
+                                    // A slab with a cert number is one of a kind.
+                                    else if (delta < 0 || row.grading?.certNumber == null) graph.cards.updateOwnedCard(entry, row.quantity + delta)
+                                }
+                            }
                         },
                     )
                     HorizontalDivider()
@@ -172,13 +203,14 @@ private fun CollectionRowItem(row: CollectionRow, total: Int?, onOpen: () -> Uni
     val printingLabel = if (row.isAlternateArt) card.printingLabel(row.printing) else null
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
-            CardImage(card, width = 40.dp, printing = row.printing, contentDescription = null)
+            GradedCardImage(card, 40.dp, row.printing, row.grading, contentDescription = null)
             Spacer(Modifier.width(10.dp))
             Column {
                 Text(card.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ColorDots(card.colors)
                     Spacer(Modifier.width(4.dp))
+                    row.grading?.let { GradeBadge(it); Spacer(Modifier.width(4.dp)) }
                     Text(listOfNotNull(row.printing, card.rarity, printingLabel).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -186,7 +218,7 @@ private fun CollectionRowItem(row: CollectionRow, total: Int?, onOpen: () -> Uni
         }
         QuantityStepper(
             value = row.quantity,
-            label = printingLabel?.let { "${card.name} ($it)" } ?: card.name,
+            label = row.grading?.let { "${card.name} ${it.badge}" } ?: printingLabel?.let { "${card.name} ($it)" } ?: card.name,
             onDecrement = { onAdjust(-1) },
             onIncrement = { onAdjust(1) },
             total = total,

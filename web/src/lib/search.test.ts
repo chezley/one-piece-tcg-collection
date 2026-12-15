@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FILTERS, filterCards, type CardFilters } from './search';
+import { EMPTY_FILTERS, filterCards, matchesRarities, raritiesIn, sortRarities, toggleRarity, type CardFilters } from './search';
 import type { Card } from './types';
 
 // Same cases as OnePieceTCGTests/CardSearchTests.swift: Browse filters the same way on both platforms.
@@ -30,7 +30,7 @@ describe('filterCards', () => {
   it('combines filters', () => {
     expect(ids({ set: 'OP01', category: 'Character' })).toEqual(['OP01-016', 'OP01-120']);
     expect(ids({ color: 'Blue' })).toEqual(['ST03-001']);
-    expect(ids({ rarity: 'L' })).toEqual(['OP01-001', 'ST03-001']);
+    expect(ids({ rarities: ['L'] })).toEqual(['OP01-001', 'ST03-001']);
   });
   it('uses life for Leaders, and 10 means 10 or more', () => {
     expect(ids({ cost: 5 })).toEqual(['OP01-001', 'ST03-001', 'EB01-002']);
@@ -38,5 +38,24 @@ describe('filterCards', () => {
   });
   it('can show owned cards only', () => {
     expect(ids({ ownedOnly: true }, new Map([['OP01-016', 2], ['OP01-120', 0]]))).toEqual(['OP01-016']);
+  });
+});
+
+describe('rarity filter', () => {
+  it('shows any of several picked rarities, all when none is picked', () => {
+    expect(ids({ rarities: ['R', 'SEC'] })).toEqual(['OP01-016', 'OP01-120', 'EB01-002']);
+    expect(ids({ rarities: ['SEC'], set: 'EB01' })).toEqual([]);
+    expect(ids({ rarities: [] })).toHaveLength(5);
+    expect(matchesRarities({ rarity: 'SR' }, [])).toBe(true);
+    expect(matchesRarities({ rarity: 'SR' }, ['R'])).toBe(false);
+  });
+  it('toggles rarities, keeping display order', () => {
+    expect(toggleRarity([], 'SEC')).toEqual(['SEC']);
+    expect(toggleRarity(['SEC'], 'C')).toEqual(['C', 'SEC']);
+    expect(toggleRarity(['C', 'SEC'], 'C')).toEqual(['SEC']);
+    expect(sortRarities(['ZZ', 'P', 'L', 'AA'])).toEqual(['L', 'P', 'AA', 'ZZ']);
+  });
+  it('lists the rarities present, in display order', () => {
+    expect(raritiesIn(cards)).toEqual(['L', 'R', 'SEC']);
   });
 });

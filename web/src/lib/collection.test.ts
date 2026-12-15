@@ -81,11 +81,11 @@ describe('collection', () => {
 
 // Same cases as OnePieceTCGTests/CollectionListTests.swift.
 describe('collectionRows', () => {
-  const card = (id: string, name: string, traits: string[] = []): Card => ({
-    id, name, set: id.slice(0, 4), rarity: 'C', category: 'Character', colors: ['Red'], cost: 1, life: null,
+  const card = (id: string, name: string, traits: string[] = [], rarity = 'C'): Card => ({
+    id, name, set: id.slice(0, 4), rarity, category: 'Character', colors: ['Red'], cost: 1, life: null,
     power: null, counter: null, attribute: null, traits, effect: null, trigger: null, image: null, variants: [], products: [],
   });
-  const cardsById = new Map([card('OP01-016', 'Nami', ['Straw Hat Crew']), card('OP01-001', 'Zoro'), card('EB01-002', 'Izo')].map((c) => [c.id, c]));
+  const cardsById = new Map([card('OP01-016', 'Nami', ['Straw Hat Crew']), card('OP01-001', 'Zoro', [], 'L'), card('EB01-002', 'Izo')].map((c) => [c.id, c]));
   const owned: OwnedCard[] = [
     { cardId: 'OP01-016', condition: 'Near Mint', quantity: 2, dateAdded: '2026-01-02T00:00:00Z' },
     { cardId: 'OP01-001', condition: 'Near Mint', printing: 'OP01-001_p2', quantity: 1, dateAdded: '2026-01-03T00:00:00Z' },
@@ -125,5 +125,11 @@ describe('collectionRows', () => {
     expect(keys(collectionRows(owned, cardsById, '', 'number', 'alternate'))).toEqual([
       'OP01-001_p2/1', 'OP01-016_p1/1', 'OP01-016_r1/1',
     ]);
+  });
+  it('filters by the card\'s rarity, any of several', () => {
+    expect(keys(collectionRows(owned, cardsById, '', 'number', 'all', ['L']))).toEqual(['OP01-001_p2/1']);
+    expect(keys(collectionRows(owned, cardsById, '', 'number', 'standard', ['L', 'C']))).toEqual(['EB01-002/3', 'OP01-016/3']);
+    expect(keys(collectionRows(owned, cardsById, '', 'number', 'all', ['SEC']))).toEqual([]);
+    expect(keys(collectionRows(owned, cardsById, '', 'number', 'all', []))).toHaveLength(5);
   });
 });

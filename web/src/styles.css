@@ -185,6 +185,22 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-img-sm { width: 40px; border-radius: 4px; }
 .card-img-lg { width: 100%; max-width: 360px; border-radius: 14px; }
+/* Slab badge on a graded copy ("PSA 10"). */
+.grade-badge {
+  position: absolute; left: 50%; top: 4%; transform: translateX(-50%); z-index: 1;
+  padding: 1px 6px; border-radius: 4px; border: 1px solid #b8bcc4;
+  background: linear-gradient(#ffffff, #dfe3ea); color: #9b1c1c;
+  font-weight: 800; font-size: 0.72rem; line-height: 1.3; white-space: nowrap; letter-spacing: 0.02em;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.grade-badge.black-label { background: linear-gradient(#2a2a2a, #000); color: #e8c766; border-color: #555; }
+.grade-badge.inline { position: static; transform: none; display: inline-block; vertical-align: middle; }
+.card-img-sm .grade-badge { font-size: 0.5rem; padding: 0 2px; top: 2px; }
+.card-img-lg .grade-badge { font-size: 1rem; padding: 2px 10px; }
+.graded-form { display: grid; gap: 8px; margin-top: 8px; }
+.graded-form .row { flex-wrap: wrap; gap: 8px; }
+.graded-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.graded-list li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .card-tile {
   position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 8%;
   color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);

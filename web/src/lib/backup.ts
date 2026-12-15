@@ -11,6 +11,7 @@
 import { parseBinderArt, type BinderArt } from './binder';
 import { parseGames, type LoggedGame } from './gameLog';
 import { APP_NAME } from './legal';
+import { parseGrading } from './grading';
 import { baseIdOf } from './printings';
 import { CONDITIONS, type Condition, type Deck, type OwnedCard } from './types';
 
@@ -57,14 +58,15 @@ function isRecordOf<T>(v: unknown, isValue: (x: unknown) => x is T): v is Record
 
 function isOwnedEntry(
   v: unknown,
-): v is Json & { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null } {
+): v is Json & { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null; grading?: unknown } {
   return (
     isObject(v) &&
     isString(v.cardId) &&
     isString(v.condition) &&
     isInt(v.quantity) &&
     isString(v.dateAdded) &&
-    (v.printing === undefined || v.printing === null || isString(v.printing))
+    (v.printing === undefined || v.printing === null || isString(v.printing)) &&
+    parseGrading(v.grading) !== null
   );
 }
 
@@ -73,9 +75,12 @@ function isOwnedEntry(
  * alternate printing of the entry's card (`OP01-001_p1` for `OP01-001`);
  * anything else means the standard art, as in the apps.
  */
-function toOwned(o: { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null }): OwnedCard {
+function toOwned(o: { cardId: string; condition: string; quantity: number; dateAdded: string; printing?: string | null; grading?: unknown }): OwnedCard {
   const entry: OwnedCard = { cardId: o.cardId, condition: o.condition as Condition, quantity: o.quantity, dateAdded: o.dateAdded };
   if (o.printing && o.printing !== o.cardId && baseIdOf(o.printing) === o.cardId) entry.printing = o.printing;
+  // A graded copy (slab). Older app versions ignore it and read the entry as a raw copy.
+  const grading = parseGrading(o.grading);
+  if (grading) entry.grading = grading;
   return entry;
 }
 

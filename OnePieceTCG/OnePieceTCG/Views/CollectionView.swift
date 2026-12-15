@@ -3,7 +3,7 @@ import SwiftData
 
 /// How the Collection tab shows the collection. Same as the website's `CollectionView`.
 enum CollectionViewMode: String, CaseIterable, Identifiable {
-    case list, binder
+    case list, binder, graded
 
     var id: String { rawValue }
 
@@ -11,6 +11,7 @@ enum CollectionViewMode: String, CaseIterable, Identifiable {
         switch self {
         case .list: "List"
         case .binder: "Binder"
+        case .graded: "Graded"
         }
     }
 }
@@ -25,6 +26,7 @@ struct CollectionView: View {
     @State private var query = ""
     @AppStorage("collectionSort") private var sort: CollectionSort = .recent
     @State private var printingFilter: PrintingFilter = .all
+    @State private var rarities: [String] = []
     @AppStorage("collectionView") private var mode: CollectionViewMode = .list
     /// Card whose detail page is shown (tap a row's image or name), and the
     /// printing of the row that was tapped.
@@ -35,7 +37,7 @@ struct CollectionView: View {
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
 
     var body: some View {
-        let rows = CollectionList.rows(owned, query: query, sort: sort, filter: printingFilter)
+        let rows = CollectionList.rows(owned, query: query, sort: sort, filter: printingFilter, rarities: rarities)
         let totals = CollectionList.totals(owned)
         let alternateCopies = CollectionList.alternateArtCopies(owned)
         // Each card's copies across all its printings, shown as "(3)" on its rows.
@@ -47,6 +49,11 @@ struct CollectionView: View {
                         detailPrinting = printing
                         detailCard = card
                     })
+                } else if mode == .graded {
+                    GradedCollectionView(owned: owned, repository: repository, onOpen: { card, printing in
+                        detailPrinting = printing
+                        detailCard = card
+                    }, onChange: reload)
                 } else {
                     list(rows: rows, totals: totals, alternateCopies: alternateCopies, cardTotals: cardTotals)
                 }
@@ -100,6 +107,9 @@ struct CollectionView: View {
                         ForEach(PrintingFilter.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    // Only the rarities you own a card of.
+                    RarityChips(options: CardSearch.raritiesIn(owned.filter { $0.quantity > 0 }.compactMap(\.card)),
+                                selected: $rarities)
                 }
                 Section {
                     ForEach(rows) { row in
@@ -134,7 +144,13 @@ struct CollectionView: View {
     /// 0 or less removes the row's copies.
     private func setQuantity(_ row: CollectionRow, _ quantity: Int) {
         do {
-            try repository.setOwnedQuantity(quantity, of: row.card, printingID: row.printingID)
+            if let entry = row.gradedEntry {
+                // A slab with a cert number is one of a kind.
+                if quantity > row.quantity && row.grading?.certNumber != nil { return }
+                try repository.updateOwnedCard(entry, quantity: quantity)
+            } else {
+                try repository.setOwnedQuantity(quantity, of: row.card, printingID: row.printingID)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -154,18 +170,20 @@ private struct CollectionRowView: View {
 
     private var card: Card { row.card }
     private var label: String {
-        row.isAlternateArt ? "\(card.name), \(card.printingLabel(row.printing))" : card.name
+        if let grading = row.grading { return "\(card.name), \(grading.badge)" }
+        return row.isAlternateArt ? "\(card.name), \(card.printingLabel(row.printing))" : card.name
     }
 
     var body: some View {
         HStack(spacing: 10) {
             Button(action: onOpen) {
                 HStack(spacing: 10) {
-                    CardThumbnail(urlString: card.printingImageURL(row.printing), width: 40)
+                    GradedThumbnail(urlString: card.printingImageURL(row.printing), width: 40, grading: row.grading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         HStack(spacing: 4) {
                             ColorDots(colors: card.colors)
+                            if let grading = row.grading { SlabBadge(grading: grading) }
                             Text("\(row.printing) · \(row.isAlternateArt ? card.printingLabel(row.printing) : card.rarity)")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }

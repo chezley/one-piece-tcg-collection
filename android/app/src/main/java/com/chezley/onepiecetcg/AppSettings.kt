@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class ThemeSetting(val title: String) { SYSTEM("Match system"), LIGHT("Light"), DARK("Dark") }
 
 /** How the Collection tab shows the collection. Same as the website and iOS. */
-enum class CollectionViewMode(val title: String) { LIST("List"), BINDER("Binder") }
+enum class CollectionViewMode(val title: String) { LIST("List"), BINDER("Binder"), GRADED("Graded") }
 
 /** How the deck builder's Deck tab shows the deck. Same as the website and iOS. */
 enum class DeckViewMode(val title: String) { GRID("Grid"), LIST("List") }

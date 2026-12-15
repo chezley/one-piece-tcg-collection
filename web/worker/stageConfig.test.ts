@@ -11,7 +11,7 @@ describe('stage config (deploy.yml)', () => {
     const config = JSON.parse(stripJsonc(wrangler));
     expect(config.$schema).toMatch(/^https:\/\/unpkg\.com\//);
     expect(config.main).toBe('worker/index.ts');
-    for (const c of [config, config.env.testing, config.env.staging]) {
+    for (const c of [config, config.env.develop, config.env.testing, config.env.staging]) {
       expect(c.assets).toEqual({ directory: './dist', binding: 'ASSETS', run_worker_first: ['/api/*'] });
     }
     expect(stripJsonc('{"a": 1, /* x */ "b": [2,],}')).toBe('{"a": 1,  "b": [2]}');
