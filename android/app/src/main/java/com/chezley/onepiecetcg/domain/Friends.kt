@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  * against you (a game both of you logged counts once).
  * Port of web/src/lib/friends.ts ↔ iOS DeckBuilding/Friends.swift. Change them together;
  * FriendsTest mirrors friends.test.ts and FriendsTests.swift.
- * Server: web/worker/friends.ts (/api/friends/*); network side: data/account/FriendsClient.kt.
+ * Server: web/worker/friends.ts (/api/friends/…); network side: data/account/FriendsClient.kt.
  */
 
 /** A friend. [name] null: they haven't chosen a name for Friends yet. */

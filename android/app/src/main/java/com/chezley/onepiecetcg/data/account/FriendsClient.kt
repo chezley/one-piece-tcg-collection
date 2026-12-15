@@ -16,7 +16,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 
 /**
- * The app's side of Friends (ticket #191): talks to /api/friends/* (`web/worker/friends.ts`) with
+ * The app's side of Friends (ticket #191): talks to /api/friends/… (`web/worker/friends.ts`) with
  * the account's session token ([AccountStore.authorizedRequest]). Port of the website's
  * `web/src/state/friends.ts` and iOS `Account/FriendsService.swift`; the logic is domain/Friends.kt.
  * The friends list is also kept in [storage] (`friends.json`) so My games can name friends offline.
