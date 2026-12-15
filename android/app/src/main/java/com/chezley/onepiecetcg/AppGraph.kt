@@ -2,6 +2,7 @@ package com.chezley.onepiecetcg
 
 import android.content.Context
 import com.chezley.onepiecetcg.data.account.AccountStore
+import com.chezley.onepiecetcg.data.account.FriendsClient
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.data.repository.BackupRepository
 import com.chezley.onepiecetcg.data.repository.BinderArtStore
@@ -30,6 +31,9 @@ class AppGraph private constructor(context: Context) {
     val settings: AppSettings = AppSettings(context)
     /** The optional account (sign-in); its session token is kept out of backups. */
     val account: AccountStore = AccountStore(context.noBackupFilesDir)
+
+    /** Friends and head-to-head scores (ticket #191); needs the account. */
+    val friends: FriendsClient = FriendsClient(account, context.noBackupFilesDir)
 
     private val appContext = context.applicationContext
 

@@ -8,9 +8,11 @@
 // travel in the backup file (`games`, optional: older app versions ignore it). There's no
 // importer: OPTCGSim publishes no player data and Limitless has no per-player API (see #129).
 
+import { DECK_FORMAT_NAMES, deckFormat } from './banList';
+import { MAIN_DECK_SIZE, totalCards } from './deckRules';
 import type { MatchupSplit } from './matchups';
 import { LOW_SAMPLE_GAMES } from './matchups';
-import type { PlayRateDataset } from './types';
+import type { Deck, PlayRateDataset } from './types';
 
 /** Where a game was played. */
 export type Venue = 'optcgsim' | 'locals' | 'regional' | 'other';
@@ -34,6 +36,8 @@ export interface LoggedGame {
   deckId?: string;
   /** The opponent's Leader. */
   opponentId: string;
+  /** The opponent, when it was a friend (their account ID; ticket #191, lib/friends.ts). */
+  friendId?: string;
   won: boolean;
   wentFirst: boolean;
   venue: Venue;
@@ -66,6 +70,7 @@ function isGame(v: unknown): v is Json {
     isString(v.leaderId) && v.leaderId.length > 0 &&
     optionalString(v.deckId) &&
     isString(v.opponentId) && v.opponentId.length > 0 &&
+    optionalString(v.friendId) &&
     typeof v.won === 'boolean' &&
     typeof v.wentFirst === 'boolean' &&
     isString(v.venue) &&
@@ -74,7 +79,7 @@ function isGame(v: unknown): v is Json {
   );
 }
 
-/** Copies only the known fields: an unknown venue is 'other', an empty note or deck is left out, a long note is cut. */
+/** Copies only the known fields: an unknown venue is 'other', an empty note, deck or friend is left out, a long note is cut. */
 export function normalizeGame(g: LoggedGame): LoggedGame {
   const game: LoggedGame = {
     id: g.id,
@@ -87,6 +92,7 @@ export function normalizeGame(g: LoggedGame): LoggedGame {
     loggedAt: g.loggedAt,
   };
   if (g.deckId) game.deckId = g.deckId;
+  if (g.friendId) game.friendId = g.friendId;
   const note = (g.note ?? '').trim().slice(0, MAX_NOTE_LENGTH);
   if (note) game.note = note;
   return game;
@@ -237,4 +243,14 @@ export function lastLogged(games: readonly LoggedGame[]): LoggedGame | null {
   let last: LoggedGame | null = null;
   for (const g of games) if (!last || g.loggedAt > last.loggedAt) last = g;
   return last;
+}
+
+/** Decks a game can be logged with: complete ones only (a Leader and a full 50-card main deck). */
+export function loggableDecks<D extends Pick<Deck, 'leaderId' | 'cards'>>(decks: readonly D[]): D[] {
+  return decks.filter((d) => !!d.leaderId && totalCards(d.cards) === MAIN_DECK_SIZE);
+}
+
+/** How a deck is offered in Log a game: its name and whether it's Competitive or Casual. */
+export function deckChoiceLabel(deck: Pick<Deck, 'name' | 'format'>): string {
+  return `${deck.name} (${DECK_FORMAT_NAMES[deckFormat(deck)]})`;
 }

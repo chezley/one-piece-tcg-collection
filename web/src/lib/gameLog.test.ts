@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  deckChoiceLabel,
+  loggableDecks,
   filterGames,
   gameRecord,
   lastLogged,
@@ -47,8 +49,14 @@ describe('parseGames', () => {
   });
 
   it('accepts null for the optional fields', () => {
-    const games = parseGames([{ ...game('a'), deckId: null, note: null }]);
+    const games = parseGames([{ ...game('a'), deckId: null, note: null, friendId: null }]);
     expect(games).toEqual([game('a')]);
+  });
+
+  it('keeps the friend a game was against, and rejects one of the wrong type', () => {
+    expect(parseGames([game('a', { friendId: 'user-2' })])?.[0].friendId).toBe('user-2');
+    expect(parseGames([{ ...game('a'), friendId: '' }])?.[0]).toEqual(game('a'));
+    expect(parseGames([{ ...game('a'), friendId: 7 }])).toBeNull();
   });
 
   it('keeps the first of two games with the same ID', () => {
@@ -196,5 +204,21 @@ describe('lastLogged', () => {
     ];
     expect(lastLogged(games)?.id).toBe('b');
     expect(lastLogged([])).toBeNull();
+  });
+});
+
+describe('decks in Log a game', () => {
+  const cards = (n: number) => ({ 'OP01-016': n - 4, 'OP01-025': 4 });
+  const deck = (id: string, change: Record<string, unknown> = {}) => ({ id, name: id, leaderId: 'OP01-001' as string | null, cards: cards(50), ...change });
+
+  it('offers only complete decks: a Leader and 50 cards', () => {
+    const decks = [deck('full'), deck('short', { cards: cards(49) }), deck('over', { cards: cards(51) }), deck('noLeader', { leaderId: null })];
+    expect(loggableDecks(decks).map((d) => d.id)).toEqual(['full']);
+  });
+
+  it('says whether a deck is Competitive or Casual', () => {
+    expect(deckChoiceLabel({ name: 'Red Zoro' })).toBe('Red Zoro (Competitive)');
+    expect(deckChoiceLabel({ name: 'Red Zoro', format: 'tournament' })).toBe('Red Zoro (Competitive)');
+    expect(deckChoiceLabel({ name: 'Fun Uta', format: 'casual' })).toBe('Fun Uta (Casual)');
   });
 });

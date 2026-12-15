@@ -1,3 +1,4 @@
+import { cleanDeckName, deckNameError } from '../lib/deckNames';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, RarityChips, Stepper, useIncremental } from '../components/ui';
@@ -265,7 +266,10 @@ export function DeckBuilderPage() {
         <ActionMenu label="Deck actions">
           <button type="button" className="btn ghost small" onClick={() => {
             const name = window.prompt('Deck name', deck.name);
-            if (name?.trim()) updateDeck(deck.id, { name: name.trim() });
+            if (name === null) return;
+            const problem = deckNameError(decks, name, deck.id);
+            if (problem) setError(problem);
+            else updateDeck(deck.id, { name: cleanDeckName(name) });
           }}>Rename</button>
           <button type="button" className="btn ghost small" onClick={switchFormat}>Move to {DECK_FORMAT_NAMES[otherFormat]}</button>
           <button type="button" className="btn ghost small" onClick={() => quickBuy(deck, leader, deckLines).then(setError)} disabled={!leader && !deckLines.length}>

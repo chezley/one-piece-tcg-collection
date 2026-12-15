@@ -12,6 +12,7 @@ import com.chezley.onepiecetcg.data.repository.CardRepository
 import com.chezley.onepiecetcg.data.repository.DeckRepository
 import com.chezley.onepiecetcg.data.repository.DeckBanException
 import com.chezley.onepiecetcg.data.repository.DeckFormatException
+import com.chezley.onepiecetcg.data.repository.DeckNameException
 import com.chezley.onepiecetcg.data.repository.DeckRuleException
 import com.chezley.onepiecetcg.domain.BanList
 import com.chezley.onepiecetcg.domain.BanViolation
@@ -205,7 +206,7 @@ class DeckBuilderViewModel(
 
     fun canStepArt(card: Card, printingId: String, delta: Int, s: DeckBuilderUiState = _state.value): Boolean =
         s.deck?.canStepArt(printingId, delta, card) == true
-    fun rename(name: String) = perform { if (name.isNotBlank()) decks.rename(deckId, name.trim()) }
+    fun rename(name: String) = perform { decks.rename(deckId, name) }
 
     fun showMessage(message: String?) = _state.update { it.copy(message = message) }
 
@@ -233,6 +234,8 @@ class DeckBuilderViewModel(
                 _state.update { it.copy(message = e.violation.description) }
             } catch (e: DeckBanException) {
                 _state.update { st -> st.copy(message = BanList.describeRefusal(e.violation) { st.cardsById[it]?.name }) }
+            } catch (e: DeckNameException) {
+                _state.update { it.copy(message = e.message) }
             }
         }
     }

@@ -222,4 +222,28 @@ class DeckRepositoryTest {
         }
         assertEquals(before, repository.observeDecks().first().size)
     }
+
+    // unique names (DeckNames)
+
+    @Test
+    fun newDecksGetAUniqueName() = runBlocking {
+        val first = repository.createDeck(redLeader, name = "Zoro")
+        val second = repository.createDeck(redLeader, name = "zoro")
+        val imported = repository.importDeck("Zoro", redLeader, emptyMap())
+        assertEquals("Zoro", first.name)
+        assertEquals("zoro (2)", second.name)
+        assertEquals("Zoro (3)", imported.name)
+    }
+
+    @Test
+    fun renameRefusesATakenOrEmptyName() = runBlocking {
+        val zoro = repository.createDeck(redLeader, name = "Zoro")
+        val nami = repository.createDeck(blueLeader, name = "Nami")
+        val error = assertThrows(DeckNameException::class.java) { runBlocking { repository.rename(nami.id, " ZORO ") } }
+        assertEquals("You already have a deck called “ZORO”. Pick another name.", error.message)
+        assertThrows(DeckNameException::class.java) { runBlocking { repository.rename(nami.id, "  ") } }
+        repository.rename(zoro.id, "  Zoro   Red ")
+        assertEquals("Zoro Red", repository.deck(zoro.id)?.name)
+        assertEquals("Nami", repository.deck(nami.id)?.name)
+    }
 }

@@ -1,12 +1,15 @@
 // My games (ticket #129): log games by hand and compare your matchups with the meta.
+// Friends (ticket #191): log a game against a friend and see your head-to-head score.
 // iOS: OnePieceTCG/OnePieceTCG/Views/MyGamesView.swift; Android: ui/decks/MyGamesScreen.kt.
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { CardImage, Empty, Modal, PageHeader } from '../components/ui';
 import {
   DATE_RANGE_NAMES,
   DATE_RANGES,
+  deckChoiceLabel,
+  loggableDecks,
   filterGames,
   gameRecord,
   lastLogged,
@@ -22,10 +25,26 @@ import {
   type Venue,
   type Verdict,
 } from '../lib/gameLog';
+import {
+  formatFriendCode,
+  friendErrorMessage,
+  friendName,
+  gamesAgainst,
+  headToHead,
+  inviteLink,
+  MAX_FRIEND_NAME,
+  matchGames,
+  parseFriendCode,
+  scoreLine,
+  type Friend,
+  type FriendGame,
+} from '../lib/friends';
 import { META_SIZE, metaLeaders, type MatchupSplit } from '../lib/matchups';
 import { percent } from '../lib/playRates';
 import type { Card } from '../lib/types';
 import { useStore } from '../state/Store';
+import { ApiError } from '../state/account';
+import { friendsApi, useFriends, type FriendsState } from '../state/friends';
 import { BackButton } from './CardPage';
 import { LeaderPicker } from './LeaderPicker';
 
@@ -60,10 +79,12 @@ function LeaderLabel({ id }: { id: string }) {
   );
 }
 
-function LogGameForm({ onClose }: { onClose: () => void }) {
+function LogGameForm({ friends, onClose }: { friends: Friend[]; onClose: () => void }) {
   const { decks, games, playRates, cardsById, logGame } = useStore();
   const last = useMemo(() => lastLogged(games), [games]);
-  const playable = useMemo(() => decks.filter((d) => d.leaderId), [decks]);
+  // Only complete decks (a Leader and 50 cards) can be picked.
+  const playable = useMemo(() => loggableDecks(decks), [decks]);
+  const [friendId, setFriendId] = useState('');
   // Start from the deck and venue of the last game logged.
   const [deckId, setDeckId] = useState<string | null>(() =>
     last?.deckId && playable.some((d) => d.id === last.deckId) ? last.deckId : playable[0]?.id ?? null,
@@ -83,7 +104,7 @@ function LogGameForm({ onClose }: { onClose: () => void }) {
   const ready = leaderId && opponent && won !== null && wentFirst !== null && /^\d{4}-\d{2}-\d{2}$/.test(date);
   const save = () => {
     if (!ready) return;
-    logGame({ date, leaderId, deckId: deck?.id, opponentId: opponent, won, wentFirst, venue, note });
+    logGame({ date, leaderId, deckId: deck?.id, opponentId: opponent, friendId: friendId || undefined, won, wentFirst, venue, note });
     onClose();
   };
   const opponentCard = opponent ? cardsById.get(opponent) : undefined;
@@ -116,7 +137,7 @@ function LogGameForm({ onClose }: { onClose: () => void }) {
             >
               {playable.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.name}
+                  {deckChoiceLabel(d)}
                 </option>
               ))}
               <option value="">{ownLeader ? `${cardsById.get(ownLeader)?.name ?? ownLeader} (no saved deck)` : 'No saved deck'}</option>
@@ -125,7 +146,24 @@ function LogGameForm({ onClose }: { onClose: () => void }) {
               Another Leader…
             </button>
           </div>
+          {decks.length > playable.length && (
+            <span className="muted small">Only complete decks (a Leader and 50 cards) are listed.</span>
+          )}
         </div>
+
+        {friends.length > 0 && (
+          <label className="game-field">
+            <span>Opponent (optional)</span>
+            <select aria-label="Opponent" value={friendId} onChange={(e) => setFriendId(e.target.value)}>
+              <option value="">Not a friend</option>
+              {friends.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {friendName(f)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         <div className="game-field">
           <span>Opponent's Leader</span>
@@ -184,10 +222,268 @@ function LogGameForm({ onClose }: { onClose: () => void }) {
   );
 }
 
+function errorText(e: unknown): string {
+  return friendErrorMessage(e instanceof ApiError ? e.code : 'failed');
+}
+
+/** Add a friend by code or invite link; your own code, invite link and name. */
+function AddFriendModal({ state, initialCode, onChanged, onClose }: {
+  state: Extract<FriendsState, { status: 'ready' }>;
+  initialCode: string;
+  onChanged: () => void;
+  onClose: () => void;
+}) {
+  const { overview } = state;
+  const [input, setInput] = useState(initialCode);
+  const [name, setName] = useState(overview.name ?? '');
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const code = parseFriendCode(input);
+
+  const run = async (action: () => Promise<string>) => {
+    setBusy(true);
+    try {
+      setMessage(await action());
+      onChanged();
+    } catch (e) {
+      setMessage(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const copy = (text: string, what: string) =>
+    navigator.clipboard?.writeText(text).then(() => setMessage(`${what} copied.`), () => setMessage(`Couldn't copy the ${what.toLowerCase()}.`));
+
+  return (
+    <Modal title="Friends" onClose={onClose}>
+      <div className="game-form">
+        <label className="game-field">
+          <span>Friend code or invite link</span>
+          <input value={input} placeholder="ABCD-EFGH" onChange={(e) => setInput(e.target.value)} autoFocus />
+        </label>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!code || busy}
+          onClick={() => run(async () => {
+            const { friend } = await friendsApi.add(code!);
+            setInput('');
+            return `${friendName(friend)} is now your friend.`;
+          })}
+        >
+          Add friend
+        </button>
+
+        <div className="game-field">
+          <span>Your friend code</span>
+          <div className="row">
+            <strong className="friend-code">{formatFriendCode(overview.code)}</strong>
+            <button type="button" className="btn" onClick={() => copy(overview.code, 'Code')}>Copy code</button>
+            <button type="button" className="btn" onClick={() => copy(inviteLink(overview.code, window.location.origin), 'Invite link')}>Copy invite link</button>
+            <button
+              type="button"
+              className="btn ghost"
+              disabled={busy}
+              onClick={() => window.confirm('Make a new code? Your old code and invite links stop working. Your friends stay.') &&
+                run(async () => {
+                  await friendsApi.newCode();
+                  return 'You have a new friend code.';
+                })}
+            >
+              New code
+            </button>
+          </div>
+        </div>
+
+        <label className="game-field">
+          <span>Your name for friends</span>
+          <div className="row">
+            <input value={name} maxLength={MAX_FRIEND_NAME} placeholder="e.g. Nami" onChange={(e) => setName(e.target.value)} />
+            <button
+              type="button"
+              className="btn"
+              disabled={busy || name.trim() === (overview.name ?? '')}
+              onClick={() => run(async () => {
+                const saved = await friendsApi.setName(name.trim() || null);
+                setName(saved.name ?? '');
+                return 'Name saved.';
+              })}
+            >
+              Save
+            </button>
+          </div>
+        </label>
+        {message && <p className="small" role="status">{message}</p>}
+        <p className="muted small">
+          Friends see this name and the games you log against them (day, Leaders, result and who went first), never your notes,
+          decks or other games. See the <Link to="/privacy">privacy policy</Link>.
+        </p>
+      </div>
+    </Modal>
+  );
+}
+
+/** Head-to-head score with one friend, from both players' logs. */
+function FriendModal({ friend, onRemoved, onClose }: { friend: Friend; onRemoved: () => void; onClose: () => void }) {
+  const { games, cardsById } = useStore();
+  const [theirs, setTheirs] = useState<FriendGame[] | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    friendsApi.games(friend.id).then(
+      (gs) => !cancelled && setTheirs(gs),
+      (e) => {
+        if (cancelled) return;
+        setTheirs([]);
+        setProblem(`Couldn't load ${friendName(friend)}'s games, so only yours count for now. ${errorText(e)}`);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [friend]);
+  const matched = useMemo(() => matchGames(gamesAgainst(games, friend.id), theirs ?? []), [games, friend.id, theirs]);
+  const h2h = useMemo(() => headToHead(matched), [matched]);
+  const name = (id: string) => cardsById.get(id)?.name ?? id;
+
+  return (
+    <Modal title={friendName(friend)} onClose={onClose}>
+      {theirs === null ? (
+        <p className="muted">Loading…</p>
+      ) : (
+        <>
+          {problem && <p className="small">{problem}</p>}
+          <dl className="stats">
+            <div>
+              <dt>Score (you–them)</dt>
+              <dd>{scoreLine(h2h.overall)}</dd>
+            </div>
+            <div>
+              <dt>Win rate</dt>
+              <dd>{h2h.overall.winRate === null ? '–' : percent(h2h.overall.winRate)}</dd>
+            </div>
+          </dl>
+          {h2h.disputed > 0 && (
+            <p className="muted small">
+              {h2h.disputed} {h2h.disputed === 1 ? 'game doesn’t' : 'games don’t'} count: you both logged the same result.
+            </p>
+          )}
+          {h2h.matchups.length > 0 ? (
+            <table className="mu-table">
+              <thead>
+                <tr>
+                  <th scope="col">Your Leader</th>
+                  <th scope="col">Their Leader</th>
+                  <th scope="col">Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {h2h.matchups.map((m) => (
+                  <tr key={`${m.leaderId}|${m.opponentId}`}>
+                    <th scope="row"><LeaderLabel id={m.leaderId} /></th>
+                    <td><LeaderLabel id={m.opponentId} /></td>
+                    <td className="mu-cell"><strong>{scoreLine(m.record)}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="muted">No games against {friendName(friend)} yet. Pick them as the opponent when you log a game.</p>
+          )}
+          {matched.length > 0 && (
+            <ul className="list">
+              {matched.slice(0, 50).map((g, i) => (
+                <li key={`${g.date}|${g.loggedAt}|${i}`} className="list-row game-row">
+                  <span className={`game-result ${g.disputed ? '' : g.won ? 'good' : 'bad'}`}>{g.disputed ? '?' : g.won ? 'W' : 'L'}</span>
+                  <span className="list-text">
+                    <strong>{name(g.leaderId)} vs {name(g.opponentId)}</strong>
+                    <span className="muted small">
+                      {g.date} · {g.wentFirst ? 'First' : 'Second'} · {g.source === 'both' ? 'Logged by both' : g.source === 'mine' ? 'Logged by you' : `Logged by ${friendName(friend)}`}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="muted small">A game you both logged (same day, same Leaders) counts once. Their games count once their app has synced.</p>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => window.confirm(`Remove ${friendName(friend)} from your friends? Your logged games stay.`) &&
+              friendsApi.remove(friend.id).then(onRemoved, (e) => setProblem(errorText(e)))}
+          >
+            Remove friend
+          </button>
+        </>
+      )}
+    </Modal>
+  );
+}
+
+/** Friends: who they are, and a way to add more. Needs an account. */
+function FriendsPanel({ state, friends, onAdd, onOpen }: {
+  state: FriendsState;
+  friends: Friend[];
+  onAdd: () => void;
+  onOpen: (f: Friend) => void;
+}) {
+  const { games } = useStore();
+  if (state.status === 'loading') return null;
+  return (
+    <section className="panel">
+      <div className="row">
+        <h2>Friends</h2>
+        {state.status === 'ready' && (
+          <button type="button" className="btn" onClick={onAdd}>
+            <Icon name="plus" size={16} /> Add friend
+          </button>
+        )}
+      </div>
+      {state.status === 'signedOut' ? (
+        <p className="muted small">
+          <Link to="/settings">Sign in</Link> to add friends, log games against them and keep head-to-head scores.
+        </p>
+      ) : state.status === 'error' && friends.length === 0 ? (
+        <p className="muted small">Couldn't reach your friends list. {friendErrorMessage(state.code)}</p>
+      ) : friends.length === 0 ? (
+        <p className="muted small">Add a friend with their friend code, or send them your invite link.</p>
+      ) : (
+        <ul className="list">
+          {friends.map((f) => {
+            const n = gamesAgainst(games, f.id).length;
+            return (
+              <li key={f.id} className="list-row">
+                <span className="list-text">
+                  <strong>{friendName(f)}</strong>
+                  <span className="muted small">{n === 1 ? '1 game logged by you' : `${n} games logged by you`}</span>
+                </span>
+                <button type="button" className="btn" onClick={() => onOpen(f)}>Head to head</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /** Your logged games: record, matchups next to the meta's, and the list of games. */
 export function MyGamesPage() {
   const { games, decks, playRates, cardsById, deleteGame } = useStore();
   const [logging, setLogging] = useState(false);
+  const friendsData = useFriends();
+  const [params, setParams] = useSearchParams();
+  const invited = parseFriendCode(params.get('friend') ?? '');
+  const [adding, setAdding] = useState(false);
+  const [openFriend, setOpenFriend] = useState<Friend | null>(null);
+  const friendNames = new Map(friendsData.friends.map((f) => [f.id, friendName(f)]));
+  const closeAdd = () => {
+    setAdding(false);
+    if (params.has('friend')) {
+      params.delete('friend');
+      setParams(params, { replace: true });
+    }
+  };
   const [deckId, setDeckId] = useState<string>('');
   const [range, setRange] = useState<DateRange>('all');
 
@@ -208,6 +504,10 @@ export function MyGamesPage() {
           <Icon name="plus" size={18} /> Log a game
         </button>
       </PageHeader>
+      <FriendsPanel state={friendsData.state} friends={friendsData.friends} onAdd={() => setAdding(true)} onOpen={setOpenFriend} />
+      {friendsData.state.status === 'signedOut' && invited && (
+        <p className="small">A friend invited you. <Link to="/settings">Sign in</Link>, then open their invite link again to add them.</p>
+      )}
       {games.length === 0 ? (
         <Empty title="No games logged yet">
           Log your games from locals, Regionals or OPTCGSim to see your win rate per matchup next to the meta's.
@@ -308,6 +608,7 @@ export function MyGamesPage() {
                       <span className="muted small">
                         {g.date} · {g.wentFirst ? 'First' : 'Second'} · {VENUE_NAMES[g.venue]}
                         {g.deckId && deckNames.has(g.deckId) ? ` · ${deckNames.get(g.deckId)}` : ''}
+                        {g.friendId ? ` · vs ${friendNames.get(g.friendId) ?? 'a former friend'}` : ''}
                       </span>
                       {g.note && <span className="small">{g.note}</span>}
                     </span>
@@ -327,9 +628,22 @@ export function MyGamesPage() {
         </>
       )}
       <p className="faint small">
-        Games are saved on this device and in your backup file. OPTCGSim has no way to export your games, so log them here by hand.
+        Games are saved on this device and in your backup file (and synced while you're signed in). OPTCGSim has no way to export your games, so log them here by hand.
       </p>
-      {logging && <LogGameForm onClose={() => setLogging(false)} />}
+      {logging && <LogGameForm friends={friendsData.friends} onClose={() => setLogging(false)} />}
+      {(adding || invited) && friendsData.state.status === 'ready' && (
+        <AddFriendModal state={friendsData.state} initialCode={invited ?? ''} onChanged={() => void friendsData.reload()} onClose={closeAdd} />
+      )}
+      {openFriend && (
+        <FriendModal
+          friend={openFriend}
+          onClose={() => setOpenFriend(null)}
+          onRemoved={() => {
+            setOpenFriend(null);
+            void friendsData.reload();
+          }}
+        />
+      )}
     </div>
   );
 }

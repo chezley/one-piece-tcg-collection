@@ -460,6 +460,8 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .game-result { flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
 .game-result.good { background: var(--ok); }
 .game-result.bad { background: var(--danger); }
+.game-result:not(.good):not(.bad) { background: var(--muted, #888); }
+.friend-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15em; letter-spacing: 0.08em; }
 /* Matchup prep (deck builder) */
 .prep-record { margin-bottom: 8px; }
 .prep-record thead th:first-child { text-align: center; width: auto; }

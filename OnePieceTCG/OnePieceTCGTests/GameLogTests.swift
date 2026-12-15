@@ -38,7 +38,13 @@ final class GameLogTests: XCTestCase {
     }
 
     func testParseAcceptsNullForTheOptionalFields() throws {
-        XCTAssertEqual(GameLog.parse(try json([patched("a", ["deckId": NSNull(), "note": NSNull()])])), [game("a")])
+        XCTAssertEqual(GameLog.parse(try json([patched("a", ["deckId": NSNull(), "note": NSNull(), "friendId": NSNull()])])), [game("a")])
+    }
+
+    func testParseKeepsTheFriendAGameWasAgainstAndRejectsOneOfTheWrongType() throws {
+        XCTAssertEqual(GameLog.parse(try json([patched("a", ["friendId": "user-2"])]))?.first?.friendId, "user-2")
+        XCTAssertEqual(GameLog.parse(try json([patched("a", ["friendId": ""])]))?.first, game("a"))
+        XCTAssertNil(GameLog.parse(try json([patched("a", ["friendId": 7])])))
     }
 
     func testParseKeepsTheFirstOfTwoGamesWithTheSameID() throws {
@@ -185,5 +191,19 @@ final class GameLogTests: XCTestCase {
         defaults.set(Data("not json".utf8), forKey: GameLogStore.key)
         XCTAssertEqual(GameLogStore(defaults: defaults).games, [])
         XCTAssertEqual(defaults.data(forKey: GameLogStore.unreadableKey), Data("not json".utf8))
+    }
+
+    // MARK: decks in Log a game
+
+    func testOffersOnlyCompleteDecksALeaderAnd50Cards() {
+        XCTAssertTrue(GameLog.isLoggable(leaderID: "OP01-001", mainDeckCount: 50))
+        XCTAssertFalse(GameLog.isLoggable(leaderID: "OP01-001", mainDeckCount: 49))
+        XCTAssertFalse(GameLog.isLoggable(leaderID: "OP01-001", mainDeckCount: 51))
+        XCTAssertFalse(GameLog.isLoggable(leaderID: nil, mainDeckCount: 50))
+    }
+
+    func testSaysWhetherADeckIsCompetitiveOrCasual() {
+        XCTAssertEqual(GameLog.deckChoiceLabel(name: "Red Zoro", format: .tournament), "Red Zoro (Competitive)")
+        XCTAssertEqual(GameLog.deckChoiceLabel(name: "Fun Uta", format: .casual), "Fun Uta (Casual)")
     }
 }

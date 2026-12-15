@@ -1,5 +1,6 @@
 // The accounts API: /api/auth/* (sign-in, sessions), /api/account (profile, linked sign-in
-// methods, export, deletion) and /api/sync/* (collection, decks and settings across devices, sync.ts). Routes and flows are described in web/README.md → Accounts.
+// methods, export, deletion), /api/sync/* (collection, decks and settings across devices, sync.ts)
+// and /api/friends/* (friends and head-to-head scores, friends.ts). Routes and flows are described in web/README.md → Accounts.
 // Client ports: web/src/lib/account.ts ↔ OnePieceTCG/OnePieceTCG/Account/Account.swift
 // (error codes, callback URLs, which sign-in methods can be removed).
 
@@ -11,6 +12,7 @@ import {
 } from './db';
 import { randomToken, s256, safeEqual, sha256Hex } from './crypto';
 import { SyncError, parseChanges, pullDocs, pushDocs } from './sync';
+import { FriendsError, addFriend, friendGames, newFriendCode, overview, removeFriend, setName } from './friends';
 import type { AuthProvider, NativeAppleVerifier } from './providers';
 
 export const PROVIDERS: Provider[] = ['apple', 'google', 'discord'];
@@ -239,6 +241,18 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
     }
   }
 
+  if (path === '/api/friends' || path.startsWith('/api/friends/')) {
+    const s = await requireSession();
+    if (s instanceof Response) return s;
+    try {
+      const out = await friends(s.user_id);
+      return out ? withRefresh(s, json(out)) : error('not_found', 404);
+    } catch (e) {
+      if (e instanceof FriendsError) return error(e.code, e.status);
+      throw e;
+    }
+  }
+
   if (path === '/api/account' && method === 'DELETE') {
     const s = await requireSession();
     if (s instanceof Response) return s;
@@ -247,6 +261,28 @@ export async function handleApi(request: Request, deps: ApiDeps): Promise<Respon
   }
 
   return error('not_found', 404);
+
+  // ---- friends (friends.ts) ----
+
+  async function friends(userId: string): Promise<unknown> {
+    if (path === '/api/friends' && method === 'GET') return overview(db, userId, now);
+    if (path === '/api/friends' && method === 'POST') {
+      const body = await readJson<{ code: string }>(request);
+      return { friend: await addFriend(db, userId, body.code, now) };
+    }
+    if (path === '/api/friends/name' && method === 'PUT') {
+      const body = await readJson<{ name: string | null }>(request);
+      return setName(db, userId, body.name ?? null, now);
+    }
+    if (path === '/api/friends/code' && method === 'POST') return newFriendCode(db, userId, now);
+    const f = path.match(/^\/api\/friends\/([A-Za-z0-9_-]{1,64})(\/games)?$/);
+    if (f && f[2] && method === 'GET') return friendGames(db, userId, f[1]);
+    if (f && !f[2] && method === 'DELETE') {
+      await removeFriend(db, userId, f[1]);
+      return { ok: true };
+    }
+    return null;
+  }
 
   // ---- sign-in flow ----
 

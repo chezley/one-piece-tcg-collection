@@ -122,6 +122,14 @@ final class DeckBuilderViewModel {
         if errorMessage == nil, format == target { errorMessage = "Moved to \(target.name) decks." }
     }
 
+    /// Renames the deck. Refused (with `errorMessage`) when the name is empty or another deck has
+    /// it: names are unique (`DeckNames`), as on the website and Android. Returns whether it worked.
+    @discardableResult
+    func rename(to name: String) -> Bool {
+        perform { try repository.rename(deck, to: name) }
+        return errorMessage == nil
+    }
+
     struct DeckLine: Identifiable {
         let card: Card
         let count: Int
