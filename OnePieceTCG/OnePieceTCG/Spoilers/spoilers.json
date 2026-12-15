@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T10:57:05Z",
+ "generatedAt": "2026-12-15T08:43:42Z",
  "sets": [
   {
    "id": "ST37",
@@ -919,6 +919,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/e2558ecd-2799-4720-ac3b-bf195ab3a49b.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-009"
+    },
+    {
+     "id": "EB06-013",
+     "name": "Alvida",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Green"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/6207bcd0-60cf-45bb-9774-a0a9df9230fd.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-013"
     },
     {
      "id": "EB06-016",

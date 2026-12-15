@@ -1,6 +1,21 @@
 {
  "events": [
   {
+   "slug": "Versus%20Games'%20Kissimmee%20Regionals",
+   "name": "Versus Games' Kissimmee Regionals",
+   "date": "2026-12-13"
+  },
+  {
+   "slug": "%E3%83%81%E3%83%A3%E3%83%B3%E3%83%94%E3%82%AA%E3%83%B3%E3%82%B7%E3%83%83%E3%83%9726-27%20Season%202%20%E3%82%A8%E3%83%AA%E3%82%A2%E5%A4%A7%E4%BC%9A%20%E5%BA%83%E5%B3%B6%E4%BC%9A%E5%A0%B4",
+   "name": "チャンピオンシップ26-27 Season 2 エリア大会 広島会場",
+   "date": "2026-12-12"
+  },
+  {
+   "slug": "%E3%80%90December%E3%80%91Championship%2026-27%20Regionals%20Season%202%20%5BNA%5D%20Carta%20Magica%20-%20One%20Piece%20-%20Montreal%20Regionals%20-%20December%2012%2C%202026",
+   "name": "【December】Championship 26-27 Regionals Season 2 [NA] Carta Magica - One Piece - Montreal Regionals - December 12, 2026",
+   "date": "2026-12-11"
+  },
+  {
    "slug": "ChinoizeCup%20%23147",
    "name": "ChinoizeCup #147",
    "date": "2026-12-09"
