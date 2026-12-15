@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatGrading, gradeLabel, type Grading } from '../lib/grading';
 import type { Card } from '../lib/types';
+import { RARITY_LABELS, toggleRarity } from '../lib/search';
 import { useStore } from '../state/Store';
 
 export const COLOR_SWATCH: Record<string, string> = {
@@ -73,6 +74,37 @@ export function GradeBadge({ grading, inline = false }: { grading: Grading; inli
     <span className={`grade-badge${inline ? ' inline' : ''}${grading.blackLabel ? ' black-label' : ''}`} title={label ? `${text} · ${label}` : text}>
       {text}
     </span>
+  );
+}
+
+/**
+ * Multi-select rarity chips: tap rarities to show only those (none = all).
+ * Used by Browse, My Collection and the deck builder; iOS `RarityChips`,
+ * Android `RarityChips`.
+ */
+export function RarityChips({
+  options,
+  selected,
+  onChange,
+}: {
+  options: readonly string[];
+  selected: readonly string[];
+  onChange: (next: string[]) => void;
+}) {
+  if (options.length < 2) return null;
+  return (
+    <div className="chips" role="group" aria-label="Rarity">
+      {options.map((r) => (
+        <Chip key={r} active={selected.includes(r)} onClick={() => onChange(toggleRarity(selected, r))}>
+          <span title={RARITY_LABELS[r] ?? r}>{r === 'SP CARD' ? 'SP' : r}</span>
+        </Chip>
+      ))}
+      {selected.length > 0 && (
+        <button type="button" className="btn ghost small" onClick={() => onChange([])}>
+          All rarities
+        </button>
+      )}
+    </div>
   );
 }
 

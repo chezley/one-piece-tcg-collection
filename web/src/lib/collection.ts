@@ -16,7 +16,7 @@
 // quantity setters here only touch raw copies, and Collection rows list each
 // graded entry on its own.
 import { printingRank } from './printings';
-import { matchesQuery } from './search';
+import { matchesQuery, matchesRarities } from './search';
 import { gradingKey, type Grading } from './grading';
 import type { Card, OwnedCard } from './types';
 
@@ -165,12 +165,14 @@ export function collectionRows(
   query: string,
   sort: CollectionSort,
   filter: PrintingFilter = 'all',
+  /** Only cards of these rarities (the card's rarity); empty means all. */
+  rarities: readonly string[] = [],
 ): CollectionRow[] {
   const rows = new Map<string, CollectionRow>();
   for (const o of owned) {
     if (o.quantity <= 0 || !matchesPrintingFilter(o, filter)) continue;
     const card = cardsById.get(o.cardId);
-    if (!card || !matchesQuery(card, query)) continue;
+    if (!card || !matchesRarities(card, rarities) || !matchesQuery(card, query)) continue;
     const printing = printingOfEntry(o);
     const key = o.grading ? `${o.cardId}|${printing}|${gradingKey(o.grading)}` : `${o.cardId}|${printing}`;
     const row = rows.get(key);

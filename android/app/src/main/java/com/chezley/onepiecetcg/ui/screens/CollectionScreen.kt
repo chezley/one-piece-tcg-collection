@@ -50,6 +50,7 @@ import com.chezley.onepiecetcg.domain.CollectionList
 import com.chezley.onepiecetcg.domain.CollectionRow
 import com.chezley.onepiecetcg.domain.GradedCollection
 import com.chezley.onepiecetcg.domain.CollectionSort
+import com.chezley.onepiecetcg.domain.CardSearch
 import com.chezley.onepiecetcg.domain.PrintingFilter
 import com.chezley.onepiecetcg.domain.Printings
 import com.chezley.onepiecetcg.ui.components.CardImage
@@ -57,6 +58,7 @@ import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.EmptyState
 import com.chezley.onepiecetcg.ui.components.QuantityStepper
+import com.chezley.onepiecetcg.ui.components.RarityChips
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -78,13 +80,16 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
     val view by graph.settings.collectionView.collectAsState()
     var query by remember { mutableStateOf("") }
     var printingFilter by remember { mutableStateOf(PrintingFilter.ALL) }
+    var rarities by remember { mutableStateOf(emptyList<String>()) }
     var sortMenu by remember { mutableStateOf(false) }
     var gradedSort by remember { mutableStateOf(GradedCollection.Sort.GRADE) }
     val scope = rememberCoroutineScope()
     // Applies +/− taps one at a time from the current count, so quick taps are never lost.
     val writes = remember { Mutex() }
     val all = owned.orEmpty()
-    val rows = remember(all, query, sort, printingFilter) { CollectionList.rows(all, query, sort, printingFilter) }
+    val rows = remember(all, query, sort, printingFilter, rarities) { CollectionList.rows(all, query, sort, printingFilter, rarities) }
+    // Only the rarities you own a card of.
+    val ownedRarities = remember(all) { CardSearch.raritiesIn(all.filter { it.quantity > 0 }.map { it.card }) }
     val (unique, copies) = remember(all) { CollectionList.totals(all) }
     val altCopies = remember(all) { CollectionList.alternateArtCopies(all) }
     // Each card's copies across all its printings, shown as "(3)" on its rows.
@@ -161,6 +166,7 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
                 modifier = Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)
                     .semantics { contentDescription = "Show printings" },
             )
+            RarityChips(ownedRarities, rarities, { rarities = it }, Modifier.padding(horizontal = 16.dp).padding(top = 4.dp))
             val alt = if (altCopies > 0) " · $altCopies alternate art" else ""
             Text("$unique unique cards · $copies copies$alt", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp))

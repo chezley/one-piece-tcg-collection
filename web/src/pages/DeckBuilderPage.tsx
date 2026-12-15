@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, Stepper, useIncremental } from '../components/ui';
+import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, RarityChips, Stepper, useIncremental } from '../components/ui';
 import { additionViolation, BULK_COPIES, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
 import { artSplit, artSummary, chosenPrinting, printingLabel } from '../lib/printings';
 import { leaderStats, percent, playRate, sortByPlayRate } from '../lib/playRates';
 import { MARKETPLACES } from '../lib/quickBuy';
-import { matchesQuery } from '../lib/search';
+import { matchesQuery, matchesRarities, raritiesIn } from '../lib/search';
 import { MAIN_DECK_CATEGORIES, type Card, type CardPlayRate } from '../lib/types';
 import { useStore } from '../state/Store';
 import { KEYS, load, save } from '../state/storage';
@@ -153,6 +153,7 @@ export function DeckBuilderPage() {
   const [tab, setTab] = useState<'pool' | 'deck'>('pool');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('All');
+  const [rarities, setRarities] = useState<string[]>([]);
   const [showUnplayed, setShowUnplayed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [artFor, setArtFor] = useState<Card | null>(null);
@@ -178,11 +179,12 @@ export function DeckBuilderPage() {
 
   const hidesUnplayed = !!stats && !showUnplayed;
   const rateOf = (c: Card) => (leader ? playRate(playRates, c.id, leader.id) : null);
-  const inCategory = (c: Card) => category === 'All' || c.category === category;
+  const inCategory = (c: Card) => (category === 'All' || c.category === category) && matchesRarities(c, rarities);
+  const poolRarities = useMemo(() => raritiesIn(pool), [pool]);
   const filteredPool = useMemo(
     () => pool.filter((c) => inCategory(c) && !(hidesUnplayed && !rateOf(c)) && matchesQuery(c, query)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pool, category, hidesUnplayed, query],
+    [pool, category, rarities, hidesUnplayed, query],
   );
   const unplayedCount = pool.filter((c) => inCategory(c) && !rateOf(c)).length;
   const { visible, more, sentinel } = useIncremental(filteredPool);
@@ -344,6 +346,7 @@ export function DeckBuilderPage() {
               <Chip key={c} active={category === c} onClick={() => setCategory(c)}>{c}</Chip>
             ))}
           </div>
+          <RarityChips options={poolRarities} selected={rarities} onChange={setRarities} />
           {stats && (
             <label className="toggle">
               <input type="checkbox" checked={showUnplayed} onChange={(e) => setShowUnplayed(e.target.checked)} />

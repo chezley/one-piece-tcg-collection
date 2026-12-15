@@ -69,13 +69,20 @@ object CollectionList {
     /**
      * One row per card and printing (copies added together), for cards that
      * match [query] (same search as Browse) and printings that match
-     * [filter], sorted by most recently added, card number (then printing)
+     * [filter] (and, when [rarities] isn't empty, cards of those rarities), sorted by most recently added, card number (then printing)
      * or name (then number, printing).
      */
-    fun rows(owned: List<OwnedCard>, query: String, sort: CollectionSort, filter: PrintingFilter = PrintingFilter.ALL): List<CollectionRow> {
+    fun rows(
+        owned: List<OwnedCard>,
+        query: String,
+        sort: CollectionSort,
+        filter: PrintingFilter = PrintingFilter.ALL,
+        rarities: List<String> = emptyList(),
+    ): List<CollectionRow> {
         val rows = linkedMapOf<String, CollectionRow>()
         for (o in owned) {
-            if (o.quantity <= 0 || !filter.matches(o) || !CardSearch.matchesQuery(o.card, query)) continue
+            if (o.quantity <= 0 || !filter.matches(o) || !CardSearch.matchesRarities(o.card.rarity, rarities) ||
+                !CardSearch.matchesQuery(o.card, query)) continue
             val key = "${o.card.id}|${o.printingId}" + (o.grading?.let { "|${it.key}" } ?: "")
             val row = rows[key]
             rows[key] = row?.copy(quantity = row.quantity + o.quantity, dateAdded = maxOf(row.dateAdded, o.dateAdded))

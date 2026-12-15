@@ -26,6 +26,7 @@ struct CollectionView: View {
     @State private var query = ""
     @AppStorage("collectionSort") private var sort: CollectionSort = .recent
     @State private var printingFilter: PrintingFilter = .all
+    @State private var rarities: [String] = []
     @AppStorage("collectionView") private var mode: CollectionViewMode = .list
     /// Card whose detail page is shown (tap a row's image or name), and the
     /// printing of the row that was tapped.
@@ -36,7 +37,7 @@ struct CollectionView: View {
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
 
     var body: some View {
-        let rows = CollectionList.rows(owned, query: query, sort: sort, filter: printingFilter)
+        let rows = CollectionList.rows(owned, query: query, sort: sort, filter: printingFilter, rarities: rarities)
         let totals = CollectionList.totals(owned)
         let alternateCopies = CollectionList.alternateArtCopies(owned)
         // Each card's copies across all its printings, shown as "(3)" on its rows.
@@ -106,6 +107,9 @@ struct CollectionView: View {
                         ForEach(PrintingFilter.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    // Only the rarities you own a card of.
+                    RarityChips(options: CardSearch.raritiesIn(owned.filter { $0.quantity > 0 }.compactMap(\.card)),
+                                selected: $rarities)
                 }
                 Section {
                     ForEach(rows) { row in
