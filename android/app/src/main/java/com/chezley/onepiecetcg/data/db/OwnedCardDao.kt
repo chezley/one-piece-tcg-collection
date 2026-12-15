@@ -32,13 +32,17 @@ interface OwnedCardDao {
     @Query("SELECT * FROM owned_cards WHERE cardId = :cardId ORDER BY id ASC LIMIT 1")
     suspend fun getByCardId(cardId: String): OwnedCardWithCard?
 
-    /** The entry for one card, condition and printing (null [printing]: the standard art). */
-    @Query("SELECT * FROM owned_cards WHERE cardId = :cardId AND condition = :condition AND printing IS :printing LIMIT 1")
+    /** The raw entry for one card, condition and printing (null [printing]: the standard art). */
+    @Query("SELECT * FROM owned_cards WHERE cardId = :cardId AND condition = :condition AND printing IS :printing AND gradingCompany IS NULL LIMIT 1")
     suspend fun getEntry(cardId: String, condition: String, printing: String?): OwnedCardEntity?
 
-    /** Every entry of one printing of a card (one per condition saved before conditions were dropped). */
-    @Query("SELECT * FROM owned_cards WHERE cardId = :cardId AND printing IS :printing ORDER BY id ASC")
+    /** Every raw entry of one printing of a card (one per condition saved before conditions were dropped). */
+    @Query("SELECT * FROM owned_cards WHERE cardId = :cardId AND printing IS :printing AND gradingCompany IS NULL ORDER BY id ASC")
     suspend fun getPrintingEntries(cardId: String, printing: String?): List<OwnedCardEntity>
+
+    /** Every graded entry (slab) of a card. */
+    @Query("SELECT * FROM owned_cards WHERE cardId = :cardId AND gradingCompany IS NOT NULL ORDER BY id ASC")
+    suspend fun getGradedEntries(cardId: String): List<OwnedCardEntity>
 
     @Query("SELECT * FROM owned_cards WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): OwnedCardEntity?

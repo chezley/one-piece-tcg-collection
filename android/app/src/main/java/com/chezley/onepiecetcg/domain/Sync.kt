@@ -107,9 +107,9 @@ object Sync {
     /** An ISO date in toISOString form; unparsable text as is. */
     fun normalizeDate(value: String): String = parseDate(value)?.let(::isoString) ?: value
 
-    private fun entryKey(o: Backup.OwnedEntry) = "${o.cardId}|${o.condition}|${o.printing ?: ""}"
+    private fun entryKey(o: Backup.OwnedEntry) = "${o.cardId}|${o.condition}|${o.printing ?: ""}" + (o.grading?.let { "|${it.key}" } ?: "")
 
-    /** One entry per card, condition and printing (copies added up, earliest date), sorted, no empty ones. */
+    /** One entry per card, condition, printing and grading (copies added up, earliest date), sorted, no empty ones. */
     fun normalizeCollection(collection: List<Backup.OwnedEntry>): List<Backup.OwnedEntry> {
         val byKey = HashMap<String, Backup.OwnedEntry>()
         for (o in collection) {
@@ -120,7 +120,7 @@ object Sync {
             byKey[key] = if (seen != null) {
                 seen.copy(quantity = seen.quantity + o.quantity, dateAdded = minOf(seen.dateAdded, date))
             } else {
-                Backup.OwnedEntry(o.cardId, o.condition, o.quantity, date, o.printing?.takeIf { it.isNotEmpty() })
+                Backup.OwnedEntry(o.cardId, o.condition, o.quantity, date, o.printing?.takeIf { it.isNotEmpty() }, o.grading)
             }
         }
         return byKey.keys.sorted().map { byKey.getValue(it) }
@@ -179,7 +179,10 @@ object Sync {
                 val entries = runCatching { json.decodeFromJsonElement(kotlinx.serialization.builtins.ListSerializer(Backup.OwnedEntry.serializer()), present) }.getOrNull()
                     ?: return RemoteBody.Unreadable
                 val labels = com.chezley.onepiecetcg.data.model.CardCondition.entries.map { it.label }.toSet()
+                // Like the website: a grading that isn't valid makes the document unreadable.
+                if (entries.any { it.grading != null && it.grading.normalized() == null }) return RemoteBody.Unreadable
                 val kept = entries
+                    .map { it.copy(grading = it.grading?.normalized()) }
                     .filter { it.quantity > 0 && it.condition in labels }
                     // Only an alternate printing of this card counts; anything else is the standard art.
                     .map { it.copy(printing = BackupCodec.alternatePrinting(it.cardId, it.printing)) }
