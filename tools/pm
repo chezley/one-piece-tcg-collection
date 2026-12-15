@@ -132,6 +132,11 @@ def gh_api(path, method="GET", body=None, query=None):
         raise PMError("`gh` (GitHub CLI) not found. Install it: https://cli.github.com")
     if res.returncode != 0:
         msg = (res.stderr or res.stdout or "").strip()
+        # Some proxies (e.g. Claude Code cloud sessions) return an empty body
+        # for writes that GitHub did apply; `gh` then fails to parse it.
+        # Treat that as success: retrying would duplicate the write.
+        if method != "GET" and msg == "unexpected end of JSON input":
+            return None
         m = re.search(r"HTTP (\d{3})", msg)
         raise GHError(f"{method} {path} failed: {msg}",
                       status=int(m.group(1)) if m else None)
