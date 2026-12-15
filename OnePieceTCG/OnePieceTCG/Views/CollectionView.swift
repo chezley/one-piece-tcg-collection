@@ -3,7 +3,7 @@ import SwiftData
 
 /// How the Collection tab shows the collection. Same as the website's `CollectionView`.
 enum CollectionViewMode: String, CaseIterable, Identifiable {
-    case list, binder
+    case list, binder, graded
 
     var id: String { rawValue }
 
@@ -11,6 +11,7 @@ enum CollectionViewMode: String, CaseIterable, Identifiable {
         switch self {
         case .list: "List"
         case .binder: "Binder"
+        case .graded: "Graded"
         }
     }
 }
@@ -47,6 +48,11 @@ struct CollectionView: View {
                         detailPrinting = printing
                         detailCard = card
                     })
+                } else if mode == .graded {
+                    GradedCollectionView(owned: owned, repository: repository, onOpen: { card, printing in
+                        detailPrinting = printing
+                        detailCard = card
+                    }, onChange: reload)
                 } else {
                     list(rows: rows, totals: totals, alternateCopies: alternateCopies, cardTotals: cardTotals)
                 }
@@ -134,7 +140,13 @@ struct CollectionView: View {
     /// 0 or less removes the row's copies.
     private func setQuantity(_ row: CollectionRow, _ quantity: Int) {
         do {
-            try repository.setOwnedQuantity(quantity, of: row.card, printingID: row.printingID)
+            if let entry = row.gradedEntry {
+                // A slab with a cert number is one of a kind.
+                if quantity > row.quantity && row.grading?.certNumber != nil { return }
+                try repository.updateOwnedCard(entry, quantity: quantity)
+            } else {
+                try repository.setOwnedQuantity(quantity, of: row.card, printingID: row.printingID)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -154,18 +166,20 @@ private struct CollectionRowView: View {
 
     private var card: Card { row.card }
     private var label: String {
-        row.isAlternateArt ? "\(card.name), \(card.printingLabel(row.printing))" : card.name
+        if let grading = row.grading { return "\(card.name), \(grading.badge)" }
+        return row.isAlternateArt ? "\(card.name), \(card.printingLabel(row.printing))" : card.name
     }
 
     var body: some View {
         HStack(spacing: 10) {
             Button(action: onOpen) {
                 HStack(spacing: 10) {
-                    CardThumbnail(urlString: card.printingImageURL(row.printing), width: 40)
+                    GradedThumbnail(urlString: card.printingImageURL(row.printing), width: 40, grading: row.grading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(card.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                         HStack(spacing: 4) {
                             ColorDots(colors: card.colors)
+                            if let grading = row.grading { GradeBadge(grading: grading) }
                             Text("\(row.printing) · \(row.isAlternateArt ? card.printingLabel(row.printing) : card.rarity)")
                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                         }

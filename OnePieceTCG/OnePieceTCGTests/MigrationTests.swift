@@ -27,27 +27,29 @@ final class MigrationTests: XCTestCase {
     /// an unversioned `Schema` of the same models, no migration plan. This is
     /// the fixture of today's saved data: never change what it writes.
     private func writeTodaysStore() throws {
-        let legacySchema = Schema([Card.self, CardSet.self, OwnedCard.self, Deck.self, DeckEntry.self])
+        // SchemaV1's frozen models are the models those versions had.
+        let legacySchema = Schema([SchemaV1.Card.self, SchemaV1.CardSet.self, SchemaV1.OwnedCard.self,
+                                   SchemaV1.Deck.self, SchemaV1.DeckEntry.self])
         let container = try ModelContainer(for: legacySchema, configurations: [ModelConfiguration(schema: legacySchema, url: storeURL)])
         let context = ModelContext(container)
 
-        let zoro = Card(id: "OP01-001", name: "Roronoa Zoro", setCode: "OP01", cardNumber: "OP01-001", rarity: "L",
-                        variants: ["OP01-001_p1"])
-        let nami = Card(id: "OP01-016", name: "Nami", setCode: "OP01", cardNumber: "OP01-016", rarity: "R")
+        let zoro = SchemaV1.Card(id: "OP01-001", name: "Roronoa Zoro", setCode: "OP01", cardNumber: "OP01-001", rarity: "L",
+                                 variantsRaw: "OP01-001_p1")
+        let nami = SchemaV1.Card(id: "OP01-016", name: "Nami", setCode: "OP01", cardNumber: "OP01-016", rarity: "R")
         context.insert(zoro)
         context.insert(nami)
-        context.insert(OwnedCard(card: zoro, quantity: 1, condition: .nearMint, dateAdded: deckDate))
-        context.insert(OwnedCard(card: zoro, quantity: 2, condition: .nearMint, dateAdded: deckDate, printingID: "OP01-001_p1"))
-        context.insert(OwnedCard(card: nami, quantity: 4, condition: .lightlyPlayed, dateAdded: deckDate))
+        context.insert(SchemaV1.OwnedCard(card: zoro, quantity: 1, condition: .nearMint, dateAdded: deckDate))
+        context.insert(SchemaV1.OwnedCard(card: zoro, quantity: 2, condition: .nearMint, dateAdded: deckDate, printingID: "OP01-001_p1"))
+        context.insert(SchemaV1.OwnedCard(card: nami, quantity: 4, condition: .lightlyPlayed, dateAdded: deckDate))
 
-        let deck = Deck(id: deckID, name: "Zoro Aggro", leaderID: "OP01-001", createdAt: deckDate)
+        let deck = SchemaV1.Deck(id: deckID, name: "Zoro Aggro", leaderID: "OP01-001", createdAt: deckDate)
         deck.art = ["OP01-001": "OP01-001_p1"]
         deck.artCopies = ["OP01-016_p1": 2]
         context.insert(deck)
-        let entry = DeckEntry(cardID: "OP01-016", quantity: 4)
+        let entry = SchemaV1.DeckEntry(cardID: "OP01-016", quantity: 4)
         context.insert(entry)
         entry.deck = deck
-        context.insert(Deck(name: "Empty draft"))
+        context.insert(SchemaV1.Deck(name: "Empty draft"))
         try context.save()
     }
 
@@ -140,8 +142,29 @@ final class MigrationTests: XCTestCase {
     }
 
     /// Mirrors "passes current-version data through unchanged": one schema, no stages yet.
+    /// Version 1 stores (up to app 4.7.0) open as version 2: every copy is raw, and graded copies can be saved.
+    func testVersionOneStoreUpgradesAndKeepsGradedCopies() throws {
+        try writeTodaysStore()
+        do {
+            let opened = PersistenceController.open(url: storeURL, now: now)
+            XCTAssertNil(opened.recovery)
+            let context = ModelContext(opened.container)
+            let owned = try context.fetch(FetchDescriptor<OwnedCard>())
+            XCTAssertEqual(owned.count, 3)
+            XCTAssertTrue(owned.allSatisfy { $0.grading == nil })
+            let zoro = try XCTUnwrap(try context.fetch(FetchDescriptor<Card>()).first { $0.id == "OP01-001" })
+            XCTAssertEqual(zoro.variants, ["OP01-001_p1"])
+            try SwiftDataCardRepository(modelContext: context).addGradedCopy(zoro, grading: Grading(company: .psa, grade: 10), printingID: nil)
+        }
+        let reopened = PersistenceController.open(url: storeURL, now: now)
+        XCTAssertNil(reopened.recovery)
+        let graded = try ModelContext(reopened.container).fetch(FetchDescriptor<OwnedCard>()).compactMap(\.grading)
+        XCTAssertEqual(graded, [Grading(company: .psa, grade: 10)])
+    }
+
     func testMigrationPlanStartsAtVersionOne() {
-        XCTAssertEqual(CurrentSchema.versionIdentifier, Schema.Version(1, 0, 0))
+        XCTAssertEqual(AppMigrationPlan.schemas.first?.versionIdentifier, Schema.Version(1, 0, 0))
+        XCTAssertEqual(CurrentSchema.versionIdentifier, Schema.Version(2, 0, 0))
         XCTAssertEqual(AppMigrationPlan.schemas.count, 1)
         XCTAssertTrue(AppMigrationPlan.stages.isEmpty)
     }

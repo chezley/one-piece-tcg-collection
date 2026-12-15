@@ -121,9 +121,11 @@ enum Sync {
         BackupService.date(from: value).map(isoString) ?? value
     }
 
-    private static func entryKey(_ o: OwnedEntry) -> String { "\(o.cardId)|\(o.condition)|\(o.printing ?? "")" }
+    private static func entryKey(_ o: OwnedEntry) -> String {
+        "\(o.cardId)|\(o.condition)|\(o.printing ?? "")" + (o.grading.map { "|\($0.key)" } ?? "")
+    }
 
-    /// One entry per card, condition and printing (copies added up, earliest date), sorted, no empty ones.
+    /// One entry per card, condition, printing and grading (copies added up, earliest date), sorted, no empty ones.
     static func normalizeCollection(_ collection: [OwnedEntry]) -> [OwnedEntry] {
         var byKey: [String: OwnedEntry] = [:]
         for o in collection where o.quantity > 0 {
@@ -135,7 +137,7 @@ enum Sync {
                 byKey[key] = seen
             } else {
                 byKey[key] = OwnedEntry(cardId: o.cardId, condition: o.condition, quantity: o.quantity, dateAdded: date,
-                                        printing: o.printing?.isEmpty == false ? o.printing : nil)
+                                        printing: o.printing?.isEmpty == false ? o.printing : nil, grading: o.grading)
             }
         }
         return byKey.keys.sorted().map { byKey[$0]! }
@@ -182,7 +184,12 @@ enum Sync {
         }
         guard !deleted, let body else { return .unreadable }
         if id == collectionID {
-            guard let entries = try? JSONDecoder().decode([OwnedEntry].self, from: body) else { return .unreadable }
+            guard var entries = try? JSONDecoder().decode([OwnedEntry].self, from: body) else { return .unreadable }
+            // Like the website: a grading that isn't valid makes the document unreadable.
+            for i in entries.indices where entries[i].grading != nil {
+                guard let g = entries[i].grading?.normalized() else { return .unreadable }
+                entries[i].grading = g
+            }
             let kept = entries
                 .filter { $0.quantity > 0 && CardCondition(rawValue: $0.condition) != nil }
                 .map { o -> OwnedEntry in

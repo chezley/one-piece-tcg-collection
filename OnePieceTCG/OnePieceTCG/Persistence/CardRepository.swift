@@ -18,13 +18,14 @@ protocol CardRepository {
     func cardSet(code: String) throws -> CardSet?
     func fetchSets() throws -> [CardSet]
     func fetchOwnedCards() throws -> [OwnedCard]
-    /// Copies of one printing of `card` (nil or `card.id` for the standard art).
+    /// Raw (ungraded) copies of one printing of `card` (nil or `card.id` for the standard art).
     /// Card condition isn't tracked: copies saved in different conditions are added together.
     func ownedQuantity(of card: Card, printingID: String?) throws -> Int
-    /// Printing ID -> copies of `card`, for printings that have any.
+    /// Printing ID -> copies of `card` (graded ones included), for printings that have any.
     func ownedQuantitiesByPrinting(of card: Card) throws -> [String: Int]
-    /// Sets the copies of one printing of `card` (nil or `card.id` for the
-    /// standard art); 0 or less removes it. Its entries become a single one.
+    /// Sets the raw copies of one printing of `card` (nil or `card.id` for the
+    /// standard art); 0 or less removes them. Its raw entries become a single
+    /// one; graded copies (slabs) are never touched.
     func setOwnedQuantity(_ quantity: Int, of card: Card, printingID: String?) throws
 
     /// Adds copies in one condition and printing, merging with an existing
@@ -35,6 +36,20 @@ protocol CardRepository {
 
     func updateOwnedCard(_ ownedCard: OwnedCard, quantity: Int) throws
     func removeOwnedCard(_ ownedCard: OwnedCard) throws
+
+    // Graded copies (slabs), Grading.swift. Same as web/src/lib/grading.ts.
+
+    /// Adds one graded copy of a printing. It joins an identical slab without a
+    /// certification number; a slab whose certification number is already in
+    /// the collection isn't added twice. Returns whether anything changed.
+    @discardableResult
+    func addGradedCopy(_ card: Card, grading: Grading, printingID: String?) throws -> Bool
+    /// Changes a graded entry's grading. When it then matches another slab
+    /// without a certification number, the two become one entry.
+    func editGrading(_ entry: OwnedCard, to grading: Grading) throws
+    /// Turns one raw copy of a printing into a graded one. Does nothing without a raw copy.
+    @discardableResult
+    func gradeRawCopy(_ card: Card, grading: Grading, printingID: String?) throws -> Bool
 }
 
 @MainActor
@@ -91,7 +106,7 @@ final class SwiftDataCardRepository: CardRepository {
 
     func ownedQuantity(of card: Card, printingID: String?) throws -> Int {
         let printing = Self.normalized(printingID, card: card)
-        return try ownedEntries(for: card).filter { $0.printingID == printing }.reduce(0) { $0 + $1.quantity }
+        return try ownedEntries(for: card).filter { !$0.isGraded && $0.printingID == printing }.reduce(0) { $0 + $1.quantity }
     }
 
     func ownedQuantitiesByPrinting(of card: Card) throws -> [String: Int] {
@@ -104,7 +119,7 @@ final class SwiftDataCardRepository: CardRepository {
     /// around in "Recently added".
     func setOwnedQuantity(_ quantity: Int, of card: Card, printingID: String? = nil) throws {
         let printing = Self.normalized(printingID, card: card)
-        let entries = try ownedEntries(for: card).filter { $0.printingID == printing }
+        let entries = try ownedEntries(for: card).filter { !$0.isGraded && $0.printingID == printing }
         guard quantity > 0 else {
             for entry in entries { modelContext.delete(entry) }
             try modelContext.save()
@@ -164,7 +179,51 @@ final class SwiftDataCardRepository: CardRepository {
     /// in memory because SwiftData predicates can't filter on enums.
     private func existingOwnedCard(for card: Card, condition: CardCondition, printingID: String?) throws -> OwnedCard? {
         let printing = Self.normalized(printingID, card: card)
-        return try ownedEntries(for: card).first { $0.condition == condition && $0.printingID == printing }
+        return try ownedEntries(for: card).first { !$0.isGraded && $0.condition == condition && $0.printingID == printing }
+    }
+
+    // MARK: Graded copies
+
+    @discardableResult
+    func addGradedCopy(_ card: Card, grading: Grading, printingID: String? = nil) throws -> Bool {
+        guard let g = grading.normalized() else { return false }
+        let printing = Self.normalized(printingID, card: card)
+        if let same = try ownedEntries(for: card).first(where: { $0.printingID == printing && $0.grading?.key == g.key }) {
+            if g.certNumber != nil { return false }
+            same.quantity += 1
+        } else {
+            modelContext.insert(OwnedCard(card: card, quantity: 1, condition: .nearMint, printingID: printing, grading: g))
+        }
+        try modelContext.save()
+        return true
+    }
+
+    func editGrading(_ entry: OwnedCard, to grading: Grading) throws {
+        guard let g = grading.normalized(), let card = entry.card, entry.isGraded else { return }
+        if entry.grading?.key == g.key {
+            entry.grading = g
+        } else if let target = try ownedEntries(for: card).first(where: {
+            $0 !== entry && $0.printingID == entry.printingID && $0.grading?.key == g.key
+        }) {
+            if g.certNumber != nil { return } // that certification number is already in the collection
+            target.quantity += entry.quantity
+            modelContext.delete(entry)
+        } else {
+            entry.grading = g
+        }
+        try modelContext.save()
+    }
+
+    @discardableResult
+    func gradeRawCopy(_ card: Card, grading: Grading, printingID: String? = nil) throws -> Bool {
+        let printing = Self.normalized(printingID, card: card)
+        let raw = try ownedEntries(for: card).filter { !$0.isGraded && $0.printingID == printing }
+            .sorted { $0.dateAdded < $1.dateAdded }
+        guard let from = raw.last, grading.normalized() != nil else { return false }
+        guard try addGradedCopy(card, grading: grading, printingID: printing) else { return false }
+        if from.quantity > 1 { from.quantity -= 1 } else { modelContext.delete(from) }
+        try modelContext.save()
+        return true
     }
 
     /// The stored form of a printing: nil for the standard art.
