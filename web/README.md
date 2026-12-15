@@ -134,6 +134,38 @@ needs `pip install pillow`):
 npm run fetch-art   # writes public/art/ (gitignored)
 ```
 
+## Scanner (Collection → Scan)
+
+On a phone, `#/scan` (`src/pages/ScanPage.tsx`) opens the rear camera and reads the card number
+(and a grading slab's label) with tesseract.js; the matching rules are `src/lib/cardScan.ts`,
+shared with iOS and Android. The OCR worker, its WebAssembly cores and the English data (~11 MB,
+only downloaded when the scanner opens) are copied from `node_modules` into `public/ocr/` by
+`scripts/sync-data.mjs` (gitignored), so nothing loads from a CDN. Camera pictures never leave
+the device.
+
+On a computer the page shows a QR code for `<this site>/scan`. The Worker (`worker/appLinks.ts`)
+redirects `/scan` to `/#/scan`, and serves the files that let the phone open the app's scanner
+instead of the browser:
+
+### Scanner app links (owner setup)
+
+| File | Needs | Where it comes from |
+|------|-------|--------------------|
+| `/.well-known/apple-app-site-association` | `APPLE_TEAM_ID` | Apple Developer → Membership (already set if Sign in with Apple is configured); optional `APPLE_APP_ID` (default `com.chezley.onepiecetcg`) |
+| `/.well-known/assetlinks.json` | `ANDROID_CERT_SHA256` | Play Console → Test and release → App integrity → App signing → *App signing key certificate* SHA-256 (`AB:CD:…`, several allowed, comma-separated) |
+
+Set them as Worker secrets so deploys keep them (plain `vars` in the dashboard are replaced on
+every `wrangler deploy`), e.g. for production:
+
+```bash
+npx wrangler secret put ANDROID_CERT_SHA256
+```
+
+Until a value is set its file is a 404 and the QR link simply opens the browser scanner. The
+iOS App ID also needs the **Associated Domains** capability (`OnePieceTCG/README.md`). App links
+only cover `logposedeck.com` and `www.`: the Develop/Testing/Staging hosts are behind Cloudflare
+Access, so there the QR code always opens the browser scanner.
+
 ## Accounts (optional sign-in)
 
 Signing in is optional: everything works signed out. Settings → Account signs in with **Apple,

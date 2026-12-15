@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Same cases as OnePieceTCGTests/AppLinksTests.swift. */
+/** Same cases as OnePieceTCGTests/CardScanTests.swift (AppLinksTests). */
 class AppLinksTest {
     @Test
     fun opensTheScannerForTheScanLink() {

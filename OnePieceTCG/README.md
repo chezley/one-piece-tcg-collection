@@ -94,6 +94,14 @@ update all of them **before** shipping anything else that collects data (analyti
 is in `OnePieceTCG/OnePieceTCG.entitlements`). Google and Discord open in `ASWebAuthenticationSession`
 and come back to `logposedeck://auth`. Setup of the server side: `web/README.md` → Accounts.
 
+**Scanner (Collection → Scan)** reads cards with VisionKit's `DataScannerViewController` on the
+device; camera pictures never leave the phone (no privacy-label change). The camera prompt text is
+`INFOPLIST_KEY_NSCameraUsageDescription`. The website's QR code (`https://logposedeck.com/scan`)
+opens the scanner through **Universal Links**: the App ID needs the **Associated Domains**
+capability (the entitlement lists `applinks:logposedeck.com` and `www.`), and the site must serve
+`/.well-known/apple-app-site-association`, which it does once the Worker has `APPLE_TEAM_ID`
+(see `web/README.md` → Scanner app links). Without it the link opens the browser scanner instead.
+
 App Store listing: name **LogPoseDeck**. Keep "One Piece" out of the app name, subtitle and icon (Apple
 guideline 5.2: third-party trademarks). A description saying it's an *unofficial* companion for the
 One Piece Card Game is OK. Put the disclaimer from `Legal.disclaimer` in the description.

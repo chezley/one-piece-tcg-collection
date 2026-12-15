@@ -33,6 +33,8 @@ struct CollectionView: View {
     @State private var detailCard: Card?
     @State private var detailPrinting: String?
     @State private var errorMessage: String?
+    /// Collection → Scan (ScanView), also opened by the website's QR code (AppLinks).
+    @ObservedObject private var links = AppLinks.shared
 
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
 
@@ -69,16 +71,22 @@ struct CollectionView: View {
             }
             .navigationTitle("Collection")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { links.scannerOpen = true } label: { Label("Scan cards", systemImage: "camera.viewfinder") }
+                }
                 if mode == .list {
-                    Menu {
-                        Picker("Sort", selection: $sort) {
-                            ForEach(CollectionSort.allCases) { Text($0.title).tag($0) }
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu {
+                            Picker("Sort", selection: $sort) {
+                                ForEach(CollectionSort.allCases) { Text($0.title).tag($0) }
+                            }
+                        } label: {
+                            Label("Sort", systemImage: "arrow.up.arrow.down")
                         }
-                    } label: {
-                        Label("Sort", systemImage: "arrow.up.arrow.down")
                     }
                 }
             }
+            .fullScreenCover(isPresented: $links.scannerOpen, onDismiss: reload) { ScanView() }
             .navigationDestination(item: $detailCard) { card in
                 CardDetailView(card: card, initialPrinting: detailPrinting)
             }
