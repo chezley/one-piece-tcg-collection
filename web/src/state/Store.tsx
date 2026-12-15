@@ -270,19 +270,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const syncData = useMemo<SyncData>(
-    () => ({ collection: owned, decks, settings: { marketplace, quickBuyOnlyMissing } }),
-    [owned, decks, marketplace, quickBuyOnlyMissing],
+    () => ({ collection: owned, decks, games, settings: { marketplace, quickBuyOnlyMissing } }),
+    [owned, decks, games, marketplace, quickBuyOnlyMissing],
   );
   const applySynced = useCallback((next: SyncData) => {
     setOwned(next.collection);
     setDecks(next.decks);
+    setGames(next.games);
     if (next.settings.marketplace in MARKETPLACES) setMarketplace(next.settings.marketplace as Marketplace);
     setQuickBuyOnlyMissing(next.settings.quickBuyOnlyMissing);
   }, []);
   const sync = useCloudSync({
     data: syncData,
     apply: applySynced,
-    writable: userData.collection.writable && userData.decks.writable,
+    writable: userData.collection.writable && userData.decks.writable && userData.games.writable,
   });
 
   const touch = (deck: Deck, change: Partial<Deck>): Deck => ({ ...deck, ...change, updatedAt: new Date().toISOString() });

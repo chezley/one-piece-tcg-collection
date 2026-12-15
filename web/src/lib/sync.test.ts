@@ -1,10 +1,11 @@
 // Same cases as OnePieceTCGTests/SyncTests.swift and android/.../domain/SyncTest.kt.
 import { describe, expect, it } from 'vitest';
 import {
-  applyPushResults, firstSyncMessage, firstSyncPreview, keepUnknownCards, knownVersions, lastSyncedText, mergeCollection, mergeDeck,
+  applyPushResults, describeSummary, firstSyncMessage, firstSyncPreview, keepUnknownCards, knownVersions, lastSyncedText, mergeCollection, mergeDeck, mergeGame,
   normalizeCollection, normalizeDeck, parseRemoteBody, reconcile, sameBody, toDocs,
   type BaseDoc, type RemoteDoc, type SyncData, type SyncSettings,
 } from './sync';
+import type { LoggedGame } from './gameLog';
 import type { Deck, OwnedCard } from './types';
 
 const D1 = '2026-12-01T10:00:00.000Z';
@@ -16,7 +17,9 @@ const own = (cardId: string, quantity: number, dateAdded = D1, printing?: string
 const deck = (id: string, updatedAt = D1, cards: Record<string, number> = { 'OP01-016': 4 }, name = 'Luffy'): Deck =>
   ({ id, name, leaderId: 'OP01-001', cards, createdAt: D1, updatedAt });
 const SETTINGS: SyncSettings = { marketplace: 'cardmarket', quickBuyOnlyMissing: false };
-const data = (collection: OwnedCard[], decks: Deck[] = [], settings = SETTINGS): SyncData => ({ collection, decks, settings });
+const game = (id: string, date = '2026-12-01', loggedAt = D1): LoggedGame =>
+  ({ id, date, leaderId: 'OP01-001', opponentId: 'OP02-001', won: true, wentFirst: false, venue: 'locals', loggedAt });
+const data = (collection: OwnedCard[], decks: Deck[] = [], settings = SETTINGS, games: LoggedGame[] = []): SyncData => ({ collection, decks, games, settings });
 /** The bases a device has after syncing `d` at version 1. */
 const synced = (d: SyncData): Record<string, BaseDoc> => Object.fromEntries(Object.entries(toDocs(d)).map(([id, body]) => [id, { version: 1, body }]));
 const remote = (id: string, version: number, body: unknown, deleted = false): RemoteDoc => ({ id, version, body, deleted });
@@ -43,6 +46,10 @@ describe('normal form', () => {
     expect(parseRemoteBody('collection', [{ cardId: 'OP01-001' }], false)).toBeUndefined();
     expect(parseRemoteBody('settings', { marketplace: 'tcgplayer' }, false)).toEqual({ marketplace: 'tcgplayer', quickBuyOnlyMissing: false });
     expect(parseRemoteBody('settings', { marketplace: 3 }, false)).toBeUndefined();
+    expect(parseRemoteBody('game:g', { ...game('g'), note: '  gg  ' }, false)).toEqual({ ...game('g'), note: 'gg' });
+    expect(parseRemoteBody('game:g', game('h'), false)).toBeUndefined();
+    expect(parseRemoteBody('game:g', { id: 'g' }, false)).toBeUndefined();
+    expect(parseRemoteBody('game:g', null, true)).toBeNull();
   });
 });
 
@@ -67,6 +74,13 @@ describe('merging', () => {
     expect(mergeDeck(null, deck('a'))).toEqual(deck('a'));
     expect(mergeDeck(deck('a'), null)).toEqual(deck('a'));
     expect(mergeDeck(null, null)).toBeNull();
+  });
+
+  it('lets a deleted game stay deleted', () => {
+    expect(mergeGame(game('g'), game('g'))).toEqual(game('g'));
+    expect(mergeGame(null, game('g'))).toBeNull();
+    expect(mergeGame(game('g'), null)).toBeNull();
+    expect(mergeGame(null, null)).toBeNull();
   });
 });
 
@@ -148,6 +162,31 @@ describe('reconcile', () => {
     expect(r.pushes.map((p) => [p.id, p.baseVersion])).toEqual([['collection', 3], ['deck:a', 1], ['settings', 0]]);
   });
 
+  it('uploads logged games and takes other devices’ games, newest first', () => {
+    const before = data([], [], SETTINGS, [game('a')]);
+    const r = reconcile(data([], [], SETTINGS, [game('b', '2026-12-02'), game('a')]), synced(before), [remote('game:c', 1, game('c', '2026-12-03'))]);
+    expect(r.pushes).toEqual([{ id: 'game:b', baseVersion: 0, body: game('b', '2026-12-02'), deleted: false }]);
+    expect(r.data.games.map((g) => g.id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('deletes games both ways, and a deletion wins', () => {
+    const before = data([], [], SETTINGS, [game('a'), game('b')]);
+    const r = reconcile(data([], [], SETTINGS, [game('b')]), synced(before), [remote('game:b', 2, null, true)]);
+    expect(r.pushes).toEqual([{ id: 'game:a', baseVersion: 1, body: null, deleted: true }]);
+    expect(r.data.games).toEqual([]);
+    // A device that still has the game (even on its first sync) drops it.
+    const first = reconcile(data([], [], SETTINGS, [game('a')]), {}, [remote('game:a', 2, null, true)]);
+    expect(first.data.games).toEqual([]);
+    expect(first.pushes.map((p) => p.id)).toEqual(['collection', 'settings']);
+  });
+
+  it('keeps games whose ID the server can’t store on this device only', () => {
+    const odd = game('not a uuid');
+    const r = reconcile(data([], [], SETTINGS, [odd]), {}, []);
+    expect(r.pushes.map((p) => p.id)).toEqual(['collection', 'settings']);
+    expect(r.data.games).toEqual([odd]);
+  });
+
   it('ignores server documents it already has', () => {
     const before = data([own('A', 1)]);
     const r = reconcile(before, synced(before), [remote('collection', 1, [own('Z', 9)])]);
@@ -199,11 +238,18 @@ describe('first sync', () => {
     expect(firstSyncPreview(data([]), account)).toBeNull();
     expect(firstSyncPreview(data([own('A', 1)]), [])).toBeNull();
     const preview = firstSyncPreview(data([own('A', 3)], [deck('a')]), account)!;
-    expect(preview).toEqual({ device: { cards: 3, decks: 1 }, account: { cards: 3, decks: 1 }, merged: { cards: 5, decks: 2 } });
+    expect(preview).toEqual({ device: { cards: 3, decks: 1, games: 0 }, account: { cards: 3, decks: 1, games: 0 }, merged: { cards: 5, decks: 2, games: 0 } });
     expect(firstSyncMessage(preview)).toBe(
       'This device has 3 cards and 1 deck; your account has 3 cards and 1 deck. They will be merged into 5 cards and 2 decks: '
       + 'nothing is deleted, and for cards in both the larger count is kept. A backup of this device’s data is saved first.',
     );
+  });
+
+  it('counts logged games as data, and names them when there are some', () => {
+    const preview = firstSyncPreview(data([], [], SETTINGS, [game('a')]), [remote('game:b', 1, game('b'))])!;
+    expect(preview).toEqual({ device: { cards: 0, decks: 0, games: 1 }, account: { cards: 0, decks: 0, games: 1 }, merged: { cards: 0, decks: 0, games: 2 } });
+    expect(describeSummary(preview.merged)).toBe('0 cards, 0 decks and 2 logged games');
+    expect(describeSummary({ cards: 1, decks: 1, games: 1 })).toBe('1 card, 1 deck and 1 logged game');
   });
 
   it('says when the last sync was', () => {

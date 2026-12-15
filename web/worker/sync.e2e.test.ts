@@ -61,13 +61,13 @@ const settings = { marketplace: 'cardmarket', quickBuyOnlyMissing: false };
 
 describe('sync between devices', () => {
   it('merges a second device with data only after asking, and keeps a backup', async () => {
-    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], settings });
+    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], games: [], settings });
     expect(await laptop.sync()).toEqual({ kind: 'synced' });
     expect(laptop.backups).toBe(1);
 
-    const phone = new Device({ collection: [own('A', 1), own('B', 3)], decks: [deck('d2', 'Zoro')], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: true } });
+    const phone = new Device({ collection: [own('A', 1), own('B', 3)], decks: [deck('d2', 'Zoro')], games: [], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: true } });
     const asked = await phone.sync();
-    expect(asked).toEqual({ kind: 'confirm', preview: { device: { cards: 4, decks: 1 }, account: { cards: 2, decks: 1 }, merged: { cards: 5, decks: 2 } } });
+    expect(asked).toEqual({ kind: 'confirm', preview: { device: { cards: 4, decks: 1, games: 0 }, account: { cards: 2, decks: 1, games: 0 }, merged: { cards: 5, decks: 2, games: 0 } } });
     expect(phone.data.collection).toEqual([own('A', 1), own('B', 3)]); // untouched until confirmed
     expect(await phone.sync(true)).toEqual({ kind: 'synced' });
     expect(phone.backups).toBe(1);
@@ -81,18 +81,18 @@ describe('sync between devices', () => {
   });
 
   it('a new device with no data just downloads', async () => {
-    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], settings });
+    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], games: [], settings });
     await laptop.sync();
-    const tablet = new Device({ collection: [], decks: [], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: false } });
+    const tablet = new Device({ collection: [], decks: [], games: [], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: false } });
     expect(await tablet.sync()).toEqual({ kind: 'synced' });
     expect(tablet.backups).toBe(0);
     expect(tablet.data).toEqual(laptop.data);
   });
 
   it('loses no cards when two devices edit offline, and syncs deletions and deck edits', async () => {
-    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy'), deck('d2', 'Zoro')], settings });
+    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy'), deck('d2', 'Zoro')], games: [], settings });
     await laptop.sync();
-    const phone = new Device({ collection: [], decks: [], settings });
+    const phone = new Device({ collection: [], decks: [], games: [], settings });
     await phone.sync();
 
     // Offline: the laptop adds 2 A and deletes Zoro; the phone adds 1 B, removes 1 A and renames Luffy later.
@@ -115,9 +115,9 @@ describe('sync between devices', () => {
   });
 
   it('retries with the server’s copy when another device writes in between', async () => {
-    const laptop = new Device({ collection: [own('A', 1)], decks: [], settings });
+    const laptop = new Device({ collection: [own('A', 1)], decks: [], games: [], settings });
     await laptop.sync();
-    const phone = new Device({ collection: [], decks: [], settings });
+    const phone = new Device({ collection: [], decks: [], games: [], settings });
     await phone.sync();
 
     laptop.data = { ...laptop.data, collection: [own('A', 1), own('C', 1)] };
@@ -142,7 +142,7 @@ describe('sync between devices', () => {
   });
 
   it('uploads nothing when nothing changed', async () => {
-    const laptop = new Device({ collection: [own('A', 1)], decks: [deck('d1', 'Luffy')], settings });
+    const laptop = new Device({ collection: [own('A', 1)], decks: [deck('d1', 'Luffy')], games: [], settings });
     await laptop.sync();
     let pushes = 0;
     await laptop.sync(false, { pull: api.pull, push: async (c) => { pushes++; return api.push(c); } });
