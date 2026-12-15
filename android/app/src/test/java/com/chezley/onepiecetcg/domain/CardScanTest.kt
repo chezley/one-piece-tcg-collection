@@ -1,0 +1,165 @@
+package com.chezley.onepiecetcg.domain
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** Same cases as web/src/lib/cardScan.test.ts and OnePieceTCGTests/CardScanTests.swift. */
+class CardScanTest {
+    private val catalog = setOf("OP05-119", "OP01-120", "OP01-001", "ST01-001", "EB01-001", "PRB01-001", "P-001")
+    private fun match(text: String) = CardScan.matchCardIds(text, catalog)
+
+    // --- matchCardIds
+
+    @Test
+    fun readsCleanCardNumbersOfEveryFormat() {
+        assertEquals(listOf("OP05-119"), match("OP05-119 SEC"))
+        assertEquals(listOf("ST01-001"), match("ST01-001"))
+        assertEquals(listOf("EB01-001"), match("EB01-001"))
+        assertEquals(listOf("PRB01-001"), match("PRB01-001"))
+        assertEquals(listOf("P-001"), match("P-001 P"))
+        assertEquals(listOf("OP05-119"), match("op05-119"))
+    }
+
+    @Test
+    fun allowsForOcrNoise() {
+        assertEquals(listOf("OP05-119"), match("0P05-ll9"))
+        assertEquals(listOf("OP05-119"), match("OPO5-1I9"))
+        assertEquals(listOf("OP05-119"), match("OP05 119"))
+        assertEquals(listOf("OP05-119"), match("OP05119"))
+        assertEquals(listOf("OP05-119"), match("OP05 - 119"))
+        assertEquals(listOf("ST01-001"), match("ST01–001"))
+        assertEquals(listOf("ST01-001"), match("5T01-001"))
+        assertEquals(listOf("EB01-001"), match("E801-001"))
+        assertEquals(listOf("PRB01-001"), match("PR801-OO1"))
+        assertEquals(listOf("P-001"), match("P001"))
+    }
+
+    @Test
+    fun onlyAcceptsCatalogIdsWholeAndAtTheStartOfAWord() {
+        assertEquals(emptyList<String>(), match("OP99-999"))
+        assertEquals(emptyList<String>(), match("OP05-1190"))
+        assertEquals(emptyList<String>(), match("UP-001"))
+        assertEquals(emptyList<String>(), match("MONKEY.D.LUFFY 5000 +1000"))
+        assertEquals(emptyList<String>(), match(""))
+    }
+
+    @Test
+    fun listsEveryCardNumberOnceInReadingOrder() {
+        assertEquals(listOf("OP01-120", "ST01-001"), match("OP01-120 SR\nST01-001 C\nOP01-120"))
+    }
+
+    // --- parseSlabLabel
+
+    @Test
+    fun readsAPsaLabel() {
+        val text = "2022 ONE PIECE JAPANESE ROMANCE DAWN\n#120 SHANKS - ALT ART\nGEM MT 10\n71234567\nPSA"
+        assertEquals(SlabReading(GradingCompany.PSA, 10.0, "71234567"), CardScan.parseSlabLabel(text))
+    }
+
+    @Test
+    fun readsAPsaLabelWithOcrNoise() {
+        assertEquals(SlabReading(GradingCompany.PSA, 10.0, "81234567"), CardScan.parseSlabLabel("PSA OP05-119 MONKEY.D.LUFFY\nGEM MT 1O\n81234567"))
+        assertEquals(SlabReading(GradingCompany.PSA, 8.0, "61234567"), CardScan.parseSlabLabel("psa\nNM-MT 8\n61234567"))
+    }
+
+    @Test
+    fun readsABgsLabelAndSkipsTheSubgrades() {
+        val text = "BECKETT GRADING SERVICES\nONE PIECE OP01-120 SHANKS\nCENTERING 9.5 CORNERS 9.0\nEDGES 9.5 SURFACE 9.5\n9 .5 GEM MINT\n0012345678"
+        assertEquals(SlabReading(GradingCompany.BGS, 9.5, "0012345678"), CardScan.parseSlabLabel(text))
+    }
+
+    @Test
+    fun readsABgsBlackLabel() {
+        assertEquals(
+            SlabReading(GradingCompany.BGS, 10.0, "0012345679", blackLabel = true),
+            CardScan.parseSlabLabel("BECKETT BLACK LABEL\n10 PRISTINE\n0012345679"),
+        )
+    }
+
+    @Test
+    fun readsCgcTagAndArsLabels() {
+        assertEquals(
+            SlabReading(GradingCompany.CGC, 10.0, "4012345001"),
+            CardScan.parseSlabLabel("CGC\nPRISTINE 10\nONE PIECE\nST01-001 MONKEY.D.LUFFY\n4012345001"),
+        )
+        assertEquals(
+            SlabReading(GradingCompany.TAG, 9.0, "82345671"),
+            CardScan.parseSlabLabel("TAG GRADING\nONE PIECE 2023 OP05-119\nMONKEY D LUFFY SEC\n9 MINT\n82345671"),
+        )
+        assertEquals(SlabReading(GradingCompany.ARS, 10.0), CardScan.parseSlabLabel("ARS10+\nOP01-120"))
+    }
+
+    @Test
+    fun isNullWithoutACompanyOrAGrade() {
+        assertNull(CardScan.parseSlabLabel("OP05-119 MONKEY.D.LUFFY 5000 +1000"))
+        assertNull(CardScan.parseSlabLabel("PSA\n12345678"))
+        assertNull(CardScan.parseSlabLabel(""))
+    }
+
+    @Test
+    fun turnsAReadingIntoAGrading() {
+        assertEquals(Grading(GradingCompany.PSA, grade = 10.0, certNumber = "71234567"), SlabReading(GradingCompany.PSA, 10.0, "71234567").toGrading())
+        assertEquals(Grading(GradingCompany.BGS, grade = 10.0, blackLabel = true), SlabReading(GradingCompany.BGS, 10.0, blackLabel = true).toGrading())
+    }
+
+    // --- ScanStabilizer
+
+    @Test
+    fun countsACardOnceItIsReadTwiceInARow() {
+        val s = ScanStabilizer(2, 3)
+        assertNull(s.push(listOf("A")))
+        assertEquals("A", s.push(listOf("A")))
+        assertNull(s.push(listOf("A")))
+    }
+
+    @Test
+    fun ignoresAReadThatFlickersBetweenCards() {
+        val s = ScanStabilizer(2, 3)
+        assertNull(s.push(listOf("A")))
+        assertNull(s.push(listOf("B")))
+        assertNull(s.push(listOf("A")))
+        assertNull(s.push(emptyList()))
+    }
+
+    @Test
+    fun countsTheSameCardAgainOnlyAfterItWasOutOfView() {
+        val s = ScanStabilizer(2, 3)
+        s.push(listOf("A"))
+        assertEquals("A", s.push(listOf("A")))
+        // Out of view for two frames only: still the same copy.
+        assertNull(s.push(emptyList()))
+        assertNull(s.push(emptyList()))
+        assertNull(s.push(listOf("A")))
+        assertNull(s.push(listOf("A")))
+        // Out of view for three frames: the next copy counts.
+        s.push(emptyList())
+        s.push(emptyList())
+        s.push(emptyList())
+        assertNull(s.push(listOf("A")))
+        assertEquals("A", s.push(listOf("A")))
+    }
+
+    @Test
+    fun countsAnotherCardRightAwayAndStartsOverAfterAReset() {
+        val s = ScanStabilizer(2, 3)
+        s.push(listOf("A"))
+        assertEquals("A", s.push(listOf("A")))
+        assertNull(s.push(listOf("B", "A")))
+        assertEquals("B", s.push(listOf("B")))
+        s.reset()
+        assertNull(s.push(listOf("B")))
+        assertEquals("B", s.push(listOf("B")))
+    }
+
+    // --- tallyLabel
+
+    @Test
+    fun namesThePrintingAndTheSlab() {
+        assertEquals("OP05-119", CardScan.tallyLabel("OP05-119"))
+        assertEquals("OP05-119_p1", CardScan.tallyLabel("OP05-119_p1"))
+        assertEquals("OP05-119 · PSA 10", CardScan.tallyLabel("OP05-119", Grading(GradingCompany.PSA, grade = 10.0)))
+        assertEquals("OP05-119 · BGS 9.5", CardScan.tallyLabel("OP05-119", Grading(GradingCompany.BGS, grade = 9.5)))
+        assertEquals("OP05-119 · SGC 8", CardScan.tallyLabel("OP05-119", Grading(GradingCompany.OTHER, companyName = "SGC", grade = 8.0)))
+    }
+}
