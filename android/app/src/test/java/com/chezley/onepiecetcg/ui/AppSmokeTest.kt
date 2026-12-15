@@ -187,7 +187,11 @@ class AppSmokeTest {
         // Bundled results change daily: open the first event with lists, then its winner.
         compose.waitUntil(20_000) { compose.onAllNodesWithText(" lists", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText(" lists", substring = true).onFirst().performClick()
-        waitForText("Full results on", substring = true)
+        waitForText("1st")
+        // The results link is the list's last item: with a big event it is off screen (not composed) until scrolled to.
+        val list = compose.onAllNodes(verticalScroll).onLast()
+        list.performScrollToNode(hasText("Full results on", substring = true))
+        list.performScrollToNode(hasText("1st"))
         compose.onAllNodesWithText("1st").onFirst().performClick()
         waitForText("Main deck")
         // Enabled once the catalog has loaded and the list can be checked against the deck rules.
