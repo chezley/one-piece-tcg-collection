@@ -51,6 +51,8 @@ interface StoreValue extends DataState {
   /** Adds (or, when negative, removes) copies of one printing, standard art by default. */
   addOwnedCopies: (cardId: string, delta: number, printing?: string) => void;
   replaceCollection: (owned: OwnedCard[]) => void;
+  /** Applies a change to the collection (graded copies: lib/grading.ts). */
+  editCollection: (change: (owned: OwnedCard[]) => OwnedCard[]) => void;
 
   /** The art picked for each card's binder pocket (Collection → Binder). */
   binderArt: BinderArt;
@@ -369,6 +371,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setOwnedQuantity: (cardId, quantity, printing) => setOwned((o) => setOwnedQuantity(o, cardId, quantity, printing)),
       addOwnedCopies: (cardId, delta, printing) => setOwned((o) => addOwnedCopies(o, cardId, delta, printing)),
       replaceCollection: setOwned,
+      editCollection: (change) => setOwned(change),
       binderArt,
       setBinderArt: (cardId, printing) => setBinderArtMap((art) => withBinderArt(art, cardId, printing)),
       replaceBinderArt: setBinderArtMap,
