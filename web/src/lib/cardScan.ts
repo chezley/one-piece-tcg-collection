@@ -1,0 +1,245 @@
+// Card scanning: reads card numbers and grading-slab labels from camera text
+// (OCR). Same logic as OnePieceTCG/OnePieceTCG/Catalog/CardScan.swift on iOS and
+// android/app/src/main/java/com/chezley/onepiecetcg/domain/CardScan.kt on
+// Android: change them together, and keep cardScan.test.ts, CardScanTests.swift
+// and CardScanTest.kt on the same cases.
+//
+// The scanner (Collection → Scan) runs text recognition on the camera picture and
+// hands the text to `matchCardIds`, which finds the card number printed
+// bottom-right (`OP05-119`, `ST01-001`, `EB01-001`, `PRB01-001`, `P-001`) despite
+// OCR noise (O/0, I/1/l, S/5, B/8, stray spaces, a missing hyphen). Only IDs that
+// exist in the catalog count. `parseSlabLabel` reads a grading slab's label
+// (company, grade, cert number). `ScanStabilizer` decides when a read is steady
+// enough to add, and when the same card number may count again (the next copy in
+// a stack).
+import type { Grading, GradingCompany } from './grading';
+
+// Card number templates: L = letter, D = digit, '-' = optional separator.
+const TEMPLATES = ['LLDD-DDD', 'LLLDD-DDD', 'L-DDD'] as const;
+
+// What OCR commonly reads in place of a letter / a digit.
+const AS_LETTER: Record<string, string> = { '0': 'O', '1': 'I', '5': 'S', '8': 'B', '6': 'G', '2': 'Z' };
+const AS_DIGIT: Record<string, string> = {
+  O: '0', Q: '0', D: '0', U: '0',
+  I: '1', L: '1', '|': '1', '!': '1',
+  S: '5', B: '8', Z: '2', G: '6',
+};
+const SEPARATORS = new Set(['-', '#']);
+
+const isLetter = (c: string | undefined) => c !== undefined && c >= 'A' && c <= 'Z';
+const isDigit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9';
+
+/**
+ * OCR text in the form the matcher reads: upper case, dashes and the
+ * underscore made '-', and each run of whitespace one space.
+ */
+export function normalizeScanText(text: string): string {
+  return text
+    .toUpperCase()
+    .replace(/[‐-―−_~=]/g, '-')
+    .replace(/\s+/g, ' ');
+}
+
+/** Reads one template at `start` of normalized text: the card ID it spells, or null. */
+function readTemplate(s: string, start: number, template: string): string | null {
+  let out = '';
+  let i = start;
+  for (const kind of template) {
+    // A stray space inside the number ("OP05 - 119", "OP05 119").
+    if (i > start && s[i] === ' ') i++;
+    const c = s[i];
+    if (kind === '-') {
+      if (c !== undefined && SEPARATORS.has(c)) i++;
+      out += '-';
+      continue;
+    }
+    if (c === undefined) return null;
+    const mapped = kind === 'L' ? (isLetter(c) ? c : AS_LETTER[c]) : isDigit(c) ? c : AS_DIGIT[c];
+    if (!mapped) return null;
+    out += mapped;
+    i++;
+  }
+  // A longer number ("OP05-1190") isn't this card.
+  if (isDigit(s[i])) return null;
+  return out;
+}
+
+/**
+ * The catalog card IDs in OCR text, in the order they appear, each once.
+ * `catalogIds` is the set of known card IDs (base IDs like `OP05-119`).
+ */
+export function matchCardIds(text: string, catalogIds: ReadonlySet<string>): string[] {
+  const s = normalizeScanText(text);
+  const found: string[] = [];
+  for (let i = 0; i < s.length; i++) {
+    // An ID starts a word: not right after another letter ("UP001", "STOP05-…").
+    if (isLetter(s[i - 1])) continue;
+    for (const template of TEMPLATES) {
+      const id = readTemplate(s, i, template);
+      if (id && catalogIds.has(id) && !found.includes(id)) found.push(id);
+    }
+  }
+  return found;
+}
+
+// --- Grading slabs --------------------------------------------------------
+
+/** What a slab's label says. `company` is never 'Other'. */
+export interface SlabReading {
+  company: GradingCompany;
+  grade: number;
+  certNumber?: string;
+  /** BGS 10 Black Label. */
+  blackLabel?: boolean;
+}
+
+// Company names as printed on labels, in the order they're checked.
+const COMPANY_PATTERNS: Array<[GradingCompany, RegExp]> = [
+  ['PSA', /\bPSA\b|PROFESSIONAL SPORTS AUTHENTICATOR/],
+  ['BGS', /\bBGS\b|BECKETT/],
+  ['CGC', /\bCGC\b/],
+  ['TAG', /\bTAG\b/],
+  ['ARS', /\bARS\b/],
+];
+
+// A grade name right before the number ("GEM MT 10", "NM-MT 8") …
+const WORD_BEFORE = /(?<![A-Z])(MI?NT|MT|PRISTINE|PERFECT|NM|EX|VG|GOOD|FAIR|POOR|AUTHENTIC)\+?\s*$/;
+// … or right after it ("9.5 GEM MINT", "10 PRISTINE", "10 BLACK LABEL").
+const WORD_AFTER = /^\+?\s*(GEM|PRISTINE|PERFECT|MINT|NM|NEAR|EX|VG|GOOD|FAIR|POOR|BLACK)(?![A-Z])/;
+// The company right before the number ("ARS 10+", "TAG 9").
+const COMPANY_BEFORE = /(?<![A-Z])(PSA|BGS|CGC|TAG|ARS)\s*$/;
+// BGS / CGC subgrades: the number after these isn't the overall grade.
+const SUBGRADE_BEFORE = /(CENTERING|CENTRING|CORNERS|EDGES|SURFACE)\s*$/;
+// Grade candidates: 1–2 characters (digits, or O/I/L read for 0/1) and maybe
+// ".5", standing alone: not part of a longer number, a card number or a word.
+const GRADE_CANDIDATE = /(?<![0-9A-Z.,])([0-9OIL|]{1,2})(?:\s*[.,]\s*([0-9]))?(?![0-9A-Z])/g;
+const CERT_NUMBER = /(?<![0-9])[0-9]{7,12}(?![0-9])/;
+
+/** A grade written with OCR noise ("1O", "9 .5", "9,5"): 1 to 10 in halves, or null. */
+function gradeValue(whole: string, half: string | undefined): number | null {
+  if (!/[0-9]/.test(whole)) return null; // "IO" is a word, not a grade
+  let n = Number(whole.replace(/O/g, '0').replace(/[IL|]/g, '1'));
+  if (half !== undefined) {
+    if (half !== '0' && half !== '5') return null;
+    if (half === '5') n += 0.5;
+  }
+  return n >= 1 && n <= 10 ? n : null;
+}
+
+/**
+ * Reads a grading slab's label from OCR text: the company (PSA, BGS/Beckett,
+ * CGC, TAG, ARS), the grade (halves allowed) and the cert number. Null when no
+ * company or no grade is found: the scan is then treated as a raw card.
+ *
+ * The grade is the first candidate next to a grade name ("GEM MT 10") or
+ * right after the company ("ARS10+"); otherwise the first candidate that isn't
+ * a subgrade. The cert number is the first run of 7 to 12 digits.
+ */
+export function parseSlabLabel(text: string): SlabReading | null {
+  const upper = text
+    .toUpperCase()
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    // "ARS10+" → "ARS 10+", so the grade stands alone.
+    .replace(/(PSA|BGS|CGC|TAG|ARS)(?=[0-9])/g, '$1 ');
+  let company: GradingCompany | null = null;
+  let companyAt = Infinity;
+  for (const [c, re] of COMPANY_PATTERNS) {
+    const m = re.exec(upper);
+    if (m && m.index < companyAt) {
+      company = c;
+      companyAt = m.index;
+    }
+  }
+  if (!company) return null;
+
+  let named: number | null = null;
+  let first: number | null = null;
+  for (const m of upper.matchAll(GRADE_CANDIDATE)) {
+    const value = gradeValue(m[1], m[2]);
+    if (value === null) continue;
+    const at = m.index ?? 0;
+    const before = upper.slice(0, at);
+    if (SUBGRADE_BEFORE.test(before)) continue;
+    const after = upper.slice(at + m[0].length);
+    if (WORD_BEFORE.test(before) || WORD_AFTER.test(after) || COMPANY_BEFORE.test(before)) {
+      named = value;
+      break;
+    }
+    if (first === null) first = value;
+  }
+  const grade = named ?? first;
+  if (grade === null) return null;
+
+  const reading: SlabReading = { company, grade };
+  const cert = CERT_NUMBER.exec(upper);
+  if (cert) reading.certNumber = cert[0];
+  if (company === 'BGS' && grade === 10 && /BLACK\s*LABEL/.test(upper)) reading.blackLabel = true;
+  return reading;
+}
+
+/** A slab reading as a collection grading. */
+export function slabGrading(reading: SlabReading): Grading {
+  const g: Grading = { company: reading.company, grade: reading.grade };
+  if (reading.certNumber) g.certNumber = reading.certNumber;
+  if (reading.blackLabel) g.blackLabel = true;
+  return g;
+}
+
+// --- Steady reads ---------------------------------------------------------
+
+/**
+ * Turns per-frame reads into scans. A card number counts once it is read in
+ * `requiredReads` frames in a row. The same number then doesn't count again
+ * until it has been out of view for `clearFrames` frames in a row (take the
+ * card away, show the next copy) or another card has counted.
+ */
+export class ScanStabilizer {
+  private candidate: string | null = null;
+  private streak = 0;
+  private locked: string | null = null;
+  private missing = 0;
+
+  constructor(
+    private readonly requiredReads = 2,
+    private readonly clearFrames = 3,
+  ) {}
+
+  /** The card IDs read in one frame (best first); returns a card ID when it counts as a new scan. */
+  push(ids: readonly string[]): string | null {
+    const id = ids[0] ?? null;
+    if (this.locked !== null) {
+      if (ids.includes(this.locked)) this.missing = 0;
+      else if (++this.missing >= this.clearFrames) this.locked = null;
+    }
+    if (id === null) {
+      this.candidate = null;
+      this.streak = 0;
+      return null;
+    }
+    if (id === this.candidate) this.streak++;
+    else {
+      this.candidate = id;
+      this.streak = 1;
+    }
+    if (this.streak < this.requiredReads || id === this.locked) return null;
+    this.locked = id;
+    this.missing = 0;
+    return id;
+  }
+
+  /** Forgets everything (after a pause, or when the user closes the confirm sheet). */
+  reset(): void {
+    this.candidate = null;
+    this.streak = 0;
+    this.locked = null;
+    this.missing = 0;
+  }
+}
+
+/** A tally line in continuous mode: "OP05-119", "OP05-119_p1", "OP05-119 · PSA 10". */
+export function scanTallyLabel(printing: string, grading?: Pick<Grading, 'company' | 'companyName' | 'grade'>): string {
+  if (!grading) return printing;
+  const company = grading.company === 'Other' ? grading.companyName?.trim() || 'Other' : grading.company;
+  const grade = Number.isInteger(grading.grade) ? String(grading.grade) : grading.grade.toFixed(1);
+  return `${printing} · ${company} ${grade}`;
+}

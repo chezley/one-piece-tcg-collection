@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.DropdownMenu
@@ -73,7 +74,7 @@ import kotlinx.coroutines.sync.withLock
  * [onOpenCard] gets the card ID and the row's printing ID (null: standard art).
  */
 @Composable
-fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, modifier: Modifier = Modifier) {
+fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, modifier: Modifier = Modifier, onScan: () -> Unit = {}) {
     val graph = AppGraph.get(LocalContext.current)
     val owned by remember { graph.cards.observeOwnedCards() }.collectAsState(initial = null)
     val sort by graph.settings.collectionSort.collectAsState()
@@ -101,6 +102,7 @@ fun CollectionScreen(onOpenCard: (cardId: String, printing: String?) -> Unit, mo
             TopAppBar(
                 title = { Text("Collection") },
                 actions = {
+                    IconButton(onClick = onScan) { Icon(Icons.Filled.CameraAlt, contentDescription = "Scan cards") }
                     if (view == CollectionViewMode.LIST) Box {
                         IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sort") }
                         DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {

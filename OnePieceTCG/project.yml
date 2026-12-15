@@ -36,6 +36,8 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: "LogPoseDeck"
+        # Collection → Scan (Views/ScanView.swift).
+        INFOPLIST_KEY_NSCameraUsageDescription: "LogPoseDeck uses the camera to scan your cards and add them to your collection."
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

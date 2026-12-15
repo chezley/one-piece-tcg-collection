@@ -4,5 +4,7 @@ dist/
 public/data/
 # Mirrored card art (tools/fetch_card_art.py --out web/public/art).
 public/art/
+# Text recognition files for the scanner, copied from node_modules by scripts/sync-data.mjs.
+public/ocr/
 # Wrangler's local state (web/wrangler.jsonc)
 .wrangler/
