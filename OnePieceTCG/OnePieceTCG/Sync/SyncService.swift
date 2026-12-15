@@ -231,7 +231,8 @@ final class SyncService: ObservableObject {
             collection: owned.compactMap { entry in
                 guard let card = entry.card else { return nil }
                 return Sync.OwnedEntry(cardId: card.id, condition: entry.condition.rawValue, quantity: entry.quantity,
-                                       dateAdded: Sync.isoString(entry.dateAdded), printing: entry.printingID)
+                                       dateAdded: Sync.isoString(entry.dateAdded), printing: entry.printingID,
+                                       grading: entry.grading)
             },
             decks: decks.map { deck in
                 Sync.DeckDoc(id: deck.id.uuidString.lowercased(), name: deck.name, leaderId: deck.leaderID, cards: deck.counts,
@@ -293,7 +294,8 @@ final class SyncService: ObservableObject {
             for item in Sync.normalizeCollection(next.collection) {
                 guard let card = cards[item.cardId], let condition = CardCondition(rawValue: item.condition) else { continue }
                 context.insert(OwnedCard(card: card, quantity: item.quantity, condition: condition,
-                                         dateAdded: BackupService.date(from: item.dateAdded) ?? Date(), printingID: item.printing))
+                                         dateAdded: BackupService.date(from: item.dateAdded) ?? Date(), printingID: item.printing,
+                                         grading: item.grading))
             }
         }
 

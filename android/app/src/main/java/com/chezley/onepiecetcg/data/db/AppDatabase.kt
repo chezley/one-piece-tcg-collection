@@ -9,7 +9,7 @@ import java.time.Instant
 
 @Database(
     entities = [CardEntity::class, CardSetEntity::class, OwnedCardEntity::class, DeckEntity::class, DeckEntryEntity::class],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)

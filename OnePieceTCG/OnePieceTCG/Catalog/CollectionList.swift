@@ -39,8 +39,8 @@ enum PrintingFilter: String, CaseIterable, Identifiable {
     }
 }
 
-/// One Collection tab row: the copies of one printing of a card. Same as
-/// `CollectionRow` in the website's `web/src/lib/collection.ts`.
+/// One Collection tab row: the raw copies of one printing of a card, or one
+/// graded entry (slab). Same as `CollectionRow` in the website's `web/src/lib/collection.ts`.
 struct CollectionRow: Identifiable {
     let card: Card
     /// Printing ID; the card ID for the standard art.
@@ -48,8 +48,12 @@ struct CollectionRow: Identifiable {
     var quantity: Int
     /// When the most recent of these copies was added.
     var dateAdded: Date
+    /// Set on a graded entry's row.
+    var grading: Grading? = nil
+    /// The graded entry the row shows (nil for raw copies).
+    var gradedEntry: OwnedCard? = nil
 
-    var id: String { "\(card.id)|\(printing)" }
+    var id: String { "\(card.id)|\(printing)" + (grading.map { "|\($0.key)" } ?? "") }
     var isAlternateArt: Bool { printing != card.id }
     /// The printing ID to store: nil for the standard art.
     var printingID: String? { isAlternateArt ? printing : nil }
@@ -71,17 +75,25 @@ enum CollectionList {
         for entry in owned where entry.quantity > 0 && filter.matches(entry) {
             guard let card = entry.card, CardSearch.matchesRarities(card.rarity, rarities),
                   CardSearch.matchesQuery(card, query) else { continue }
-            let key = "\(card.id)|\(entry.printing)"
+            let grading = entry.grading
+            let key = "\(card.id)|\(entry.printing)" + (grading.map { "|\($0.key)" } ?? "")
             if let i = index[key] {
                 rows[i].quantity += entry.quantity
                 rows[i].dateAdded = max(rows[i].dateAdded, entry.dateAdded)
             } else {
                 index[key] = rows.count
                 rows.append(CollectionRow(card: card, printing: entry.printing,
-                                          quantity: entry.quantity, dateAdded: entry.dateAdded))
+                                          quantity: entry.quantity, dateAdded: entry.dateAdded,
+                                          grading: grading, gradedEntry: grading == nil ? nil : entry))
             }
         }
         let rank = { (row: CollectionRow) in Printings.rank(row.printing) }
+        // Raw copies before graded ones of the same printing, then the higher grade first.
+        func gradedBefore(_ a: CollectionRow, _ b: CollectionRow) -> Bool? {
+            if (a.grading == nil) != (b.grading == nil) { return a.grading == nil }
+            if let ga = a.grading?.grade, let gb = b.grading?.grade, ga != gb { return ga > gb }
+            return nil
+        }
         // Ties keep the original order (like the website's stable JS sort);
         // Swift doesn't promise `sorted` is stable, so tie-break on the index.
         return rows.enumerated().sorted { lhs, rhs in
@@ -94,9 +106,11 @@ enum CollectionList {
                 if byName != .orderedSame { return byName == .orderedAscending }
                 if a.card.id != b.card.id { return a.card.id < b.card.id }
                 if rank(a) != rank(b) { return rank(a) < rank(b) }
+                if let g = gradedBefore(a, b) { return g }
             case .number:
                 if a.card.id != b.card.id { return a.card.id < b.card.id }
                 if rank(a) != rank(b) { return rank(a) < rank(b) }
+                if let g = gradedBefore(a, b) { return g }
             }
             return lhs.offset < rhs.offset
         }.map(\.element)

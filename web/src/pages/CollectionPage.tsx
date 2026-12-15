@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CardImage, Chip, ColorDots, Empty, PageHeader, RarityChips, Stepper } from '../components/ui';
+import { CardImage, Chip, ColorDots, Empty, GradeBadge, PageHeader, RarityChips, Stepper } from '../components/ui';
 import { raritiesIn } from '../lib/search';
 import { DEFAULT_BINDER_OPTIONS, POCKETS_PER_PAGE, type PocketsPerPage } from '../lib/binder';
 import {
@@ -9,12 +9,21 @@ import {
   type CollectionSort,
   type PrintingFilter,
 } from '../lib/collection';
+import {
+  GRADING_COMPANIES,
+  gradeLabel,
+  gradedRows,
+  gradingKey,
+  setGradedQuantity,
+  type CompanyFilter,
+  type GradedSort,
+} from '../lib/grading';
 import { printingLabel } from '../lib/printings';
 import { useStore } from '../state/Store';
 import { KEYS, load, save } from '../state/storage';
 import { BinderView, type BinderPrefs } from './BinderView';
 
-type CollectionView = 'list' | 'binder';
+type CollectionView = 'list' | 'binder' | 'graded';
 
 interface ViewPrefs extends BinderPrefs {
   view: CollectionView;
@@ -25,7 +34,7 @@ function loadViewPrefs(): ViewPrefs {
   const saved = load<unknown>(KEYS.binderView, null);
   const v = (typeof saved === 'object' && saved !== null ? saved : {}) as Record<string, unknown>;
   return {
-    view: v.view === 'binder' ? 'binder' : 'list',
+    view: v.view === 'binder' || v.view === 'graded' ? v.view : 'list',
     set: typeof v.set === 'string' ? v.set : '',
     pockets: POCKETS_PER_PAGE.includes(v.pockets as PocketsPerPage) ? (v.pockets as PocketsPerPage) : DEFAULT_BINDER_OPTIONS.pockets,
     altArts: v.altArts === true,
@@ -47,14 +56,23 @@ export function CollectionPage() {
         <Chip active={view === 'binder'} onClick={() => setPrefs((p) => ({ ...p, view: 'binder' }))}>
           Binder
         </Chip>
+        <Chip active={view === 'graded'} onClick={() => setPrefs((p) => ({ ...p, view: 'graded' }))}>
+          Graded
+        </Chip>
       </div>
-      {view === 'binder' ? <BinderView prefs={binderPrefs} onPrefs={(next) => setPrefs({ ...next, view })} /> : <CollectionListView />}
+      {view === 'binder' ? (
+        <BinderView prefs={binderPrefs} onPrefs={(next) => setPrefs({ ...next, view })} />
+      ) : view === 'graded' ? (
+        <GradedListView />
+      ) : (
+        <CollectionListView />
+      )}
     </div>
   );
 }
 
 function CollectionListView() {
-  const { owned, ownedTotals, cardsById, setOwnedQuantity } = useStore();
+  const { owned, ownedTotals, cardsById, setOwnedQuantity, editCollection } = useStore();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<CollectionSort>('recent');
   const [printingFilter, setPrintingFilter] = useState<PrintingFilter>('all');
@@ -111,8 +129,32 @@ function CollectionListView() {
           </div>
           <RarityChips options={ownedRarities} selected={rarities} onChange={setRarities} />
           <ul className="list">
-            {rows.map(({ card, printing, quantity }) => {
+            {rows.map(({ card, printing, quantity, grading }) => {
               const alternate = printing !== card.id;
+              if (grading) {
+                const key = `${card.id}|${printing}|${gradingKey(grading)}`;
+                return (
+                  <li key={key} className="list-row">
+                    <Link to={`/card/${card.id}`} state={{ printing }} className="list-main">
+                      <CardImage card={card} size="sm" printing={printing} grading={grading} />
+                      <span className="list-text">
+                        <strong>{card.name}</strong>
+                        <span className="muted small">
+                          <ColorDots colors={card.colors} /> {printing} · <GradeBadge grading={grading} inline />
+                          {grading.certNumber && <> · Cert {grading.certNumber}</>}
+                        </span>
+                      </span>
+                    </Link>
+                    <Stepper
+                      label={`${card.name} slab`}
+                      value={quantity}
+                      onDecrement={() => editCollection((o) => setGradedQuantity(o, key, quantity - 1))}
+                      // A slab with a cert number is one of a kind.
+                      onIncrement={() => !grading.certNumber && editCollection((o) => setGradedQuantity(o, key, quantity + 1))}
+                    />
+                  </li>
+                );
+              }
               // The card's copies across all its printings, shown as "(3)" in the stepper.
               const total = ownedTotals.get(card.id) ?? quantity;
               return (
@@ -141,6 +183,89 @@ function CollectionListView() {
           {rows.length === 0 && <Empty title="No owned cards match" />}
         </>
       )}
+    </>
+  );
+}
+
+const GRADED_SORTS: Array<[GradedSort, string]> = [
+  ['grade', 'Grade'],
+  ['company', 'Company'],
+  ['number', 'Card number'],
+  ['name', 'Name'],
+  ['recent', 'Recently added'],
+];
+
+/** Collection → Graded: only the graded copies (slabs). Same as the Graded view on iOS and Android. */
+function GradedListView() {
+  const { owned, cardsById, editCollection } = useStore();
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<GradedSort>('grade');
+  const [company, setCompany] = useState<CompanyFilter>('all');
+  const rows = useMemo(() => gradedRows(owned, cardsById, query, sort, company), [owned, cardsById, query, sort, company]);
+  const slabs = owned.filter((o) => o.grading).reduce((s, o) => s + o.quantity, 0);
+  if (slabs === 0) {
+    return (
+      <Empty title="No graded cards yet">
+        Open a card you own and choose <strong>Add graded</strong> to add a slab (PSA, BGS, CGC…).
+      </Empty>
+    );
+  }
+  const companies = GRADING_COMPANIES.filter((c) => owned.some((o) => o.grading?.company === c));
+  return (
+    <>
+      <p className="muted">
+        {slabs} graded {slabs === 1 ? 'card' : 'cards'}
+        {rows.length !== owned.filter((o) => o.grading).length && <> · {rows.reduce((s, r) => s + r.quantity, 0)} shown</>}
+      </p>
+      <div className="toolbar">
+        <input className="search" type="search" placeholder="Search graded cards" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search graded cards" />
+        <label className="select inline">
+          <span>Sort</span>
+          <select value={sort} onChange={(e) => setSort(e.target.value as GradedSort)}>
+            {GRADED_SORTS.map(([v, label]) => (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {companies.length > 1 && (
+        <div className="chips" role="group" aria-label="Grading company">
+          <Chip active={company === 'all'} onClick={() => setCompany('all')}>
+            All
+          </Chip>
+          {companies.map((c) => (
+            <Chip key={c} active={company === c} onClick={() => setCompany(c)}>
+              {c}
+            </Chip>
+          ))}
+        </div>
+      )}
+      <ul className="list">
+        {rows.map(({ card, printing, grading, quantity, key }) => (
+          <li key={key} className="list-row">
+            <Link to={`/card/${card.id}`} state={{ printing }} className="list-main">
+              <CardImage card={card} size="sm" printing={printing} grading={grading} />
+              <span className="list-text">
+                <strong>{card.name}</strong>
+                <span className="muted small">
+                  <GradeBadge grading={grading} inline /> {gradeLabel(grading) ?? ''} · {printing}
+                  {printing !== card.id && <> · {printingLabel(printing, card)}</>}
+                  {grading.certNumber && <> · Cert {grading.certNumber}</>}
+                </span>
+              </span>
+            </Link>
+            <Stepper
+              label={`${card.name} slab`}
+              value={quantity}
+              onDecrement={() => editCollection((o) => setGradedQuantity(o, key, quantity - 1))}
+              onIncrement={() => !grading.certNumber && editCollection((o) => setGradedQuantity(o, key, quantity + 1))}
+            />
+          </li>
+        ))}
+      </ul>
+      {rows.length === 0 && <Empty title="No graded cards match" />}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { formatGrading, gradeLabel, type Grading } from '../lib/grading';
 import type { Card } from '../lib/types';
 import { RARITY_LABELS, toggleRarity } from '../lib/search';
 import { useStore } from '../state/Store';
@@ -26,11 +27,14 @@ export function CardImage({
   card,
   size = 'md',
   printing,
+  grading,
 }: {
   card: Card;
   size?: 'sm' | 'md' | 'lg';
   /** Alternate-art printing to show (`OP01-001_p1`); defaults to the standard art. */
   printing?: string;
+  /** A graded copy: shows its slab badge ("PSA 10") on the image. */
+  grading?: Grading;
 }) {
   // Remember which image failed (not a boolean) so a fast error isn't reset by an effect.
   const [failedId, setFailedId] = useState<string | null>(null);
@@ -57,7 +61,19 @@ export function CardImage({
           )}
         </div>
       )}
+      {grading && <GradeBadge grading={grading} />}
     </div>
+  );
+}
+
+/** A small slab-style badge: "PSA 10", with the grade's name as its tooltip. */
+export function GradeBadge({ grading, inline = false }: { grading: Grading; inline?: boolean }) {
+  const label = gradeLabel(grading);
+  const text = formatGrading(grading);
+  return (
+    <span className={`grade-badge${inline ? ' inline' : ''}${grading.blackLabel ? ' black-label' : ''}`} title={label ? `${text} · ${label}` : text}>
+      {text}
+    </span>
   );
 }
 

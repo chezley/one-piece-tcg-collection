@@ -66,5 +66,20 @@ object Migrations {
         }
     }
 
-    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+    /**
+     * v6: graded copies (slabs): the grading company, its name for "Other",
+     * the grade, certification number and BGS Black Label. Existing copies
+     * keep them all null: raw copies.
+     */
+    val MIGRATION_5_6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `owned_cards` ADD COLUMN `gradingCompany` TEXT")
+            db.execSQL("ALTER TABLE `owned_cards` ADD COLUMN `gradingCompanyName` TEXT")
+            db.execSQL("ALTER TABLE `owned_cards` ADD COLUMN `grade` REAL")
+            db.execSQL("ALTER TABLE `owned_cards` ADD COLUMN `certNumber` TEXT")
+            db.execSQL("ALTER TABLE `owned_cards` ADD COLUMN `blackLabel` INTEGER")
+        }
+    }
+
+    val ALL = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 }

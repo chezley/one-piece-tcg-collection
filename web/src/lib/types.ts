@@ -1,3 +1,4 @@
+import type { Grading } from './grading';
 // Data shapes shared by the whole site. They mirror the native apps' models
 // (OnePieceTCG/OnePieceTCG/Models, android/.../data/model).
 
@@ -88,6 +89,12 @@ export interface OwnedCard {
   printing?: string;
   quantity: number;
   dateAdded: string;
+  /**
+   * Set for a graded copy (a slab): its company, grade and certification
+   * number (lib/grading.ts). A graded copy is its own entry and never merges
+   * with raw copies. Absent for raw cards and in older saves.
+   */
+  grading?: Grading;
 }
 
 /** Competitive decks (stored as 'tournament') follow the ban list; casual (for fun) decks only warn about it. */

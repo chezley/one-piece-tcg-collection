@@ -47,6 +47,7 @@ class BackupRepository(
                     quantity = it.ownedCard.quantity,
                     dateAdded = BackupCodec.formatDate(it.ownedCard.dateAdded),
                     printing = it.ownedCard.printing,
+                    grading = it.ownedCard.grading,
                 )
             },
             decks = decks.map {
@@ -93,8 +94,8 @@ class BackupRepository(
         database.deckDao().deleteAll()
 
         var skipped = 0
-        // One entry per (card, condition, printing), like addOwnedCard.
-        val merged = linkedMapOf<Triple<String, CardCondition, String?>, OwnedCardEntity>()
+        // One entry per (card, condition, printing, grading), like addOwnedCard.
+        val merged = linkedMapOf<List<Any?>, OwnedCardEntity>()
         for (item in backup.collection) {
             if (item.quantity <= 0) continue
             val condition = CardCondition.entries.firstOrNull { it.label == item.condition }
@@ -104,11 +105,12 @@ class BackupRepository(
             }
             // Only an alternate printing of this card counts; anything else is the standard art.
             val printing = BackupCodec.alternatePrinting(item.cardId, item.printing)
-            val key = Triple(item.cardId, condition, printing)
+            val key = listOf(item.cardId, condition, printing, item.grading?.key)
             val existing = merged[key]
             merged[key] = existing?.copy(quantity = existing.quantity + item.quantity)
                 ?: OwnedCardEntity(cardId = item.cardId, quantity = item.quantity, condition = condition,
                                    dateAdded = BackupCodec.parseDate(item.dateAdded) ?: now, printing = printing)
+                    .withGrading(item.grading)
         }
         merged.values.forEach { database.ownedCardDao().insert(it) }
 

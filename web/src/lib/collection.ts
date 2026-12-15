@@ -11,8 +11,13 @@
 // Stored entries still carry a `condition` so backups stay readable by the
 // Android app: new copies are saved as Near Mint, and older entries in other
 // conditions are added together (and merged into one entry when edited).
+//
+// Graded copies (`grading` set, lib/grading.ts) count in totals, but the
+// quantity setters here only touch raw copies, and Collection rows list each
+// graded entry on its own.
 import { printingRank } from './printings';
 import { matchesQuery, matchesRarities } from './search';
+import { gradingKey, type Grading } from './grading';
 import type { Card, OwnedCard } from './types';
 
 /** The printing an entry is: its printing ID, or the card ID for the standard art. */
@@ -20,11 +25,12 @@ export function printingOfEntry(o: Pick<OwnedCard, 'cardId' | 'printing'>): stri
   return o.printing ?? o.cardId;
 }
 
+/** A raw (ungraded) entry of this printing. */
 function isPrinting(o: OwnedCard, cardId: string, printing: string): boolean {
-  return o.cardId === cardId && printingOfEntry(o) === printing;
+  return !o.grading && o.cardId === cardId && printingOfEntry(o) === printing;
 }
 
-/** Copies of a card, optionally only of one printing. */
+/** Copies of a card, graded ones included, optionally only of one printing. */
 export function quantityOf(owned: OwnedCard[], cardId: string, printing?: string): number {
   return owned
     .filter((o) => o.cardId === cardId && (printing === undefined || printingOfEntry(o) === printing))
@@ -32,7 +38,7 @@ export function quantityOf(owned: OwnedCard[], cardId: string, printing?: string
 }
 
 /**
- * Sets the copies of one printing of a card (standard art by default); 0 or
+ * Sets the raw copies of one printing of a card (standard art by default); 0 or
  * less removes it. Its entries become a single one, which keeps the most
  * recent `dateAdded` so the card doesn't jump around in "Recently added".
  */
@@ -66,7 +72,8 @@ export function addOwnedCopies(
   now = new Date().toISOString(),
 ): OwnedCard[] {
   if (!delta) return owned;
-  return setOwnedQuantity(owned, cardId, Math.max(0, quantityOf(owned, cardId, printing) + delta), printing, now);
+  const raw = owned.filter((o) => isPrinting(o, cardId, printing)).reduce((sum, o) => sum + o.quantity, 0);
+  return setOwnedQuantity(owned, cardId, Math.max(0, raw + delta), printing, now);
 }
 
 /** Card ID -> total copies across printings. */
@@ -134,7 +141,7 @@ export function matchesPrintingFilter(o: Pick<OwnedCard, 'cardId' | 'printing'>,
   return (printingOfEntry(o) === o.cardId) === (filter === 'standard');
 }
 
-/** One Collection page row: the copies of one printing of a card. */
+/** One Collection page row: the raw copies of one printing of a card, or one graded entry. */
 export interface CollectionRow {
   card: Card;
   /** Printing ID; the card ID for the standard art. */
@@ -142,6 +149,8 @@ export interface CollectionRow {
   quantity: number;
   /** When the most recent of these copies was added. */
   dateAdded: string;
+  /** Set on a graded entry's row. */
+  grading?: Grading;
 }
 
 /**
@@ -165,15 +174,17 @@ export function collectionRows(
     const card = cardsById.get(o.cardId);
     if (!card || !matchesRarities(card, rarities) || !matchesQuery(card, query)) continue;
     const printing = printingOfEntry(o);
-    const key = `${o.cardId}|${printing}`;
+    const key = o.grading ? `${o.cardId}|${printing}|${gradingKey(o.grading)}` : `${o.cardId}|${printing}`;
     const row = rows.get(key);
-    if (!row) rows.set(key, { card, printing, quantity: o.quantity, dateAdded: o.dateAdded });
+    if (!row) rows.set(key, { card, printing, quantity: o.quantity, dateAdded: o.dateAdded, ...(o.grading ? { grading: o.grading } : {}) });
     else {
       row.quantity += o.quantity;
       if (o.dateAdded > row.dateAdded) row.dateAdded = o.dateAdded;
     }
   }
-  const byPrinting = (a: CollectionRow, b: CollectionRow) => printingRank(a.printing) - printingRank(b.printing);
+  // Raw copies before graded ones of the same printing.
+  const byPrinting = (a: CollectionRow, b: CollectionRow) =>
+    printingRank(a.printing) - printingRank(b.printing) || Number(!!a.grading) - Number(!!b.grading) || (b.grading?.grade ?? 0) - (a.grading?.grade ?? 0);
   return [...rows.values()].sort((a, b) => {
     if (sort === 'recent') return b.dateAdded.localeCompare(a.dateAdded);
     if (sort === 'name') return a.card.name.localeCompare(b.card.name) || a.card.id.localeCompare(b.card.id) || byPrinting(a, b);

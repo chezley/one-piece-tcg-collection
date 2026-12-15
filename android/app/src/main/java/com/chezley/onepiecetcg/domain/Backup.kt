@@ -50,6 +50,10 @@ data class Backup(
         @OptIn(ExperimentalSerializationApi::class)
         @EncodeDefault(EncodeDefault.Mode.NEVER)
         val printing: String? = null,
+        /** Set for a graded copy (a slab), Grading.kt. Older app versions ignore it. Left out when null. */
+        @OptIn(ExperimentalSerializationApi::class)
+        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val grading: Grading? = null,
     )
 
     @Serializable
@@ -104,8 +108,12 @@ object BackupCodec {
         val binderArt = Binder.validArt(backup.binderArt.orEmpty()).ifEmpty { null }
         // Like the website: a game with the wrong shape fails the whole file.
         val games = backup.games?.let { GameLog.validated(it) ?: throw NotABackupException() }?.ifEmpty { null }
+        // Like the website: a grading that isn't valid fails the whole file.
+        val collection = backup.collection.map {
+            it.copy(printing = alternatePrinting(it.cardId, it.printing), grading = it.grading?.let { g -> g.normalized() ?: throw NotABackupException() })
+        }
         return backup.copy(
-            collection = backup.collection.map { it.copy(printing = alternatePrinting(it.cardId, it.printing)) },
+            collection = collection,
             binderArt = binderArt,
             games = games,
         )
