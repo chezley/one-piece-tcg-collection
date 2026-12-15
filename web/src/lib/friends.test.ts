@@ -62,6 +62,8 @@ describe('friend codes', () => {
 
   it('reads the code in an invite link', () => {
     expect(parseFriendCode('https://logposedeck.com/#/games?friend=K7QM2XPA')).toBe('K7QM2XPA');
+    expect(parseFriendCode('https://logposedeck.com/friend/K7QM2XPA')).toBe('K7QM2XPA');
+    expect(parseFriendCode('https://optcg-develop.chezley-1997.workers.dev/friend/k7qm-2xpa/')).toBe('K7QM2XPA');
     expect(parseFriendCode(inviteLink('K7QM2XPA'))).toBe('K7QM2XPA');
   });
 
@@ -72,6 +74,9 @@ describe('friend codes', () => {
     expect(parseFriendCode('K7QM2XPI')).toBeNull();
     expect(parseFriendCode('')).toBeNull();
     expect(parseFriendCode('https://logposedeck.com/#/games')).toBeNull();
+    expect(parseFriendCode('https://logposedeck.com/scan')).toBeNull();
+    expect(parseFriendCode('https://logposedeck.com/friend/')).toBeNull();
+    expect(parseFriendCode('https://example.com/K7QM2XPA')).toBeNull();
   });
 
   it('formats a code in two halves', () => {
@@ -80,8 +85,8 @@ describe('friend codes', () => {
   });
 
   it('makes invite links to My games', () => {
-    expect(inviteLink('K7QM2XPA')).toBe('https://logposedeck.com/#/games?friend=K7QM2XPA');
-    expect(inviteLink('K7QM2XPA', 'https://example.dev')).toBe('https://example.dev/#/games?friend=K7QM2XPA');
+    expect(inviteLink('K7QM2XPA')).toBe('https://logposedeck.com/friend/K7QM2XPA');
+    expect(inviteLink('K7QM2XPA', 'https://example.dev')).toBe('https://example.dev/friend/K7QM2XPA');
   });
 });
 
@@ -95,6 +100,7 @@ describe('names and errors', () => {
 
   it('explains error codes', () => {
     expect(friendErrorMessage('self')).toBe('That’s your own friend code.');
+    expect(friendErrorMessage('not_a_friend_code')).toBe('That QR code isn’t a friend code. Scan the code in your friend’s Add friend screen.');
     expect(friendErrorMessage('whatever')).toBe('That didn’t work. Please try again.');
   });
 });

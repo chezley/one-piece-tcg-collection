@@ -149,6 +149,11 @@ instead of the browser:
 
 ### Scanner app links (owner setup)
 
+The apps open two kinds of links from the site: `/scan` (the scanner hand-off QR code) and
+`/friend/<CODE>` (friend invite links and friend QR codes, which open Add friend). Without the
+files below they open in the browser instead: `/scan` → `/#/scan`, `/friend/<CODE>` →
+`/#/games?friend=<CODE>`.
+
 | File | Needs | Where it comes from |
 |------|-------|--------------------|
 | `/.well-known/apple-app-site-association` | `APPLE_TEAM_ID` | Apple Developer → Membership (already set if Sign in with Apple is configured); optional `APPLE_APP_ID` (default `com.chezley.onepiecetcg`) |

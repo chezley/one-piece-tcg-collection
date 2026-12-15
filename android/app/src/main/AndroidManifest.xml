@@ -31,7 +31,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="logposedeck" android:host="auth" />
             </intent-filter>
-            <!-- The website's QR code (Collection → Scan) opens the scanner: a verified App Link.
+            <!-- The website's QR code (Collection → Scan) opens the scanner, friend links Add friend: verified App Links.
                  Needs /.well-known/assetlinks.json on the site (web/worker/appLinks.ts, set
                  ANDROID_CERT_SHA256); unverified, Android opens the link in the browser scanner. -->
             <intent-filter android:autoVerify="true">
@@ -43,6 +43,8 @@
                 <data android:host="www.logposedeck.com" />
                 <data android:path="/scan" />
                 <data android:path="/scan/" />
+                <!-- Friend invite links and QR codes (ticket #214) open Add friend. -->
+                <data android:pathPrefix="/friend/" />
             </intent-filter>
         </activity>
 

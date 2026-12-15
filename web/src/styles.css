@@ -461,7 +461,7 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .game-result.good { background: var(--ok); }
 .game-result.bad { background: var(--danger); }
 .game-result:not(.good):not(.bad) { background: var(--muted, #888); }
-.friend-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15em; letter-spacing: 0.08em; }
+.friend-code { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15em; letter-spacing: 0.08em; }
 /* Matchup prep (deck builder) */
 .prep-record { margin-bottom: 8px; }
 .prep-record thead th:first-child { text-align: center; width: auto; }
@@ -834,3 +834,9 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .grid-card:focus-visible { outline: none; }
 .grid-card:focus-visible .card-img { box-shadow: 0 0 0 3px var(--accent); }
 .list-main:focus-visible, .deck-tile-art:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- Friend QR codes (components/FriendQr.tsx) ---------- */
+.friend-qr { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 8px 0 0; }
+.friend-qr figcaption { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; }
+.friend-scan { aspect-ratio: 1; max-width: 360px; width: 100%; }
+.friend-scan-frame { inset: 15%; }

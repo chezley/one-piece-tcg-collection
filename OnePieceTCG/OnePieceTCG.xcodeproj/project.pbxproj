@@ -11,6 +11,7 @@
 		97CE04E7F578B6A333B0243A /* ShortcutsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2EC68EFA2EC4CD9993FC098 /* ShortcutsSheet.swift */; };
 		2536F0BECE7D1C1061D4F925 /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FFB1C330CAA0926EE4F6761 /* Shortcuts.swift */; };
 		B19AEA8B160113EBA5CA62B5 /* FriendsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525560755485B5F0038D8B03 /* FriendsTests.swift */; };
+		5C254391E6358CF202DA154C /* FriendQRTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D98E9AD0BA75B1208F2FDEB /* FriendQRTests.swift */; };
 		A4D201BE667E5587992B78A3 /* DeckNamesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72C6EAFA39B00B0741E12B0E /* DeckNamesTests.swift */; };
 		6DFA97CBF3D5066A8B046466 /* FriendsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2823385F051FF6244A3FA30 /* FriendsService.swift */; };
 		0873F162F196D4B14A0ED694 /* Friends.swift in Sources */ = {isa = PBXBuildFile; fileRef = DADF05848EC7C17A44E867EE /* Friends.swift */; };
@@ -30,6 +31,7 @@
 		8FFD00C9DD75B02EB40E0A5D /* DataRecoveryNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621A300423F1912296AD05FC /* DataRecoveryNotice.swift */; };
 		F64F9B0E243534D2684A1262 /* CollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BFA912B7C0E38A18D14B83E /* CollectionView.swift */; };
 		2E346259C20DD0C4448EC545 /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D69DF143CC28ACC99C1CC8 /* ScanView.swift */; };
+		42BE408F514ABBA42816852C /* FriendQRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27398C964C7A664A120B62BB /* FriendQRView.swift */; };
 		46247C7382132E505C0204AB /* GradedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A22EF25B8896482E336060C /* GradedViews.swift */; };
 		EF61CB2041A4508C6A406F48 /* BinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D06008B5AD49650F06A08E25 /* BinderView.swift */; };
 		4772B2EFD6E6B712A49EBCC0 /* CardCondition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26EFC41A8578239FCEB46DB3 /* CardCondition.swift */; };
@@ -147,6 +149,7 @@
 		C2EC68EFA2EC4CD9993FC098 /* ShortcutsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsSheet.swift; sourceTree = "<group>"; };
 		0FFB1C330CAA0926EE4F6761 /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		525560755485B5F0038D8B03 /* FriendsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsTests.swift; sourceTree = "<group>"; };
+		1D98E9AD0BA75B1208F2FDEB /* FriendQRTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendQRTests.swift; sourceTree = "<group>"; };
 		72C6EAFA39B00B0741E12B0E /* DeckNamesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckNamesTests.swift; sourceTree = "<group>"; };
 		B2823385F051FF6244A3FA30 /* FriendsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsService.swift; sourceTree = "<group>"; };
 		DADF05848EC7C17A44E867EE /* Friends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Friends.swift; sourceTree = "<group>"; };
@@ -161,6 +164,7 @@
 		394CBE29F88856747544F507 /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
 		5BFA912B7C0E38A18D14B83E /* CollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionView.swift; sourceTree = "<group>"; };
 		95D69DF143CC28ACC99C1CC8 /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
+		27398C964C7A664A120B62BB /* FriendQRView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendQRView.swift; sourceTree = "<group>"; };
 		5A22EF25B8896482E336060C /* GradedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradedViews.swift; sourceTree = "<group>"; };
 		D06008B5AD49650F06A08E25 /* BinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BinderView.swift; sourceTree = "<group>"; };
 		A9EA92D50A56FD33142BD037 /* OnePieceTCGApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnePieceTCGApp.swift; sourceTree = "<group>"; };
@@ -328,6 +332,7 @@
 				EF34AAA6DB303B369054AEC2 /* BrowseView.swift */,
 				5BFA912B7C0E38A18D14B83E /* CollectionView.swift */,
 				95D69DF143CC28ACC99C1CC8 /* ScanView.swift */,
+				27398C964C7A664A120B62BB /* FriendQRView.swift */,
 				5A22EF25B8896482E336060C /* GradedViews.swift */,
 				D06008B5AD49650F06A08E25 /* BinderView.swift */,
 				F4CDECACEB1F56A56C800CD5 /* RootTabView.swift */,
@@ -441,6 +446,7 @@
 				16428529DDEABD920D56F5A2 /* MatchupPrepTests.swift */,
 				97DAE3C1B75F8D14D0B56108 /* GameLogTests.swift */,
 				525560755485B5F0038D8B03 /* FriendsTests.swift */,
+				1D98E9AD0BA75B1208F2FDEB /* FriendQRTests.swift */,
 				72C6EAFA39B00B0741E12B0E /* DeckNamesTests.swift */,
 				91E1AFCB086474CCD267D693 /* DeckDiffTests.swift */,
 				28A9B9CB9AD1477CAA8EC776 /* TournamentsTests.swift */,
@@ -665,6 +671,7 @@
 				7969375E3D9A2FA81D432C2F /* MatchupPrepTests.swift in Sources */,
 				0D9075BAD3F814E145D6835C /* GameLogTests.swift in Sources */,
 				B19AEA8B160113EBA5CA62B5 /* FriendsTests.swift in Sources */,
+				5C254391E6358CF202DA154C /* FriendQRTests.swift in Sources */,
 				A4D201BE667E5587992B78A3 /* DeckNamesTests.swift in Sources */,
 				E3C6FDBC56447586C616CC55 /* DeckDiffTests.swift in Sources */,
 				E3B2A54A1EEEFF140BB482AE /* TournamentsTests.swift in Sources */,
@@ -735,6 +742,7 @@
 				34B157334892ED86E6B3BD77 /* BrowseView.swift in Sources */,
 				F64F9B0E243534D2684A1262 /* CollectionView.swift in Sources */,
 				2E346259C20DD0C4448EC545 /* ScanView.swift in Sources */,
+				42BE408F514ABBA42816852C /* FriendQRView.swift in Sources */,
 				46247C7382132E505C0204AB /* GradedViews.swift in Sources */,
 				EF61CB2041A4508C6A406F48 /* BinderView.swift in Sources */,
 				9CF5A749AA0E82A4FE176CE8 /* OnePieceTCGApp.swift in Sources */,
@@ -874,11 +882,11 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 50300;
+				CURRENT_PROJECT_VERSION = 50400;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
-				INFOPLIST_KEY_NSCameraUsageDescription = "LogPoseDeck uses the camera to scan your cards and add them to your collection.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "LogPoseDeck uses the camera to scan your cards and add them to your collection, and to scan friend QR codes.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -890,7 +898,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.3.0;
+				MARKETING_VERSION = 5.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -908,11 +916,11 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 50300;
+				CURRENT_PROJECT_VERSION = 50400;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
-				INFOPLIST_KEY_NSCameraUsageDescription = "LogPoseDeck uses the camera to scan your cards and add them to your collection.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "LogPoseDeck uses the camera to scan your cards and add them to your collection, and to scan friend QR codes.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -924,7 +932,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.3.0;
+				MARKETING_VERSION = 5.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;

@@ -15,6 +15,16 @@ describe('scanner app links', () => {
     expect(stage.headers.get('Location')).toBe('https://testing.logposedeck.com/#/scan');
   });
 
+  it('sends friend links to My games, which offers to add them', () => {
+    for (const path of ['/friend/K7QM2XPA', '/friend/K7QM2XPA/']) {
+      const res = get(path)!;
+      expect(res.status).toBe(302);
+      expect(res.headers.get('Location')).toBe('https://logposedeck.com/#/games?friend=K7QM2XPA');
+    }
+    expect(get('/friend/')).toBeNull();
+    expect(get('/friend/a/b')).toBeNull();
+  });
+
   it('leaves other paths to the assets', () => {
     expect(get('/')).toBeNull();
     expect(get('/scanner')).toBeNull();
@@ -26,7 +36,7 @@ describe('scanner app links', () => {
     const res = get('/.well-known/apple-app-site-association', { APPLE_TEAM_ID: 'ABCDE12345' })!;
     expect(res.headers.get('Content-Type')).toBe('application/json');
     expect(await res.json()).toEqual({
-      applinks: { details: [{ appIDs: ['ABCDE12345.com.chezley.onepiecetcg'], components: [{ '/': '/scan' }] }] },
+      applinks: { details: [{ appIDs: ['ABCDE12345.com.chezley.onepiecetcg'], components: [{ '/': '/scan' }, { '/': '/friend/*' }] }] },
     });
     expect(appleAppSiteAssociation({ APPLE_TEAM_ID: 'T', APPLE_APP_ID: 'x.y' })).toMatchObject({
       applinks: { details: [{ appIDs: ['T.x.y'] }] },

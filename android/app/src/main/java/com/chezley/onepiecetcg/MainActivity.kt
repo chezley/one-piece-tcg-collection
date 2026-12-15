@@ -102,12 +102,16 @@ class MainActivity : ComponentActivity() {
         handleAppLink(intent)
     }
 
-    /** https://logposedeck.com/scan (the website's QR code) opens the scanner, also from a cold start. */
+    /**
+     * https://logposedeck.com/scan (the website's QR code) opens the scanner, and
+     * https://logposedeck.com/friend/<CODE> (an invite link or friend QR code) Add friend, also from a cold start.
+     */
     private fun handleAppLink(intent: Intent?) {
         val uri = intent?.data ?: return
-        if (!AppLinks.isScanLink(uri.scheme, uri.host, uri.path)) return
+        val friendCode = AppLinks.friendCode(uri.scheme, uri.host, uri.path)
+        if (friendCode == null && !AppLinks.isScanLink(uri.scheme, uri.host, uri.path)) return
         setIntent(Intent(intent).setData(null))
-        AppLinks.requestScanner()
+        if (friendCode != null) AppLinks.requestFriend(friendCode) else AppLinks.requestScanner()
     }
 
     /** Finishes a sign-in when the browser returns to logposedeck://auth?…. */

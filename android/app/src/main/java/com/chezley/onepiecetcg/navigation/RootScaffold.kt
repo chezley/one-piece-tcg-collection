@@ -71,6 +71,16 @@ fun RootScaffold() {
         }
         navController.navigate(SCAN_ROUTE) { launchSingleTop = true }
     }
+    // A friend link or QR code opens Decks → My games, which shows Add friend (MyGamesScreen).
+    val pendingFriend by AppLinks.pendingFriendCode.collectAsState()
+    LaunchedEffect(pendingFriend) {
+        if (pendingFriend == null) return@LaunchedEffect
+        navController.navigate(OnePieceDestination.Decks.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+        }
+        navController.navigate(MY_GAMES_ROUTE) { launchSingleTop = true }
+    }
 
     // Hardware keyboard: Ctrl+1 to Ctrl+7 switch tabs, Ctrl+/ shows the cheat sheet (MainActivity → KeyboardShortcuts).
     var showingShortcuts by remember { mutableStateOf(false) }

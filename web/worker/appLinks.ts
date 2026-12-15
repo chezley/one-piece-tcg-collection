@@ -11,6 +11,10 @@
 // Without them these files are 404 and the link simply opens the browser scanner: /scan redirects
 // to the website's own scan page (/#/scan; the site uses hash routes, app links only match paths).
 // See web/README.md → Scanner app links.
+//
+// Friend invite links work the same way (ticket #214): <origin>/friend/<CODE>, also what a friend
+// QR code holds, opens Add friend in the app, or redirects to My games on the website
+// (/#/games?friend=<CODE>), which offers to add the code's owner.
 
 export interface AppLinkEnv {
   APPLE_TEAM_ID?: string;
@@ -23,7 +27,7 @@ export interface AppLinkEnv {
 export const ANDROID_PACKAGE = 'com.logposedeck.android';
 const DEFAULT_IOS_BUNDLE_ID = 'com.chezley.onepiecetcg';
 /** Paths the apps open. */
-export const APP_LINK_PATHS = ['/scan'];
+export const APP_LINK_PATHS = ['/scan', '/friend/*'];
 
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' } });
@@ -51,11 +55,13 @@ export function assetLinks(env: AppLinkEnv): unknown | null {
   ];
 }
 
-/** Handles /scan and the app-link files; null for any other path. */
+/** Handles /scan, /friend/<CODE> and the app-link files; null for any other path. */
 export function handleAppLinks(request: Request, env: AppLinkEnv): Response | null {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
   if (path === '/scan') return Response.redirect(`${url.origin}/#/scan`, 302);
+  const friend = path.match(/^\/friend\/([A-Za-z0-9-]+)$/);
+  if (friend) return Response.redirect(`${url.origin}/#/games?friend=${encodeURIComponent(friend[1])}`, 302);
   if (path === '/.well-known/apple-app-site-association' || path === '/apple-app-site-association') {
     const body = appleAppSiteAssociation(env);
     return body ? json(body) : new Response('Not found', { status: 404 });

@@ -156,5 +156,17 @@ final class AppLinksTests: XCTestCase {
         XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/")!))
         XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/scanner")!))
         XCTAssertFalse(AppLinks.isScanLink(URL(string: "logposedeck://auth")!))
+        XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/friend/K7QM2XPA")!))
+    }
+
+    func testReadsTheCodeOfAFriendLink() {
+        XCTAssertEqual(AppLinks.friendCode(URL(string: "https://logposedeck.com/friend/K7QM2XPA")!), "K7QM2XPA")
+        XCTAssertEqual(AppLinks.friendCode(URL(string: "https://www.logposedeck.com/friend/k7qm-2xpa/")!), "K7QM2XPA")
+        XCTAssertEqual(AppLinks.friendCode(URL(string: Friends.inviteLink("K7QM2XPA"))!), "K7QM2XPA")
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://logposedeck.com/friend/NOPE")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://logposedeck.com/friend/")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://example.com/friend/K7QM2XPA")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "http://logposedeck.com/friend/K7QM2XPA")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://logposedeck.com/scan")!))
     }
 }
