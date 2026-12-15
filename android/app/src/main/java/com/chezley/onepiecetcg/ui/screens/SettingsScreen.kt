@@ -40,6 +40,8 @@ import com.chezley.onepiecetcg.ThemeSetting
 import com.chezley.onepiecetcg.domain.Backup
 import com.chezley.onepiecetcg.domain.BackupCodec
 import com.chezley.onepiecetcg.ui.components.DropdownField
+import com.chezley.onepiecetcg.ui.components.ShortcutsSheet
+import com.chezley.onepiecetcg.navigation.OnePieceDestination
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -63,6 +65,8 @@ fun SettingsScreen(
     val theme by graph.settings.theme.collectAsState()
     val market by graph.settings.marketplace.collectAsState()
     val onlyMissing by graph.settings.quickBuyOnlyMissing.collectAsState()
+    val shortcutsOn by graph.settings.shortcutsEnabled.collectAsState()
+    var showingShortcuts by remember { mutableStateOf(false) }
     val ownedCount by remember { graph.cards.observeOwnedCards().map { it.size } }.collectAsState(initial = 0)
     val deckCount by remember { graph.decks.observeDecks().map { it.size } }.collectAsState(initial = 0)
     val loggedGames by graph.gameLog.games.collectAsState()
@@ -101,6 +105,17 @@ fun SettingsScreen(
             item {
                 Section("Appearance") {
                     DropdownField("Theme", ThemeSetting.entries.map { it to it.title }, theme, { graph.settings.setTheme(it) })
+                }
+            }
+            item {
+                Section("Keyboard") {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("Keyboard shortcuts", modifier = Modifier.weight(1f))
+                        Switch(checked = shortcutsOn, onCheckedChange = { graph.settings.setShortcutsEnabled(it) })
+                    }
+                    OutlinedButton(onClick = { showingShortcuts = true }) { Text("Show all shortcuts") }
+                    Text("With a hardware keyboard, Ctrl+1 to Ctrl+7 switch tabs and Ctrl+/ shows every shortcut.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             item {
@@ -157,6 +172,8 @@ fun SettingsScreen(
             }
         }
     }
+
+    if (showingShortcuts) ShortcutsSheet(OnePieceDestination.entries.map { it.label }) { showingShortcuts = false }
 
     pendingImport?.let { backup ->
         AlertDialog(

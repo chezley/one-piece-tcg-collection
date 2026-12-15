@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		19A0341A86BAE73118FA7B1B /* ShortcutsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47DB027F703D92BB96D58614 /* ShortcutsTests.swift */; };
+		97CE04E7F578B6A333B0243A /* ShortcutsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2EC68EFA2EC4CD9993FC098 /* ShortcutsSheet.swift */; };
+		2536F0BECE7D1C1061D4F925 /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FFB1C330CAA0926EE4F6761 /* Shortcuts.swift */; };
 		B19AEA8B160113EBA5CA62B5 /* FriendsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 525560755485B5F0038D8B03 /* FriendsTests.swift */; };
 		A4D201BE667E5587992B78A3 /* DeckNamesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72C6EAFA39B00B0741E12B0E /* DeckNamesTests.swift */; };
 		6DFA97CBF3D5066A8B046466 /* FriendsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2823385F051FF6244A3FA30 /* FriendsService.swift */; };
@@ -140,6 +143,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		47DB027F703D92BB96D58614 /* ShortcutsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsTests.swift; sourceTree = "<group>"; };
+		C2EC68EFA2EC4CD9993FC098 /* ShortcutsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsSheet.swift; sourceTree = "<group>"; };
+		0FFB1C330CAA0926EE4F6761 /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		525560755485B5F0038D8B03 /* FriendsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsTests.swift; sourceTree = "<group>"; };
 		72C6EAFA39B00B0741E12B0E /* DeckNamesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeckNamesTests.swift; sourceTree = "<group>"; };
 		B2823385F051FF6244A3FA30 /* FriendsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsService.swift; sourceTree = "<group>"; };
@@ -291,6 +297,7 @@
 			children = (
 				7E91A01EA24C12D65C93A3F2 /* PrivacyInfo.xcprivacy */,
 				F03DD425E1DC51D2DB837B12 /* Legal.swift */,
+				0FFB1C330CAA0926EE4F6761 /* Shortcuts.swift */,
 				9EECDF8D5972329F1637D37A /* AppLinks.swift */,
 				A9EA92D50A56FD33142BD037 /* OnePieceTCGApp.swift */,
 			);
@@ -301,6 +308,7 @@
 			isa = PBXGroup;
 			children = (
 				EEABBB94237FA97D0B4269AD /* LegalViews.swift */,
+				C2EC68EFA2EC4CD9993FC098 /* ShortcutsSheet.swift */,
 				7F098D14CF1CB1728B388534 /* AccountView.swift */,
 				AE4A254C4994CF13DCA7496C /* DeckBuilderView.swift */,
 				E1CBEAA097227782B513A3A5 /* CardDetailView.swift */,
@@ -407,6 +415,7 @@
 			isa = PBXGroup;
 			children = (
 				45A3B27C0CBF92AFC1FA5C14 /* LegalTests.swift */,
+				47DB027F703D92BB96D58614 /* ShortcutsTests.swift */,
 				00032DB29B102ECD3D043587 /* AccountTests.swift */,
 				2599BDDB370E471F11B78784 /* SyncTests.swift */,
 				DCA402C5D8BCEB406571FDB9 /* DeckRepositoryTests.swift */,
@@ -630,6 +639,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6D0246ADCC3D5BFB734FFB75 /* LegalTests.swift in Sources */,
+				19A0341A86BAE73118FA7B1B /* ShortcutsTests.swift in Sources */,
 				D9B0D90BD1EE48E388D7030C /* DeckRepositoryTests.swift in Sources */,
 				FCFC51AB5FF7EB968B4BE7BA /* PlayRateStoreTests.swift in Sources */,
 				91A5DCF827E81E7738918000 /* DeckRulesTests.swift in Sources */,
@@ -672,6 +682,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E93A3B45810BA501C9EE1BC4 /* LegalViews.swift in Sources */,
+				97CE04E7F578B6A333B0243A /* ShortcutsSheet.swift in Sources */,
 				A682141D7972597001130D6E /* AccountView.swift in Sources */,
 				1ADD6A7E0FEC59E6ECC03B87 /* Keychain.swift in Sources */,
 				E217431948187C0D7198B6C6 /* AccountService.swift in Sources */,
@@ -680,6 +691,7 @@
 				3675C6BCE285AA89FA075AF2 /* SyncService.swift in Sources */,
 				EF8B6DB8AD3F7975EF747059 /* Account.swift in Sources */,
 				1421143A26812BBF8F4DA4C7 /* Legal.swift in Sources */,
+				2536F0BECE7D1C1061D4F925 /* Shortcuts.swift in Sources */,
 				EF8D1D75201F9FA0A3A2C9B2 /* AppLinks.swift in Sources */,
 				D429A9480D7506FD899191AE /* DeckBuilderView.swift in Sources */,
 				AB5A9DBEFADEC3870D614C36 /* CardDetailView.swift in Sources */,
@@ -862,7 +874,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 50200;
+				CURRENT_PROJECT_VERSION = 50300;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -878,7 +890,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.2.0;
+				MARKETING_VERSION = 5.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -896,7 +908,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 50200;
+				CURRENT_PROJECT_VERSION = 50300;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -912,7 +924,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.2.0;
+				MARKETING_VERSION = 5.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;

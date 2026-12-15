@@ -1,8 +1,9 @@
 // Keyboard shortcuts: the app-wide layer (?, /, ⌘K, g + letter, 1–7, Esc),
 // page keys (lists, card page, deck builder, binder), the bottom-right hint
 // and the cheat sheet. The logic lives in lib/shortcuts.ts; the iOS and
-// Android apps have their own key combos (OnePieceTCG/.../Shortcuts/,
-// android/.../ui/Shortcuts.kt) and the same catalog and filter.
+// Android apps have their own key combos and the same catalog and filter
+// (OnePieceTCG/OnePieceTCG/App/Shortcuts.swift + Views/ShortcutsSheet.swift,
+// android/.../domain/Shortcuts.kt + ui/components/ShortcutsSheet.kt).
 import {
   createContext,
   useCallback,

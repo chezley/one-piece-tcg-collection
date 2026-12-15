@@ -35,6 +35,8 @@ struct SettingsView: View {
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
     @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
     @AppStorage(Marketplace.onlyMissingKey) private var quickBuyOnlyMissing = false
+    @AppStorage(Shortcuts.enabledKey) private var shortcutsOn = true
+    @State private var showingShortcuts = false
     @State private var counts = (owned: 0, decks: 0, cards: 0, sets: 0)
     @State private var exportDocument: BackupDocument?
     @State private var isExporting = false
@@ -58,6 +60,16 @@ struct SettingsView: View {
                     Picker("Theme", selection: $theme) {
                         ForEach(AppTheme.allCases) { Text($0.title).tag($0) }
                     }
+                }
+
+                Section {
+                    Toggle("Keyboard shortcuts", isOn: $shortcutsOn)
+                    Button("Show all shortcuts") { showingShortcuts = true }
+                        .sheet(isPresented: $showingShortcuts) { ShortcutsSheet() }
+                } header: {
+                    Text("Keyboard")
+                } footer: {
+                    Text("With a hardware keyboard, ⌘1 to ⌘7 switch tabs and ⌘/ shows every shortcut. Hold ⌘ to see them all.")
                 }
 
                 Section {
