@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
+import { CardImage, Chip, ColorDots, Empty, PageHeader, RarityChips, Stepper } from '../components/ui';
+import { raritiesIn } from '../lib/search';
 import { DEFAULT_BINDER_OPTIONS, POCKETS_PER_PAGE, type PocketsPerPage } from '../lib/binder';
 import {
   collectionRows,
@@ -57,10 +58,16 @@ function CollectionListView() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<CollectionSort>('recent');
   const [printingFilter, setPrintingFilter] = useState<PrintingFilter>('all');
+  const [rarities, setRarities] = useState<string[]>([]);
 
   const rows = useMemo(
-    () => collectionRows(owned, cardsById, query, sort, printingFilter),
-    [owned, cardsById, query, sort, printingFilter],
+    () => collectionRows(owned, cardsById, query, sort, printingFilter, rarities),
+    [owned, cardsById, query, sort, printingFilter, rarities],
+  );
+  // Only the rarities you own a card of.
+  const ownedRarities = useMemo(
+    () => raritiesIn(owned.flatMap((o) => (o.quantity > 0 ? [cardsById.get(o.cardId)] : [])).filter((c) => c !== undefined)),
+    [owned, cardsById],
   );
   const altCopies = owned.filter((o) => matchesPrintingFilter(o, 'alternate')).reduce((s, o) => s + o.quantity, 0);
 
@@ -102,6 +109,7 @@ function CollectionListView() {
               </Chip>
             ))}
           </div>
+          <RarityChips options={ownedRarities} selected={rarities} onChange={setRarities} />
           <ul className="list">
             {rows.map(({ card, printing, quantity }) => {
               const alternate = printing !== card.id;

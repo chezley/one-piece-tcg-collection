@@ -61,15 +61,16 @@ enum CollectionList {
     /// One row per card and printing (card condition isn't tracked, so copies
     /// saved in different conditions are added together), for cards that
     /// match `query` (same search as Browse) and printings that match
-    /// `filter`, sorted by most recently added, card number (then printing)
+    /// `filter` (and, when `rarities` isn't empty, cards of those rarities), sorted by most recently added, card number (then printing)
     /// or name (then number, printing). Entries whose card is no longer in
     /// the catalog are skipped.
     static func rows(_ owned: [OwnedCard], query: String, sort: CollectionSort,
-                     filter: PrintingFilter = .all) -> [CollectionRow] {
+                     filter: PrintingFilter = .all, rarities: [String] = []) -> [CollectionRow] {
         var rows: [CollectionRow] = []
         var index: [String: Int] = [:]
         for entry in owned where entry.quantity > 0 && filter.matches(entry) {
-            guard let card = entry.card, CardSearch.matchesQuery(card, query) else { continue }
+            guard let card = entry.card, CardSearch.matchesRarities(card.rarity, rarities),
+                  CardSearch.matchesQuery(card, query) else { continue }
             let key = "\(card.id)|\(entry.printing)"
             if let i = index[key] {
                 rows[i].quantity += entry.quantity

@@ -58,6 +58,7 @@ import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.DropdownField
 import com.chezley.onepiecetcg.ui.components.EmptyState
+import com.chezley.onepiecetcg.ui.components.RarityChips
 import com.chezley.onepiecetcg.ui.components.swatch
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.runtime.rememberCoroutineScope
@@ -174,7 +175,7 @@ private fun BrowseCell(card: Card, owned: Int, onClick: () -> Unit) {
 
 @Composable
 private fun BrowseFilters(filters: CardFilters, sets: List<CardSet>, cards: List<Card>, onChange: (CardFilters) -> Unit) {
-    val rarities = remember(cards) { cards.map { it.rarity }.toSet().let { present -> CardSearch.RARITY_ORDER.filter { it in present } } }
+    val rarities = remember(cards) { CardSearch.raritiesIn(cards) }
     Column(
         Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -182,10 +183,12 @@ private fun BrowseFilters(filters: CardFilters, sets: List<CardSet>, cards: List
         Text("Filters", style = MaterialTheme.typography.titleLarge)
         DropdownField("Set", listOf<Pair<String?, String>>(null to "All sets") + sets.map { it.code to "${it.code} · ${it.name}" },
             filters.setCode, { onChange(filters.copy(setCode = it)) })
-        DropdownField("Rarity", listOf<Pair<String?, String>>(null to "All rarities") + rarities.map { it to (Card.RARITY_LABELS[it] ?: it) },
-            filters.rarity, { onChange(filters.copy(rarity = it)) })
         DropdownField("Cost / life", listOf<Pair<Int?, String>>(null to "Any") + CardSearch.COSTS.map { it to if (it == 10) "10+" else "$it" },
             filters.cost, { onChange(filters.copy(cost = it)) })
+        if (rarities.size > 1) {
+            Text("Rarity", style = MaterialTheme.typography.labelLarge)
+            RarityChips(rarities, filters.rarities, { onChange(filters.copy(rarities = it)) })
+        }
         Text("Color", style = MaterialTheme.typography.labelLarge)
         ChipRow(CardColor.entries.map { it.label }, filters.color, { it }, { onChange(filters.copy(color = it)) }, tint = ::swatch)
         Text("Category", style = MaterialTheme.typography.labelLarge)

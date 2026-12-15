@@ -46,6 +46,8 @@ data class DeckBuilderUiState(
     val cardsById: Map<String, Card> = emptyMap(),
     val query: String = "",
     val category: CategoryFilter = CategoryFilter.ALL,
+    /** Rarities to show in the pool; empty means all. */
+    val rarities: List<String> = emptyList(),
     /** Cards without a play rate are hidden by default when the Leader has data. */
     val showUnplayed: Boolean = false,
     val message: String? = null,
@@ -92,6 +94,7 @@ class DeckBuilderViewModel(
 
     fun setQuery(query: String) = _state.update { it.copy(query = query) }
     fun setCategory(category: CategoryFilter) = _state.update { it.copy(category = category) }
+    fun setRarities(rarities: List<String>) = _state.update { it.copy(rarities = rarities) }
     fun setShowUnplayed(show: Boolean) = _state.update { it.copy(showUnplayed = show) }
 
     fun playRate(card: Card): CardPlayRate? = _state.value.leader?.let { playRates.playRate(card.id, it.id) }
@@ -101,6 +104,12 @@ class DeckBuilderViewModel(
 
     private fun inCategory(card: Card, category: CategoryFilter) = category == CategoryFilter.ALL || card.type == category.title
 
+    /** Category and rarity filters together. */
+    private fun inFilters(card: Card, s: DeckBuilderUiState) = inCategory(card, s.category) && CardSearch.matchesRarities(card.rarity, s.rarities)
+
+    /** The rarities in this Leader's pool, for the rarity chips. */
+    fun poolRarities(s: DeckBuilderUiState = _state.value): List<String> = CardSearch.raritiesIn(s.pool)
+
     fun hidesUnplayed(s: DeckBuilderUiState = _state.value): Boolean =
         s.leader?.let { playRates.cardPlayRates(it.id) } != null && !s.showUnplayed
 
@@ -108,16 +117,16 @@ class DeckBuilderViewModel(
         val leaderId = s.leader?.id ?: return emptyList()
         val hide = hidesUnplayed(s)
         return s.pool.filter { card ->
-            inCategory(card, s.category) &&
+            inFilters(card, s) &&
                 !(hide && playRates.playRate(card.id, leaderId) == null) &&
                 CardSearch.matchesQuery(card, s.query)
         }
     }
 
-    /** Eligible cards with no play rate (respecting the category), i.e. what the toggle reveals. */
+    /** Eligible cards with no play rate (respecting the category and rarity filters), i.e. what the toggle reveals. */
     fun unplayedCount(s: DeckBuilderUiState = _state.value): Int {
         val leaderId = s.leader?.id ?: return 0
-        return s.pool.count { inCategory(it, s.category) && playRates.playRate(it.id, leaderId) == null }
+        return s.pool.count { inFilters(it, s) && playRates.playRate(it.id, leaderId) == null }
     }
 
     // Deck

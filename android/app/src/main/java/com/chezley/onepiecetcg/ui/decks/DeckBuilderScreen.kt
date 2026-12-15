@@ -94,6 +94,7 @@ import com.chezley.onepiecetcg.domain.percent
 import com.chezley.onepiecetcg.ui.components.Badge
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.ChipRow
+import com.chezley.onepiecetcg.ui.components.RarityChips
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.QuantityStepper
 
@@ -288,6 +289,7 @@ private fun LazyListScope.poolSection(vm: DeckBuilderViewModel, s: DeckBuilderUi
                 modifier = Modifier.fillMaxWidth(),
             )
             ChipRow(CategoryFilter.entries, s.category, { it.title }, { vm.setCategory(it ?: CategoryFilter.ALL) })
+            RarityChips(vm.poolRarities(s), s.rarities, vm::setRarities)
             if (vm.leaderStats != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Show ${vm.unplayedCount(s)} cards without play rate", modifier = Modifier.weight(1f))
