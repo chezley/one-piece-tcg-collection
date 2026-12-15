@@ -7,7 +7,7 @@ import Foundation
 /// together; `SyncTests`, `sync.test.ts` and `SyncTest.kt` have the same cases.
 ///
 /// Documents: "collection" (every owned printing), "settings" (marketplace and Quick buy's "only
-/// missing") and "deck:<id>" per deck, in the backup file's shapes (`Backup`). Each device keeps,
+/// missing"), "deck:<id>" per deck and "game:<id>" per logged game (ticket #190), in the backup file's shapes (`Backup`). Each device keeps,
 /// per document, the version and body it last synced (the base). Whatever differs from the base is
 /// waiting to upload, so changes made offline simply upload on the next sync.
 ///
@@ -16,7 +16,8 @@ import Foundation
 ///   copies are lost when two devices edit at once; without a base (first sync) the larger count
 ///   of each card wins;
 /// - decks: last writer wins by `updatedAt`; an edit beats a deletion (no lost decks);
-/// - settings: this device wins (it wrote last); on the first sync the account's settings win.
+/// - settings: this device wins (it wrote last); on the first sync the account's settings win;
+/// - games: never edited once logged, only added or deleted, so a deletion wins (tombstone).
 enum Sync {
     typealias OwnedEntry = Backup.OwnedEntry
     typealias DeckDoc = Backup.DeckEntryDTO
@@ -26,10 +27,11 @@ enum Sync {
         var quickBuyOnlyMissing: Bool
     }
 
-    /// What syncs: the device's collection, decks and settings.
+    /// What syncs: the device's collection, decks, logged games (newest first) and settings.
     struct SyncData: Equatable {
         var collection: [OwnedEntry]
         var decks: [DeckDoc]
+        var games: [LoggedGame] = []
         var settings: Settings
     }
 
@@ -37,9 +39,10 @@ enum Sync {
         case collection([OwnedEntry])
         case deck(DeckDoc)
         case settings(Settings)
+        case game(LoggedGame)
     }
 
-    /// A document as the device last synced it. `body` nil: a deleted deck.
+    /// A document as the device last synced it. `body` nil: a deleted deck or game.
     struct BaseDoc: Codable, Equatable {
         var version: Int
         var body: DocBody?
@@ -80,6 +83,7 @@ enum Sync {
             case .collection(let entries)?: try c.encode(entries, forKey: .body)
             case .deck(let deck)?: try c.encode(deck, forKey: .body)
             case .settings(let settings)?: try c.encode(settings, forKey: .body)
+            case .game(let game)?: try c.encode(game, forKey: .body)
             case nil: break
             }
         }
@@ -97,6 +101,14 @@ enum Sync {
     static let settingsID = "settings"
     static let deckPrefix = "deck:"
     static func deckDocID(_ deckID: String) -> String { deckPrefix + deckID }
+    static let gamePrefix = "game:"
+    static func gameDocID(_ gameID: String) -> String { gamePrefix + gameID }
+
+    /// IDs the server accepts in a document ID (`web/worker/sync.ts` DOC_ID). A game with any
+    /// other ID (only a hand-made backup has one) stays on the device.
+    static func isSyncableGame(_ game: LoggedGame) -> Bool {
+        (1...100).contains(game.id.count) && game.id.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil
+    }
 
     // MARK: - Normal forms
     // Every platform writes the same data a little differently (key order, `art: {}` vs none,
@@ -162,6 +174,7 @@ enum Sync {
             settingsID: .settings(data.settings),
         ]
         for deck in data.decks { docs[deckDocID(deck.id)] = .deck(normalizeDeck(deck)) }
+        for game in data.games where isSyncableGame(game) { docs[gameDocID(game.id)] = .game(GameLog.normalize(game)) }
         return docs
     }
 
@@ -181,6 +194,12 @@ enum Sync {
             guard !deleted, let body else { return .deleted }
             guard let deck = try? JSONDecoder().decode(DeckDoc.self, from: body), deckDocID(deck.id) == id else { return .unreadable }
             return .value(.deck(normalizeDeck(deck)))
+        }
+        if id.hasPrefix(gamePrefix) {
+            guard !deleted, let body else { return .deleted }
+            guard let decoded = try? JSONDecoder().decode(LoggedGame.self, from: body),
+                  let game = GameLog.validated([decoded])?.first, gameDocID(game.id) == id else { return .unreadable }
+            return .value(.game(game))
         }
         guard !deleted, let body else { return .unreadable }
         if id == collectionID {
@@ -249,6 +268,12 @@ enum Sync {
         hasBase ? local : remote
     }
 
+    /// A game both devices changed: games are never edited, so only a deletion can differ, and it wins.
+    static func mergeGame(local: LoggedGame?, remote: LoggedGame?) -> LoggedGame? {
+        guard local != nil, let remote else { return nil }
+        return remote
+    }
+
     private static func mergeBodies(id: String, base: BaseDoc?, local: DocBody?, remote: DocBody?) -> DocBody? {
         switch (local, remote) {
         case (.collection(let l)?, .collection(let r)?):
@@ -257,6 +282,11 @@ enum Sync {
             return .collection(mergeCollection(base: baseEntries, local: l, remote: r))
         case (.settings(let l)?, .settings(let r)?):
             return .settings(mergeSettings(hasBase: base != nil, local: l, remote: r))
+        case _ where id.hasPrefix(gamePrefix):
+            var l: LoggedGame?, r: LoggedGame?
+            if case .game(let g)? = local { l = g }
+            if case .game(let g)? = remote { r = g }
+            return mergeGame(local: l, remote: r).map { .game($0) }
         default:
             var l: DeckDoc?, r: DeckDoc?
             if case .deck(let d)? = local { l = d }
@@ -361,7 +391,12 @@ enum Sync {
         if case .collection(let c)?? = result[collectionID] { collection = c }
         var settings = local.settings
         if case .settings(let s)?? = result[settingsID] { settings = s }
-        return Reconciled(data: SyncData(collection: collection, decks: added + known, settings: settings), docs: docs, pushes: pushes)
+        var games = local.games.filter { !isSyncableGame($0) }
+        for (id, body) in result where id.hasPrefix(gamePrefix) {
+            if case .game(let game)? = body { games.append(game) }
+        }
+        return Reconciled(data: SyncData(collection: collection, decks: added + known, games: GameLog.sorted(games), settings: settings),
+                          docs: docs, pushes: pushes)
     }
 
     /// Records what the server said about an upload: written documents become the base; for
@@ -415,18 +450,19 @@ enum Sync {
 
     // MARK: - First sync
 
-    /// Whether there's anything to lose: any copies or any deck.
+    /// Whether there's anything to lose: any copies, deck or logged game.
     static func hasData(_ data: SyncData) -> Bool {
-        data.collection.contains { $0.quantity > 0 } || !data.decks.isEmpty
+        data.collection.contains { $0.quantity > 0 } || !data.decks.isEmpty || !data.games.isEmpty
     }
 
     struct Summary: Equatable {
         var cards: Int
         var decks: Int
+        var games: Int = 0
     }
 
     static func summarize(_ data: SyncData) -> Summary {
-        Summary(cards: data.collection.reduce(0) { $0 + max(0, $1.quantity) }, decks: data.decks.count)
+        Summary(cards: data.collection.reduce(0) { $0 + max(0, $1.quantity) }, decks: data.decks.count, games: data.games.count)
     }
 
     struct FirstSyncPreview: Equatable {
@@ -449,12 +485,13 @@ enum Sync {
         return FirstSyncPreview(device: summarize(local), account: summarize(account), merged: summarize(merged))
     }
 
-    /// "12 cards and 3 decks"
+    /// "12 cards and 3 decks", or "12 cards, 3 decks and 5 logged games" when there are games.
     static func describe(_ s: Summary) -> String {
         let f = NumberFormatter()
         f.locale = Locale(identifier: "en_US")
         f.numberStyle = .decimal
         func plural(_ n: Int, _ word: String) -> String { "\(f.string(from: NSNumber(value: n)) ?? "\(n)") \(word)\(n == 1 ? "" : "s")" }
+        if s.games > 0 { return "\(plural(s.cards, "card")), \(plural(s.decks, "deck")) and \(plural(s.games, "logged game"))" }
         return "\(plural(s.cards, "card")) and \(plural(s.decks, "deck"))"
     }
 

@@ -1,0 +1,160 @@
+import XCTest
+@testable import OnePieceTCG
+
+/// Same cases as web/src/lib/cardScan.test.ts and android/.../domain/CardScanTest.kt.
+final class CardScanTests: XCTestCase {
+    private let catalog: Set<String> = ["OP05-119", "OP01-120", "OP01-001", "ST01-001", "EB01-001", "PRB01-001", "P-001"]
+    private func match(_ text: String) -> [String] { CardScan.matchCardIDs(text, catalogIDs: catalog) }
+
+    // MARK: matchCardIDs
+
+    func testReadsCleanCardNumbersOfEveryFormat() {
+        XCTAssertEqual(match("OP05-119 SEC"), ["OP05-119"])
+        XCTAssertEqual(match("ST01-001"), ["ST01-001"])
+        XCTAssertEqual(match("EB01-001"), ["EB01-001"])
+        XCTAssertEqual(match("PRB01-001"), ["PRB01-001"])
+        XCTAssertEqual(match("P-001 P"), ["P-001"])
+        XCTAssertEqual(match("op05-119"), ["OP05-119"])
+    }
+
+    func testAllowsForOCRNoise() {
+        XCTAssertEqual(match("0P05-ll9"), ["OP05-119"])
+        XCTAssertEqual(match("OPO5-1I9"), ["OP05-119"])
+        XCTAssertEqual(match("OP05 119"), ["OP05-119"])
+        XCTAssertEqual(match("OP05119"), ["OP05-119"])
+        XCTAssertEqual(match("OP05 - 119"), ["OP05-119"])
+        XCTAssertEqual(match("ST01\u{2013}001"), ["ST01-001"])
+        XCTAssertEqual(match("5T01-001"), ["ST01-001"])
+        XCTAssertEqual(match("E801-001"), ["EB01-001"])
+        XCTAssertEqual(match("PR801-OO1"), ["PRB01-001"])
+        XCTAssertEqual(match("P001"), ["P-001"])
+    }
+
+    func testOnlyAcceptsCatalogIDsWholeAndAtTheStartOfAWord() {
+        XCTAssertEqual(match("OP99-999"), [])
+        XCTAssertEqual(match("OP05-1190"), [])
+        XCTAssertEqual(match("UP-001"), [])
+        XCTAssertEqual(match("MONKEY.D.LUFFY 5000 +1000"), [])
+        XCTAssertEqual(match(""), [])
+    }
+
+    func testListsEveryCardNumberOnceInReadingOrder() {
+        XCTAssertEqual(match("OP01-120 SR\nST01-001 C\nOP01-120"), ["OP01-120", "ST01-001"])
+    }
+
+    // MARK: parseSlabLabel
+
+    func testReadsAPSALabel() {
+        let text = "2022 ONE PIECE JAPANESE ROMANCE DAWN\n#120 SHANKS - ALT ART\nGEM MT 10\n71234567\nPSA"
+        XCTAssertEqual(CardScan.parseSlabLabel(text), SlabReading(company: .psa, grade: 10, certNumber: "71234567"))
+    }
+
+    func testReadsAPSALabelWithOCRNoise() {
+        XCTAssertEqual(CardScan.parseSlabLabel("PSA OP05-119 MONKEY.D.LUFFY\nGEM MT 1O\n81234567"),
+                       SlabReading(company: .psa, grade: 10, certNumber: "81234567"))
+        XCTAssertEqual(CardScan.parseSlabLabel("psa\nNM-MT 8\n61234567"), SlabReading(company: .psa, grade: 8, certNumber: "61234567"))
+    }
+
+    func testReadsABGSLabelAndSkipsTheSubgrades() {
+        let text = "BECKETT GRADING SERVICES\nONE PIECE OP01-120 SHANKS\nCENTERING 9.5 CORNERS 9.0\nEDGES 9.5 SURFACE 9.5\n9 .5 GEM MINT\n0012345678"
+        XCTAssertEqual(CardScan.parseSlabLabel(text), SlabReading(company: .bgs, grade: 9.5, certNumber: "0012345678"))
+    }
+
+    func testReadsABGSBlackLabel() {
+        XCTAssertEqual(CardScan.parseSlabLabel("BECKETT BLACK LABEL\n10 PRISTINE\n0012345679"),
+                       SlabReading(company: .bgs, grade: 10, certNumber: "0012345679", blackLabel: true))
+    }
+
+    func testReadsCGCTAGAndARSLabels() {
+        XCTAssertEqual(CardScan.parseSlabLabel("CGC\nPRISTINE 10\nONE PIECE\nST01-001 MONKEY.D.LUFFY\n4012345001"),
+                       SlabReading(company: .cgc, grade: 10, certNumber: "4012345001"))
+        XCTAssertEqual(CardScan.parseSlabLabel("TAG GRADING\nONE PIECE 2023 OP05-119\nMONKEY D LUFFY SEC\n9 MINT\n82345671"),
+                       SlabReading(company: .tag, grade: 9, certNumber: "82345671"))
+        XCTAssertEqual(CardScan.parseSlabLabel("ARS10+\nOP01-120"), SlabReading(company: .ars, grade: 10))
+    }
+
+    func testIsNilWithoutACompanyOrAGrade() {
+        XCTAssertNil(CardScan.parseSlabLabel("OP05-119 MONKEY.D.LUFFY 5000 +1000"))
+        XCTAssertNil(CardScan.parseSlabLabel("PSA\n12345678"))
+        XCTAssertNil(CardScan.parseSlabLabel(""))
+    }
+
+    func testTurnsAReadingIntoAGrading() {
+        XCTAssertEqual(SlabReading(company: .psa, grade: 10, certNumber: "71234567").grading,
+                       Grading(company: .psa, grade: 10, certNumber: "71234567"))
+        XCTAssertEqual(SlabReading(company: .bgs, grade: 10, blackLabel: true).grading,
+                       Grading(company: .bgs, grade: 10, blackLabel: true))
+    }
+
+    // MARK: ScanStabilizer
+
+    func testCountsACardOnceItIsReadTwiceInARow() {
+        var s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+        XCTAssertNil(s.push(["A"]))
+        XCTAssertEqual(s.push(["A"]), "A")
+        XCTAssertNil(s.push(["A"]))
+    }
+
+    func testIgnoresAReadThatFlickersBetweenCards() {
+        var s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+        XCTAssertNil(s.push(["A"]))
+        XCTAssertNil(s.push(["B"]))
+        XCTAssertNil(s.push(["A"]))
+        XCTAssertNil(s.push([]))
+    }
+
+    func testCountsTheSameCardAgainOnlyAfterItWasOutOfView() {
+        var s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+        _ = s.push(["A"])
+        XCTAssertEqual(s.push(["A"]), "A")
+        // Out of view for two frames only: still the same copy.
+        XCTAssertNil(s.push([]))
+        XCTAssertNil(s.push([]))
+        XCTAssertNil(s.push(["A"]))
+        XCTAssertNil(s.push(["A"]))
+        // Out of view for three frames: the next copy counts.
+        _ = s.push([])
+        _ = s.push([])
+        _ = s.push([])
+        XCTAssertNil(s.push(["A"]))
+        XCTAssertEqual(s.push(["A"]), "A")
+    }
+
+    func testCountsAnotherCardRightAwayAndStartsOverAfterAReset() {
+        var s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+        _ = s.push(["A"])
+        XCTAssertEqual(s.push(["A"]), "A")
+        XCTAssertNil(s.push(["B", "A"]))
+        XCTAssertEqual(s.push(["B"]), "B")
+        s.reset()
+        XCTAssertNil(s.push(["B"]))
+        XCTAssertEqual(s.push(["B"]), "B")
+    }
+
+    // MARK: tallyLabel
+
+    func testNamesThePrintingAndTheSlab() {
+        XCTAssertEqual(CardScan.tallyLabel("OP05-119"), "OP05-119")
+        XCTAssertEqual(CardScan.tallyLabel("OP05-119_p1"), "OP05-119_p1")
+        XCTAssertEqual(CardScan.tallyLabel("OP05-119", grading: Grading(company: .psa, grade: 10)), "OP05-119 · PSA 10")
+        XCTAssertEqual(CardScan.tallyLabel("OP05-119", grading: Grading(company: .bgs, grade: 9.5)), "OP05-119 · BGS 9.5")
+        XCTAssertEqual(CardScan.tallyLabel("OP05-119", grading: Grading(company: .other, companyName: "SGC", grade: 8)), "OP05-119 · SGC 8")
+    }
+}
+
+/// Same cases as android/.../AppLinksTest.kt.
+final class AppLinksTests: XCTestCase {
+    func testOpensTheScannerForTheScanLink() {
+        XCTAssertTrue(AppLinks.isScanLink(URL(string: "https://logposedeck.com/scan")!))
+        XCTAssertTrue(AppLinks.isScanLink(URL(string: "https://www.logposedeck.com/scan/")!))
+        XCTAssertTrue(AppLinks.isScanLink(URL(string: "https://LogPoseDeck.com/scan")!))
+    }
+
+    func testIgnoresOtherLinks() {
+        XCTAssertFalse(AppLinks.isScanLink(URL(string: "http://logposedeck.com/scan")!))
+        XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://example.com/scan")!))
+        XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/")!))
+        XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/scanner")!))
+        XCTAssertFalse(AppLinks.isScanLink(URL(string: "logposedeck://auth")!))
+    }
+}

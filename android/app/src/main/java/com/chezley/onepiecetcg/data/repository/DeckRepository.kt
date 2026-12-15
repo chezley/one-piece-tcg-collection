@@ -14,6 +14,7 @@ import com.chezley.onepiecetcg.data.model.Deck
 import com.chezley.onepiecetcg.domain.BanList
 import com.chezley.onepiecetcg.domain.BanViolation
 import com.chezley.onepiecetcg.domain.DeckFormat
+import com.chezley.onepiecetcg.domain.DeckNames
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
 import com.chezley.onepiecetcg.domain.DeckRules
 import com.chezley.onepiecetcg.domain.Printings
@@ -29,6 +30,9 @@ class DeckBanException(val violation: BanViolation) : IllegalStateException(BanL
 
 /** The deck can't become a tournament deck: it breaks the ban list. */
 class DeckFormatException(message: String) : IllegalStateException(message)
+
+/** The name is empty or another deck has it ([DeckNames.error]). */
+class DeckNameException(message: String) : IllegalStateException(message)
 
 /**
  * Decks. Every mutation enforces [DeckRules], so a deck can never hold more
@@ -56,12 +60,17 @@ class DeckRepository(
     suspend fun eligibleCards(leader: Card): List<Card> =
         cards.getMainDeckCards().map { it.toDomain() }.filter { DeckRules.isEligible(it, leader) }
 
-    /** @throws DeckBanException for a banned Leader in a tournament deck. */
-    suspend fun createDeck(leader: Card, format: DeckFormat = DeckFormat.TOURNAMENT): Deck {
+    private suspend fun names(): List<DeckNames.Named> = decks.getAll().map { DeckNames.Named(it.deck.id, it.deck.name) }
+
+    /**
+     * A new deck named [name] (default: the Leader's name); a taken name gets " (2)", " (3)"… ([DeckNames.unique]).
+     * @throws DeckBanException for a banned Leader in a tournament deck.
+     */
+    suspend fun createDeck(leader: Card, format: DeckFormat = DeckFormat.TOURNAMENT, name: String = leader.name): Deck {
         if (!leader.isLeader) throw DeckRuleException(DeckRuleViolation.NotALeader(leader.id))
         BanList.refusal(format, leader.id, null, emptyList())?.let { throw DeckBanException(it) }
         val time = now()
-        val entity = DeckEntity(UUID.randomUUID().toString(), leader.name, leader.id, "{}", time, time, format = format.raw)
+        val entity = DeckEntity(UUID.randomUUID().toString(), DeckNames.unique(names(), name), leader.id, "{}", time, time, format = format.raw)
         decks.insert(entity)
         return Deck(entity.id, entity.name, entity.leaderId, emptyMap(), emptyMap(), time, time, emptyMap(), format)
     }
@@ -76,7 +85,11 @@ class DeckRepository(
         touch(deckId) { it.copy(format = format.raw) }
     }
 
-    suspend fun rename(deckId: String, name: String) = touch(deckId) { it.copy(name = name) }
+    /** @throws DeckNameException when the name is empty or another deck has it (names are unique, [DeckNames]). */
+    suspend fun rename(deckId: String, name: String) {
+        DeckNames.error(names(), name, deckId)?.let { throw DeckNameException(it) }
+        touch(deckId) { it.copy(name = DeckNames.clean(name)) }
+    }
 
     /** Changing the Leader drops main-deck cards (and their art) that no longer match its colors. */
     suspend fun setLeader(deckId: String, leader: Card) = database.withTransaction {
@@ -105,8 +118,7 @@ class DeckRepository(
     suspend fun importDeck(name: String, leader: Card, cardCounts: Map<String, Int>, format: DeckFormat? = null): Deck {
         val cardIds = cardCounts.filterValues { it > 0 }.keys
         if (format != null) BanList.importRefusal(format, leader.id, cardIds)?.let { throw DeckFormatException(it) }
-        val created = createDeck(leader, format ?: BanList.importFormat(leader.id, cardIds))
-        rename(created.id, name)
+        val created = createDeck(leader, format ?: BanList.importFormat(leader.id, cardIds), name)
         for (id in cardCounts.keys.sorted()) {
             val count = cardCounts[id] ?: continue
             if (count <= 0) continue

@@ -38,7 +38,13 @@ class GameLogTest {
     }
 
     @Test fun `parse accepts null for the optional fields`() {
-        assertEquals(listOf(game("a")), GameLog.parse("[${json("a", ",\"deckId\":null,\"note\":null")}]"))
+        assertEquals(listOf(game("a")), GameLog.parse("[${json("a", ",\"deckId\":null,\"note\":null,\"friendId\":null")}]"))
+    }
+
+    @Test fun `parse keeps the friend a game was against and rejects one of the wrong type`() {
+        assertEquals("user-2", GameLog.parse("[${json("a", ",\"friendId\":\"user-2\"")}]")?.first()?.friendId)
+        assertEquals(game("a"), GameLog.parse("[${json("a", ",\"friendId\":\"\"")}]")?.first())
+        assertNull(GameLog.parse("[${json("a", ",\"friendId\":7")}]"))
     }
 
     @Test fun `parse keeps the first of two games with the same id`() {
@@ -182,5 +188,19 @@ class GameLogTest {
         val text = GameLog.encode(listOf(game("a")))
         assertEquals(false, text.contains("deckId") || text.contains("note"))
         assertEquals(listOf(game("a")), GameLog.parse(text))
+    }
+
+    // decks in Log a game
+
+    @Test fun `offers only complete decks a Leader and 50 cards`() {
+        assertEquals(true, GameLog.isLoggable("OP01-001", 50))
+        assertEquals(false, GameLog.isLoggable("OP01-001", 49))
+        assertEquals(false, GameLog.isLoggable("OP01-001", 51))
+        assertEquals(false, GameLog.isLoggable(null, 50))
+    }
+
+    @Test fun `says whether a deck is Competitive or Casual`() {
+        assertEquals("Red Zoro (Competitive)", GameLog.deckChoiceLabel("Red Zoro", DeckFormat.TOURNAMENT))
+        assertEquals("Fun Uta (Casual)", GameLog.deckChoiceLabel("Fun Uta", DeckFormat.CASUAL))
     }
 }

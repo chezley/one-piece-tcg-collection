@@ -6,7 +6,7 @@
 // sync.test.ts, SyncTests.swift and SyncTest.kt have the same cases.
 //
 // Documents: 'collection' (every owned printing), 'settings' (marketplace and Quick buy's
-// "only missing") and 'deck:<id>' per deck, in the backup file's shapes (backup.ts). Each device
+// "only missing"), 'deck:<id>' per deck and 'game:<id>' per logged game (ticket #190), in the backup file's shapes (backup.ts). Each device
 // keeps, per document, the version and body it last synced (the base). Whatever differs from the
 // base is waiting to upload, so changes made offline simply upload on the next sync.
 //
@@ -15,11 +15,13 @@
 //   no copies are lost when two devices edit at once; without a base (first sync) the larger
 //   count of each card wins;
 // - decks: last writer wins by `updatedAt`; an edit beats a deletion (no lost decks);
-// - settings: this device wins (it wrote last); on the first sync the account's settings win.
+// - settings: this device wins (it wrote last); on the first sync the account's settings win;
+// - games: never edited once logged, only added or deleted, so a deletion wins (tombstone).
 
 import { parseCollection, parseDecks } from './backup';
 import { baseIdOf } from './printings';
 import { gradingKey } from './grading';
+import { normalizeGame, parseGames, sortGames, type LoggedGame } from './gameLog';
 import type { Deck, OwnedCard } from './types';
 
 export interface SyncSettings {
@@ -27,16 +29,18 @@ export interface SyncSettings {
   quickBuyOnlyMissing: boolean;
 }
 
-/** What syncs: the device's collection, decks and settings. */
+/** What syncs: the device's collection, decks, logged games and settings. */
 export interface SyncData {
   collection: OwnedCard[];
   decks: Deck[];
+  /** Newest first (gameLog.sortGames). */
+  games: LoggedGame[];
   settings: SyncSettings;
 }
 
-export type DocBody = OwnedCard[] | Deck | SyncSettings;
+export type DocBody = OwnedCard[] | Deck | LoggedGame | SyncSettings;
 
-/** A document as the device last synced it. `body` null: a deleted deck. */
+/** A document as the device last synced it. `body` null: a deleted deck or game. */
 export interface BaseDoc {
   version: number;
   body: DocBody | null;
@@ -70,6 +74,11 @@ export const COLLECTION_ID = 'collection';
 export const SETTINGS_ID = 'settings';
 export const deckDocId = (deckId: string) => `deck:${deckId}`;
 const DECK_PREFIX = 'deck:';
+export const gameDocId = (gameId: string) => `game:${gameId}`;
+const GAME_PREFIX = 'game:';
+/** IDs the server accepts in a document ID (web/worker/sync.ts DOC_ID). A game with any other ID (only a hand-made backup has one) stays on the device. */
+const SYNCABLE_ID = /^[A-Za-z0-9_-]{1,100}$/;
+export const isSyncableGame = (game: LoggedGame) => SYNCABLE_ID.test(game.id);
 
 export const emptySyncState = (): SyncState => ({ userId: null, docs: {} });
 
@@ -149,12 +158,13 @@ export function toDocs(data: SyncData): Record<string, DocBody> {
     [SETTINGS_ID]: normalizeSettings(data.settings),
   };
   for (const deck of data.decks) docs[deckDocId(deck.id)] = normalizeDeck(deck);
+  for (const game of data.games) if (isSyncableGame(game)) docs[gameDocId(game.id)] = normalizeGame(game);
   return docs;
 }
 
 /**
  * Reads a document from the server, which another (maybe newer or older) app wrote: the body in
- * normal form, null for a deleted deck, or undefined when it can't be read (then this device's
+ * normal form, null for a deleted deck or game, or undefined when it can't be read (then this device's
  * copy wins and replaces it).
  */
 export function parseRemoteBody(id: string, body: unknown, deleted: boolean): DocBody | null | undefined {
@@ -162,6 +172,11 @@ export function parseRemoteBody(id: string, body: unknown, deleted: boolean): Do
     if (deleted || body === null) return null;
     const deck = parseDecks([body])?.[0];
     return deck && deckDocId(deck.id) === id ? normalizeDeck(deck) : undefined;
+  }
+  if (id.startsWith(GAME_PREFIX)) {
+    if (deleted || body === null) return null;
+    const game = parseGames([body])?.[0];
+    return game && gameDocId(game.id) === id ? game : undefined;
   }
   if (deleted) return undefined;
   if (id === COLLECTION_ID) {
@@ -209,6 +224,11 @@ export function mergeDeck(local: Deck | null, remote: Deck | null): Deck | null 
   return Date.parse(local.updatedAt) > Date.parse(remote.updatedAt) ? local : remote;
 }
 
+/** A game both devices changed: games are never edited, so only a deletion can differ, and it wins. */
+export function mergeGame(local: LoggedGame | null, remote: LoggedGame | null): LoggedGame | null {
+  return local && remote ? remote : null;
+}
+
 /** Settings both devices changed: this device's, except on the first sync (no base), where the account's win. */
 export const mergeSettings = (hasBase: boolean, local: SyncSettings, remote: SyncSettings) => (hasBase ? local : remote);
 
@@ -217,6 +237,7 @@ function mergeBodies(id: string, base: BaseDoc | undefined, local: DocBody | nul
     return mergeCollection(base?.body ? (base.body as OwnedCard[]) : null, (local ?? []) as OwnedCard[], (remote ?? []) as OwnedCard[]);
   }
   if (id === SETTINGS_ID) return mergeSettings(!!base, local as SyncSettings, remote as SyncSettings);
+  if (id.startsWith(GAME_PREFIX)) return mergeGame(local as LoggedGame | null, remote as LoggedGame | null);
   return mergeDeck(local as Deck | null, remote as Deck | null);
 }
 
@@ -311,6 +332,10 @@ export function reconcile(local: SyncData, baseDocs: Record<string, BaseDoc>, re
     data: {
       collection: (result[COLLECTION_ID] as OwnedCard[] | null) ?? [],
       decks: [...added, ...known],
+      games: sortGames([
+        ...Object.keys(result).filter((id) => id.startsWith(GAME_PREFIX) && result[id]).map((id) => result[id] as LoggedGame),
+        ...local.games.filter((g) => !isSyncableGame(g)),
+      ]),
       settings: (result[SETTINGS_ID] as SyncSettings | null) ?? local.settings,
     },
     docs,
@@ -407,16 +432,17 @@ export function sameData(a: SyncData, b: SyncData): boolean {
 
 // ---- First sync -----------------------------------------------------------------------------
 
-/** Whether there's anything to lose: any copies or any deck. */
-export const hasData = (data: Pick<SyncData, 'collection' | 'decks'>) => data.collection.some((o) => o.quantity > 0) || data.decks.length > 0;
+/** Whether there's anything to lose: any copies, deck or logged game. */
+export const hasData = (data: Pick<SyncData, 'collection' | 'decks' | 'games'>) => data.collection.some((o) => o.quantity > 0) || data.decks.length > 0 || data.games.length > 0;
 
 export interface DataSummary {
   cards: number;
   decks: number;
+  games: number;
 }
 
-export function summarize(data: Pick<SyncData, 'collection' | 'decks'>): DataSummary {
-  return { cards: data.collection.reduce((n, o) => n + Math.max(0, o.quantity), 0), decks: data.decks.length };
+export function summarize(data: Pick<SyncData, 'collection' | 'decks' | 'games'>): DataSummary {
+  return { cards: data.collection.reduce((n, o) => n + Math.max(0, o.quantity), 0), decks: data.decks.length, games: data.games.length };
 }
 
 export interface FirstSyncPreview {
@@ -427,7 +453,7 @@ export interface FirstSyncPreview {
 
 /** The data the account holds, from a full pull (deleted decks left out). */
 export function remoteData(remote: RemoteDoc[], fallbackSettings: SyncSettings): SyncData {
-  return reconcile({ collection: [], decks: [], settings: fallbackSettings }, {}, remote).data;
+  return reconcile({ collection: [], decks: [], games: [], settings: fallbackSettings }, {}, remote).data;
 }
 
 /**
@@ -441,9 +467,10 @@ export function firstSyncPreview(local: SyncData, remote: RemoteDoc[]): FirstSyn
   return { device: summarize(local), account: summarize(account), merged: summarize(merged) };
 }
 
-/** "12 cards and 3 decks" */
+/** "12 cards and 3 decks", or "12 cards, 3 decks and 5 logged games" when there are games. */
 export function describeSummary(s: DataSummary): string {
   const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
+  if (s.games > 0) return `${plural(s.cards, 'card')}, ${plural(s.decks, 'deck')} and ${plural(s.games, 'logged game')}`;
   return `${plural(s.cards, 'card')} and ${plural(s.decks, 'deck')}`;
 }
 

@@ -87,11 +87,21 @@ Cardmarket / TCGplayer, copy list, test hand and draw odds, health check and
 compare with tournament lists (Competitive decks), Leader matchups), **Events** (recent
 tournaments, standings and decklists; import a list as a deck),
 **Collection** (one row per card and printing; search, sort, standard /
-alternate-art filter, steppers), **Stats** (completion by color, category,
+alternate-art filter, steppers; **Scan** adds cards with the camera: CameraX
+and ML Kit's on-device text recognition, `ui/screens/ScanScreen.kt`, matching
+rules shared with web and iOS in `domain/CardScan.kt`), **Stats** (completion by color, category,
 rarity and set; collection value and movers) and **Settings** (optional
 account, theme, marketplace, backup export / import in the format shared
 with the website and iOS, delete all data, catalog info, data sources,
 privacy policy, version).
+
+The website's QR code (`https://logposedeck.com/scan`) opens the scanner as a
+verified **App Link** (`AndroidManifest.xml`). Verification needs the site's
+`/.well-known/assetlinks.json`, which the Worker serves once it has
+`ANDROID_CERT_SHA256`, the Play app-signing certificate's SHA-256 fingerprint
+(see `web/README.md` → Scanner app links). Until then Android opens the link in
+the browser scanner. Camera pictures are read on the device and never uploaded,
+so the Play data-safety form doesn't change.
 
 Differences from iOS:
 - Sign in with Apple uses the web sign-in (like Google and Discord); iOS uses

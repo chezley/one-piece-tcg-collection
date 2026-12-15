@@ -28,7 +28,7 @@ import java.util.Locale
  * them together; `SyncTest`, `sync.test.ts` and `SyncTests.swift` have the same cases.
  *
  * Documents: "collection" (every owned printing), "settings" (marketplace and Quick buy's "only
- * missing") and "deck:<id>" per deck, in the backup file's shapes ([Backup]). Each device keeps,
+ * missing"), "deck:<id>" per deck and "game:<id>" per logged game (ticket #190), in the backup file's shapes ([Backup]). Each device keeps,
  * per document, the version and body it last synced (the base). Whatever differs from the base is
  * waiting to upload, so changes made offline simply upload on the next sync.
  *
@@ -37,17 +37,19 @@ import java.util.Locale
  *   copies are lost when two devices edit at once; without a base (first sync) the larger count of
  *   each card wins;
  * - decks: last writer wins by `updatedAt`; an edit beats a deletion (no lost decks);
- * - settings: this device wins (it wrote last); on the first sync the account's settings win.
+ * - settings: this device wins (it wrote last); on the first sync the account's settings win;
+ * - games: never edited once logged, only added or deleted, so a deletion wins (tombstone).
  */
 object Sync {
     @Serializable
     data class Settings(val marketplace: String, val quickBuyOnlyMissing: Boolean = false)
 
-    /** What syncs: the device's collection, decks and settings. */
+    /** What syncs: the device's collection, decks, settings and logged games (newest first). */
     data class SyncData(
         val collection: List<Backup.OwnedEntry>,
         val decks: List<Backup.DeckEntry>,
         val settings: Settings,
+        val games: List<LoggedGame> = emptyList(),
     )
 
     @Serializable
@@ -55,9 +57,10 @@ object Sync {
         @Serializable @SerialName("collection") data class Collection(val entries: List<Backup.OwnedEntry>) : DocBody()
         @Serializable @SerialName("deck") data class Deck(val deck: Backup.DeckEntry) : DocBody()
         @Serializable @SerialName("settings") data class Prefs(val settings: Settings) : DocBody()
+        @Serializable @SerialName("game") data class Game(val game: LoggedGame) : DocBody()
     }
 
-    /** A document as the device last synced it. [body] null: a deleted deck. */
+    /** A document as the device last synced it. [body] null: a deleted deck or game. */
     @Serializable
     data class BaseDoc(val version: Int, val body: DocBody? = null)
 
@@ -87,6 +90,15 @@ object Sync {
     const val SETTINGS_ID = "settings"
     private const val DECK_PREFIX = "deck:"
     fun deckDocId(deckId: String) = DECK_PREFIX + deckId
+    private const val GAME_PREFIX = "game:"
+    fun gameDocId(gameId: String) = GAME_PREFIX + gameId
+    private val SYNCABLE_ID = Regex("^[A-Za-z0-9_-]{1,100}$")
+
+    /**
+     * IDs the server accepts in a document ID (`web/worker/sync.ts` DOC_ID). A game with any other
+     * ID (only a hand-made backup has one) stays on the device.
+     */
+    fun isSyncableGame(game: LoggedGame) = SYNCABLE_ID.matches(game.id)
 
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
@@ -150,6 +162,7 @@ object Sync {
             SETTINGS_ID to DocBody.Prefs(data.settings),
         )
         for (deck in data.decks) docs[deckDocId(deck.id)] = DocBody.Deck(normalizeDeck(deck))
+        for (game in data.games) if (isSyncableGame(game)) docs[gameDocId(game.id)] = DocBody.Game(GameLog.normalize(game))
         return docs
     }
 
@@ -172,6 +185,12 @@ object Sync {
             return if (deck != null && present is JsonObject && "cards" in present && deckDocId(deck.id) == id) {
                 RemoteBody.Value(DocBody.Deck(normalizeDeck(deck)))
             } else RemoteBody.Unreadable
+        }
+        if (id.startsWith(GAME_PREFIX)) {
+            if (deleted || present == null) return RemoteBody.Deleted
+            val decoded = runCatching { json.decodeFromJsonElement(LoggedGame.serializer(), present) }.getOrNull()
+            val game = decoded?.let { GameLog.validated(listOf(it)) }?.firstOrNull()
+            return if (game != null && gameDocId(game.id) == id) RemoteBody.Value(DocBody.Game(game)) else RemoteBody.Unreadable
         }
         if (deleted || present == null) return RemoteBody.Unreadable
         return when (id) {
@@ -238,10 +257,14 @@ object Sync {
     /** Settings both devices changed: this device's, except on the first sync (no base), where the account's win. */
     fun mergeSettings(hasBase: Boolean, local: Settings, remote: Settings) = if (hasBase) local else remote
 
-    private fun mergeBodies(base: BaseDoc?, local: DocBody?, remote: DocBody?): DocBody? = when {
+    /** A game both devices changed: games are never edited, so only a deletion can differ, and it wins. */
+    fun mergeGame(local: LoggedGame?, remote: LoggedGame?): LoggedGame? = if (local != null && remote != null) remote else null
+
+    private fun mergeBodies(id: String, base: BaseDoc?, local: DocBody?, remote: DocBody?): DocBody? = when {
         local is DocBody.Collection && remote is DocBody.Collection ->
             DocBody.Collection(mergeCollection((base?.body as? DocBody.Collection)?.entries, local.entries, remote.entries))
         local is DocBody.Prefs && remote is DocBody.Prefs -> DocBody.Prefs(mergeSettings(base != null, local.settings, remote.settings))
+        id.startsWith(GAME_PREFIX) -> mergeGame((local as? DocBody.Game)?.game, (remote as? DocBody.Game)?.game)?.let { DocBody.Game(it) }
         else -> mergeDeck((local as? DocBody.Deck)?.deck, (remote as? DocBody.Deck)?.deck)?.let { DocBody.Deck(it) }
     }
 
@@ -318,12 +341,12 @@ object Sync {
                     }
                     RemoteBody.Deleted -> {
                         docs[id] = BaseDoc(theirs.version, null)
-                        body = if (changed) mergeBodies(baseDoc, mine, null) else null
+                        body = if (changed) mergeBodies(id, baseDoc, mine, null) else null
                         upload = body != null
                     }
                     is RemoteBody.Value -> {
                         docs[id] = BaseDoc(theirs.version, parsed.body)
-                        body = if (changed) mergeBodies(baseDoc, mine, parsed.body) else parsed.body
+                        body = if (changed) mergeBodies(id, baseDoc, mine, parsed.body) else parsed.body
                         upload = body != parsed.body
                     }
                 }
@@ -344,6 +367,10 @@ object Sync {
                 collection = (result[COLLECTION_ID] as? DocBody.Collection)?.entries ?: emptyList(),
                 decks = added + known,
                 settings = (result[SETTINGS_ID] as? DocBody.Prefs)?.settings ?: local.settings,
+                games = GameLog.sorted(
+                    result.filterKeys { it.startsWith(GAME_PREFIX) }.values.mapNotNull { (it as? DocBody.Game)?.game } +
+                        local.games.filterNot(::isSyncableGame),
+                ),
             ),
             docs = docs,
             pushes = pushes,
@@ -382,6 +409,7 @@ object Sync {
         is DocBody.Collection -> json.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(Backup.OwnedEntry.serializer()), body.entries)
         is DocBody.Deck -> json.encodeToJsonElement(Backup.DeckEntry.serializer(), body.deck)
         is DocBody.Prefs -> json.encodeToJsonElement(Settings.serializer(), body.settings)
+        is DocBody.Game -> json.encodeToJsonElement(LoggedGame.serializer(), body.game)
     }
 
     /** The body of POST /api/sync/pull. */
@@ -423,12 +451,12 @@ object Sync {
 
     // First sync
 
-    /** Whether there's anything to lose: any copies or any deck. */
-    fun hasData(data: SyncData) = data.collection.any { it.quantity > 0 } || data.decks.isNotEmpty()
+    /** Whether there's anything to lose: any copies, deck or logged game. */
+    fun hasData(data: SyncData) = data.collection.any { it.quantity > 0 } || data.decks.isNotEmpty() || data.games.isNotEmpty()
 
-    data class Summary(val cards: Int, val decks: Int)
+    data class Summary(val cards: Int, val decks: Int, val games: Int = 0)
 
-    fun summarize(data: SyncData) = Summary(data.collection.sumOf { maxOf(0, it.quantity) }, data.decks.size)
+    fun summarize(data: SyncData) = Summary(data.collection.sumOf { maxOf(0, it.quantity) }, data.decks.size, data.games.size)
 
     data class FirstSyncPreview(val device: Summary, val account: Summary, val merged: Summary)
 
@@ -447,10 +475,11 @@ object Sync {
         return FirstSyncPreview(summarize(local), summarize(account), summarize(merged))
     }
 
-    /** "12 cards and 3 decks" */
+    /** "12 cards and 3 decks", or "12 cards, 3 decks and 5 logged games" when there are games. */
     fun describe(s: Summary): String {
         val f = NumberFormat.getIntegerInstance(Locale.US)
         fun plural(n: Int, word: String) = "${f.format(n)} $word${if (n == 1) "" else "s"}"
+        if (s.games > 0) return "${plural(s.cards, "card")}, ${plural(s.decks, "deck")} and ${plural(s.games, "logged game")}"
         return "${plural(s.cards, "card")} and ${plural(s.decks, "deck")}"
     }
 

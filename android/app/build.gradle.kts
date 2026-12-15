@@ -110,6 +110,11 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
+    // Collection → Scan (ui/screens/ScanScreen.kt): camera preview and on-device text recognition.
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit.text.recognition)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)

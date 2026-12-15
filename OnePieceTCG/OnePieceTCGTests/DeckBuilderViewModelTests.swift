@@ -61,4 +61,24 @@ final class DeckBuilderViewModelTests: XCTestCase {
         XCTAssertFalse(model.hidesUnplayedCards)
         XCTAssertEqual(model.filteredPool.map(\.id), ["RED-1", "RED-2", "RED-3", "RED-4"])
     }
+
+    // MARK: rename (ticket #202)
+
+    func testRenameSavesACleanedName() throws {
+        let model = try model(leader: "L-RED")
+        XCTAssertTrue(model.rename(to: "  Red   Aggro "))
+        XCTAssertEqual(model.deck.name, "Red Aggro")
+        XCTAssertNil(model.errorMessage)
+    }
+
+    func testRenameRefusesATakenOrEmptyNameWithAMessage() throws {
+        let red = try XCTUnwrap(try repository.card(withID: "L-RED"))
+        try repository.createDeck(name: "Zoro", leader: red)
+        let model = try model(leader: "L-RED")
+        XCTAssertFalse(model.rename(to: "zoro"))
+        XCTAssertEqual(model.errorMessage, "You already have a deck called “zoro”. Pick another name.")
+        XCTAssertEqual(model.deck.name, "Test")
+        XCTAssertFalse(model.rename(to: "   "))
+        XCTAssertEqual(model.errorMessage, "Give the deck a name.")
+    }
 }

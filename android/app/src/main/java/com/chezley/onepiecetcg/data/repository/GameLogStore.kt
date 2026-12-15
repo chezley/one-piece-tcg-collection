@@ -32,12 +32,13 @@ class GameLogStore(private val prefs: SharedPreferences? = null) {
     /** Logs a game: the ID and logged time are filled in. */
     fun log(
         date: String, leaderId: String, deckId: String?, opponentId: String, won: Boolean, wentFirst: Boolean,
-        venue: Venue, note: String?, now: Long = System.currentTimeMillis(),
+        venue: Venue, note: String?, now: Long = System.currentTimeMillis(), friendId: String? = null,
     ) {
         val game = GameLog.normalize(
             LoggedGame(
                 id = UUID.randomUUID().toString(), date = date, leaderId = leaderId, deckId = deckId, opponentId = opponentId,
                 won = won, wentFirst = wentFirst, venue = venue.raw, note = note, loggedAt = BackupCodec.formatDate(now),
+                friendId = friendId,
             ),
         )
         replace(listOf(game) + _games.value)

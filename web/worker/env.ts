@@ -22,6 +22,8 @@ interface EnvBase {
   APPLE_SERVICES_ID?: string;
   /** Bundle ID of the iOS app (native Sign in with Apple). Default com.chezley.onepiecetcg. */
   APPLE_APP_ID?: string;
+  /** SHA-256 fingerprint(s) of the Play app-signing certificate, for assetlinks.json (appLinks.ts). */
+  ANDROID_CERT_SHA256?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   DISCORD_CLIENT_ID?: string;

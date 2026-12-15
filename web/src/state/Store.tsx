@@ -9,6 +9,7 @@ import { EMPTY_PRICES, withLinks, type LinksFile, type PriceDataset } from '../l
 import { DEFAULT_MARKETPLACE, MARKETPLACES, type Marketplace } from '../lib/quickBuy';
 import { EMPTY_SPOILERS, type SpoilerDataset } from '../lib/spoilers';
 import { normalizeGame, sortGames, type LoggedGame } from '../lib/gameLog';
+import { uniqueDeckName } from '../lib/deckNames';
 import { EMPTY_TOURNAMENTS, type TournamentDataset } from '../lib/tournaments';
 import {
   EMPTY_PLAY_RATES,
@@ -270,35 +271,42 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const syncData = useMemo<SyncData>(
-    () => ({ collection: owned, decks, settings: { marketplace, quickBuyOnlyMissing } }),
-    [owned, decks, marketplace, quickBuyOnlyMissing],
+    () => ({ collection: owned, decks, games, settings: { marketplace, quickBuyOnlyMissing } }),
+    [owned, decks, games, marketplace, quickBuyOnlyMissing],
   );
   const applySynced = useCallback((next: SyncData) => {
     setOwned(next.collection);
     setDecks(next.decks);
+    setGames(next.games);
     if (next.settings.marketplace in MARKETPLACES) setMarketplace(next.settings.marketplace as Marketplace);
     setQuickBuyOnlyMissing(next.settings.quickBuyOnlyMissing);
   }, []);
   const sync = useCloudSync({
     data: syncData,
     apply: applySynced,
-    writable: userData.collection.writable && userData.decks.writable,
+    writable: userData.collection.writable && userData.decks.writable && userData.games.writable,
   });
 
   const touch = (deck: Deck, change: Partial<Deck>): Deck => ({ ...deck, ...change, updatedAt: new Date().toISOString() });
 
+  // Deck names are unique (lib/deckNames.ts): a taken name gets " (2)", " (3)"…
+  const decksRef = useRef(decks);
+  decksRef.current = decks;
+
   const createDeck = useCallback((leader: Card, format: DeckFormat = 'tournament') => {
     const now = new Date().toISOString();
-    const deck: Deck = { id: newId(), name: leader.name, leaderId: leader.id, cards: {}, createdAt: now, updatedAt: now };
+    const deck: Deck = { id: newId(), name: uniqueDeckName(decksRef.current, leader.name), leaderId: leader.id, cards: {}, createdAt: now, updatedAt: now };
     if (format === 'casual') deck.format = 'casual';
+    decksRef.current = [deck, ...decksRef.current];
     setDecks((ds) => [deck, ...ds]);
     return deck;
   }, []);
 
   const importDeck = useCallback<StoreValue['importDeck']>((name, leaderId, cards, format = 'tournament') => {
     const now = new Date().toISOString();
-    const deck: Deck = { id: newId(), name, leaderId, cards: { ...cards }, createdAt: now, updatedAt: now };
+    const deck: Deck = { id: newId(), name: uniqueDeckName(decksRef.current, name), leaderId, cards: { ...cards }, createdAt: now, updatedAt: now };
     if (format === 'casual') deck.format = 'casual';
+    decksRef.current = [deck, ...decksRef.current];
     setDecks((ds) => [deck, ...ds]);
     return deck;
   }, []);

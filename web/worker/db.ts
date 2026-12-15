@@ -3,6 +3,7 @@
 
 import { randomToken, sha256Hex } from './crypto';
 import { exportDocs } from './sync';
+import { deleteFriendsStatements, exportFriends } from './friends';
 
 export interface Stmt {
   bind(...values: unknown[]): Stmt;
@@ -135,6 +136,7 @@ export async function deleteUser(db: Db, userId: string) {
     db.prepare('DELETE FROM oauth_states WHERE link_user_id = ?').bind(userId),
     db.prepare('DELETE FROM identities WHERE user_id = ?').bind(userId),
     db.prepare('DELETE FROM sync_docs WHERE user_id = ?').bind(userId),
+    ...deleteFriendsStatements(db, userId),
     db.prepare('DELETE FROM users WHERE id = ?').bind(userId),
   ]);
 }
@@ -154,6 +156,7 @@ export async function exportUser(db: Db, userId: string, now: number) {
     })),
     sessions: sessions.map((s) => ({ platform: s.platform, createdAt: iso(s.created_at), expiresAt: iso(s.expires_at) })),
     syncedData: await exportDocs(db, userId),
+    friends: await exportFriends(db, userId),
   };
 }
 

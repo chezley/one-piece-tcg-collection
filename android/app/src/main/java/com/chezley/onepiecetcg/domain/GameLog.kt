@@ -51,6 +51,8 @@ data class LoggedGame(
     @EncodeDefault(EncodeDefault.Mode.NEVER) val note: String? = null,
     /** When it was logged (ISO): orders games of the same day. */
     val loggedAt: String,
+    /** The opponent, when it was a friend (their account ID; ticket #191, Friends.kt). Last, so positional calls stay valid. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val friendId: String? = null,
 )
 
 enum class DateRange(val raw: String, val label: String) {
@@ -89,10 +91,11 @@ object GameLog {
 
     fun isDay(text: String): Boolean = DAY.matches(text)
 
-    /** Only known values: an unknown venue is "other", an empty note or deck is left out, a long note is cut. */
+    /** Only known values: an unknown venue is "other", an empty note, deck or friend is left out, a long note is cut. */
     fun normalize(game: LoggedGame): LoggedGame = game.copy(
         venue = Venue.from(game.venue).raw,
         deckId = game.deckId?.ifEmpty { null },
+        friendId = game.friendId?.ifEmpty { null },
         note = game.note.orEmpty().trim().take(MAX_NOTE_LENGTH).ifEmpty { null },
     )
 
@@ -167,6 +170,13 @@ object GameLog {
             val record = record(list)
             MyMatchupRow(leaderId, opponentId, record, meta, verdict(record.overall, meta))
         }.sortedWith(compareByDescending<MyMatchupRow> { it.record.overall.games }.thenBy { it.leaderId }.thenBy { it.opponentId })
+
+    /** Whether a game can be logged with a deck: complete ones only (a Leader and a full 50-card main deck). */
+    fun isLoggable(leaderId: String?, mainDeckCount: Int): Boolean =
+        !leaderId.isNullOrEmpty() && mainDeckCount == DeckRules.MAIN_DECK_SIZE
+
+    /** How a deck is offered in Log a game: its name and whether it's Competitive or Casual. */
+    fun deckChoiceLabel(name: String, format: DeckFormat): String = "$name (${format.title})"
 
     /** The game logged last (by when it was logged): the form starts from its deck and venue. */
     fun lastLogged(games: List<LoggedGame>): LoggedGame? {

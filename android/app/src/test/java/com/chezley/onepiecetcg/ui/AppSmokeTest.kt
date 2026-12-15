@@ -21,6 +21,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
+import androidx.test.core.app.ApplicationProvider
+import coil.Coil
+import coil.ImageLoader
+import coil.intercept.Interceptor
+import coil.request.ErrorResult
+import coil.request.ImageResult
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.MainActivity
 import com.chezley.onepiecetcg.domain.Rotation
@@ -32,11 +38,20 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 /**
  * Runs the real app (catalog seeding, Room, navigation) and walks through
  * every tab and the main flows, so a screen that crashes or loses its wiring
- * fails the build. Card art can't load here; cards render as colored tiles.
+ * fails the build.
+ *
+ * The tests never touch the network, so they behave the same on every machine
+ * (ticket #203). Card art fails at once (cards render as colored tiles), and
+ * the account, sync and data downloads stay offline under Robolectric (see
+ * `RemoteData` and `HttpTransport`). CI runners do have network access: the
+ * real card art used to download there, and decoding dozens of images kept
+ * the main thread busy until a wait timed out (ComposeTimeoutException /
+ * AppNotIdleException), depending on how fast the image server answered.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -44,13 +59,33 @@ import org.robolectric.annotation.Config
 class AppSmokeTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
-    /** Each test starts a fresh app: forget the previous test's database before the activity launches. */
+    /**
+     * Each test starts a fresh app: forget the previous test's database before the
+     * activity launches, and load no card art (see the class comment).
+     */
     @get:Rule val rules: RuleChain = RuleChain
         .outerRule(object : ExternalResource() {
-            override fun before() = AppGraph.resetForTests()
-            override fun after() = AppGraph.resetForTests()
+            override fun before() {
+                AppGraph.resetForTests()
+                Coil.setImageLoader(offlineImageLoader())
+            }
+            override fun after() {
+                AppGraph.resetForTests()
+                Coil.reset()
+            }
         })
         .around(compose)
+
+    /** An image loader that fails every request at once, without going to the network. */
+    private fun offlineImageLoader(): ImageLoader =
+        ImageLoader.Builder(ApplicationProvider.getApplicationContext())
+            .components {
+                add(object : Interceptor {
+                    override suspend fun intercept(chain: Interceptor.Chain): ImageResult =
+                        ErrorResult(null, chain.request, IOException("No network in tests"))
+                })
+            }
+            .build()
 
     /** The screen's vertical list (the alternate-arts strip scrolls horizontally). */
     private val verticalScroll = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)

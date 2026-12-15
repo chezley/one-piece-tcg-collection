@@ -22,8 +22,13 @@ class SyncTest {
     private fun deck(id: String, updatedAt: String = d1, cards: Map<String, Int> = mapOf("OP01-016" to 4), name: String = "Luffy") =
         Backup.DeckEntry(id = id, name = name, leaderId = "OP01-001", cards = cards, createdAt = d1, updatedAt = updatedAt)
 
-    private fun data(collection: List<Backup.OwnedEntry>, decks: List<Backup.DeckEntry> = emptyList(), s: Sync.Settings = settings) =
-        Sync.SyncData(collection, decks, s)
+    private fun game(id: String, date: String = "2026-12-01", loggedAt: String = d1) =
+        LoggedGame(id = id, date = date, leaderId = "OP01-001", opponentId = "OP02-001", won = true, wentFirst = false, venue = "locals", loggedAt = loggedAt)
+
+    private fun data(
+        collection: List<Backup.OwnedEntry>, decks: List<Backup.DeckEntry> = emptyList(), s: Sync.Settings = settings,
+        games: List<LoggedGame> = emptyList(),
+    ) = Sync.SyncData(collection, decks, s, games)
 
     /** The bases a device has after syncing [d] at version 1. */
     private fun synced(d: Sync.SyncData) = Sync.toDocs(d).mapValues { Sync.BaseDoc(1, it.value) }
@@ -33,6 +38,7 @@ class SyncTest {
         Sync.json.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(Backup.OwnedEntry.serializer()), entries)
     private fun json(deck: Backup.DeckEntry): JsonElement = Sync.json.encodeToJsonElement(Backup.DeckEntry.serializer(), deck)
     private fun json(s: Sync.Settings): JsonElement = Sync.json.encodeToJsonElement(Sync.Settings.serializer(), s)
+    private fun json(g: LoggedGame): JsonElement = Sync.json.encodeToJsonElement(LoggedGame.serializer(), g)
 
     private fun remote(id: String, version: Int, body: JsonElement?, deleted: Boolean = false) = Sync.RemoteDoc(id, version, body, deleted)
 
@@ -70,6 +76,10 @@ class SyncTest {
         assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("collection", json("""[{"cardId":"OP01-001"}]"""), false))
         assertEquals(Sync.RemoteBody.Value(Sync.DocBody.Prefs(Sync.Settings("tcgplayer", false))), Sync.parseRemoteBody("settings", json("""{"marketplace":"tcgplayer"}"""), false))
         assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("settings", json("""{"marketplace":3}"""), false))
+        assertEquals(Sync.RemoteBody.Value(Sync.DocBody.Game(game("g").copy(note = "gg"))), Sync.parseRemoteBody("game:g", json(game("g").copy(note = "  gg  ")), false))
+        assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("game:g", json(game("h")), false))
+        assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("game:g", json("""{"id":"g"}"""), false))
+        assertEquals(Sync.RemoteBody.Deleted, Sync.parseRemoteBody("game:g", null, true))
     }
 
     // Merging
@@ -98,6 +108,14 @@ class SyncTest {
         assertEquals(deck("a"), Sync.mergeDeck(null, deck("a")))
         assertEquals(deck("a"), Sync.mergeDeck(deck("a"), null))
         assertNull(Sync.mergeDeck(null, null))
+    }
+
+    @Test
+    fun letsADeletedGameStayDeleted() {
+        assertEquals(game("g"), Sync.mergeGame(game("g"), game("g")))
+        assertNull(Sync.mergeGame(null, game("g")))
+        assertNull(Sync.mergeGame(game("g"), null))
+        assertNull(Sync.mergeGame(null, null))
     }
 
     // Reconcile
@@ -197,6 +215,35 @@ class SyncTest {
     }
 
     @Test
+    fun uploadsLoggedGamesAndTakesOtherDevicesGamesNewestFirst() {
+        val before = data(emptyList(), games = listOf(game("a")))
+        val r = Sync.reconcile(data(emptyList(), games = listOf(game("b", "2026-12-02"), game("a"))), synced(before),
+                               listOf(remote("game:c", 1, json(game("c", "2026-12-03")))))
+        assertEquals(listOf(Sync.PushChange("game:b", 0, Sync.DocBody.Game(game("b", "2026-12-02")))), r.pushes)
+        assertEquals(listOf("c", "b", "a"), r.data.games.map { it.id })
+    }
+
+    @Test
+    fun deletesGamesBothWaysAndADeletionWins() {
+        val before = data(emptyList(), games = listOf(game("a"), game("b")))
+        val r = Sync.reconcile(data(emptyList(), games = listOf(game("b"))), synced(before), listOf(remote("game:b", 2, null, deleted = true)))
+        assertEquals(listOf(Sync.PushChange("game:a", 1, null)), r.pushes)
+        assertEquals(emptyList<LoggedGame>(), r.data.games)
+        // A device that still has the game (even on its first sync) drops it.
+        val first = Sync.reconcile(data(emptyList(), games = listOf(game("a"))), emptyMap(), listOf(remote("game:a", 2, null, deleted = true)))
+        assertEquals(emptyList<LoggedGame>(), first.data.games)
+        assertEquals(listOf("collection", "settings"), first.pushes.map { it.id })
+    }
+
+    @Test
+    fun keepsGamesWhoseIdTheServerCantStoreOnThisDeviceOnly() {
+        val odd = game("not a uuid")
+        val r = Sync.reconcile(data(emptyList(), games = listOf(odd)), emptyMap(), emptyList())
+        assertEquals(listOf("collection", "settings"), r.pushes.map { it.id })
+        assertEquals(listOf(odd), r.data.games)
+    }
+
+    @Test
     fun ignoresServerDocumentsItAlreadyHas() {
         val before = data(listOf(own("A", 1)))
         val r = Sync.reconcile(before, synced(before), listOf(remote("collection", 1, json(listOf(own("Z", 9))))))
@@ -276,12 +323,20 @@ class SyncTest {
         assertNull(Sync.firstSyncPreview(data(emptyList()), account))
         assertNull(Sync.firstSyncPreview(data(listOf(own("A", 1))), emptyList()))
         val preview = Sync.firstSyncPreview(data(listOf(own("A", 3)), listOf(deck("a"))), account)!!
-        assertEquals(Sync.FirstSyncPreview(Sync.Summary(3, 1), Sync.Summary(3, 1), Sync.Summary(5, 2)), preview)
+        assertEquals(Sync.FirstSyncPreview(Sync.Summary(3, 1, 0), Sync.Summary(3, 1, 0), Sync.Summary(5, 2, 0)), preview)
         assertEquals(
             "This device has 3 cards and 1 deck; your account has 3 cards and 1 deck. They will be merged into 5 cards and 2 decks: " +
                 "nothing is deleted, and for cards in both the larger count is kept. A backup of this device’s data is saved first.",
             Sync.firstSyncMessage(preview),
         )
+    }
+
+    @Test
+    fun countsLoggedGamesAsDataAndNamesThemWhenThereAreSome() {
+        val preview = Sync.firstSyncPreview(data(emptyList(), games = listOf(game("a"))), listOf(remote("game:b", 1, json(game("b")))))!!
+        assertEquals(Sync.FirstSyncPreview(Sync.Summary(0, 0, 1), Sync.Summary(0, 0, 1), Sync.Summary(0, 0, 2)), preview)
+        assertEquals("0 cards, 0 decks and 2 logged games", Sync.describe(preview.merged))
+        assertEquals("1 card, 1 deck and 1 logged game", Sync.describe(Sync.Summary(1, 1, 1)))
     }
 
     @Test
