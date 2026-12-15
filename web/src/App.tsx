@@ -18,6 +18,7 @@ import { TournamentPage, TournamentsPage } from './pages/TournamentsPage';
 // The scanner loads its own code (and text recognition) only when opened.
 const ScanPage = lazy(() => import('./pages/ScanPage').then((m) => ({ default: m.ScanPage })));
 import { StoreProvider, useStore } from './state/Store';
+import { ShortcutsProvider } from './components/Shortcuts';
 import { APP_NAME, COPYRIGHT } from './lib/legal';
 
 // Same tabs, same order as the iOS and Android apps.
@@ -38,8 +39,8 @@ function Nav() {
         <img src="icon-192.png" alt="" width={32} height={32} />
         <span>{APP_NAME}</span>
       </div>
-      {TABS.map((t) => (
-        <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+      {TABS.map((t, i) => (
+        <NavLink key={t.to} to={t.to} end={t.end} aria-keyshortcuts={String(i + 1)} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <Icon name={t.icon} />
           <span>{t.label}</span>
         </NavLink>
@@ -157,14 +158,16 @@ export function App() {
     <StoreProvider>
       <HashRouter>
         <ScrollToTop />
-        <div className="shell">
-          <Nav />
-          <main className="main">
-            <RecoveryNotice />
-            <Content />
-            <Footer />
-          </main>
-        </div>
+        <ShortcutsProvider>
+          <div className="shell">
+            <Nav />
+            <main className="main">
+              <RecoveryNotice />
+              <Content />
+              <Footer />
+            </main>
+          </div>
+        </ShortcutsProvider>
       </HashRouter>
     </StoreProvider>
   );

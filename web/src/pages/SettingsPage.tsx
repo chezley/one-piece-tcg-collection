@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useShortcuts } from '../components/Shortcuts';
 import { PageHeader } from '../components/ui';
 import { BACKUP_APP_ID, parseBackup, type Backup } from '../lib/backup';
 import { APP_NAME } from '../lib/legal';
@@ -13,6 +14,7 @@ export function SettingsPage() {
     catalog, playRates, prices, owned, decks, binderArt, games, replaceCollection, replaceDecks, replaceBinderArt, replaceGames, theme, setTheme,
     marketplace, setMarketplace, quickBuyOnlyMissing, setQuickBuyOnlyMissing, sync,
   } = useStore();
+  const shortcuts = useShortcuts();
   const everywhere = sync.status.state !== 'off' ? ' While you’re signed in, this also changes them on your other devices.' : '';
   const fileInput = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -66,6 +68,21 @@ export function SettingsPage() {
             <option value="light">Light</option>
             <option value="dark">Dark</option>
           </select>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Keyboard</h2>
+        <p className="muted small">With a keyboard, press ? anywhere to see every shortcut: / to search, g then a letter (or 1–7) to change tab, j / k to move through cards and + / − to add copies.</p>
+        <label className="toggle">
+          <input type="checkbox" checked={shortcuts.enabled} onChange={(e) => shortcuts.setEnabled(e.target.checked)} />
+          Keyboard shortcuts
+        </label>
+        <label className="toggle">
+          <input type="checkbox" checked={shortcuts.hint} disabled={!shortcuts.enabled} onChange={(e) => shortcuts.setHint(e.target.checked)} />
+          Show the Shortcuts hint in the corner
+        </label>
+        <div className="button-row">
+          <button type="button" className="btn" onClick={shortcuts.openSheet}>Show all shortcuts</button>
         </div>
       </section>
       <section className="panel">

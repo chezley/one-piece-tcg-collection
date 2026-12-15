@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { cardTrail, usePageKeys } from '../components/Shortcuts';
+import { adjacentCard, copyDelta } from '../lib/shortcuts';
 import { CardImage, Chip, ColorDots, Empty, PageHeader, Stepper } from '../components/ui';
 import { printingOfEntry, printingSplits, quantitiesByPrinting, quantityOf, splitSummary } from '../lib/collection';
 import { rawQuantityOf } from '../lib/grading';
@@ -77,6 +79,21 @@ export function CardPage() {
   const linkedPrinting = (useLocation().state as { printing?: string } | null)?.printing;
   // Which printing the big image shows; reset when navigating to another card.
   const [shown, setShown] = useState<{ cardId: string; printing: string } | null>(null);
+  // Keyboard: ← / → step through the list the card was opened from, + / − add or remove a copy of the art shown.
+  const navigate = useNavigate();
+  const stepCopies = useRef<((delta: 1 | -1) => void) | null>(null);
+  usePageKeys((e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const next = adjacentCard(cardTrail(), id, e.key === 'ArrowRight' ? 1 : -1);
+      if (!next) return false;
+      navigate(`/card/${next}`, { replace: true });
+      return true;
+    }
+    const delta = copyDelta(e.key);
+    if (delta === null || !stepCopies.current) return false;
+    stepCopies.current(delta);
+    return true;
+  });
   if (!card) {
     return (
       <div className="page">
@@ -102,6 +119,7 @@ export function CardPage() {
     .map((o) => o.grading!)
     .sort((a, b) => b.grade - a.grade || Number(!!b.blackLabel) - Number(!!a.blackLabel))[0];
   const showPrinting = (printing: string) => setShown({ cardId: card.id, printing });
+  stepCopies.current = (delta) => setOwnedQuantity(card.id, Math.max(0, shownCopies + delta), shownPrinting);
   // Leaders: show how many sampled decklists use it; others: the Leaders that play it most.
   // All appearances (incl. leader-only events) vs. full decklists (card play rates only).
   const leaderAll = playRates.leaders[card.id];

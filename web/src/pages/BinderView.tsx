@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { usePageKeys } from '../components/Shortcuts';
 import { CardImage, Chip, Modal } from '../components/ui';
 import {
   POCKETS_PER_PAGE,
@@ -51,16 +52,14 @@ export function BinderView({ prefs, onPrefs }: { prefs: BinderPrefs; onPrefs: (p
 
   const go = (delta: number) => setPageIndex(clampPage(page + delta, pages.length));
 
-  // Arrow keys turn pages, unless the user is typing or choosing in a field.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (picking || (e.target instanceof HTMLElement && e.target.closest('input, select, textarea'))) return;
-      if (e.key === 'ArrowLeft') setPageIndex((p) => clampPage(p - 1, pages.length));
-      if (e.key === 'ArrowRight') setPageIndex((p) => clampPage(p + 1, pages.length));
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [pages.length, picking]);
+  // Arrow keys turn pages, Home / End go to the first / last (components/Shortcuts.tsx: never while typing or with a modal open).
+  usePageKeys((e) => {
+    const targets: Record<string, number> = { ArrowLeft: page - 1, ArrowRight: page + 1, Home: 0, End: pages.length - 1 };
+    const target = targets[e.key];
+    if (target === undefined) return false;
+    setPageIndex(clampPage(target, pages.length));
+    return true;
+  });
 
   // Swipe left / right on the page.
   const touchStart = useRef<{ x: number; y: number } | null>(null);
