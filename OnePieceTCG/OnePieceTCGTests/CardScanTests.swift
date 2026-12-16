@@ -28,11 +28,12 @@ final class CardScanTests: XCTestCase {
         XCTAssertEqual(match("E801-001"), ["EB01-001"])
         XCTAssertEqual(match("PR801-OO1"), ["PRB01-001"])
         XCTAssertEqual(match("P001"), ["P-001"])
+        // Real OCR of a card's bottom line: the rarity (SEC) read as digits.
+        XCTAssertEqual(match("The Four Emperors/Straw Hat Crew 0P05-11968 @"), ["OP05-119"])
     }
 
     func testOnlyAcceptsCatalogIDsWholeAndAtTheStartOfAWord() {
         XCTAssertEqual(match("OP99-999"), [])
-        XCTAssertEqual(match("OP05-1190"), [])
         XCTAssertEqual(match("UP-001"), [])
         XCTAssertEqual(match("MONKEY.D.LUFFY 5000 +1000"), [])
         XCTAssertEqual(match(""), [])

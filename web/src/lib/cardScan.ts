@@ -59,8 +59,8 @@ function readTemplate(s: string, start: number, template: string): string | null
     out += mapped;
     i++;
   }
-  // A longer number ("OP05-1190") isn't this card.
-  if (isDigit(s[i])) return null;
+  // Digits right after the number don't rule it out: OCR often glues the
+  // rarity printed next to it on as digits ("OP05-119 SEC" → "OP05-11968").
   return out;
 }
 
