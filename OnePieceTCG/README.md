@@ -95,7 +95,9 @@ is in `OnePieceTCG/OnePieceTCG.entitlements`). Google and Discord open in `ASWeb
 and come back to `logposedeck://auth`. Setup of the server side: `web/README.md` → Accounts.
 
 **Scanner (Collection → Scan)** reads cards with VisionKit's `DataScannerViewController` on the
-device; camera pictures never leave the phone (no privacy-label change). The camera prompt text is
+device; camera pictures never leave the phone (no privacy-label change). The art is picked by
+comparing a photo of the card in the guide with each printing's art (`Catalog/ArtMatch.swift`,
+shared with web and Android): a clear match is added straight away, otherwise you're asked. The camera prompt text is
 `INFOPLIST_KEY_NSCameraUsageDescription`. The website's QR code (`https://logposedeck.com/scan`)
 opens the scanner through **Universal Links**: the App ID needs the **Associated Domains**
 capability (the entitlement lists `applinks:logposedeck.com` and `www.`), and the site must serve

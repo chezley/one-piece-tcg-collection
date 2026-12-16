@@ -26,11 +26,12 @@ describe('matchCardIds', () => {
     expect(match('E801-001')).toEqual(['EB01-001']);
     expect(match('PR801-OO1')).toEqual(['PRB01-001']);
     expect(match('P001')).toEqual(['P-001']);
+    // Real OCR of a card's bottom line: the rarity (SEC) read as digits.
+    expect(match('The Four Emperors/Straw Hat Crew 0P05-11968 @')).toEqual(['OP05-119']);
   });
 
-  it('only accepts catalog IDs, whole and at the start of a word', () => {
+  it('only accepts catalog IDs, at the start of a word', () => {
     expect(match('OP99-999')).toEqual([]);
-    expect(match('OP05-1190')).toEqual([]);
     expect(match('UP-001')).toEqual([]);
     expect(match('MONKEY.D.LUFFY 5000 +1000')).toEqual([]);
     expect(match('')).toEqual([]);

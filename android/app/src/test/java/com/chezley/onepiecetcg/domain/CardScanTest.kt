@@ -33,12 +33,13 @@ class CardScanTest {
         assertEquals(listOf("EB01-001"), match("E801-001"))
         assertEquals(listOf("PRB01-001"), match("PR801-OO1"))
         assertEquals(listOf("P-001"), match("P001"))
+        // Real OCR of a card's bottom line: the rarity (SEC) read as digits.
+        assertEquals(listOf("OP05-119"), match("The Four Emperors/Straw Hat Crew 0P05-11968 @"))
     }
 
     @Test
     fun onlyAcceptsCatalogIdsWholeAndAtTheStartOfAWord() {
         assertEquals(emptyList<String>(), match("OP99-999"))
-        assertEquals(emptyList<String>(), match("OP05-1190"))
         assertEquals(emptyList<String>(), match("UP-001"))
         assertEquals(emptyList<String>(), match("MONKEY.D.LUFFY 5000 +1000"))
         assertEquals(emptyList<String>(), match(""))

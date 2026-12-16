@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, GradeBadge, Modal, PageHeader } from '../components/ui';
+import { guideRect, pickArt, scanDescriptors, artDescriptor } from '../lib/artMatch';
 import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, slabGrading } from '../lib/cardScan';
 import { addOwnedCopies } from '../lib/collection';
 import { addGradedCopy, gradedEntryKey, setGradedQuantity, type Grading } from '../lib/grading';
@@ -20,6 +21,32 @@ import { useStore } from '../state/Store';
 import { GradingForm, emptyDraft, toDraft } from './GradedCopies';
 
 type ScanMode = 'single' | 'continuous';
+
+const artCache = new Map<string, Promise<number[] | null>>();
+
+/** The art-match descriptor of a printing's mirrored art (`art/<printing>.webp`), or null without art. */
+function artReference(printing: string, artIds: Set<string>): Promise<number[] | null> {
+  if (!artIds.has(printing)) return Promise.resolve(null);
+  let cached = artCache.get(printing);
+  if (!cached) {
+    cached = new Promise<number[] | null>((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d');
+        if (!ctx || !c.width) return resolve(null);
+        ctx.drawImage(img, 0, 0);
+        resolve(artDescriptor(ctx.getImageData(0, 0, c.width, c.height)));
+      };
+      img.onerror = () => resolve(null);
+      img.src = `art/${printing}.webp`;
+    });
+    artCache.set(printing, cached);
+  }
+  return cached;
+}
 
 /** A card added by this scanning session, for the tally and its undo. */
 interface TallyEntry {
@@ -33,6 +60,8 @@ interface TallyEntry {
 interface Pending {
   card: Card;
   grading: Grading | null;
+  /** The closest art, preselected. */
+  printing: string;
 }
 
 /** The address the QR code holds: a real path, so app links can match it (see worker/appLinks.ts). */
@@ -91,11 +120,51 @@ type CameraState = 'starting' | 'loading' | 'scanning' | 'paused' | 'denied' | '
 
 interface OcrWorker {
   recognize: (image: HTMLCanvasElement) => Promise<{ data: { text: string } }>;
+  setParameters: (params: Record<string, string>) => Promise<unknown>;
   terminate: () => Promise<unknown>;
 }
 
+/**
+ * The card-number corner of the guide (right 45%, bottom 16%), enlarged,
+ * greyscale and contrast-stretched as dark text on light. Read on its own,
+ * the small number comes through far more often than in the whole frame.
+ */
+function numberCorner(source: HTMLCanvasElement, guide: { x: number; y: number; width: number; height: number }): HTMLCanvasElement {
+  const rx = guide.x + guide.width * 0.55;
+  const ry = guide.y + guide.height * 0.84;
+  const rw = guide.width * 0.45;
+  const rh = guide.height * 0.16;
+  const out = document.createElement('canvas');
+  out.width = 1200;
+  out.height = Math.max(1, Math.round((rh * 1200) / Math.max(1, rw)));
+  const g = out.getContext('2d');
+  if (!g) return out;
+  g.drawImage(source, rx, ry, rw, rh, 0, 0, out.width, out.height);
+  const img = g.getImageData(0, 0, out.width, out.height);
+  const d = img.data;
+  let lo = 255;
+  let hi = 0;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    d[i] = v;
+    sum += v;
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+  }
+  const invert = sum / (d.length / 4) < 128;
+  const span = Math.max(1, hi - lo);
+  for (let i = 0; i < d.length; i += 4) {
+    let v = ((d[i] - lo) * 255) / span;
+    if (invert) v = 255 - v;
+    d[i] = d[i + 1] = d[i + 2] = v;
+  }
+  g.putImageData(img, 0, 0);
+  return out;
+}
+
 function Scanner() {
-  const { catalog, cardsById, owned, addOwnedCopies: addCopies, editCollection } = useStore();
+  const { catalog, cardsById, artIds, owned, addOwnedCopies: addCopies, editCollection } = useStore();
   const catalogIds = useMemo(() => new Set(catalog.cards.map((c) => c.id)), [catalog]);
   const [mode, setMode] = useState<ScanMode>('single');
   const [state, setState] = useState<CameraState>('starting');
@@ -145,9 +214,10 @@ function Scanner() {
     let stopped = false;
     let stream: MediaStream | null = null;
     let worker: OcrWorker | null = null;
+    let numberWorker: OcrWorker | null = null;
     const canvas = document.createElement('canvas');
 
-    const handleText = (text: string) => {
+    const handleText = async (text: string) => {
       const ids = matchCardIds(text, catalogIds);
       const id = stabilizer.current.push(ids);
       if (!id || latest.current.pending) return;
@@ -155,13 +225,22 @@ function Scanner() {
       if (!card) return;
       const slab = parseSlabLabel(text);
       const grading = slab ? slabGrading(slab) : null;
-      if (latest.current.mode === 'continuous') {
-        // Continuous mode adds the standard art; pick other arts in single mode.
-        if (!add(card, card.id, grading)) setNotice(`${scanTallyLabel(card.id, grading ?? undefined)} is already in your collection.`);
+      // Which art: compare the card in the guide with each printing's art (lib/artMatch.ts).
+      const video = videoRef.current;
+      const frame = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height);
+      const rect = guideRect(canvas.width, canvas.height, video?.clientWidth || canvas.width, video?.clientHeight || canvas.height);
+      const scans = frame ? scanDescriptors(frame, rect, slab !== null) : [];
+      const refs = await Promise.all(printingsOf(card).map(async (p) => ({ printing: p, descriptor: await artReference(p, artIds) })));
+      if (stopped) return;
+      const pick = pickArt(refs, scans);
+      if (pick.confident || latest.current.mode === 'continuous') {
+        // Sure of the art (or continuous mode, which never stops to ask): add it straight away.
+        const printing = pick.printing ?? card.id;
+        if (!add(card, printing, grading)) setNotice(`${scanTallyLabel(printing, grading ?? undefined)} is already in your collection.`);
         else setNotice(null);
         navigator.vibrate?.(40);
       } else {
-        setPending({ card, grading });
+        setPending({ card, grading, printing: pick.printing ?? card.id });
         setState('paused');
       }
     };
@@ -169,7 +248,7 @@ function Scanner() {
     const loop = async () => {
       while (!stopped) {
         const video = videoRef.current;
-        if (!worker || !video || latest.current.pending || video.readyState < 2) {
+        if (!worker || !numberWorker || !video || latest.current.pending || video.readyState < 2) {
           await new Promise((r) => setTimeout(r, 300));
           continue;
         }
@@ -179,8 +258,10 @@ function Scanner() {
         canvas.height = Math.round(video.videoHeight * scale);
         canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
         try {
-          const { data } = await worker.recognize(canvas);
-          if (!stopped) handleText(data.text);
+          const rect = guideRect(canvas.width, canvas.height, video.clientWidth || canvas.width, video.clientHeight || canvas.height);
+          const [whole, corner] = await Promise.all([worker.recognize(canvas), numberWorker.recognize(numberCorner(canvas, rect))]);
+          // Awaited: the art comparison reads this frame from the canvas.
+          if (!stopped) await handleText(`${whole.data.text}\n${corner.data.text}`);
         } catch {
           await new Promise((r) => setTimeout(r, 500));
         }
@@ -212,14 +293,15 @@ function Scanner() {
       setState('loading');
       const base = new URL('ocr/', document.baseURI).href;
       const { createWorker } = await import('tesseract.js');
-      worker = (await createWorker('eng', 1 /* LSTM only */, {
-        workerPath: `${base}worker.min.js`,
-        corePath: base,
-        langPath: base.replace(/\/$/, ''),
-        gzip: true,
-      })) as unknown as OcrWorker;
+      const options = { workerPath: `${base}worker.min.js`, corePath: base, langPath: base.replace(/\/$/, ''), gzip: true };
+      // One worker reads the whole frame (number and slab label), one just the number corner.
+      const [w1, w2] = (await Promise.all([createWorker('eng', 1 /* LSTM only */, options), createWorker('eng', 1, options)])) as unknown as OcrWorker[];
+      worker = w1;
+      numberWorker = w2;
+      await numberWorker.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-', tessedit_pageseg_mode: '11' });
       if (stopped) {
         void worker.terminate();
+        void numberWorker.terminate();
         return;
       }
       setState('scanning');
@@ -230,8 +312,9 @@ function Scanner() {
       stopped = true;
       stream?.getTracks().forEach((t) => t.stop());
       void worker?.terminate();
+      void numberWorker?.terminate();
     };
-  }, [catalogIds, cardsById, add]);
+  }, [catalogIds, cardsById, artIds, add]);
 
   const closePending = () => {
     setPending(null);
@@ -251,8 +334,8 @@ function Scanner() {
       </div>
       <p className="muted small">
         {mode === 'single'
-          ? 'Hold a card so its number (bottom right, e.g. OP05-119) is sharp. You pick the art before it’s added.'
-          : 'Show the cards one after another: each is added as the standard art. Take a card out of view before showing another copy of it.'}{' '}
+          ? 'Fit the card in the frame with its number (bottom right, e.g. OP05-119) sharp. It’s added in the art it shows; when the art isn’t clear, you’re asked.'
+          : 'Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.'}{' '}
         Graded slabs are read from the label.
       </p>
       <div className="scan-camera">
@@ -326,7 +409,7 @@ function ConfirmScan({
   onCancel: () => void;
 }) {
   const { card } = pending;
-  const [printing, setPrinting] = useState(card.id);
+  const [printing, setPrinting] = useState(pending.printing);
   const [graded, setGraded] = useState(pending.grading !== null);
   const printings = printingsOf(card);
   return (
