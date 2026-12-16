@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-15T08:43:42Z",
+ "generatedAt": "2026-12-16T05:32:36Z",
  "sets": [
   {
    "id": "ST37",
@@ -893,7 +893,7 @@
      "traits": [],
      "effect": null,
      "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/62ed2318-7f7a-48a0-9d30-439c73f797a1.png",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/3ec74c12-cdd8-4d23-ab17-b50d2f279704.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-008"
     },
@@ -936,7 +936,7 @@
      "traits": [],
      "effect": null,
      "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/6207bcd0-60cf-45bb-9774-a0a9df9230fd.png",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/ca276286-140c-4128-9fcb-df5d17f0f5c6.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-013"
     },
@@ -1026,6 +1026,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/956c4f5b-f099-4855-8ca2-6df5b5bd3e3b.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-024"
+    },
+    {
+     "id": "EB06-025",
+     "name": "Hatchan",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/8b2058b7-46df-4a31-a4e1-71e6efa44cb1.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-025"
     },
     {
      "id": "EB06-033",
