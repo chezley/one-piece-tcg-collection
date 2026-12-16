@@ -1,6 +1,11 @@
 {
  "events": [
   {
+   "slug": "ChinoizeCup%20%23149",
+   "name": "ChinoizeCup #149",
+   "date": "2026-12-15"
+  },
+  {
    "slug": "Versus%20Games'%20Kissimmee%20Regionals",
    "name": "Versus Games' Kissimmee Regionals",
    "date": "2026-12-13"
@@ -29,6 +34,11 @@
    "slug": "ChinoizeCup%20%23145",
    "name": "ChinoizeCup #145",
    "date": "2026-12-07"
+  },
+  {
+   "slug": "Top%20Cut%20Event's%20Peoria%20Treasure%20Cup",
+   "name": "Top Cut Event's Peoria Treasure Cup",
+   "date": "2026-12-06"
   },
   {
    "slug": "Top%20Cut%20Event's%20Peoria%20Regionals",
