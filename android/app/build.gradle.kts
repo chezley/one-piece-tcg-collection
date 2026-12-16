@@ -115,6 +115,9 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.text.recognition)
+    // Friend QR codes (ui/decks/FriendQr.kt): reading them (ML Kit, on-device) and drawing yours (ZXing).
+    implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.zxing.core)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)

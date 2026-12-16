@@ -86,16 +86,18 @@ object Friends {
         "rate_limited" to "Too many attempts. Please wait a few minutes and try again.",
         "unauthorized" to "You’ve been signed out. Please sign in again.",
         "unavailable" to "Friends aren’t available right now. Please try again later.",
+        "not_a_friend_code" to "That QR code isn’t a friend code. Scan the code in your friend’s Add friend screen.",
     )
     const val ERROR_FALLBACK = "That didn’t work. Please try again."
 
     fun errorMessage(code: String): String = ERRORS[code] ?: ERROR_FALLBACK
 
-    private val LINK = Regex("""[?&]friend=([A-Za-z0-9-]+)""")
+    private val LINK = Regex("""(?:[?&]friend=|/friend/)([A-Za-z0-9-]+)""")
 
     /**
-     * The friend code in what the user typed or pasted: the code itself in any case, with spaces or
-     * dashes ("k7qm-2xpa"), or an invite link (…?friend=K7QM2XPA). Null when there's none.
+     * The friend code in what the user typed, pasted or scanned (a friend QR code holds the invite
+     * link): the code itself in any case, with spaces or dashes ("k7qm-2xpa"), or an invite link
+     * (…/friend/K7QM2XPA, or the older …?friend=K7QM2XPA). Null when there's none.
      */
     fun parseCode(input: String): String? {
         val text = input.trim()
@@ -108,7 +110,7 @@ object Friends {
     fun formatCode(code: String): String = if (code.length == CODE_LENGTH) "${code.take(4)}-${code.drop(4)}" else code
 
     /** The link that opens My games on the website and offers to add the code's owner. */
-    fun inviteLink(code: String, origin: String = Account.API_ORIGIN): String = "$origin/#/games?friend=$code"
+    fun inviteLink(code: String, origin: String = Account.API_ORIGIN): String = "$origin/friend/$code"
 
     /** How a friend is named in the apps. */
     fun name(friend: Friend?): String = name(friend?.name)

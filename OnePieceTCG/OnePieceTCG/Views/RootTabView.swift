@@ -57,6 +57,10 @@ struct RootTabView: View {
         .onChange(of: links.scannerOpen) { _, open in
             if open { tab = .collection }
         }
+        // https://logposedeck.com/friend/<CODE> (an invite link or friend QR code) opens Add friend.
+        .sheet(item: Binding(get: { links.friendCode.map(FriendLink.init) }, set: { links.friendCode = $0?.code })) { link in
+            NavigationStack { AddFriendView(initialCode: link.code) }
+        }
         // Fetch the daily play-rate / matchup, price, tournament and spoiler refresh for the next launch.
         .task {
             await PlayRateStore.refreshCache()
@@ -66,6 +70,12 @@ struct RootTabView: View {
             await SpoilerStore.refreshCache()
         }
     }
+}
+
+/// A friend link's code, for `.sheet(item:)`.
+private struct FriendLink: Identifiable {
+    let code: String
+    var id: String { code }
 }
 
 #Preview {

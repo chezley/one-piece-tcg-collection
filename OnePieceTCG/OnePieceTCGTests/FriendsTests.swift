@@ -33,6 +33,8 @@ final class FriendsTests: XCTestCase {
 
     func testReadsTheCodeInAnInviteLink() {
         XCTAssertEqual(Friends.parseCode("https://logposedeck.com/#/games?friend=K7QM2XPA"), "K7QM2XPA")
+        XCTAssertEqual(Friends.parseCode("https://logposedeck.com/friend/K7QM2XPA"), "K7QM2XPA")
+        XCTAssertEqual(Friends.parseCode("https://optcg-develop.chezley-1997.workers.dev/friend/k7qm-2xpa/"), "K7QM2XPA")
         XCTAssertEqual(Friends.parseCode(Friends.inviteLink("K7QM2XPA")), "K7QM2XPA")
     }
 
@@ -43,6 +45,9 @@ final class FriendsTests: XCTestCase {
         XCTAssertNil(Friends.parseCode("K7QM2XPI"))
         XCTAssertNil(Friends.parseCode(""))
         XCTAssertNil(Friends.parseCode("https://logposedeck.com/#/games"))
+        XCTAssertNil(Friends.parseCode("https://logposedeck.com/scan"))
+        XCTAssertNil(Friends.parseCode("https://logposedeck.com/friend/"))
+        XCTAssertNil(Friends.parseCode("https://example.com/K7QM2XPA"))
     }
 
     func testFormatsACodeInTwoHalves() {
@@ -51,8 +56,8 @@ final class FriendsTests: XCTestCase {
     }
 
     func testMakesInviteLinksToMyGames() {
-        XCTAssertEqual(Friends.inviteLink("K7QM2XPA"), "https://logposedeck.com/#/games?friend=K7QM2XPA")
-        XCTAssertEqual(Friends.inviteLink("K7QM2XPA", origin: "https://example.dev"), "https://example.dev/#/games?friend=K7QM2XPA")
+        XCTAssertEqual(Friends.inviteLink("K7QM2XPA"), "https://logposedeck.com/friend/K7QM2XPA")
+        XCTAssertEqual(Friends.inviteLink("K7QM2XPA", origin: "https://example.dev"), "https://example.dev/friend/K7QM2XPA")
     }
 
     // MARK: names and errors
@@ -66,6 +71,7 @@ final class FriendsTests: XCTestCase {
 
     func testExplainsErrorCodes() {
         XCTAssertEqual(Friends.errorMessage("self"), "That’s your own friend code.")
+        XCTAssertEqual(Friends.errorMessage("not_a_friend_code"), "That QR code isn’t a friend code. Scan the code in your friend’s Add friend screen.")
         XCTAssertEqual(Friends.errorMessage("whatever"), "That didn’t work. Please try again.")
     }
 

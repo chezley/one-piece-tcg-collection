@@ -191,11 +191,19 @@ struct MyGamesView: View {
     }
 }
 
-/// Add a friend by code or invite link; your own code, invite link and name.
-private struct AddFriendView: View {
+/// Add a friend by code, invite link or QR code; your own code, invite link, QR code and name.
+/// Also opened by a friend link or QR code scanned with the phone's camera (AppLinks, RootTabView).
+struct AddFriendView: View {
     @ObservedObject var friendsStore: FriendsStore
     @Environment(\.dismiss) private var dismiss
-    @State private var input = ""
+    @State private var input: String
+    @State private var scanning = false
+    @State private var showingQR = false
+
+    init(friendsStore: FriendsStore = .shared, initialCode: String? = nil) {
+        self.friendsStore = friendsStore
+        _input = State(initialValue: initialCode.map(Friends.formatCode) ?? "")
+    }
     @State private var name = ""
     @State private var message: String?
     @State private var busy = false
@@ -209,20 +217,38 @@ private struct AddFriendView: View {
                     .autocorrectionDisabled()
                 Button("Add friend") {
                     guard let code = Friends.parseCode(input) else { return }
-                    act {
-                        let result = await friendsStore.add(code: code)
-                        if result.hasSuffix("is now your friend.") { input = "" }
-                        return result
-                    }
+                    add(code)
                 }
                 .disabled(Friends.parseCode(input) == nil || busy)
+                Button {
+                    message = nil
+                    scanning.toggle()
+                } label: {
+                    Label(scanning ? "Stop scanning" : "Scan QR code", systemImage: "qrcode.viewfinder")
+                }
+                .disabled(busy)
+                if scanning {
+                    FriendQRScannerView(onCode: { code in
+                        scanning = false
+                        input = Friends.formatCode(code)
+                        add(code)
+                    }, onOther: { message = Friends.errorMessage("not_a_friend_code") })
+                }
             } header: {
                 Text("Add a friend")
+            } footer: {
+                if friendsStore.status == .signedOut {
+                    Text("Sign in (Settings → Account) to add friends.")
+                }
             }
             if let overview = friendsStore.overview {
                 Section("Your friend code") {
                     Text(Friends.formatCode(overview.code)).font(.title3.monospaced().weight(.semibold)).textSelection(.enabled)
                     ShareLink(item: Friends.inviteLink(overview.code)) { Label("Share invite link", systemImage: "square.and.arrow.up") }
+                    Button { showingQR.toggle() } label: {
+                        Label(showingQR ? "Hide QR code" : "Show QR code", systemImage: "qrcode")
+                    }
+                    if showingQR { FriendQRCodeView(code: overview.code) }
                     Button("Copy code") {
                         UIPasteboard.general.string = overview.code
                         message = "Code copied."
@@ -248,9 +274,18 @@ private struct AddFriendView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         .onAppear { name = friendsStore.overview?.name ?? "" }
+        .task { if friendsStore.overview == nil { await friendsStore.reload() } }
         .confirmationDialog("Make a new code? Your old code and invite links stop working. Your friends stay.",
                             isPresented: $confirmingNewCode, titleVisibility: .visible) {
             Button("New code", role: .destructive) { act { await friendsStore.newCode() } }
+        }
+    }
+
+    private func add(_ code: String) {
+        act {
+            let result = await friendsStore.add(code: code)
+            if result.hasSuffix("is now your friend.") { input = "" }
+            return result
         }
     }
 

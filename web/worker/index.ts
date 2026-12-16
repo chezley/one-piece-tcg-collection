@@ -1,6 +1,7 @@
 // Entry point of the stage Workers (web/wrangler.jsonc). /api/* runs here (the accounts API, api.ts,
 // and the anonymous practice statistics, practice.ts);
-// /scan and the app-link files in /.well-known (appLinks.ts, the scanner's QR hand-off);
+// /scan, /friend/<CODE> and the app-link files in /.well-known (appLinks.ts: the scanner's QR
+// hand-off and friend invite links / QR codes);
 // everything else is the static website in dist/, served by the assets binding.
 
 import { accountsUnavailable, handleApi } from './api';
@@ -13,7 +14,9 @@ import type { Env } from './env';
 export default {
   async fetch(request: Request, rawEnv: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/scan' || url.pathname === '/scan/') return handleAppLinks(request, rawEnv)!;
+    if (url.pathname === '/scan' || url.pathname === '/scan/' || url.pathname.startsWith('/friend/')) {
+      return handleAppLinks(request, rawEnv) ?? rawEnv.ASSETS.fetch(request);
+    }
     if (url.pathname.startsWith('/.well-known/') || url.pathname === '/apple-app-site-association') {
       // The Team ID may live in the Secrets Store (it's shared with Sign in with Apple).
       return handleAppLinks(request, await resolveSecrets(rawEnv)) ?? rawEnv.ASSETS.fetch(request);

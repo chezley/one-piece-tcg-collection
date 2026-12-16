@@ -47,12 +47,13 @@ export interface FriendGame {
 const CODE = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`);
 
 /**
- * The friend code in what the user typed or pasted: the code itself in any case, with spaces or
- * dashes ("k7qm-2xpa"), or an invite link (…?friend=K7QM2XPA). Null when there's none.
+ * The friend code in what the user typed, pasted or scanned (a friend QR code holds the invite
+ * link): the code itself in any case, with spaces or dashes ("k7qm-2xpa"), or an invite link
+ * (…/friend/K7QM2XPA, or the older …?friend=K7QM2XPA). Null when there's none.
  */
 export function parseFriendCode(input: string): string | null {
   const text = input.trim();
-  const fromLink = text.match(/[?&]friend=([A-Za-z0-9-]+)/);
+  const fromLink = text.match(/(?:[?&]friend=|\/friend\/)([A-Za-z0-9-]+)/);
   const code = (fromLink ? fromLink[1] : text).toUpperCase().replace(/[\s-]/g, '');
   return CODE.test(code) ? code : null;
 }
@@ -62,9 +63,12 @@ export function formatFriendCode(code: string): string {
   return code.length === CODE_LENGTH ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
 }
 
-/** The link that opens My games on the website and offers to add the code's owner. */
+/**
+ * The invite link, also what a friend QR code holds (ticket #214). It opens the add-friend screen
+ * in the app when installed (app links: web/worker/appLinks.ts), else My games on the website.
+ */
 export function inviteLink(code: string, origin: string = API_ORIGIN): string {
-  return `${origin}/#/games?friend=${code}`;
+  return `${origin}/friend/${code}`;
 }
 
 /** How a friend is named in the apps. */
@@ -80,6 +84,7 @@ export const FRIEND_ERRORS: Record<string, string> = {
   rate_limited: 'Too many attempts. Please wait a few minutes and try again.',
   unauthorized: 'You’ve been signed out. Please sign in again.',
   unavailable: 'Friends aren’t available right now. Please try again later.',
+  not_a_friend_code: 'That QR code isn’t a friend code. Scan the code in your friend’s Add friend screen.',
 };
 export const FRIEND_ERROR_FALLBACK = 'That didn’t work. Please try again.';
 
