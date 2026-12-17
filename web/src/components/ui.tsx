@@ -154,7 +154,7 @@ export function Stepper({
 }) {
   return (
     <div className="stepper" role="group" aria-label={label}>
-      <button type="button" onClick={onDecrement} disabled={!canDecrement} aria-label={`Remove one ${label}`}>
+      <button type="button" onClick={onDecrement} disabled={!canDecrement} aria-label={`Remove one ${label}`} data-key-remove>
         −
       </button>
       <span className="stepper-value">{value}</span>
@@ -163,7 +163,7 @@ export function Stepper({
           ({total})
         </span>
       )}
-      <button type="button" onClick={onIncrement} disabled={!canIncrement} aria-label={`Add one ${label}`}>
+      <button type="button" onClick={onIncrement} disabled={!canIncrement} aria-label={`Add one ${label}`} data-key-add>
         +
       </button>
     </div>

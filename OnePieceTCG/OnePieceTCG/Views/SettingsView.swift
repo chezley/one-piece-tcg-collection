@@ -35,6 +35,8 @@ struct SettingsView: View {
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
     @AppStorage(Marketplace.storageKey) private var marketRaw = Marketplace.default.rawValue
     @AppStorage(Marketplace.onlyMissingKey) private var quickBuyOnlyMissing = false
+    @AppStorage(Shortcuts.enabledKey) private var shortcutsOn = true
+    @State private var showingShortcuts = false
     @State private var counts = (owned: 0, decks: 0, cards: 0, sets: 0)
     @State private var exportDocument: BackupDocument?
     @State private var isExporting = false
@@ -61,6 +63,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Keyboard shortcuts", isOn: $shortcutsOn)
+                    Button("Show all shortcuts") { showingShortcuts = true }
+                        .sheet(isPresented: $showingShortcuts) { ShortcutsSheet() }
+                } header: {
+                    Text("Keyboard")
+                } footer: {
+                    Text("With a hardware keyboard, ⌘1 to ⌘7 switch tabs and ⌘/ shows every shortcut. Hold ⌘ to see them all.")
+                }
+
+                Section {
                     Picker("Marketplace", selection: $marketRaw) {
                         ForEach(Marketplace.allCases) { Text("\($0.name) (\($0.region))").tag($0.rawValue) }
                     }
@@ -70,7 +82,7 @@ struct SettingsView: View {
                 } footer: {
                     Text(marketRaw == Marketplace.tcgplayer.rawValue
                          ? "Card prices come from TCGplayer. Quick buy in the deck builder opens TCGplayer Mass Entry straight away with your list filled in. Alternate arts are requested as \"(Parallel)\"."
-                         : "Prices are the lowest Cardmarket listing; arts Cardmarket can’t be matched to (some alternate arts, reprints, promos) show TCGplayer prices. Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.")
+                         : "Prices are the lowest Cardmarket listing; arts Cardmarket can’t be matched to (some alternate arts, reprints, promos) show TCGplayer prices. Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. Each line names the art’s version and expansion on Cardmarket, e.g. \"1x Sanji OP12-070 (V.2) (Legacy of the Master)\"; reprints are requested as any version.")
                 }
 
                 Section {

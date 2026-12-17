@@ -5,12 +5,14 @@
 // offers its own users:
 //
 // - Cardmarket: Wants → create a wants list → "Add deck list", which takes
-//   one card per line: `1x Roronoa Zoro OP01-025 (V.2)`. The card number must
-//   not be in brackets; `(V.n)` picks a version (V.1 = standard art, V.2… the
-//   parallels in release order). Without a version Cardmarket takes any.
-//   In practice (tested 2026-12) the import drops the version and expansion
-//   of One Piece lines, whatever the format, so alt arts must be fixed in
-//   the wants list or added from their product page (`productUrl`).
+//   one card per line: `1x Sanji OP12-070 (V.2) (Legacy of the Master)`.
+//   The card number must not be in brackets. The version only sticks when
+//   the expansion follows it (tested 2026-12: without it the import drops
+//   the version and takes any art). Versions are numbered per Cardmarket
+//   expansion, so both come from the art's own product link
+//   (`Legacy-of-the-Master/Sanji-OP12-070-V2`, see `cardmarketProduct`).
+//   Without a link we fall back to V.1 = standard art, V.2… the parallels
+//   in release order, with no expansion (which Cardmarket may ignore).
 //   We copy the list to the clipboard and open the Wants page.
 // - TCGplayer: Mass Entry, which can be pre-filled from the URL
 //   (`c=` lines separated by `||`). From there the user adds the matches to
@@ -61,7 +63,35 @@ export function cardmarketVersion(printingId: string): number | null {
   return m[1] === 'p' ? Number(m[2]) + 1 : null;
 }
 
-export function cardmarketLine({ card, printingId, quantity }: BuyLine): string {
+/**
+ * Expansion and version of a printing's Cardmarket product, read from its
+ * product link (`Legacy-of-the-Master/Sanji-OP12-070-V2` →
+ * "Legacy of the Master", 2; no `-Vn` → 1). Null without a usable link.
+ */
+export function cardmarketProduct(link?: PrintingLinks): { expansion: string; version: number } | null {
+  const m = /^([^/]+)\/[^/]*?(?:-V(\d+))?$/.exec(link?.cardmarket ?? '');
+  if (!m) return null;
+  return { expansion: CARDMARKET_EXPANSION_NAMES[m[1]] ?? m[1].replace(/-/g, ' '), version: m[2] ? Number(m[2]) : 1 };
+}
+
+/**
+ * Cardmarket expansions whose name the link slug loses punctuation from. The
+ * import matches the name exactly (tested 2026-12: "Adventure on Kamis
+ * Island" fails, and Cardmarket writes "Kami’s" with a curly apostrophe), so these are spelled out. Same table on iOS and Android.
+ */
+export const CARDMARKET_EXPANSION_NAMES: Record<string, string> = {
+  'Adventure-on-Kamis-Island': "Adventure on Kami’s Island",
+  'The-Azure-Seas-Seven': "The Azure Sea’s Seven",
+};
+
+/**
+ * One wants-list line. With the art's product link (`links`, by printing ID)
+ * it names Cardmarket's own version and expansion, which the import needs
+ * to keep the version: `1x Sanji OP12-070 (V.2) (Legacy of the Master)`.
+ */
+export function cardmarketLine({ card, printingId, quantity }: BuyLine, links?: Record<string, PrintingLinks>): string {
+  const product = cardmarketProduct(links?.[printingId]);
+  if (product) return `${quantity}x ${card.name} ${card.id} (V.${product.version}) (${product.expansion})`;
   const version = cardmarketVersion(printingId);
   return `${quantity}x ${card.name} ${card.id}${version === null ? '' : ` (V.${version})`}`;
 }
@@ -72,8 +102,8 @@ export function tcgplayerLine({ card, printingId, quantity }: BuyLine): string {
   return `${quantity} ${card.name}${parallel} [${card.set}]`;
 }
 
-export function wantsListText(market: Marketplace, lines: BuyLine[]): string {
-  return lines.map(market === 'cardmarket' ? cardmarketLine : tcgplayerLine).join('\n');
+export function wantsListText(market: Marketplace, lines: BuyLine[], links?: Record<string, PrintingLinks>): string {
+  return lines.map((l) => (market === 'cardmarket' ? cardmarketLine(l, links) : tcgplayerLine(l))).join('\n');
 }
 
 export function tcgplayerMassEntryUrl(lines: BuyLine[]): string {

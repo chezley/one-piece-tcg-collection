@@ -2,6 +2,14 @@ package com.chezley.onepiecetcg
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.KeyboardShortcutInfo
+import android.view.Menu
+import com.chezley.onepiecetcg.domain.Legal
+import com.chezley.onepiecetcg.domain.Shortcuts
+import com.chezley.onepiecetcg.navigation.KeyboardShortcuts
+import com.chezley.onepiecetcg.navigation.OnePieceDestination
 import com.chezley.onepiecetcg.domain.Account
 import com.chezley.onepiecetcg.data.db.AppDatabase
 import com.chezley.onepiecetcg.ui.components.DataRecoveryNotice
@@ -69,18 +77,41 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { graph.sync.sync() }
     }
 
+    /** Ctrl+1 to Ctrl+7 and Ctrl+/ from a hardware keyboard, whatever has focus (domain/Shortcuts.kt). */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && AppGraph.get(applicationContext).settings.shortcutsEnabled.value) {
+            val char = event.getUnicodeChar(0).takeIf { it > 0 }?.toChar()
+            val action = Shortcuts.match(char, event.isCtrlPressed, event.isAltPressed, event.isMetaPressed)
+            if (action != null && KeyboardShortcuts.send(action)) return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    /** Lists the app's shortcuts in Android's keyboard shortcuts helper (Meta+/). */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        if (!AppGraph.get(applicationContext).settings.shortcutsEnabled.value) return
+        val items = listOf(KeyboardShortcutInfo("Show shortcuts", KeyEvent.KEYCODE_SLASH, KeyEvent.META_CTRL_ON)) +
+            OnePieceDestination.entries.mapIndexed { index, tab -> KeyboardShortcutInfo(tab.label, KeyEvent.KEYCODE_1 + index, KeyEvent.META_CTRL_ON) }
+        data.add(KeyboardShortcutGroup(Legal.APP_NAME, items))
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleSignInCallback(intent)
         handleAppLink(intent)
     }
 
-    /** https://logposedeck.com/scan (the website's QR code) opens the scanner, also from a cold start. */
+    /**
+     * https://logposedeck.com/scan (the website's QR code) opens the scanner, and
+     * https://logposedeck.com/friend/<CODE> (an invite link or friend QR code) Add friend, also from a cold start.
+     */
     private fun handleAppLink(intent: Intent?) {
         val uri = intent?.data ?: return
-        if (!AppLinks.isScanLink(uri.scheme, uri.host, uri.path)) return
+        val friendCode = AppLinks.friendCode(uri.scheme, uri.host, uri.path)
+        if (friendCode == null && !AppLinks.isScanLink(uri.scheme, uri.host, uri.path)) return
         setIntent(Intent(intent).setData(null))
-        AppLinks.requestScanner()
+        if (friendCode != null) AppLinks.requestFriend(friendCode) else AppLinks.requestScanner()
     }
 
     /** Finishes a sign-in when the browser returns to logposedeck://auth?…. */

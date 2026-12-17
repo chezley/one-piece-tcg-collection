@@ -43,6 +43,8 @@ class FriendsTest {
 
     @Test fun `reads the code in an invite link`() {
         assertEquals("K7QM2XPA", Friends.parseCode("https://logposedeck.com/#/games?friend=K7QM2XPA"))
+        assertEquals("K7QM2XPA", Friends.parseCode("https://logposedeck.com/friend/K7QM2XPA"))
+        assertEquals("K7QM2XPA", Friends.parseCode("https://optcg-develop.chezley-1997.workers.dev/friend/k7qm-2xpa/"))
         assertEquals("K7QM2XPA", Friends.parseCode(Friends.inviteLink("K7QM2XPA")))
     }
 
@@ -53,6 +55,9 @@ class FriendsTest {
         assertNull(Friends.parseCode("K7QM2XPI"))
         assertNull(Friends.parseCode(""))
         assertNull(Friends.parseCode("https://logposedeck.com/#/games"))
+        assertNull(Friends.parseCode("https://logposedeck.com/scan"))
+        assertNull(Friends.parseCode("https://logposedeck.com/friend/"))
+        assertNull(Friends.parseCode("https://example.com/K7QM2XPA"))
     }
 
     @Test fun `formats a code in two halves`() {
@@ -61,8 +66,8 @@ class FriendsTest {
     }
 
     @Test fun `makes invite links to My games`() {
-        assertEquals("https://logposedeck.com/#/games?friend=K7QM2XPA", Friends.inviteLink("K7QM2XPA"))
-        assertEquals("https://example.dev/#/games?friend=K7QM2XPA", Friends.inviteLink("K7QM2XPA", "https://example.dev"))
+        assertEquals("https://logposedeck.com/friend/K7QM2XPA", Friends.inviteLink("K7QM2XPA"))
+        assertEquals("https://example.dev/friend/K7QM2XPA", Friends.inviteLink("K7QM2XPA", "https://example.dev"))
     }
 
     // names and errors
@@ -76,6 +81,7 @@ class FriendsTest {
 
     @Test fun `explains error codes`() {
         assertEquals("That’s your own friend code.", Friends.errorMessage("self"))
+        assertEquals("That QR code isn’t a friend code. Scan the code in your friend’s Add friend screen.", Friends.errorMessage("not_a_friend_code"))
         assertEquals("That didn’t work. Please try again.", Friends.errorMessage("whatever"))
     }
 

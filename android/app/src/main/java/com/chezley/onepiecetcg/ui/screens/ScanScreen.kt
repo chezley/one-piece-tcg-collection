@@ -3,7 +3,11 @@
 package com.chezley.onepiecetcg.ui.screens
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Matrix
+import android.graphics.drawable.BitmapDrawable
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,6 +16,7 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +55,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -57,21 +67,35 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.data.model.Card
+import coil.imageLoader
+import coil.request.ImageRequest
+import coil.request.SuccessResult
+import com.chezley.onepiecetcg.domain.ArtMatch
 import com.chezley.onepiecetcg.domain.CardScan
+import com.chezley.onepiecetcg.domain.CertInfo
+import com.chezley.onepiecetcg.domain.CertLookup
 import com.chezley.onepiecetcg.domain.Grading
 import com.chezley.onepiecetcg.domain.ScanStabilizer
 import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
 
 // Collection → Scan: add cards by pointing the camera at them. Same screen as
 // web/src/pages/ScanPage.tsx and OnePieceTCG/Views/ScanView.swift. CameraX shows
 // the camera; ML Kit reads the text on-device; domain/CardScan.kt finds the card
-// number and a slab's label. Opens from Collection and from the website's QR
+// number and a slab's label, and domain/ArtMatch.kt picks the art by comparing
+// the card in the guide with each printing's art. Opens from Collection and from the website's QR
 // code (https://logposedeck.com/scan, an App Link: see MainActivity).
+// A PSA slab's cert number is looked up online (domain/CertLookup.kt, through the
+// website's /api/cert/psa/<cert>): PSA's answer sets the grade, the card and narrows the art.
 
 /** Scan modes, like the website's. */
 enum class ScanMode(val title: String) { SINGLE("One at a time"), CONTINUOUS("Continuous") }
@@ -79,8 +103,36 @@ enum class ScanMode(val title: String) { SINGLE("One at a time"), CONTINUOUS("Co
 /** A card added by this scanning session, for the tally and its undo. */
 private data class TallyEntry(val n: Int, val card: Card, val printing: String, val grading: Grading?)
 
-/** A read waiting for the user to confirm (single mode). */
-private data class PendingScan(val card: Card, val grading: Grading?)
+/** A read waiting for the user to confirm (single mode, when the art isn't clear); [printing] is the best guess. */
+private data class PendingScan(val card: Card, val grading: Grading?, val printing: String, val cert: CertInfo? = null)
+
+/** A camera frame the text was read from, upright, and the size of the view showing it. */
+private class ScanFrame(val pixels: ArtMatch.Pixels, val viewW: Int, val viewH: Int)
+
+/** Art descriptors of printings, kept while the app runs (null: the art couldn't be loaded). */
+private val artCache = mutableMapOf<String, DoubleArray?>()
+
+/** The descriptor of a printing's art, downloaded once. */
+private suspend fun artReference(context: Context, card: Card, printing: String): DoubleArray? {
+    synchronized(artCache) { if (artCache.containsKey(printing)) return artCache[printing] }
+    val url = card.printingImageUrl(printing) ?: return null
+    val request = ImageRequest.Builder(context).data(url).allowHardware(false).build()
+    val result = context.imageLoader.execute(request)
+    val bitmap = ((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap ?: return null
+    val descriptor = withContext(Dispatchers.Default) { ArtMatch.artDescriptor(pixelsOf(bitmap, 240)) }
+    synchronized(artCache) { artCache[printing] = descriptor }
+    return descriptor
+}
+
+/** The bitmap's pixels, scaled down to at most [maxWidth] wide (the comparison is coarse). */
+private fun pixelsOf(bitmap: Bitmap, maxWidth: Int): ArtMatch.Pixels {
+    val small = if (bitmap.width > maxWidth) {
+        Bitmap.createScaledBitmap(bitmap, maxWidth, maxOf(1, bitmap.height * maxWidth / bitmap.width), true)
+    } else bitmap
+    val argb = IntArray(small.width * small.height)
+    small.getPixels(argb, 0, small.width, 0, 0, small.width, small.height)
+    return ArtMatch.Pixels(argb, small.width, small.height)
+}
 
 /** Frames are read at most this often, so the stabiliser's counts mean the same time as on the website. */
 private const val FRAME_INTERVAL_MS = 300L
@@ -109,6 +161,8 @@ fun ScanScreen(onBack: () -> Unit) {
     val tally = remember { mutableStateListOf<TallyEntry>() }
     var counter by remember { mutableStateOf(0) }
     val stabilizer = remember { ScanStabilizer(2, 3) }
+    // True while the art of a read card is being compared: the camera waits.
+    var resolving by remember { mutableStateOf(false) }
 
     /** Adds a scan; notes it when that slab (same cert number) is already in the collection. */
     fun add(card: Card, printing: String, grading: Grading?) {
@@ -138,12 +192,44 @@ fun ScanScreen(onBack: () -> Unit) {
         }
     }
 
-    val onText by rememberUpdatedState { text: String ->
+    val onText by rememberUpdatedState { text: String, frame: ScanFrame? ->
         val id = stabilizer.push(CardScan.matchCardIds(text, cards.keys))
-        val card = id?.let { cards[it] }
-        if (card != null && pending == null) {
-            val grading = CardScan.parseSlabLabel(text)?.toGrading()
-            if (mode == ScanMode.CONTINUOUS) add(card, card.id, grading) else pending = PendingScan(card, grading)
+        val readCard = id?.let { cards[it] }
+        if (readCard != null && pending == null && !resolving) {
+            val slab = CardScan.parseSlabLabel(text)
+            resolving = true
+            scope.launch {
+                var card: Card = readCard
+                var grading = slab?.toGrading()
+                // A PSA slab: PSA's records give the grade, the card and the art's variety (domain/CertLookup.kt);
+                // without them, the variety printed on the label narrows the art.
+                val cert = if (CertLookup.canLookUp(slab)) CertLookup.lookUpCached(slab!!.certNumber!!) else null
+                if (cert != null) {
+                    grading = CertLookup.grading(cert, slab)
+                    CertLookup.cardId(cert, cards.keys)?.let { cards[it] }?.let { card = it }
+                }
+                val choice = CertLookup.printingChoice(card.id, card.variants, card.variantRarities, cert, slab)
+                // Which art: compare the card in the guide with each printing's art (domain/ArtMatch.kt).
+                // One printing left (PSA's variety settled it): pickArt is sure of it.
+                val only = choice.printings.firstOrNull()
+                val pick = coroutineScope {
+                    val refs = choice.printings.map { p -> async { ArtMatch.Reference(p, artReference(context, card, p)) } }.awaitAll()
+                    withContext(Dispatchers.Default) {
+                        val scans = frame?.let {
+                            val rect = ArtMatch.guideRect(
+                                it.pixels.width.toDouble(), it.pixels.height.toDouble(),
+                                it.viewW.toDouble(), it.viewH.toDouble(),
+                            )
+                            ArtMatch.scanDescriptors(it.pixels, rect, slab != null)
+                        }.orEmpty()
+                        ArtMatch.pickArt(refs, scans)
+                    }
+                }
+                // Sure of the art (or continuous mode, which never stops to ask): add it straight away.
+                if (pick.confident || mode == ScanMode.CONTINUOUS) add(card, pick.printing ?: only ?: card.id, grading)
+                else pending = PendingScan(card, grading, pick.printing ?: only ?: card.id, cert)
+                resolving = false
+            }
         }
     }
 
@@ -159,16 +245,16 @@ fun ScanScreen(onBack: () -> Unit) {
             }
             item {
                 Text(
-                    (if (mode == ScanMode.SINGLE) "Hold a card so its number (bottom right, e.g. OP05-119) is sharp. You pick the art before it's added."
-                    else "Show the cards one after another: each is added as the standard art. Take a card out of view before showing another copy of it.") +
-                        " Graded slabs are read from the label.",
+                    (if (mode == ScanMode.SINGLE) "Fit the card in the frame so its number (bottom right, e.g. OP05-119) is sharp. It's added in the art it shows; when the art isn't clear, you're asked."
+                    else "Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.") +
+                        " Graded slabs are read from the label; PSA cert numbers are checked online.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             item {
                 Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f), contentAlignment = Alignment.Center) {
                     when {
-                        hasCamera -> CameraTextReader(paused = pending != null, onText = { onText(it) })
+                        hasCamera -> CameraTextReader(paused = pending != null || resolving, onText = { text, frame -> onText(text, frame) })
                         asked -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("The scanner needs the camera. Allow it in the app's settings, or tap below.")
                             Button(onClick = { permission.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
@@ -210,14 +296,19 @@ fun ScanScreen(onBack: () -> Unit) {
 @Composable
 private fun ConfirmScanDialog(scan: PendingScan, onAdd: (String, Grading?) -> Unit, onCancel: () -> Unit) {
     val card = scan.card
-    var printing by remember { mutableStateOf(card.id) }
+    var printing by remember { mutableStateOf(scan.printing) }
     var editGrading by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text("${card.id} · ${card.name}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                scan.grading?.let { Text("Slab label read: ${it.badge}" + (it.certNumber?.let { c -> " · Cert $c" } ?: "")) }
+                scan.grading?.let {
+                    Text((if (scan.cert != null) "PSA cert checked: " else "Slab label read: ") + it.badge + (it.certNumber?.let { c -> " · Cert $c" } ?: ""))
+                }
+                scan.cert?.let { CertLookup.summary(it) }?.takeIf { it.isNotEmpty() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall)
+                }
                 GradedCardImage(card, 140.dp, printing, scan.grading)
                 if (card.printings.size > 1) {
                     Text("Which art is it?", style = MaterialTheme.typography.bodySmall)
@@ -253,9 +344,13 @@ private fun ConfirmScanDialog(scan: PendingScan, onAdd: (String, Grading?) -> Un
     }
 }
 
-/** Camera preview that reads the text in view (ML Kit, on-device) and passes it to [onText]. */
+/**
+ * Camera preview with the card guide, that reads the text in view (ML Kit,
+ * on-device) and passes it to [onText] — with the frame when it may hold a card
+ * number, for the art comparison.
+ */
 @Composable
-private fun CameraTextReader(paused: Boolean, onText: (String) -> Unit) {
+private fun CameraTextReader(paused: Boolean, onText: (String, ScanFrame?) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnText by rememberUpdatedState(onText)
@@ -278,8 +373,17 @@ private fun CameraTextReader(paused: Boolean, onText: (String) -> Unit) {
                     return@setAnalyzer
                 }
                 lastFrame = now
-                recognizer.process(InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees))
-                    .addOnSuccessListener { if (!currentPaused) currentOnText(it.text) }
+                val rotation = proxy.imageInfo.rotationDegrees
+                recognizer.process(InputImage.fromMediaImage(media, rotation))
+                    .addOnSuccessListener { result ->
+                        if (currentPaused) return@addOnSuccessListener
+                        // The picture is only needed when there's a card number to go with it.
+                        val frame = if (result.text.any { it.isDigit() }) {
+                            runCatching { uprightFrame(proxy.toBitmap(), rotation) }.getOrNull()
+                                ?.let { ScanFrame(pixelsOf(it, 480), previewView.width, previewView.height) }
+                        } else null
+                        currentOnText(result.text, frame)
+                    }
                     .addOnCompleteListener { proxy.close() }
             }
             runCatching {
@@ -293,5 +397,24 @@ private fun CameraTextReader(paused: Boolean, onText: (String) -> Unit) {
             executor.shutdown()
         }
     }
-    AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+    Box(Modifier.fillMaxSize()) {
+        AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+        // The card guide (ArtMatch.GUIDE_INSET_X / _Y from the edges): the art is compared inside it.
+        Canvas(Modifier.fillMaxSize()) {
+            val x = size.width * ArtMatch.GUIDE_INSET_X.toFloat()
+            val y = size.height * ArtMatch.GUIDE_INSET_Y.toFloat()
+            drawRoundRect(
+                color = Color.White.copy(alpha = 0.8f),
+                topLeft = Offset(x, y),
+                size = Size(size.width - 2 * x, size.height - 2 * y),
+                cornerRadius = CornerRadius(12.dp.toPx()),
+                style = Stroke(width = 2.dp.toPx()),
+            )
+        }
+    }
 }
+
+/** The camera frame turned upright, as the preview shows it. */
+private fun uprightFrame(bitmap: Bitmap, rotation: Int): Bitmap =
+    if (rotation == 0) bitmap
+    else Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(rotation.toFloat()) }, true)

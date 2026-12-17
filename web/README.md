@@ -141,13 +141,25 @@ On a phone, `#/scan` (`src/pages/ScanPage.tsx`) opens the rear camera and reads 
 shared with iOS and Android. The OCR worker, its WebAssembly cores and the English data (~11 MB,
 only downloaded when the scanner opens) are copied from `node_modules` into `public/ocr/` by
 `scripts/sync-data.mjs` (gitignored), so nothing loads from a CDN. Camera pictures never leave
-the device.
+the device. Two OCR workers run per frame: one reads the whole picture (number and slab label),
+one just the enlarged number corner of the guide, which small numbers on real cards need.
+
+Once a card number is read, `src/lib/artMatch.ts` (shared with iOS and Android) picks the art: the
+card inside the on-screen guide is compared with each printing's art (`art/<printing>.webp`) as
+an 8 × 11 grid of normalised colours. When one art is clearly closest it is added straight away;
+otherwise (or when an art isn't mirrored) the confirm dialog opens with the best guess selected.
+Continuous mode never asks and adds the closest art.
 
 On a computer the page shows a QR code for `<this site>/scan`. The Worker (`worker/appLinks.ts`)
 redirects `/scan` to `/#/scan`, and serves the files that let the phone open the app's scanner
 instead of the browser:
 
 ### Scanner app links (owner setup)
+
+The apps open two kinds of links from the site: `/scan` (the scanner hand-off QR code) and
+`/friend/<CODE>` (friend invite links and friend QR codes, which open Add friend). Without the
+files below they open in the browser instead: `/scan` → `/#/scan`, `/friend/<CODE>` →
+`/#/games?friend=<CODE>`.
 
 | File | Needs | Where it comes from |
 |------|-------|--------------------|
@@ -317,16 +329,17 @@ against Production, or temporarily change `Account.apiOrigin`.
      | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | from step 3 |
      | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_SERVICES_ID` | from step 4 |
      | `APPLE_PRIVATE_KEY` | the whole `.p8` file, `-----BEGIN…` and `-----END…` lines included |
+     | `PSA_API_TOKEN` | PSA Public API access token, for the scanner's cert lookup (below) |
 
    - Copy the store's **ID** from the Secrets Store page. In GitHub → Settings → Secrets and
      variables → Actions → **Variables** (repository level, not an environment), add
-     `SECRETS_STORE_ID` with that ID. Add it **after** all 8 secrets exist. The next deploy of each
+     `SECRETS_STORE_ID` with that ID. Add it **after** all 9 secrets exist (a missing one fails the deploy). The next deploy of each
      stage binds them as `STORE_<NAME>` (`scripts/stage-config.mjs`, read in `worker/secrets.ts`).
    - The Cloudflare API token (`CLOUDFLARE_API_TOKEN`) needs **Secrets Store** read access (Edit if
      Read isn't offered) next to Workers and D1.
    - A key in the store wins over a per-Worker secret of the same name (Workers → *worker* →
      Settings → Variables and Secrets), which still works as a fallback or a per-stage override.
-     Once the store works on a stage, its per-Worker copies of these 8 can be deleted.
+     Once the store works on a stage, its per-Worker copies of these 9 can be deleted.
    - Per-Worker only, optional: `APPLE_APP_ID` (the iOS bundle ID, default
      `com.chezley.onepiecetcg`). `AUTH_ORIGIN` (the address sign-ins return to) is already set
      for Production in `wrangler.jsonc` (`https://logposedeck.com`); Testing and Staging use the
@@ -335,3 +348,22 @@ against Production, or temporarily change `Account.apiOrigin`.
    A provider turns on once all of its keys are present. Never commit any of them.
 6. **App Store Connect**: update the App Privacy answers (see `OnePieceTCG/README.md`) before
    submitting a build with accounts.
+
+## Graded-card cert lookup (PSA)
+
+When the scanner reads a PSA slab's label with a cert number, the website and the iOS and Android
+apps ask `GET /api/cert/psa/<cert>` (`worker/cert.ts`), which calls PSA's Public API
+(`https://api.psacard.com/publicapi/cert/GetByCertNumber/<cert>`) and returns the grade, year,
+brand, card number, subject and variety. The scanner then fills in the grade and cert number,
+picks the card from PSA's card number and narrows the art from the variety (`src/lib/certLookup.ts`,
+ported to `CertLookup.swift` and `CertLookup.kt`). The native apps call https://logposedeck.com's
+endpoint, so only the Worker holds the token.
+
+- Token: `PSA_API_TOKEN`, from the Secrets Store (above) or a per-Worker secret
+  (`npx wrangler secret put PSA_API_TOKEN --env <stage>`). Without it the endpoint answers
+  503 `unavailable` and the scanner uses the label alone.
+- PSA's free plan allows about 100 calls a day: answers are cached with the Cache API (found certs
+  30 days, unknown ones a day) and each IP gets at most 20 uncached lookups per 10 minutes when the
+  stage has a database.
+- Only PSA has a public API. BGS, CGC, TAG and ARS slabs are read from the label (no scraping).
+

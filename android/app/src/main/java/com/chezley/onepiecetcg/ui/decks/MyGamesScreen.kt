@@ -82,6 +82,7 @@ import com.chezley.onepiecetcg.domain.Matchups
 import com.chezley.onepiecetcg.domain.Venue
 import com.chezley.onepiecetcg.domain.Verdict
 import com.chezley.onepiecetcg.domain.percent
+import com.chezley.onepiecetcg.navigation.AppLinks
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.DropdownField
 import com.chezley.onepiecetcg.ui.components.EmptyState
@@ -112,6 +113,21 @@ fun MyGamesScreen(onBack: () -> Unit) {
     fun name(id: String) = catalog[id]?.name ?: id
     val friendsState by graph.friends.state.collectAsState()
     var addingFriend by rememberSaveable { mutableStateOf(false) }
+    // A friend link or QR code scanned with the phone's camera (AppLinks): Add friend with its code.
+    var linkedCode by rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingFriend by AppLinks.pendingFriendCode.collectAsState()
+    LaunchedEffect(pendingFriend, friendsState.status) {
+        val code = pendingFriend ?: return@LaunchedEffect
+        when (friendsState.status) {
+            FriendsClient.Status.Loading -> return@LaunchedEffect
+            FriendsClient.Status.SignedOut -> AppLinks.consumeFriend() // the Friends section says to sign in
+            else -> if (friendsState.overview != null) {
+                AppLinks.consumeFriend()
+                linkedCode = code
+                addingFriend = true
+            }
+        }
+    }
     var openFriend by remember { mutableStateOf<Friend?>(null) }
     val friendNames = friendsState.friends.associate { it.id to Friends.name(it) }
     LaunchedEffect(Unit) { graph.friends.reload() }
@@ -231,7 +247,9 @@ fun MyGamesScreen(onBack: () -> Unit) {
         LogGameDialog(decks = complete, hiddenDecks = complete.size < decks.size, friends = friendsState.friends, catalog = catalog,
             onDismiss = { logging = false })
     }
-    if (addingFriend) friendsState.overview?.let { AddFriendDialog(graph.friends, friendsState) { addingFriend = false } }
+    if (addingFriend) friendsState.overview?.let {
+        AddFriendDialog(graph.friends, friendsState, initialCode = linkedCode) { addingFriend = false; linkedCode = null }
+    }
     openFriend?.let { friend -> FriendDialog(friend, graph.friends, catalog) { openFriend = null } }
 
     deleting?.let { id ->
@@ -438,13 +456,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.friendsItems(
     }
 }
 
-/** Add a friend by code or invite link; your own code, invite link and name. */
+/** Add a friend by code, invite link or QR code; your own code, invite link, QR code and name. */
 @Composable
-private fun AddFriendDialog(client: FriendsClient, state: FriendsClient.State, onDismiss: () -> Unit) {
+private fun AddFriendDialog(client: FriendsClient, state: FriendsClient.State, initialCode: String? = null, onDismiss: () -> Unit) {
     val overview = state.overview ?: return
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
-    var input by remember { mutableStateOf("") }
+    var input by remember { mutableStateOf(initialCode?.let(Friends::formatCode).orEmpty()) }
+    var scanning by remember { mutableStateOf(false) }
+    var showingQr by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf(overview.name.orEmpty()) }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -454,6 +474,7 @@ private fun AddFriendDialog(client: FriendsClient, state: FriendsClient.State, o
         busy = true
         scope.launch { message = action(); busy = false }
     }
+    fun add(friendCode: String) = act { client.add(friendCode).also { if (it.endsWith("is now your friend.")) input = "" } }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -462,9 +483,18 @@ private fun AddFriendDialog(client: FriendsClient, state: FriendsClient.State, o
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item {
                     OutlinedTextField(input, { input = it }, label = { Text("Friend code or invite link") }, singleLine = true)
-                    TextButton(enabled = code != null && !busy, onClick = {
-                        act { client.add(code!!).also { if (it.endsWith("is now your friend.")) input = "" } }
-                    }) { Text("Add friend") }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(enabled = code != null && !busy, onClick = { add(code!!) }) { Text("Add friend") }
+                        TextButton(enabled = !busy, onClick = { message = null; scanning = !scanning }) {
+                            Text(if (scanning) "Stop scanning" else "Scan QR code")
+                        }
+                    }
+                }
+                if (scanning) item {
+                    FriendQrScanner(
+                        onCode = { scanned -> scanning = false; input = Friends.formatCode(scanned); add(scanned) },
+                        onOther = { message = Friends.errorMessage("not_a_friend_code") },
+                    )
                 }
                 item {
                     Text("Your friend code", style = MaterialTheme.typography.labelLarge)
@@ -474,9 +504,11 @@ private fun AddFriendDialog(client: FriendsClient, state: FriendsClient.State, o
                         OutlinedButton(onClick = { clipboard.setText(AnnotatedString(Friends.inviteLink(overview.code))); message = "Invite link copied." }) {
                             Text("Copy invite link")
                         }
+                        OutlinedButton(onClick = { showingQr = !showingQr }) { Text(if (showingQr) "Hide QR code" else "Show QR code") }
                         TextButton(enabled = !busy, onClick = { confirmingNewCode = true }) { Text("New code") }
                     }
                 }
+                if (showingQr) item { FriendQrCode(overview.code) }
                 item {
                     OutlinedTextField(name, { name = it.take(Friends.MAX_FRIEND_NAME) }, label = { Text("Your name for friends") }, singleLine = true)
                     TextButton(enabled = !busy && name.trim() != overview.name.orEmpty(), onClick = { act { client.setName(name) } }) { Text("Save name") }

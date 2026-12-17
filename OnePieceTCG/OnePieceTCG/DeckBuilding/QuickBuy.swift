@@ -8,12 +8,14 @@ import Foundation
 /// offers its own users:
 ///
 /// - Cardmarket: Wants → create a wants list → "Add deck list", which takes
-///   one card per line: `1x Roronoa Zoro OP01-025 (V.2)`. The card number must
-///   not be in brackets; `(V.n)` picks a version (V.1 = standard art, V.2… the
-///   parallels in release order). Without a version Cardmarket takes any.
-///   In practice (tested 2026-12) the import drops the version and expansion
-///   of One Piece lines, whatever the format, so alt arts must be fixed in
-///   the wants list or added from their product page (`QuickBuy.productURL`).
+///   one card per line: `1x Sanji OP12-070 (V.2) (Legacy of the Master)`.
+///   The card number must not be in brackets. The version only sticks when
+///   the expansion follows it (tested 2026-12: without it the import drops
+///   the version and takes any art). Versions are numbered per Cardmarket
+///   expansion, so both come from the art's own product link
+///   (`Legacy-of-the-Master/Sanji-OP12-070-V2`, see `cardmarketProduct`).
+///   Without a link we fall back to V.1 = standard art, V.2… the parallels
+///   in release order, with no expansion (which Cardmarket may ignore).
 ///   We copy the list to the clipboard and open the Wants page.
 /// - TCGplayer: Mass Entry, which can be pre-filled from the URL
 ///   (`c=` lines separated by `||`). From there the user adds the matches to
@@ -116,7 +118,38 @@ enum QuickBuy {
         return Printings.parallelNumber(printingID).map { $0 + 1 }
     }
 
-    static func cardmarketLine(_ line: BuyLine) -> String {
+    /// Expansion and version of a printing's Cardmarket product, read from its
+    /// product link (`Legacy-of-the-Master/Sanji-OP12-070-V2` →
+    /// "Legacy of the Master", 2; no `-Vn` → 1). Nil without a usable link.
+    static func cardmarketProduct(_ link: PrintingLinks?) -> (expansion: String, version: Int)? {
+        guard let path = link?.cardmarket else { return nil }
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty else { return nil }
+        let slug = String(parts[0])
+        let expansion = cardmarketExpansionNames[slug] ?? slug.replacingOccurrences(of: "-", with: " ")
+        var version = 1
+        if let range = parts[1].range(of: #"-V(\d+)$"#, options: .regularExpression),
+           let n = Int(parts[1][range].dropFirst(2)) {
+            version = n
+        }
+        return (expansion, version)
+    }
+
+    /// Cardmarket expansions whose name the link slug loses punctuation from.
+    /// The import matches the name exactly (tested 2026-12: "Adventure on Kamis
+    /// Island" fails, and Cardmarket writes "Kami’s" with a curly apostrophe), so these are spelled out. Same table on web and Android.
+    static let cardmarketExpansionNames: [String: String] = [
+        "Adventure-on-Kamis-Island": "Adventure on Kami’s Island",
+        "The-Azure-Seas-Seven": "The Azure Sea’s Seven",
+    ]
+
+    /// One wants-list line. With the art's product link (`links`, by printing
+    /// ID) it names Cardmarket's own version and expansion, which the import
+    /// needs to keep the version: `1x Sanji OP12-070 (V.2) (Legacy of the Master)`.
+    static func cardmarketLine(_ line: BuyLine, links: [String: PrintingLinks]? = nil) -> String {
+        if let product = cardmarketProduct(links?[line.printingID]) {
+            return "\(line.quantity)x \(line.name) \(line.cardID) (V.\(product.version)) (\(product.expansion))"
+        }
         let version = cardmarketVersion(line.printingID).map { " (V.\($0))" } ?? ""
         return "\(line.quantity)x \(line.name) \(line.cardID)\(version)"
     }
@@ -127,9 +160,9 @@ enum QuickBuy {
         return "\(line.quantity) \(line.name)\(parallel) [\(line.setCode)]"
     }
 
-    static func wantsListText(_ market: Marketplace, _ lines: [BuyLine]) -> String {
-        let line: (BuyLine) -> String = market == .cardmarket ? cardmarketLine : tcgplayerLine
-        return lines.map(line).joined(separator: "\n")
+    static func wantsListText(_ market: Marketplace, _ lines: [BuyLine], links: [String: PrintingLinks]? = nil) -> String {
+        lines.map { market == .cardmarket ? cardmarketLine($0, links: links) : tcgplayerLine($0) }
+            .joined(separator: "\n")
     }
 
     static func tcgplayerMassEntryURL(_ lines: [BuyLine]) -> URL? {

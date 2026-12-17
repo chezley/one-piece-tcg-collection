@@ -61,11 +61,11 @@ const settings = { marketplace: 'cardmarket', quickBuyOnlyMissing: false };
 
 describe('sync between devices', () => {
   it('merges a second device with data only after asking, and keeps a backup', async () => {
-    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], games: [], settings });
+    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], games: [], settings, binderArt: {} });
     expect(await laptop.sync()).toEqual({ kind: 'synced' });
     expect(laptop.backups).toBe(1);
 
-    const phone = new Device({ collection: [own('A', 1), own('B', 3)], decks: [deck('d2', 'Zoro')], games: [], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: true } });
+    const phone = new Device({ collection: [own('A', 1), own('B', 3)], decks: [deck('d2', 'Zoro')], games: [], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: true }, binderArt: {} });
     const asked = await phone.sync();
     expect(asked).toEqual({ kind: 'confirm', preview: { device: { cards: 4, decks: 1, games: 0 }, account: { cards: 2, decks: 1, games: 0 }, merged: { cards: 5, decks: 2, games: 0 } } });
     expect(phone.data.collection).toEqual([own('A', 1), own('B', 3)]); // untouched until confirmed
@@ -81,18 +81,18 @@ describe('sync between devices', () => {
   });
 
   it('a new device with no data just downloads', async () => {
-    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], games: [], settings });
+    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy')], games: [], settings, binderArt: {} });
     await laptop.sync();
-    const tablet = new Device({ collection: [], decks: [], games: [], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: false } });
+    const tablet = new Device({ collection: [], decks: [], games: [], settings: { marketplace: 'tcgplayer', quickBuyOnlyMissing: false }, binderArt: {} });
     expect(await tablet.sync()).toEqual({ kind: 'synced' });
     expect(tablet.backups).toBe(0);
     expect(tablet.data).toEqual(laptop.data);
   });
 
   it('loses no cards when two devices edit offline, and syncs deletions and deck edits', async () => {
-    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy'), deck('d2', 'Zoro')], games: [], settings });
+    const laptop = new Device({ collection: [own('A', 2)], decks: [deck('d1', 'Luffy'), deck('d2', 'Zoro')], games: [], settings, binderArt: {} });
     await laptop.sync();
-    const phone = new Device({ collection: [], decks: [], games: [], settings });
+    const phone = new Device({ collection: [], decks: [], games: [], settings, binderArt: {} });
     await phone.sync();
 
     // Offline: the laptop adds 2 A and deletes Zoro; the phone adds 1 B, removes 1 A and renames Luffy later.
@@ -115,9 +115,9 @@ describe('sync between devices', () => {
   });
 
   it('retries with the server’s copy when another device writes in between', async () => {
-    const laptop = new Device({ collection: [own('A', 1)], decks: [], games: [], settings });
+    const laptop = new Device({ collection: [own('A', 1)], decks: [], games: [], settings, binderArt: {} });
     await laptop.sync();
-    const phone = new Device({ collection: [], decks: [], games: [], settings });
+    const phone = new Device({ collection: [], decks: [], games: [], settings, binderArt: {} });
     await phone.sync();
 
     laptop.data = { ...laptop.data, collection: [own('A', 1), own('C', 1)] };
@@ -141,8 +141,24 @@ describe('sync between devices', () => {
     }
   });
 
+  it('syncs binder art picks between devices, merged per card', async () => {
+    const laptop = new Device({ collection: [], decks: [], games: [], settings, binderArt: { 'OP01-001': 'OP01-001_p1' } });
+    await laptop.sync();
+    const phone = new Device({ collection: [], decks: [], games: [], settings, binderArt: {} });
+    await phone.sync();
+    expect(phone.data.binderArt).toEqual({ 'OP01-001': 'OP01-001_p1' });
+
+    // Offline: the laptop picks OP01-002's alternate art; the phone clears OP01-001's.
+    laptop.data = { ...laptop.data, binderArt: { 'OP01-001': 'OP01-001_p1', 'OP01-002': 'OP01-002_p1' } };
+    phone.data = { ...phone.data, binderArt: {} };
+    await laptop.sync();
+    await phone.sync();
+    await laptop.sync();
+    for (const device of [laptop, phone]) expect(device.data.binderArt).toEqual({ 'OP01-002': 'OP01-002_p1' });
+  });
+
   it('uploads nothing when nothing changed', async () => {
-    const laptop = new Device({ collection: [own('A', 1)], decks: [deck('d1', 'Luffy')], games: [], settings });
+    const laptop = new Device({ collection: [own('A', 1)], decks: [deck('d1', 'Luffy')], games: [], settings, binderArt: {} });
     await laptop.sync();
     let pushes = 0;
     await laptop.sync(false, { pull: api.pull, push: async (c) => { pushes++; return api.push(c); } });

@@ -59,8 +59,8 @@ function readTemplate(s: string, start: number, template: string): string | null
     out += mapped;
     i++;
   }
-  // A longer number ("OP05-1190") isn't this card.
-  if (isDigit(s[i])) return null;
+  // Digits right after the number don't rule it out: OCR often glues the
+  // rarity printed next to it on as digits ("OP05-119 SEC" → "OP05-11968").
   return out;
 }
 
@@ -91,6 +91,12 @@ export interface SlabReading {
   certNumber?: string;
   /** BGS 10 Black Label. */
   blackLabel?: boolean;
+  /**
+   * The art's variety as printed on the label ("MANGA ALTERNATE ART",
+   * "PARALLEL", "SP CARD"…), when one was read. Narrows the art when the PSA
+   * cert lookup can't (certLookup.ts → certPrintingChoice).
+   */
+  variety?: string;
 }
 
 // Company names as printed on labels, in the order they're checked.
@@ -114,6 +120,10 @@ const SUBGRADE_BEFORE = /(CENTERING|CENTRING|CORNERS|EDGES|SURFACE)\s*$/;
 // ".5", standing alone: not part of a longer number, a card number or a word.
 const GRADE_CANDIDATE = /(?<![0-9A-Z.,])([0-9OIL|]{1,2})(?:\s*[.,]\s*([0-9]))?(?![0-9A-Z])/g;
 const CERT_NUMBER = /(?<![0-9])[0-9]{7,12}(?![0-9])/;
+// Varieties as graders print them on the label. Only phrases a card's own text
+// never has, since the OCR text holds the card as well as the label.
+const LABEL_VARIETY =
+  /\b(?:RED\s+)?(?:SUPER\s+)?MANGA(?:\s+(?:ALTERNATE|ALT\.?)\s+ART)?\b|\b(?:SUPER\s+)?(?:ALTERNATE|ALT\.?)\s+ART\b|\bPARALLEL\b|\b(?:SP|SPECIAL)\s+CARD\b|\bTREASURE\s+RARE\b|\bPRE-?\s?RELEASE\b/;
 
 /** A grade written with OCR noise ("1O", "9 .5", "9,5"): 1 to 10 in halves, or null. */
 function gradeValue(whole: string, half: string | undefined): number | null {
@@ -133,7 +143,8 @@ function gradeValue(whole: string, half: string | undefined): number | null {
  *
  * The grade is the first candidate next to a grade name ("GEM MT 10") or
  * right after the company ("ARS10+"); otherwise the first candidate that isn't
- * a subgrade. The cert number is the first run of 7 to 12 digits.
+ * a subgrade. The cert number is the first run of 7 to 12 digits. The
+ * variety is the first label phrase naming the art ("MANGA ALTERNATE ART").
  */
 export function parseSlabLabel(text: string): SlabReading | null {
   const upper = text
@@ -174,6 +185,8 @@ export function parseSlabLabel(text: string): SlabReading | null {
   const cert = CERT_NUMBER.exec(upper);
   if (cert) reading.certNumber = cert[0];
   if (company === 'BGS' && grade === 10 && /BLACK\s*LABEL/.test(upper)) reading.blackLabel = true;
+  const variety = LABEL_VARIETY.exec(upper);
+  if (variety) reading.variety = variety[0].replace(/\s+/g, ' ');
   return reading;
 }
 

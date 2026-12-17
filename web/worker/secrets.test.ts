@@ -38,7 +38,7 @@ describe('OAuth keys from the Secrets Store', () => {
     const config = JSON.parse(stripJsonc(readFileSync(fileURLToPath(new URL('../wrangler.jsonc', import.meta.url)), 'utf8')));
     for (const stage of ['develop', 'testing', 'staging', 'production']) bindSecretsStore(config, stage, 'store-1');
     for (const target of [config, config.env.develop, config.env.testing, config.env.staging]) {
-      expect(target.secrets_store_secrets).toHaveLength(8);
+      expect(target.secrets_store_secrets).toHaveLength(9);
       expect(target.secrets_store_secrets[0]).toEqual({ binding: 'STORE_GOOGLE_CLIENT_ID', store_id: 'store-1', secret_name: 'GOOGLE_CLIENT_ID' });
     }
   });

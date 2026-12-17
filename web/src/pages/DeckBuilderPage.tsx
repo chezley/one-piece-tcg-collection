@@ -1,6 +1,7 @@
 import { cleanDeckName, deckNameError } from '../lib/deckNames';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { setCardTrail, useListNav, usePageKeys } from '../components/Shortcuts';
 import { ActionMenu, CardImage, Chip, ColorDots, Empty, PageHeader, RarityChips, Stepper, useIncremental } from '../components/ui';
 import { additionViolation, BULK_COPIES, describeViolation, isEligible, MAIN_DECK_SIZE, totalCards, validateDeck } from '../lib/deckRules';
 import { artSplit, artSummary, chosenPrinting, printingLabel } from '../lib/printings';
@@ -59,14 +60,14 @@ function DeckTile({
   onRemove: () => void;
 }) {
   return (
-    <li className="deck-tile">
+    <li className="deck-tile" data-nav-item data-card-id={card.id}>
       <Link to={`/card/${card.id}`} className="deck-tile-art" title={card.name}>
         <CardImage card={card} printing={printing} />
         <span className="deck-tile-count" aria-label={`${copies} copies`}>×{copies}</span>
       </Link>
       <div className="deck-tile-steps">
-        <button type="button" onClick={onRemove} aria-label={`Remove one ${card.name}`}>−</button>
-        <button type="button" onClick={onAdd} disabled={!canAdd} aria-label={`Add one ${card.name}`}>+</button>
+        <button type="button" onClick={onRemove} aria-label={`Remove one ${card.name}`} data-key-remove>−</button>
+        <button type="button" onClick={onAdd} disabled={!canAdd} aria-label={`Add one ${card.name}`} data-key-add>+</button>
       </div>
     </li>
   );
@@ -105,7 +106,7 @@ function CardRow({
     .join(' · ');
   const tone = rate ? (rate.rate >= 0.75 ? 'high' : rate.rate >= 0.35 ? 'mid' : 'low') : '';
   return (
-    <li className="list-row">
+    <li className="list-row" data-nav-item data-card-id={card.id}>
       <Link to={`/card/${card.id}`} className="list-main">
         <CardImage card={card} size="sm" printing={printing} />
         <span className="list-text">
@@ -189,6 +190,19 @@ export function DeckBuilderPage() {
   );
   const unplayedCount = pool.filter((c) => inCategory(c) && !rateOf(c)).length;
   const { visible, more, sentinel } = useIncremental(filteredPool);
+
+  // Keyboard: j / k / arrows move through the pool and the deck, + / − add or remove one, h opens Test hand.
+  const columns = useRef<HTMLDivElement>(null);
+  useListNav(columns);
+  usePageKeys((e) => {
+    if (e.key !== 'h' || !deck || Object.keys(deck.cards).length === 0) return false;
+    setTestingHand(true);
+    return true;
+  });
+  const deckCardIds = deck ? Object.keys(deck.cards).join(',') : '';
+  useEffect(() => {
+    setCardTrail([...new Set([...filteredPool.map((c) => c.id), ...deckCardIds.split(',').filter(Boolean)])]);
+  }, [filteredPool, deckCardIds]);
 
   if (!deck) {
     return (
@@ -341,7 +355,7 @@ export function DeckBuilderPage() {
         <button role="tab" aria-selected={tab === 'deck'} className={tab === 'deck' ? 'active' : ''} onClick={() => setTab('deck')}>Deck ({count})</button>
       </div>
 
-      <div className={`builder-columns${deckView === 'grid' && deckLines.length ? ' grid-view' : ''}`}>
+      <div ref={columns} className={`builder-columns${deckView === 'grid' && deckLines.length ? ' grid-view' : ''}`}>
         <section className={`builder-col${tab === 'pool' ? ' shown' : ''}`}>
           <h2 className="desktop-only">Card pool</h2>
           <input className="search" type="search" placeholder="Name, number or type" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the card pool" />

@@ -45,6 +45,7 @@ import type { Card } from '../lib/types';
 import { useStore } from '../state/Store';
 import { ApiError } from '../state/account';
 import { friendsApi, useFriends, type FriendsState } from '../state/friends';
+import { FriendQrCode, FriendQrScanner } from '../components/FriendQr';
 import { BackButton } from './CardPage';
 import { LeaderPicker } from './LeaderPicker';
 
@@ -226,7 +227,7 @@ function errorText(e: unknown): string {
   return friendErrorMessage(e instanceof ApiError ? e.code : 'failed');
 }
 
-/** Add a friend by code or invite link; your own code, invite link and name. */
+/** Add a friend by code, invite link or QR code; your own code, invite link, QR code and name. */
 function AddFriendModal({ state, initialCode, onChanged, onClose }: {
   state: Extract<FriendsState, { status: 'ready' }>;
   initialCode: string;
@@ -238,6 +239,9 @@ function AddFriendModal({ state, initialCode, onChanged, onClose }: {
   const [name, setName] = useState(overview.name ?? '');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanNote, setScanNote] = useState<string | null>(null);
+  const [showQr, setShowQr] = useState(false);
   const code = parseFriendCode(input);
 
   const run = async (action: () => Promise<string>) => {
@@ -251,6 +255,12 @@ function AddFriendModal({ state, initialCode, onChanged, onClose }: {
       setBusy(false);
     }
   };
+  const add = (friendCode: string) =>
+    run(async () => {
+      const { friend } = await friendsApi.add(friendCode);
+      setInput('');
+      return `${friendName(friend)} is now your friend.`;
+    });
   const copy = (text: string, what: string) =>
     navigator.clipboard?.writeText(text).then(() => setMessage(`${what} copied.`), () => setMessage(`Couldn't copy the ${what.toLowerCase()}.`));
 
@@ -261,18 +271,29 @@ function AddFriendModal({ state, initialCode, onChanged, onClose }: {
           <span>Friend code or invite link</span>
           <input value={input} placeholder="ABCD-EFGH" onChange={(e) => setInput(e.target.value)} autoFocus />
         </label>
-        <button
-          type="button"
-          className="btn primary"
-          disabled={!code || busy}
-          onClick={() => run(async () => {
-            const { friend } = await friendsApi.add(code!);
-            setInput('');
-            return `${friendName(friend)} is now your friend.`;
-          })}
-        >
-          Add friend
-        </button>
+        <div className="row">
+          <button type="button" className="btn primary" disabled={!code || busy} onClick={() => add(code!)}>
+            Add friend
+          </button>
+          <button type="button" className="btn" disabled={busy} onClick={() => { setMessage(null); setScanNote(null); setScanning(!scanning); }}>
+            <Icon name="camera" size={16} /> {scanning ? 'Stop scanning' : 'Scan QR code'}
+          </button>
+        </div>
+        {scanning && (
+          <>
+            <FriendQrScanner
+              onCode={(scanned) => {
+                setScanning(false);
+                setScanNote(null);
+                setInput(formatFriendCode(scanned));
+                add(scanned);
+              }}
+              onOther={() => setScanNote(friendErrorMessage('not_a_friend_code'))}
+            />
+            {scanNote && <p className="small" role="alert">{scanNote}</p>}
+          </>
+        )}
+        {!scanning && message && <p className="small" role="status">{message}</p>}
 
         <div className="game-field">
           <span>Your friend code</span>
@@ -280,6 +301,9 @@ function AddFriendModal({ state, initialCode, onChanged, onClose }: {
             <strong className="friend-code">{formatFriendCode(overview.code)}</strong>
             <button type="button" className="btn" onClick={() => copy(overview.code, 'Code')}>Copy code</button>
             <button type="button" className="btn" onClick={() => copy(inviteLink(overview.code, window.location.origin), 'Invite link')}>Copy invite link</button>
+            <button type="button" className="btn" aria-expanded={showQr} onClick={() => setShowQr(!showQr)}>
+              {showQr ? 'Hide QR code' : 'Show QR code'}
+            </button>
             <button
               type="button"
               className="btn ghost"
@@ -293,6 +317,7 @@ function AddFriendModal({ state, initialCode, onChanged, onClose }: {
               New code
             </button>
           </div>
+          {showQr && <FriendQrCode code={overview.code} />}
         </div>
 
         <label className="game-field">
@@ -313,7 +338,6 @@ function AddFriendModal({ state, initialCode, onChanged, onClose }: {
             </button>
           </div>
         </label>
-        {message && <p className="small" role="status">{message}</p>}
         <p className="muted small">
           Friends see this name and the games you log against them (day, Leaders, result and who went first), never your notes,
           decks or other games. See the <Link to="/privacy">privacy policy</Link>.

@@ -83,7 +83,7 @@ fun AccountSection(onOpenAccount: () -> Unit) {
             SignInButtons(store, state, state.providers, linking = false)
             AccountMessages(state)
             Text(
-                "Signing in is optional: everything works without an account, and your collection and decks stay on this device. Sign in to sync your collection, decks, logged games and marketplace settings with the website and your other devices.",
+                "Signing in is optional: everything works without an account, and your collection and decks stay on this device. Sign in to sync your collection, decks, logged games, binder art and marketplace settings with the website and your other devices.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -150,7 +150,7 @@ private fun SyncSection() {
             TextButton(onClick = { exporter.launch("logposedeck-before-sync.json") }) { Text("Export backup from before the first sync") }
         }
         Text(
-            "Your collection, decks, logged games and marketplace settings sync with the website and your other devices while you’re signed in. Changes made offline upload when you’re back online.",
+            "Your collection, decks, logged games, binder art and marketplace settings sync with the website and your other devices while you’re signed in. Changes made offline upload when you’re back online.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

@@ -22,6 +22,10 @@ struct SlabReading: Equatable {
     var certNumber: String?
     /// BGS 10 Black Label.
     var blackLabel: Bool = false
+    /// The art's variety as printed on the label ("MANGA ALTERNATE ART", "PARALLEL",
+    /// "SP CARD"…), when one was read. Narrows the art when the PSA cert lookup can't
+    /// (CertLookup.printingChoice).
+    var variety: String?
 
     /// As a collection grading.
     var grading: Grading { Grading(company: company, grade: grade, certNumber: certNumber, blackLabel: blackLabel) }
@@ -71,8 +75,8 @@ enum CardScan {
             out.append(mapped)
             i += 1
         }
-        // A longer number ("OP05-1190") isn't this card.
-        if isDigit(at(i)) { return nil }
+        // Digits right after the number don't rule it out: OCR often glues the
+        // rarity printed next to it on as digits ("OP05-119 SEC" → "OP05-11968").
         return out
     }
 
@@ -121,6 +125,12 @@ enum CardScan {
     private static let certNumberPattern = regex("(?<![0-9])[0-9]{7,12}(?![0-9])")
     private static let companyThenDigit = regex("(PSA|BGS|CGC|TAG|ARS)(?=[0-9])")
     private static let blackLabelPattern = regex("BLACK\\s*LABEL")
+    // Varieties as graders print them on the label. Only phrases a card's own text never
+    // has, since the OCR text holds the card as well as the label.
+    private static let labelVarietyPattern = regex(
+        "\\b(?:RED\\s+)?(?:SUPER\\s+)?MANGA(?:\\s+(?:ALTERNATE|ALT\\.?)\\s+ART)?\\b"
+            + "|\\b(?:SUPER\\s+)?(?:ALTERNATE|ALT\\.?)\\s+ART\\b|\\bPARALLEL\\b|\\b(?:SP|SPECIAL)\\s+CARD\\b"
+            + "|\\bTREASURE\\s+RARE\\b|\\bPRE-?\\s?RELEASE\\b")
 
     private static func matches(_ re: NSRegularExpression, _ s: String) -> Bool {
         re.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil
@@ -150,7 +160,8 @@ enum CardScan {
     ///
     /// The grade is the first candidate next to a grade name ("GEM MT 10") or
     /// right after the company ("ARS10+"); otherwise the first candidate that isn't
-    /// a subgrade. The cert number is the first run of 7 to 12 digits.
+    /// a subgrade. The cert number is the first run of 7 to 12 digits. The variety is the
+    /// first label phrase naming the art ("MANGA ALTERNATE ART").
     static func parseSlabLabel(_ text: String) -> SlabReading? {
         var upper = text.uppercased()
             .replacingOccurrences(of: "[\\u2010-\\u2015\\u2212]", with: "-", options: .regularExpression)
@@ -192,7 +203,10 @@ enum CardScan {
             company: company,
             grade: grade,
             certNumber: cert,
-            blackLabel: company == .bgs && grade == 10 && matches(blackLabelPattern, upper)
+            blackLabel: company == .bgs && grade == 10 && matches(blackLabelPattern, upper),
+            variety: labelVarietyPattern.firstMatch(in: upper, range: all).map {
+                ns.substring(with: $0.range).replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            }
         )
     }
 

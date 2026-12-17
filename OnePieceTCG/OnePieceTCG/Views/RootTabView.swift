@@ -5,8 +5,12 @@ struct RootTabView: View {
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
     @State private var tab: Tab = .browse
     @ObservedObject private var links = AppLinks.shared
+    /// Settings → Keyboard: ⌘1–⌘7 switch tabs, ⌘/ shows every shortcut (`Shortcuts`, same tabs as the website).
+    @AppStorage(Shortcuts.enabledKey) private var shortcutsOn = true
+    @State private var showingShortcuts = false
 
-    enum Tab: Hashable { case browse, decks, practice, tournaments, collection, stats, settings }
+    /// In tab-bar order: ⌘1 is the first. Same order as the website and Android.
+    enum Tab: Hashable, CaseIterable { case browse, decks, practice, tournaments, collection, stats, settings }
 
     var body: some View {
         TabView(selection: $tab) {
@@ -38,6 +42,12 @@ struct RootTabView: View {
                 .tabItem { Label("Settings", systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
+        .background {
+            if shortcutsOn {
+                ShortcutKeys(onTab: { tab = Tab.allCases[$0] }, onShowShortcuts: { showingShortcuts = true })
+            }
+        }
+        .sheet(isPresented: $showingShortcuts) { ShortcutsSheet() }
         .preferredColorScheme(theme.colorScheme)
         // https://logposedeck.com/scan (the website's QR code) opens Collection → Scan, also from a cold start.
         .onOpenURL { links.handle($0) }
@@ -46,6 +56,10 @@ struct RootTabView: View {
         }
         .onChange(of: links.scannerOpen) { _, open in
             if open { tab = .collection }
+        }
+        // https://logposedeck.com/friend/<CODE> (an invite link or friend QR code) opens Add friend.
+        .sheet(item: Binding(get: { links.friendCode.map(FriendLink.init) }, set: { links.friendCode = $0?.code })) { link in
+            NavigationStack { AddFriendView(initialCode: link.code) }
         }
         // Fetch the daily play-rate / matchup, price, tournament and spoiler refresh for the next launch.
         .task {
@@ -56,6 +70,12 @@ struct RootTabView: View {
             await SpoilerStore.refreshCache()
         }
     }
+}
+
+/// A friend link's code, for `.sheet(item:)`.
+private struct FriendLink: Identifiable {
+    let code: String
+    var id: String { code }
 }
 
 #Preview {

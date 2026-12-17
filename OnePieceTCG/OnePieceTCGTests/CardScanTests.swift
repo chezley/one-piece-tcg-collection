@@ -28,11 +28,12 @@ final class CardScanTests: XCTestCase {
         XCTAssertEqual(match("E801-001"), ["EB01-001"])
         XCTAssertEqual(match("PR801-OO1"), ["PRB01-001"])
         XCTAssertEqual(match("P001"), ["P-001"])
+        // Real OCR of a card's bottom line: the rarity (SEC) read as digits.
+        XCTAssertEqual(match("The Four Emperors/Straw Hat Crew 0P05-11968 @"), ["OP05-119"])
     }
 
     func testOnlyAcceptsCatalogIDsWholeAndAtTheStartOfAWord() {
         XCTAssertEqual(match("OP99-999"), [])
-        XCTAssertEqual(match("OP05-1190"), [])
         XCTAssertEqual(match("UP-001"), [])
         XCTAssertEqual(match("MONKEY.D.LUFFY 5000 +1000"), [])
         XCTAssertEqual(match(""), [])
@@ -46,7 +47,19 @@ final class CardScanTests: XCTestCase {
 
     func testReadsAPSALabel() {
         let text = "2022 ONE PIECE JAPANESE ROMANCE DAWN\n#120 SHANKS - ALT ART\nGEM MT 10\n71234567\nPSA"
-        XCTAssertEqual(CardScan.parseSlabLabel(text), SlabReading(company: .psa, grade: 10, certNumber: "71234567"))
+        XCTAssertEqual(CardScan.parseSlabLabel(text), SlabReading(company: .psa, grade: 10, certNumber: "71234567", variety: "ALT ART"))
+    }
+
+    func testReadsTheArtsVarietyOffTheLabel() {
+        let luffy = "2025 ONE PIECE OP13 EN #118\nMONKEY D. LUFFY\nMANGA ALTERNATE ART\nGEM MT 10\n148961967\nPSA\n6 7000\n"
+            + "Double Attack\nOn Play If your Leader is multicolored\nMonkey.D.Luffy\nOP13-118"
+        XCTAssertEqual(CardScan.parseSlabLabel(luffy),
+                       SlabReading(company: .psa, grade: 10, certNumber: "148961967", variety: "MANGA ALTERNATE ART"))
+        XCTAssertEqual(CardScan.parseSlabLabel("PSA\nGEM MT 10\nRED  MANGA\nALTERNATE ART\n148961968")?.variety, "RED MANGA ALTERNATE ART")
+        XCTAssertEqual(CardScan.parseSlabLabel("PSA GEM MT 10 SHANKS PARALLEL 71234567")?.variety, "PARALLEL")
+        XCTAssertEqual(CardScan.parseSlabLabel("PSA GEM MT 10 SP CARD 71234567")?.variety, "SP CARD")
+        // A card's own text names no variety.
+        XCTAssertNil(CardScan.parseSlabLabel("PSA GEM MT 10 OP05-119 MONKEY.D.LUFFY Rush DON!! -1 71234567")?.variety)
     }
 
     func testReadsAPSALabelWithOCRNoise() {
@@ -156,5 +169,17 @@ final class AppLinksTests: XCTestCase {
         XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/")!))
         XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/scanner")!))
         XCTAssertFalse(AppLinks.isScanLink(URL(string: "logposedeck://auth")!))
+        XCTAssertFalse(AppLinks.isScanLink(URL(string: "https://logposedeck.com/friend/K7QM2XPA")!))
+    }
+
+    func testReadsTheCodeOfAFriendLink() {
+        XCTAssertEqual(AppLinks.friendCode(URL(string: "https://logposedeck.com/friend/K7QM2XPA")!), "K7QM2XPA")
+        XCTAssertEqual(AppLinks.friendCode(URL(string: "https://www.logposedeck.com/friend/k7qm-2xpa/")!), "K7QM2XPA")
+        XCTAssertEqual(AppLinks.friendCode(URL(string: Friends.inviteLink("K7QM2XPA"))!), "K7QM2XPA")
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://logposedeck.com/friend/NOPE")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://logposedeck.com/friend/")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://example.com/friend/K7QM2XPA")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "http://logposedeck.com/friend/K7QM2XPA")!))
+        XCTAssertNil(AppLinks.friendCode(URL(string: "https://logposedeck.com/scan")!))
     }
 }

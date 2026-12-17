@@ -21,6 +21,11 @@ data class SlabReading(
     val certNumber: String? = null,
     /** BGS 10 Black Label. */
     val blackLabel: Boolean = false,
+    /**
+     * The art's variety as printed on the label ("MANGA ALTERNATE ART", "PARALLEL", "SP CARD"…),
+     * when one was read. Narrows the art when the PSA cert lookup can't (CertLookup.printingChoice).
+     */
+    val variety: String? = null,
 ) {
     /** As a collection grading. */
     fun toGrading(): Grading = Grading(company = company, grade = grade, certNumber = certNumber, blackLabel = blackLabel)
@@ -70,8 +75,8 @@ object CardScan {
             out.append(mapped)
             i++
         }
-        // A longer number ("OP05-1190") isn't this card.
-        if (isDigit(s.getOrNull(i))) return null
+        // Digits right after the number don't rule it out: OCR often glues the
+        // rarity printed next to it on as digits ("OP05-119 SEC" → "OP05-11968").
         return out.toString()
     }
 
@@ -114,6 +119,13 @@ object CardScan {
     private val CERT_NUMBER = Regex("""(?<![0-9])[0-9]{7,12}(?![0-9])""")
     private val COMPANY_THEN_DIGIT = Regex("""(PSA|BGS|CGC|TAG|ARS)(?=[0-9])""")
     private val BLACK_LABEL = Regex("""BLACK\s*LABEL""")
+    // Varieties as graders print them on the label. Only phrases a card's own text never has,
+    // since the OCR text holds the card as well as the label.
+    private val LABEL_VARIETY = Regex(
+        """\b(?:RED\s+)?(?:SUPER\s+)?MANGA(?:\s+(?:ALTERNATE|ALT\.?)\s+ART)?\b""" +
+            """|\b(?:SUPER\s+)?(?:ALTERNATE|ALT\.?)\s+ART\b|\bPARALLEL\b|\b(?:SP|SPECIAL)\s+CARD\b""" +
+            """|\bTREASURE\s+RARE\b|\bPRE-?\s?RELEASE\b""",
+    )
 
     /** A grade written with OCR noise ("1O", "9 .5", "9,5"): 1 to 10 in halves, or null. */
     private fun gradeValue(whole: String, half: String?): Double? {
@@ -163,6 +175,7 @@ object CardScan {
             grade = grade,
             certNumber = CERT_NUMBER.find(upper)?.value,
             blackLabel = company == GradingCompany.BGS && grade == 10.0 && BLACK_LABEL.containsMatchIn(upper),
+            variety = LABEL_VARIETY.find(upper)?.value?.replace(Regex("\\s+"), " "),
         )
     }
 

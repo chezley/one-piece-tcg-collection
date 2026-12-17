@@ -22,8 +22,8 @@ final class SyncTests: XCTestCase {
     }
 
     private func data(_ collection: [Sync.OwnedEntry], _ decks: [Sync.DeckDoc] = [], _ s: Sync.Settings? = nil,
-                      _ games: [LoggedGame] = []) -> Sync.SyncData {
-        Sync.SyncData(collection: collection, decks: decks, games: games, settings: s ?? settings)
+                      _ games: [LoggedGame] = [], _ binderArt: [String: String] = [:]) -> Sync.SyncData {
+        Sync.SyncData(collection: collection, decks: decks, games: games, settings: s ?? settings, binderArt: binderArt)
     }
 
     /// The bases a device has after syncing `d` at version 1.
@@ -79,6 +79,10 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(Sync.parseRemoteBody(id: "game:g", body: json(game("h")), deleted: false), .unreadable)
         XCTAssertEqual(Sync.parseRemoteBody(id: "game:g", body: raw(#"{"id":"g"}"#), deleted: false), .unreadable)
         XCTAssertEqual(Sync.parseRemoteBody(id: "game:g", body: nil, deleted: true), .deleted)
+        XCTAssertEqual(Sync.parseRemoteBody(id: "binder", body: raw(#"{"OP01-002":"OP01-002_p1","OP01-001":"OP01-001_p2","OP01-003":"OP01-004_p1","OP01-005":"OP01-005"}"#), deleted: false),
+                       .value(.binder(["OP01-001": "OP01-001_p2", "OP01-002": "OP01-002_p1"])))
+        XCTAssertEqual(Sync.parseRemoteBody(id: "binder", body: raw(#"{"OP01-001":3}"#), deleted: false), .unreadable)
+        XCTAssertEqual(Sync.parseRemoteBody(id: "binder", body: nil, deleted: true), .unreadable)
     }
 
     // MARK: Merging
@@ -108,6 +112,19 @@ final class SyncTests: XCTestCase {
         XCTAssertNil(Sync.mergeDeck(local: nil, remote: nil))
     }
 
+    func testMergesBinderArtPerCardThisDevicesChangeElseTheOtherDevices() {
+        let base = ["OP01-001": "OP01-001_p1", "OP01-002": "OP01-002_p1"]
+        // Here: OP01-001 changed. There: OP01-002 cleared, OP01-003 picked.
+        XCTAssertEqual(Sync.mergeBinderArt(base: base, local: ["OP01-001": "OP01-001_p2", "OP01-002": "OP01-002_p1"],
+                                           remote: ["OP01-001": "OP01-001_p1", "OP01-003": "OP01-003_p1"]),
+                       ["OP01-001": "OP01-001_p2", "OP01-003": "OP01-003_p1"])
+        // A pick cleared here stays cleared, even if the other device changed it.
+        XCTAssertEqual(Sync.mergeBinderArt(base: ["OP01-001": "OP01-001_p1"], local: [:], remote: ["OP01-001": "OP01-001_p2"]), [:])
+        // First sync: both devices' picks, the account's for a card both picked.
+        XCTAssertEqual(Sync.mergeBinderArt(base: nil, local: ["OP01-001": "OP01-001_p1", "OP01-002": "OP01-002_p1"], remote: ["OP01-001": "OP01-001_p2"]),
+                       ["OP01-001": "OP01-001_p2", "OP01-002": "OP01-002_p1"])
+    }
+
     // MARK: Reconcile
 
     func testLetsADeletedGameStayDeleted() {
@@ -128,8 +145,8 @@ final class SyncTests: XCTestCase {
 
     func testUploadsEverythingOnADeviceThatNeverSynced() {
         let r = Sync.reconcile(data([own("A", 1)], [deck("a")]), base: [:], remote: [])
-        XCTAssertEqual(r.pushes.map(\.id), ["collection", "deck:a", "settings"])
-        XCTAssertEqual(r.pushes.map(\.baseVersion), [0, 0, 0])
+        XCTAssertEqual(r.pushes.map(\.id), ["binder", "collection", "deck:a", "settings"])
+        XCTAssertEqual(r.pushes.map(\.baseVersion), [0, 0, 0, 0])
     }
 
     func testTakesTheOtherDevicesChangesWhenThisOneHasNone() {
@@ -142,7 +159,7 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(r.data.collection, [own("A", 1), own("B", 2)])
         XCTAssertEqual(r.data.decks, [deck("a", d2, ["OP01-016": 2])])
         XCTAssertEqual(r.docs["collection"], Sync.BaseDoc(version: 2, body: .collection([own("A", 1), own("B", 2)])))
-        XCTAssertEqual(Sync.knownVersions(r.docs), ["collection": 2, "deck:a": 2, "settings": 1])
+        XCTAssertEqual(Sync.knownVersions(r.docs), ["binder": 1, "collection": 2, "deck:a": 2, "settings": 1])
     }
 
     func testMergesWhenBothDevicesChangedTheCollectionAndUploadsTheMerge() {
@@ -202,8 +219,8 @@ final class SyncTests: XCTestCase {
         XCTAssertEqual(r.data.collection, [own("A", 2), own("B", 1)])
         XCTAssertEqual(r.data.decks.map(\.id), ["b", "a"])
         XCTAssertEqual(r.data.decks.map(\.name), ["Luffy", "Luffy"])
-        XCTAssertEqual(r.pushes.map(\.id), ["collection", "deck:a", "settings"])
-        XCTAssertEqual(r.pushes.map(\.baseVersion), [3, 1, 0])
+        XCTAssertEqual(r.pushes.map(\.id), ["binder", "collection", "deck:a", "settings"])
+        XCTAssertEqual(r.pushes.map(\.baseVersion), [0, 3, 1, 0])
     }
 
     func testUploadsLoggedGamesAndTakesOtherDevicesGamesNewestFirst() {
@@ -222,14 +239,29 @@ final class SyncTests: XCTestCase {
         // A device that still has the game (even on its first sync) drops it.
         let first = Sync.reconcile(data([], [], nil, [game("a")]), base: [:], remote: [remote("game:a", 2, nil, deleted: true)])
         XCTAssertEqual(first.data.games, [])
-        XCTAssertEqual(first.pushes.map(\.id), ["collection", "settings"])
+        XCTAssertEqual(first.pushes.map(\.id), ["binder", "collection", "settings"])
     }
 
     func testKeepsGamesWhoseIDTheServerCantStoreOnThisDeviceOnly() {
         let odd = game("not a uuid")
         let r = Sync.reconcile(data([], [], nil, [odd]), base: [:], remote: [])
-        XCTAssertEqual(r.pushes.map(\.id), ["collection", "settings"])
+        XCTAssertEqual(r.pushes.map(\.id), ["binder", "collection", "settings"])
         XCTAssertEqual(r.data.games, [odd])
+    }
+
+    func testUploadsBinderArtPickedHereTakesTheOtherDevicesAndMergesWhenBothChanged() {
+        let before = data([], [], nil, [], ["OP01-001": "OP01-001_p1"])
+        let picked = Sync.reconcile(data([], [], nil, [], ["OP01-001": "OP01-001_p1", "OP01-002": "OP01-002_p1"]), base: synced(before), remote: [])
+        XCTAssertEqual(picked.pushes, [Sync.PushChange(id: "binder", baseVersion: 1, body: .binder(["OP01-001": "OP01-001_p1", "OP01-002": "OP01-002_p1"]))])
+
+        let taken = Sync.reconcile(before, base: synced(before), remote: [remote("binder", 2, raw(#"{"OP01-001":"OP01-001_p2"}"#))])
+        XCTAssertEqual(taken.pushes, [])
+        XCTAssertEqual(taken.data.binderArt, ["OP01-001": "OP01-001_p2"])
+
+        let both = Sync.reconcile(data([], [], nil, [], ["OP01-001": "OP01-001_p1", "OP01-002": "OP01-002_p1"]), base: synced(before),
+                                  remote: [remote("binder", 2, raw("{}"))])
+        XCTAssertEqual(both.data.binderArt, ["OP01-002": "OP01-002_p1"])
+        XCTAssertEqual(both.pushes, [Sync.PushChange(id: "binder", baseVersion: 2, body: .binder(["OP01-002": "OP01-002_p1"]))])
     }
 
     func testIgnoresServerDocumentsItAlreadyHas() {

@@ -160,7 +160,7 @@ fun DeckBuilderScreen(
                                             return@launch
                                         }
                                         if (market == Marketplace.CARDMARKET) {
-                                            clipboard.setText(AnnotatedString(QuickBuy.wantsListText(market, lines)))
+                                            clipboard.setText(AnnotatedString(QuickBuy.wantsListText(market, lines, graph.prices.dataset.links)))
                                             vm.showMessage("${market.title} opened and your list is copied: create a wants list → \"Add deck list\" → paste.")
                                         } else {
                                             vm.showMessage("${market.title} Mass Entry opened with your list. Check the matches, then add them to your cart.")

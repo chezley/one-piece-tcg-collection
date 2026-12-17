@@ -116,6 +116,34 @@ class QuickBuyTest {
         assertEquals("1x Roronoa Zoro OP01-025", QuickBuy.cardmarketLine(line("OP01-025_r1", 1)))
     }
 
+    @Test fun `cardmarket product from link`() {
+        assertEquals(QuickBuy.CardmarketProduct("Legacy of the Master", 2),
+            QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "Legacy-of-the-Master/Sanji-OP12-070-V2")))
+        assertEquals(QuickBuy.CardmarketProduct("The Best", 3),
+            QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "The-Best/Roronoa-Zoro-OP01-025-V3")))
+        assertEquals(QuickBuy.CardmarketProduct("Romance Dawn", 1),
+            QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "Romance-Dawn/Roronoa-Zoro-OP01-025")))
+        assertEquals(QuickBuy.CardmarketProduct("Adventure on Kami’s Island", 3),
+            QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "Adventure-on-Kamis-Island/Enel-OP15-118-V3")))
+        assertEquals(QuickBuy.CardmarketProduct("The Azure Sea’s Seven", 2),
+            QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "The-Azure-Seas-Seven/Shanks-OP14-001-V2")))
+        assertNull(QuickBuy.cardmarketProduct(PrintingLinks(tcgplayer = 1)))
+        assertNull(QuickBuy.cardmarketProduct(null))
+    }
+
+    @Test fun `cardmarket lines with links`() {
+        val links = mapOf(
+            "OP01-025_p1" to PrintingLinks(cardmarket = "The-Best/Roronoa-Zoro-OP01-025-V3"),
+            "OP01-016" to PrintingLinks(cardmarket = "Romance-Dawn/Nami-OP01-016-V1"),
+        )
+        fun zoro(printing: String, quantity: Int) = BuyLine("OP01-025", "Roronoa Zoro", "OP01", printing, quantity)
+        val nami = BuyLine("OP01-016", "Nami", "OP01", "OP01-016", 2)
+        assertEquals("4x Roronoa Zoro OP01-025 (V.3) (The Best)", QuickBuy.cardmarketLine(zoro("OP01-025_p1", 4), links))
+        assertEquals("2x Nami OP01-016 (V.1) (Romance Dawn)", QuickBuy.cardmarketLine(nami, links))
+        assertEquals("1x Roronoa Zoro OP01-025 (V.3)", QuickBuy.cardmarketLine(zoro("OP01-025_p2", 1), links))
+        assertEquals("2x Nami OP01-016 (V.1) (Romance Dawn)", QuickBuy.wantsListText(Marketplace.CARDMARKET, listOf(nami), links))
+    }
+
     // TCGplayer
 
     @Test fun `tcgplayer lines`() {

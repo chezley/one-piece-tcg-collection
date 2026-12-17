@@ -1,12 +1,16 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import VisionKit
 
 /// Collection → Scan: add cards by pointing the camera at them. Same screen as
 /// web/src/pages/ScanPage.tsx and android/.../ui/screens/ScanScreen.kt. VisionKit's
 /// `DataScannerViewController` reads the text in view; `CardScan` (Catalog/CardScan.swift)
-/// finds the card number and a slab's label. Opens from Collection and from the
+/// finds the card number and a slab's label, and `ArtMatch` (Catalog/ArtMatch.swift)
+/// picks the art by comparing the card in the guide with each printing's art. Opens from Collection and from the
 /// website's QR code (https://logposedeck.com/scan, a Universal Link: see `AppLinks`).
+/// A PSA slab's cert number is looked up online (`CertLookup`, through the website's
+/// /api/cert/psa/<cert>): PSA's answer sets the grade, the card and narrows the art.
 struct ScanView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case single, continuous
@@ -22,10 +26,13 @@ struct ScanView: View {
         let grading: Grading?
     }
 
-    /// A read waiting for the user to confirm (single mode).
+    /// A read waiting for the user to confirm (single mode, when the art isn't clear); `printing` is the best guess.
     struct Pending: Identifiable {
         let card: Card
         let grading: Grading?
+        let printing: String
+        /// What PSA says about the slab's cert, when it was looked up.
+        var cert: CertInfo?
         var id: String { card.id }
     }
 
@@ -38,6 +45,9 @@ struct ScanView: View {
     @State private var tally: [TallyEntry] = []
     @State private var counter = 0
     @State private var notice: String?
+    /// True while the art of a read card is being compared: the camera waits.
+    @State private var resolving = false
+    @State private var grabber = FrameGrabber()
 
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
     private var scannerAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
@@ -51,9 +61,9 @@ struct ScanView: View {
                     }
                     .pickerStyle(.segmented)
                     Text((mode == .single
-                          ? "Hold a card so its number (bottom right, e.g. OP05-119) is sharp. You pick the art before it's added."
-                          : "Show the cards one after another: each is added as the standard art. Take a card out of view before showing another copy of it.")
-                         + " Graded slabs are read from the label.")
+                          ? "Fit the card in the frame so its number (bottom right, e.g. OP05-119) is sharp. It's added in the art it shows; when the art isn't clear, you're asked."
+                          : "Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.")
+                         + " Graded slabs are read from the label; PSA cert numbers are checked online.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -101,7 +111,18 @@ struct ScanView: View {
 
     @ViewBuilder private var camera: some View {
         if scannerAvailable {
-            TextScanner(paused: pending != nil) { text in handle(text) }
+            TextScanner(paused: pending != nil || resolving, grabber: grabber) { text in handle(text) }
+                .overlay {
+                    // The card guide (ArtMatch.guideInsetX / Y from the edges): the art is compared inside it.
+                    GeometryReader { geo in
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(.white.opacity(0.8), lineWidth: 2)
+                            .frame(width: geo.size.width * (1 - 2 * ArtMatch.guideInsetX),
+                                   height: geo.size.height * (1 - 2 * ArtMatch.guideInsetY))
+                            .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    }
+                    .allowsHitTesting(false)
+                }
         } else {
             ContentUnavailableView(
                 "Camera unavailable",
@@ -113,12 +134,51 @@ struct ScanView: View {
 
     private func handle(_ text: String) {
         guard let id = stabilizer.push(CardScan.matchCardIDs(text, catalogIDs: Set(cards.keys))),
-              let card = cards[id], pending == nil else { return }
-        let grading = CardScan.parseSlabLabel(text)?.grading
-        if mode == .continuous {
-            add(card, printing: card.id, grading: grading)
-        } else {
-            pending = Pending(card: card, grading: grading)
+              let readCard = cards[id], pending == nil, !resolving else { return }
+        let slab = CardScan.parseSlabLabel(text)
+        resolving = true
+        Task {
+            var card = readCard
+            var grading = slab?.grading
+            // The frame first: the card may move while the cert is looked up.
+            let frame = await grabber.capture()
+            // A PSA slab: PSA's records give the grade, the card and the art's variety (CertLookup);
+            // without them, the variety printed on the label narrows the art.
+            var cert: CertInfo?
+            if CertLookup.canLookUp(slab), let number = slab?.certNumber {
+                cert = await CertLookupCache.lookUp(number)
+            }
+            if let cert {
+                grading = CertLookup.grading(cert, reading: slab)
+                if let certID = CertLookup.cardID(cert, catalogIDs: Set(cards.keys)), let certCard = cards[certID] { card = certCard }
+            }
+            let choice = CertLookup.printingChoice(id: card.id, variants: card.variants, rarities: card.variantRarities, info: cert, reading: slab)
+            // Which art: compare the card in the guide with each printing's art (ArtMatch).
+            var refs: [ArtMatch.Reference] = []
+            for p in choice.printings {
+                refs.append(ArtMatch.Reference(printing: p, descriptor: await ArtReferences.descriptor(card, printing: p)))
+            }
+            let references = refs
+            let isSlab = slab != nil
+            // One printing left (PSA's variety settled it): pickArt is sure of it.
+            let only = choice.printings.first
+            let pick = await Task.detached {
+                let scans = frame.map { f in
+                    ArtMatch.scanDescriptors(
+                        f.pixels,
+                        rect: ArtMatch.guideRect(frameW: Double(f.pixels.width), frameH: Double(f.pixels.height), viewW: f.viewW, viewH: f.viewH),
+                        slab: isSlab
+                    )
+                } ?? []
+                return ArtMatch.pickArt(references, scans: scans)
+            }.value
+            // Sure of the art (or continuous mode, which never stops to ask): add it straight away.
+            if pick.confident || mode == .continuous {
+                add(card, printing: pick.printing ?? only ?? card.id, grading: grading)
+            } else {
+                pending = Pending(card: card, grading: grading, printing: pick.printing ?? only ?? card.id, cert: cert)
+            }
+            resolving = false
         }
     }
 
@@ -174,8 +234,11 @@ private struct ConfirmScanSheet: View {
         NavigationStack {
             Form {
                 if let grading = scan.grading {
-                    Section("Slab label read") {
+                    Section(scan.cert == nil ? "Slab label read" : "PSA cert checked") {
                         Text(grading.badge + (grading.certNumber.map { " · Cert \($0)" } ?? ""))
+                        if let cert = scan.cert, !CertLookup.summary(cert).isEmpty {
+                            Text(CertLookup.summary(cert)).font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 Section(card.printings.count > 1 ? "Which art is it?" : "Art") {
@@ -216,7 +279,7 @@ private struct ConfirmScanSheet: View {
             .sheet(isPresented: $editingGrading) {
                 GradingEditor(title: "Graded copy", initial: scan.grading) { grading, _ in add(grading) }
             }
-            .onAppear { if printing.isEmpty { printing = card.id } }
+            .onAppear { if printing.isEmpty { printing = scan.printing } }
         }
     }
 
@@ -226,11 +289,55 @@ private struct ConfirmScanSheet: View {
     }
 }
 
+/// A camera frame the text was read from, upright, and the size of the view showing it.
+struct ScanFrame: Sendable {
+    let pixels: ArtMatch.Pixels
+    let viewW: Double
+    let viewH: Double
+}
+
+/// Takes a photo from the live scanner, for the art comparison.
+@MainActor
+final class FrameGrabber {
+    weak var scanner: DataScannerViewController?
+
+    func capture() async -> ScanFrame? {
+        guard let scanner, let photo = try? await scanner.capturePhoto(), photo.size.width > 0 else { return nil }
+        let view = scanner.view.bounds.size
+        // Drawn upright (the photo carries its orientation) and small: the comparison is coarse.
+        let size = CGSize(width: 480, height: 480 * photo.size.height / photo.size.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let upright = UIGraphicsImageRenderer(size: size, format: format).image { _ in photo.draw(in: CGRect(origin: .zero, size: size)) }
+        guard let cgImage = upright.cgImage, let pixels = ArtMatch.pixels(of: cgImage, maxWidth: 480) else { return nil }
+        return ScanFrame(pixels: pixels, viewW: view.width, viewH: view.height)
+    }
+}
+
+/// Art descriptors of printings, downloaded once while the app runs.
+@MainActor
+private enum ArtReferences {
+    private static var cache: [String: [Double]] = [:]
+
+    /// The descriptor of a printing's art; nil when it can't be loaded.
+    static func descriptor(_ card: Card, printing: String) async -> [Double]? {
+        if let cached = cache[printing] { return cached }
+        guard let string = card.printingImageURL(printing), let url = URL(string: string),
+              let data = try? await URLSession.shared.data(from: url).0,
+              let image = UIImage(data: data)?.cgImage,
+              let pixels = ArtMatch.pixels(of: image, maxWidth: 240) else { return nil }
+        let descriptor = ArtMatch.artDescriptor(pixels)
+        cache[printing] = descriptor
+        return descriptor
+    }
+}
+
 /// VisionKit's live text scanner. Passes the text in view to `onText` every 0.3 s
 /// (also when nothing is in view, so the stabiliser sees a card leave), like the
 /// website and Android, so `ScanStabilizer`'s frame counts mean the same time.
 private struct TextScanner: UIViewControllerRepresentable {
     let paused: Bool
+    let grabber: FrameGrabber
     let onText: (String) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -244,6 +351,7 @@ private struct TextScanner: UIViewControllerRepresentable {
             isHighlightingEnabled: true
         )
         scanner.delegate = context.coordinator
+        grabber.scanner = scanner
         context.coordinator.onText = onText
         context.coordinator.start()
         try? scanner.startScanning()

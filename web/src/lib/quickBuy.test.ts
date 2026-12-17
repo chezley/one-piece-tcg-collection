@@ -17,6 +17,7 @@ import {
   buyLines,
   CARDMARKET_WANTS_URL,
   cardmarketLine,
+  cardmarketProduct,
   DEFAULT_MARKETPLACE,
   cardmarketVersion,
   productUrl,
@@ -183,6 +184,25 @@ describe('Cardmarket', () => {
     expect(cardmarketLine({ card: zoro, printingId: 'OP01-025_p1', quantity: 4 })).toBe('4x Roronoa Zoro OP01-025 (V.2)');
     expect(cardmarketLine({ card: nami, printingId: 'OP01-016', quantity: 2 })).toBe('2x Nami OP01-016 (V.1)');
     expect(cardmarketLine({ card: zoro, printingId: 'OP01-025_r1', quantity: 1 })).toBe('1x Roronoa Zoro OP01-025');
+  });
+  it("reads the expansion and version from the art's product link", () => {
+    expect(cardmarketProduct({ cardmarket: 'Legacy-of-the-Master/Sanji-OP12-070-V2' })).toEqual({ expansion: 'Legacy of the Master', version: 2 });
+    expect(cardmarketProduct({ cardmarket: 'The-Best/Roronoa-Zoro-OP01-025-V3' })).toEqual({ expansion: 'The Best', version: 3 });
+    expect(cardmarketProduct({ cardmarket: 'Romance-Dawn/Roronoa-Zoro-OP01-025' })).toEqual({ expansion: 'Romance Dawn', version: 1 });
+    expect(cardmarketProduct({ cardmarket: 'Adventure-on-Kamis-Island/Enel-OP15-118-V3' })).toEqual({ expansion: "Adventure on Kami’s Island", version: 3 });
+    expect(cardmarketProduct({ cardmarket: 'The-Azure-Seas-Seven/Shanks-OP14-001-V2' })).toEqual({ expansion: "The Azure Sea’s Seven", version: 2 });
+    expect(cardmarketProduct({ tcgplayer: 1 })).toBeNull();
+    expect(cardmarketProduct(undefined)).toBeNull();
+  });
+  it('names version and expansion when the art has a product link', () => {
+    const links = {
+      'OP01-025_p1': { cardmarket: 'The-Best/Roronoa-Zoro-OP01-025-V3' },
+      'OP01-016': { cardmarket: 'Romance-Dawn/Nami-OP01-016-V1' },
+    };
+    expect(cardmarketLine({ card: zoro, printingId: 'OP01-025_p1', quantity: 4 }, links)).toBe('4x Roronoa Zoro OP01-025 (V.3) (The Best)');
+    expect(cardmarketLine({ card: nami, printingId: 'OP01-016', quantity: 2 }, links)).toBe('2x Nami OP01-016 (V.1) (Romance Dawn)');
+    expect(cardmarketLine({ card: zoro, printingId: 'OP01-025_p2', quantity: 1 }, links)).toBe('1x Roronoa Zoro OP01-025 (V.3)');
+    expect(wantsListText('cardmarket', [{ card: nami, printingId: 'OP01-016', quantity: 2 }], links)).toBe('2x Nami OP01-016 (V.1) (Romance Dawn)');
   });
 });
 

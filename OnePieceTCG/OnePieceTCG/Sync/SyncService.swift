@@ -7,7 +7,7 @@ import SwiftData
 /// Port of the website's `web/src/state/sync.ts`; Android: `data/sync/SyncManager.kt`.
 ///
 /// - Syncs while signed in: after signing in, when the app comes to the front, a few seconds after
-///   every change to the collection, decks, logged games or marketplace settings.
+///   every change to the collection, decks, logged games, binder art or marketplace settings.
 /// - Offline first: the data on this device is always the one shown; what differs from the last
 ///   sync uploads next time (`Sync` keeps the last-synced copy of each document, in `stateURL`).
 /// - The first sync with an account asks first when both the device and the account have data
@@ -223,7 +223,7 @@ final class SyncService: ObservableObject {
 
     // MARK: - The device's data
 
-    /// The collection, decks, logged games and synced settings on this device.
+    /// The collection, decks, logged games, synced settings and binder art on this device.
     static func snapshot(_ context: ModelContext, defaults: UserDefaults = .standard,
                          gameLog: GameLogStore = .shared) throws -> Sync.SyncData {
         let owned = try context.fetch(FetchDescriptor<OwnedCard>(sortBy: [SortDescriptor(\.dateAdded)]))
@@ -243,7 +243,8 @@ final class SyncService: ObservableObject {
             },
             games: gameLog.games,
             settings: Sync.Settings(marketplace: defaults.string(forKey: Marketplace.storageKey) ?? Marketplace.default.rawValue,
-                                    quickBuyOnlyMissing: defaults.bool(forKey: Marketplace.onlyMissingKey))
+                                    quickBuyOnlyMissing: defaults.bool(forKey: Marketplace.onlyMissingKey)),
+            binderArt: Binder.validArt(defaults.dictionary(forKey: BinderArtStore.key) as? [String: String] ?? [:])
         )
     }
 
@@ -326,6 +327,11 @@ final class SyncService: ObservableObject {
                 defaults.set(next.settings.marketplace, forKey: Marketplace.storageKey)
             }
             defaults.set(next.settings.quickBuyOnlyMissing, forKey: Marketplace.onlyMissingKey)
+        }
+
+        if Binder.validArt(next.binderArt) != Binder.validArt(current.binderArt) {
+            let art = Binder.validArt(next.binderArt)
+            if art.isEmpty { defaults.removeObject(forKey: BinderArtStore.key) } else { defaults.set(art, forKey: BinderArtStore.key) }
         }
     }
 

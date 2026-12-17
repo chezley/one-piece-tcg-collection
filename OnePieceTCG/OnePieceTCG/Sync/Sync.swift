@@ -7,7 +7,8 @@ import Foundation
 /// together; `SyncTests`, `sync.test.ts` and `SyncTest.kt` have the same cases.
 ///
 /// Documents: "collection" (every owned printing), "settings" (marketplace and Quick buy's "only
-/// missing"), "deck:<id>" per deck and "game:<id>" per logged game (ticket #190), in the backup file's shapes (`Backup`). Each device keeps,
+/// missing"), "deck:<id>" per deck, "game:<id>" per logged game (ticket #190) and "binder" (the art picked for each
+/// binder pocket, ticket #186), in the backup file's shapes (`Backup`). Each device keeps,
 /// per document, the version and body it last synced (the base). Whatever differs from the base is
 /// waiting to upload, so changes made offline simply upload on the next sync.
 ///
@@ -17,7 +18,12 @@ import Foundation
 ///   of each card wins;
 /// - decks: last writer wins by `updatedAt`; an edit beats a deletion (no lost decks);
 /// - settings: this device wins (it wrote last); on the first sync the account's settings win;
-/// - games: never edited once logged, only added or deleted, so a deletion wins (tombstone).
+/// - games: never edited once logged, only added or deleted, so a deletion wins (tombstone);
+/// - binder art: merged per card (the pick this device changed since the base, else the other
+///   device's); without a base (first sync) the account's pick wins for cards both have.
+///
+/// Older apps don't know the "binder" document: they leave it alone on the server (unreadable
+/// documents they don't hold are never uploaded), so it keeps working next to them.
 enum Sync {
     typealias OwnedEntry = Backup.OwnedEntry
     typealias DeckDoc = Backup.DeckEntryDTO
@@ -27,12 +33,14 @@ enum Sync {
         var quickBuyOnlyMissing: Bool
     }
 
-    /// What syncs: the device's collection, decks, logged games (newest first) and settings.
+    /// What syncs: the device's collection, decks, logged games (newest first), settings and
+    /// binder art (card ID -> printing ID, `BinderArtStore`).
     struct SyncData: Equatable {
         var collection: [OwnedEntry]
         var decks: [DeckDoc]
         var games: [LoggedGame] = []
         var settings: Settings
+        var binderArt: [String: String] = [:]
     }
 
     enum DocBody: Codable, Equatable {
@@ -40,6 +48,7 @@ enum Sync {
         case deck(DeckDoc)
         case settings(Settings)
         case game(LoggedGame)
+        case binder([String: String])
     }
 
     /// A document as the device last synced it. `body` nil: a deleted deck or game.
@@ -84,6 +93,7 @@ enum Sync {
             case .deck(let deck)?: try c.encode(deck, forKey: .body)
             case .settings(let settings)?: try c.encode(settings, forKey: .body)
             case .game(let game)?: try c.encode(game, forKey: .body)
+            case .binder(let art)?: try c.encode(art, forKey: .body)
             case nil: break
             }
         }
@@ -99,6 +109,7 @@ enum Sync {
 
     static let collectionID = "collection"
     static let settingsID = "settings"
+    static let binderID = "binder"
     static let deckPrefix = "deck:"
     static func deckDocID(_ deckID: String) -> String { deckPrefix + deckID }
     static let gamePrefix = "game:"
@@ -172,6 +183,7 @@ enum Sync {
         var docs: [String: DocBody] = [
             collectionID: .collection(normalizeCollection(data.collection)),
             settingsID: .settings(data.settings),
+            binderID: .binder(Binder.validArt(data.binderArt)),
         ]
         for deck in data.decks { docs[deckDocID(deck.id)] = .deck(normalizeDeck(deck)) }
         for game in data.games where isSyncableGame(game) { docs[gameDocID(game.id)] = .game(GameLog.normalize(game)) }
@@ -224,6 +236,10 @@ enum Sync {
                   let marketplace = object["marketplace"] as? String else { return .unreadable }
             return .value(.settings(Settings(marketplace: marketplace, quickBuyOnlyMissing: object["quickBuyOnlyMissing"] as? Bool == true)))
         }
+        if id == binderID {
+            guard let art = try? JSONDecoder().decode([String: String].self, from: body) else { return .unreadable }
+            return .value(.binder(Binder.validArt(art)))
+        }
         return .unreadable
     }
 
@@ -268,6 +284,20 @@ enum Sync {
         hasBase ? local : remote
     }
 
+    /// Binder art both devices changed, per card: the pick this device changed since the base (a
+    /// cleared pick included), else the other device's. Without a base (first sync), both devices'
+    /// picks are kept and the account's wins for a card both picked differently.
+    static func mergeBinderArt(base: [String: String]?, local: [String: String], remote: [String: String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for cardID in Set(local.keys).union(remote.keys) {
+            let mine = local[cardID], theirs = remote[cardID]
+            let pick: String?
+            if let base { pick = mine != base[cardID] ? mine : theirs } else { pick = theirs ?? mine }
+            if let pick { out[cardID] = pick }
+        }
+        return Binder.validArt(out)
+    }
+
     /// A game both devices changed: games are never edited, so only a deletion can differ, and it wins.
     static func mergeGame(local: LoggedGame?, remote: LoggedGame?) -> LoggedGame? {
         guard local != nil, let remote else { return nil }
@@ -282,6 +312,10 @@ enum Sync {
             return .collection(mergeCollection(base: baseEntries, local: l, remote: r))
         case (.settings(let l)?, .settings(let r)?):
             return .settings(mergeSettings(hasBase: base != nil, local: l, remote: r))
+        case (.binder(let l)?, .binder(let r)?):
+            var baseArt: [String: String]?
+            if case .binder(let b)? = base?.body { baseArt = b }
+            return .binder(mergeBinderArt(base: baseArt, local: l, remote: r))
         case _ where id.hasPrefix(gamePrefix):
             var l: LoggedGame?, r: LoggedGame?
             if case .game(let g)? = local { l = g }
@@ -391,11 +425,14 @@ enum Sync {
         if case .collection(let c)?? = result[collectionID] { collection = c }
         var settings = local.settings
         if case .settings(let s)?? = result[settingsID] { settings = s }
+        var binderArt = local.binderArt
+        if case .binder(let art)?? = result[binderID] { binderArt = art }
         var games = local.games.filter { !isSyncableGame($0) }
         for (id, body) in result where id.hasPrefix(gamePrefix) {
             if case .game(let game)? = body { games.append(game) }
         }
-        return Reconciled(data: SyncData(collection: collection, decks: added + known, games: GameLog.sorted(games), settings: settings),
+        return Reconciled(data: SyncData(collection: collection, decks: added + known, games: GameLog.sorted(games), settings: settings,
+                                          binderArt: binderArt),
                           docs: docs, pushes: pushes)
     }
 

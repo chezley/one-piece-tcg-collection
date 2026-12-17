@@ -10,6 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.chezley.onepiecetcg.domain.Shortcuts
+import com.chezley.onepiecetcg.ui.components.ShortcutsSheet
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -66,6 +71,32 @@ fun RootScaffold() {
         }
         navController.navigate(SCAN_ROUTE) { launchSingleTop = true }
     }
+    // A friend link or QR code opens Decks → My games, which shows Add friend (MyGamesScreen).
+    val pendingFriend by AppLinks.pendingFriendCode.collectAsState()
+    LaunchedEffect(pendingFriend) {
+        if (pendingFriend == null) return@LaunchedEffect
+        navController.navigate(OnePieceDestination.Decks.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+        }
+        navController.navigate(MY_GAMES_ROUTE) { launchSingleTop = true }
+    }
+
+    // Hardware keyboard: Ctrl+1 to Ctrl+7 switch tabs, Ctrl+/ shows the cheat sheet (MainActivity → KeyboardShortcuts).
+    var showingShortcuts by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        KeyboardShortcuts.actions.collect { action ->
+            when (action) {
+                Shortcuts.Action.ShowShortcuts -> showingShortcuts = !showingShortcuts
+                is Shortcuts.Action.Tab -> navController.navigate(OnePieceDestination.entries[action.index].route) {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            }
+        }
+    }
+    if (showingShortcuts) ShortcutsSheet(OnePieceDestination.entries.map { it.label }) { showingShortcuts = false }
 
     Scaffold(
         bottomBar = {

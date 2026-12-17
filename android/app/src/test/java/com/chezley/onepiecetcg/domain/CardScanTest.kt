@@ -33,12 +33,13 @@ class CardScanTest {
         assertEquals(listOf("EB01-001"), match("E801-001"))
         assertEquals(listOf("PRB01-001"), match("PR801-OO1"))
         assertEquals(listOf("P-001"), match("P001"))
+        // Real OCR of a card's bottom line: the rarity (SEC) read as digits.
+        assertEquals(listOf("OP05-119"), match("The Four Emperors/Straw Hat Crew 0P05-11968 @"))
     }
 
     @Test
     fun onlyAcceptsCatalogIdsWholeAndAtTheStartOfAWord() {
         assertEquals(emptyList<String>(), match("OP99-999"))
-        assertEquals(emptyList<String>(), match("OP05-1190"))
         assertEquals(emptyList<String>(), match("UP-001"))
         assertEquals(emptyList<String>(), match("MONKEY.D.LUFFY 5000 +1000"))
         assertEquals(emptyList<String>(), match(""))
@@ -54,7 +55,22 @@ class CardScanTest {
     @Test
     fun readsAPsaLabel() {
         val text = "2022 ONE PIECE JAPANESE ROMANCE DAWN\n#120 SHANKS - ALT ART\nGEM MT 10\n71234567\nPSA"
-        assertEquals(SlabReading(GradingCompany.PSA, 10.0, "71234567"), CardScan.parseSlabLabel(text))
+        assertEquals(SlabReading(GradingCompany.PSA, 10.0, "71234567", variety = "ALT ART"), CardScan.parseSlabLabel(text))
+    }
+
+    @Test
+    fun readsTheArtsVarietyOffTheLabel() {
+        val luffy = "2025 ONE PIECE OP13 EN #118\nMONKEY D. LUFFY\nMANGA ALTERNATE ART\nGEM MT 10\n148961967\nPSA\n6 7000\n" +
+            "Double Attack\nOn Play If your Leader is multicolored\nMonkey.D.Luffy\nOP13-118"
+        assertEquals(
+            SlabReading(GradingCompany.PSA, 10.0, "148961967", variety = "MANGA ALTERNATE ART"),
+            CardScan.parseSlabLabel(luffy),
+        )
+        assertEquals("RED MANGA ALTERNATE ART", CardScan.parseSlabLabel("PSA\nGEM MT 10\nRED  MANGA\nALTERNATE ART\n148961968")?.variety)
+        assertEquals("PARALLEL", CardScan.parseSlabLabel("PSA GEM MT 10 SHANKS PARALLEL 71234567")?.variety)
+        assertEquals("SP CARD", CardScan.parseSlabLabel("PSA GEM MT 10 SP CARD 71234567")?.variety)
+        // A card's own text names no variety.
+        assertNull(CardScan.parseSlabLabel("PSA GEM MT 10 OP05-119 MONKEY.D.LUFFY Rush DON!! -1 71234567")?.variety)
     }
 
     @Test

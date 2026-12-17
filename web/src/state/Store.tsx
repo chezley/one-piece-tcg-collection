@@ -271,8 +271,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const syncData = useMemo<SyncData>(
-    () => ({ collection: owned, decks, games, settings: { marketplace, quickBuyOnlyMissing } }),
-    [owned, decks, games, marketplace, quickBuyOnlyMissing],
+    () => ({ collection: owned, decks, games, settings: { marketplace, quickBuyOnlyMissing }, binderArt }),
+    [owned, decks, games, marketplace, quickBuyOnlyMissing, binderArt],
   );
   const applySynced = useCallback((next: SyncData) => {
     setOwned(next.collection);
@@ -280,6 +280,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setGames(next.games);
     if (next.settings.marketplace in MARKETPLACES) setMarketplace(next.settings.marketplace as Marketplace);
     setQuickBuyOnlyMissing(next.settings.quickBuyOnlyMissing);
+    setBinderArtMap(next.binderArt);
   }, []);
   const sync = useCloudSync({
     data: syncData,

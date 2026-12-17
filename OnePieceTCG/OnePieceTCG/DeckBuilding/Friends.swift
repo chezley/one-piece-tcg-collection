@@ -89,6 +89,7 @@ enum Friends {
         "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
         "unauthorized": "You’ve been signed out. Please sign in again.",
         "unavailable": "Friends aren’t available right now. Please try again later.",
+        "not_a_friend_code": "That QR code isn’t a friend code. Scan the code in your friend’s Add friend screen.",
     ]
     static let errorFallback = "That didn’t work. Please try again."
 
@@ -98,13 +99,16 @@ enum Friends {
         code.count == codeLength && code.allSatisfy { codeAlphabet.contains($0) }
     }
 
-    /// The friend code in what the user typed or pasted: the code itself in any case, with spaces or
-    /// dashes ("k7qm-2xpa"), or an invite link (…?friend=K7QM2XPA). Nil when there's none.
+    /// The friend code in what the user typed, pasted or scanned (a friend QR code holds the invite
+    /// link): the code itself in any case, with spaces or dashes ("k7qm-2xpa"), or an invite link
+    /// (…/friend/K7QM2XPA, or the older …?friend=K7QM2XPA). Nil when there's none.
     static func parseCode(_ input: String) -> String? {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         var raw = text
-        if let range = text.range(of: #"[?&]friend=([A-Za-z0-9-]+)"#, options: .regularExpression) {
-            raw = String(text[range].split(separator: "=", maxSplits: 1)[1])
+        if let range = text.range(of: #"([?&]friend=|/friend/)[A-Za-z0-9-]+"#, options: .regularExpression) {
+            let match = text[range]
+            let prefix = match.hasPrefix("/") ? "/friend/".count : "?friend=".count
+            raw = String(match.dropFirst(prefix))
         }
         let code = raw.uppercased().filter { !$0.isWhitespace && $0 != "-" }
         return isCode(code) ? code : nil
@@ -115,9 +119,10 @@ enum Friends {
         code.count == codeLength ? "\(code.prefix(4))-\(code.suffix(4))" : code
     }
 
-    /// The link that opens My games on the website and offers to add the code's owner.
+    /// The invite link, also what a friend QR code holds (ticket #214). It opens the add-friend
+    /// screen in the app when installed (App/AppLinks.swift), else My games on the website.
     static func inviteLink(_ code: String, origin: String = Account.apiOrigin.absoluteString) -> String {
-        "\(origin)/#/games?friend=\(code)"
+        "\(origin)/friend/\(code)"
     }
 
     /// How a friend is named in the apps.

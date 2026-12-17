@@ -38,7 +38,7 @@ class AppGraph private constructor(context: Context) {
     private val appContext = context.applicationContext
 
     /** Sync across devices while signed in; its state is kept out of backups like the session. */
-    val sync: SyncManager = SyncManager(database, settings, account, backups, gameLog, context.noBackupFilesDir) {
+    val sync: SyncManager = SyncManager(database, settings, account, backups, gameLog, binderArt, context.noBackupFilesDir) {
         runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }.getOrNull() ?: "?"
     }
 
