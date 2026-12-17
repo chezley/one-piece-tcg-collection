@@ -3,6 +3,12 @@
 package com.chezley.onepiecetcg.ui.screens
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,7 +61,6 @@ import com.chezley.onepiecetcg.domain.CardSearch
 import com.chezley.onepiecetcg.domain.CollectionList
 import com.chezley.onepiecetcg.ui.components.Badge
 import com.chezley.onepiecetcg.ui.components.CardImage
-import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.DropdownField
 import com.chezley.onepiecetcg.ui.components.EmptyState
 import com.chezley.onepiecetcg.ui.components.RarityChips
@@ -69,8 +74,9 @@ import kotlinx.coroutines.launch
 
 /**
  * "Browse" tab: the full catalog as a grid with search (name, number, trait,
- * effect) and filters (set, rarity, cost, color, category, owned). Port of the
- * website's BrowsePage and the iOS BrowseView.
+ * effect) and filters (sets, rarities, cost / life range, colors, categories,
+ * owned; list filters take several values at once). Port of the website's
+ * BrowsePage and the iOS BrowseView.
  */
 @Composable
 fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier, onOpenSpoilers: () -> Unit = {}) {
@@ -181,18 +187,46 @@ private fun BrowseFilters(filters: CardFilters, sets: List<CardSet>, cards: List
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Filters", style = MaterialTheme.typography.titleLarge)
-        DropdownField("Set", listOf<Pair<String?, String>>(null to "All sets") + sets.map { it.code to "${it.code} · ${it.name}" },
-            filters.setCode, { onChange(filters.copy(setCode = it)) })
-        DropdownField("Cost / life", listOf<Pair<Int?, String>>(null to "Any") + CardSearch.COSTS.map { it to if (it == 10) "10+" else "$it" },
-            filters.cost, { onChange(filters.copy(cost = it)) })
+        // Sets: pick one at a time from the menu; picked sets show as chips (tap to remove).
+        val unpicked = sets.filter { it.code !in filters.setCodes }
+        DropdownField(
+            "Sets",
+            listOf<Pair<String?, String>>(null to if (filters.setCodes.isEmpty()) "All sets (pick to narrow)" else "Add another set…") +
+                unpicked.map { it.code to "${it.code} · ${it.name}" },
+            null,
+            { code -> if (code != null) onChange(filters.copy(setCodes = filters.setCodes + code)) },
+        )
+        if (filters.setCodes.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                filters.setCodes.forEach { code ->
+                    FilterChip(
+                        selected = true,
+                        onClick = { onChange(filters.copy(setCodes = CardSearch.toggleValue(filters.setCodes, code))) },
+                        label = { Text("$code ×") },
+                        modifier = Modifier.semantics { contentDescription = "Remove set $code" },
+                    )
+                }
+                TextButton(onClick = { onChange(filters.copy(setCodes = emptyList())) }) { Text("All sets") }
+            }
+        }
+        Text("Cost / life", style = MaterialTheme.typography.labelLarge)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CostField("Min", "Minimum cost or life", filters.costMin, { onChange(filters.copy(costMin = it)) }, Modifier.weight(1f))
+            Text("–")
+            CostField("Max", "Maximum cost or life", filters.costMax, { onChange(filters.copy(costMax = it)) }, Modifier.weight(1f))
+        }
         if (rarities.size > 1) {
             Text("Rarity", style = MaterialTheme.typography.labelLarge)
             RarityChips(rarities, filters.rarities, { onChange(filters.copy(rarities = it)) })
         }
         Text("Color", style = MaterialTheme.typography.labelLarge)
-        ChipRow(CardColor.entries.map { it.label }, filters.color, { it }, { onChange(filters.copy(color = it)) }, tint = ::swatch)
+        MultiChipRow(CardColor.entries.map { it.label }, filters.colors, { onChange(filters.copy(colors = it)) }, tint = ::swatch)
         Text("Category", style = MaterialTheme.typography.labelLarge)
-        ChipRow(CardCategory.entries.map { it.label }, filters.category, { it }, { onChange(filters.copy(category = it)) })
+        MultiChipRow(CardCategory.entries.map { it.label }, filters.categories, { onChange(filters.copy(categories = it)) })
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Owned only", modifier = Modifier.weight(1f))
             Switch(checked = filters.ownedOnly, onCheckedChange = { onChange(filters.copy(ownedOnly = it)) })
@@ -201,4 +235,33 @@ private fun BrowseFilters(filters: CardFilters, sets: List<CardSet>, cards: List
             TextButton(onClick = { onChange(filters.cleared()) }) { Text("Clear filters") }
         }
     }
+}
+
+/** Tap chips to show only those values (several at once), tap again to remove one. */
+@Composable
+private fun MultiChipRow(options: List<String>, selected: List<String>, onChange: (List<String>) -> Unit, tint: ((String) -> Color)? = null) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { option ->
+            FilterChip(
+                selected = option in selected,
+                onClick = { onChange(CardSearch.toggleValue(selected, option)) },
+                label = { Text(option) },
+                colors = tint?.let { FilterChipDefaults.filterChipColors(selectedContainerColor = it(option).copy(alpha = 0.3f)) }
+                    ?: FilterChipDefaults.filterChipColors(),
+            )
+        }
+    }
+}
+
+/** A number field for one end of the cost / life range; empty means no limit. */
+@Composable
+private fun CostField(label: String, description: String, value: Int?, onChange: (Int?) -> Unit, modifier: Modifier = Modifier) {
+    OutlinedTextField(
+        value = value?.toString() ?: "",
+        onValueChange = { text -> onChange(CardSearch.parseCostBound(text.filter { it.isDigit() }.take(2))) },
+        label = { Text(label) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier.semantics { contentDescription = description },
+    )
 }

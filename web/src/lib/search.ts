@@ -4,24 +4,61 @@ import type { Card } from './types';
 
 export interface CardFilters {
   query: string;
-  set: string | null;
-  color: string | null;
-  category: string | null;
+  /** Set codes to show; empty means all. */
+  sets: string[];
+  /** Colours to show (a multi-colour card matches any of them); empty means all. */
+  colors: string[];
+  /** Categories (Leader, Character…) to show; empty means all. */
+  categories: string[];
   /** Rarities to show; empty means all. */
   rarities: string[];
-  cost: number | null;
+  /** Lowest play cost (Leaders: life) to show; null means no lower limit. */
+  costMin: number | null;
+  /** Highest play cost (Leaders: life) to show; null means no upper limit. */
+  costMax: number | null;
   ownedOnly: boolean;
 }
 
 export const EMPTY_FILTERS: CardFilters = {
   query: '',
-  set: null,
-  color: null,
-  category: null,
+  sets: [],
+  colors: [],
+  categories: [],
   rarities: [],
-  cost: null,
+  costMin: null,
+  costMax: null,
   ownedOnly: false,
 };
+
+/** Filters set besides the search text (for the "Filters (n)" badge); each list and the cost range count once. */
+export function activeFilterCount(f: CardFilters): number {
+  return [f.sets, f.colors, f.categories, f.rarities].filter((v) => v.length > 0).length +
+    (f.costMin !== null || f.costMax !== null ? 1 : 0) +
+    (f.ownedOnly ? 1 : 0);
+}
+
+/** Adds the value if it isn't picked, removes it if it is. */
+export function toggleValue(values: readonly string[], value: string): string[] {
+  return values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
+}
+
+/**
+ * Reads a cost / life text field: a whole number from 0 to 99, or null for
+ * empty or anything else (negative, decimals, letters), meaning "no limit".
+ */
+export function parseCostBound(text: string): number | null {
+  const t = text.trim();
+  return /^\d{1,2}$/.test(t) ? Number(t) : null;
+}
+
+/** True when the card's cost (Leaders: life) is in the range; a min above the max is read the other way round. */
+export function matchesCost(cost: number | null, min: number | null, max: number | null): boolean {
+  if (min === null && max === null) return true;
+  if (cost === null) return false;
+  const lo = min !== null && max !== null ? Math.min(min, max) : min;
+  const hi = min !== null && max !== null ? Math.max(min, max) : max;
+  return (lo === null || cost >= lo) && (hi === null || cost <= hi);
+}
 
 /** Matches name, card number, traits and effect text (case-insensitive). */
 export function matchesQuery(card: Card, query: string): boolean {
@@ -37,17 +74,56 @@ export function matchesQuery(card: Card, query: string): boolean {
 
 export function filterCards(cards: Card[], f: CardFilters, owned?: Map<string, number>): Card[] {
   return cards.filter((card) => {
-    if (f.set && card.set !== f.set) return false;
-    if (f.color && !card.colors.includes(f.color)) return false;
-    if (f.category && card.category !== f.category) return false;
+    if (f.sets.length && !f.sets.includes(card.set)) return false;
+    if (f.colors.length && !card.colors.some((c) => f.colors.includes(c))) return false;
+    if (f.categories.length && !f.categories.includes(card.category)) return false;
     if (!matchesRarities(card, f.rarities)) return false;
-    if (f.cost !== null) {
-      const cost = card.cost ?? card.life;
-      if (f.cost >= 10 ? (cost ?? -1) < 10 : cost !== f.cost) return false;
-    }
+    if (!matchesCost(card.cost ?? card.life, f.costMin, f.costMax)) return false;
     if (f.ownedOnly && !(owned?.get(card.id) ?? 0)) return false;
     return matchesQuery(card, f.query);
   });
+}
+
+/** Comma-separated URL list (`color=Red,Green`); a single value (older links) still works. */
+const listParam = (params: URLSearchParams, key: string) => (params.get(key) ?? '').split(',').filter(Boolean);
+
+/**
+ * Browse filters from the URL: `?set=OP09,OP10&color=Red,Green&type=Leader&rarity=SR,SEC&costMin=3&costMax=5&owned=1`.
+ * Older links with one `cost=N` load as exactly N, and `cost=10` (the old "10+") as 10 or more.
+ * Web only: the apps keep filters in memory.
+ */
+export function filtersFromParams(params: URLSearchParams): CardFilters {
+  let costMin = parseCostBound(params.get('costMin') ?? '');
+  let costMax = parseCostBound(params.get('costMax') ?? '');
+  const legacy = parseCostBound(params.get('cost') ?? '');
+  if (costMin === null && costMax === null && legacy !== null) {
+    costMin = legacy;
+    costMax = legacy >= 10 ? null : legacy;
+  }
+  return {
+    query: params.get('q') ?? '',
+    sets: listParam(params, 'set'),
+    colors: listParam(params, 'color'),
+    categories: listParam(params, 'type'),
+    rarities: sortRarities(listParam(params, 'rarity')),
+    costMin,
+    costMax,
+    ownedOnly: params.get('owned') === '1',
+  };
+}
+
+/** The URL form of the filters (see filtersFromParams). */
+export function filtersToParams(f: CardFilters): URLSearchParams {
+  const p = new URLSearchParams();
+  if (f.query) p.set('q', f.query);
+  if (f.sets.length) p.set('set', f.sets.join(','));
+  if (f.colors.length) p.set('color', f.colors.join(','));
+  if (f.categories.length) p.set('type', f.categories.join(','));
+  if (f.rarities.length) p.set('rarity', f.rarities.join(','));
+  if (f.costMin !== null) p.set('costMin', String(f.costMin));
+  if (f.costMax !== null) p.set('costMax', String(f.costMax));
+  if (f.ownedOnly) p.set('owned', '1');
+  return p;
 }
 
 /** True when no rarity is picked, or the card has one of the picked rarities. */

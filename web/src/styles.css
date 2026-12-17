@@ -164,6 +164,17 @@ select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border)
 .filters { display: none; flex-direction: column; gap: 10px; margin-bottom: 8px; }
 .filters.open { display: flex; }
 .filter-row { display: flex; gap: 10px; flex-wrap: wrap; }
+/* Cost / life: two number fields, min – max (a field left empty means no limit). */
+.cost-range {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; min-width: 160px;
+  border: 0; margin: 0; padding: 0; font-size: 0.8rem; color: var(--muted);
+}
+.cost-range legend { width: 100%; padding: 0; margin-bottom: 4px; float: left; }
+.cost-range input {
+  flex: 1; min-width: 0; width: 4.5em; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.9rem;
+}
+.cost-range input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 @media (min-width: 900px) {
   .filters { display: flex; }
   .filter-toggle { display: none; }
