@@ -59,6 +59,22 @@ class CardScanTest {
     }
 
     @Test
+    fun knowsABeckettLabelWhenTheNameIsntRead() {
+        val luffy = "2025 ONE PIECE\nCARRYING ON HIS WILL JAPANESE\n#OP13118 MONKEY.D.LUFFY\nMANGA ART SEC\n" +
+            "CENTERING 9.5 CORNERS 10\nEDGES 10 SURFACE 10\n10\nPRISTINE\n0021000817"
+        val bgs = SlabReading(GradingCompany.BGS, 10.0, "0021000817", variety = "MANGA")
+        assertEquals(bgs, CardScan.parseSlabLabel(luffy))
+        assertEquals(bgs, CardScan.parseSlabLabel(luffy + "\nBECKETT"))
+        assertEquals(SlabReading(GradingCompany.BGS, 9.5), CardScan.parseSlabLabel("B\nBECKET\nGEM MINT 9.5\nOP01-120"))
+        // The cert alone, or one subgrade name, is enough / not enough.
+        assertEquals(
+            SlabReading(GradingCompany.BGS, 9.5, "0012345678"),
+            CardScan.parseSlabLabel("ONE PIECE OP01-120\nGEM MINT 9.5\n0012345678"),
+        )
+        assertNull(CardScan.parseSlabLabel("OP01-120 SURFACE 10\n71234567"))
+    }
+
+    @Test
     fun readsTheArtsVarietyOffTheLabel() {
         val luffy = "2025 ONE PIECE OP13 EN #118\nMONKEY D. LUFFY\nMANGA ALTERNATE ART\nGEM MT 10\n148961967\nPSA\n6 7000\n" +
             "Double Attack\nOn Play If your Leader is multicolored\nMonkey.D.Luffy\nOP13-118"
