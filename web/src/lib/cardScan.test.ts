@@ -92,6 +92,18 @@ describe('parseSlabLabel', () => {
     expect(parseSlabLabel('ARS10+\nOP01-120')).toEqual({ company: 'ARS', grade: 10 });
   });
 
+  it('knows a Beckett label when the name isn’t read', () => {
+    const luffy =
+      '2025 ONE PIECE\nCARRYING ON HIS WILL JAPANESE\n#OP13118 MONKEY.D.LUFFY\nMANGA ART SEC\nCENTERING 9.5 CORNERS 10\nEDGES 10 SURFACE 10\n10\nPRISTINE\n0021000817';
+    const bgs = { company: 'BGS', grade: 10, certNumber: '0021000817', variety: 'MANGA' };
+    expect(parseSlabLabel(luffy)).toEqual(bgs);
+    expect(parseSlabLabel(luffy + '\nBECKETT')).toEqual(bgs);
+    expect(parseSlabLabel('B\nBECKET\nGEM MINT 9.5\nOP01-120')).toEqual({ company: 'BGS', grade: 9.5 });
+    // The cert alone, or one subgrade name, is enough / not enough.
+    expect(parseSlabLabel('ONE PIECE OP01-120\nGEM MINT 9.5\n0012345678')).toEqual({ company: 'BGS', grade: 9.5, certNumber: '0012345678' });
+    expect(parseSlabLabel('OP01-120 SURFACE 10\n71234567')).toBeNull();
+  });
+
   it('is null without a company or a grade', () => {
     expect(parseSlabLabel('OP05-119 MONKEY.D.LUFFY 5000 +1000')).toBeNull();
     expect(parseSlabLabel('PSA\n12345678')).toBeNull();

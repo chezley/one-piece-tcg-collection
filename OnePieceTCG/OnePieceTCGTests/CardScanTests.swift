@@ -50,6 +50,19 @@ final class CardScanTests: XCTestCase {
         XCTAssertEqual(CardScan.parseSlabLabel(text), SlabReading(company: .psa, grade: 10, certNumber: "71234567", variety: "ALT ART"))
     }
 
+    func testKnowsABeckettLabelWhenTheNameIsntRead() {
+        let luffy = "2025 ONE PIECE\nCARRYING ON HIS WILL JAPANESE\n#OP13118 MONKEY.D.LUFFY\nMANGA ART SEC\n"
+            + "CENTERING 9.5 CORNERS 10\nEDGES 10 SURFACE 10\n10\nPRISTINE\n0021000817"
+        let bgs = SlabReading(company: .bgs, grade: 10, certNumber: "0021000817", variety: "MANGA")
+        XCTAssertEqual(CardScan.parseSlabLabel(luffy), bgs)
+        XCTAssertEqual(CardScan.parseSlabLabel(luffy + "\nBECKETT"), bgs)
+        XCTAssertEqual(CardScan.parseSlabLabel("B\nBECKET\nGEM MINT 9.5\nOP01-120"), SlabReading(company: .bgs, grade: 9.5))
+        // The cert alone, or one subgrade name, is enough / not enough.
+        XCTAssertEqual(CardScan.parseSlabLabel("ONE PIECE OP01-120\nGEM MINT 9.5\n0012345678"),
+                       SlabReading(company: .bgs, grade: 9.5, certNumber: "0012345678"))
+        XCTAssertNil(CardScan.parseSlabLabel("OP01-120 SURFACE 10\n71234567"))
+    }
+
     func testReadsTheArtsVarietyOffTheLabel() {
         let luffy = "2025 ONE PIECE OP13 EN #118\nMONKEY D. LUFFY\nMANGA ALTERNATE ART\nGEM MT 10\n148961967\nPSA\n6 7000\n"
             + "Double Attack\nOn Play If your Leader is multicolored\nMonkey.D.Luffy\nOP13-118"
