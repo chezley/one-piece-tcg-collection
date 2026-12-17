@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-16T23:31:05Z",
+ "generatedAt": "2026-12-17T11:54:02Z",
  "sets": [
   {
    "id": "ST37",
@@ -984,6 +984,28 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-017"
     },
     {
+     "id": "EB06-018",
+     "name": "Lim",
+     "rarity": "?",
+     "category": "Character",
+     "colors": [
+      "Green"
+     ],
+     "cost": 5,
+     "life": null,
+     "power": 3000,
+     "counter": 1000,
+     "attribute": "Wisdom",
+     "traits": [
+      "ODYSSEY"
+     ],
+     "effect": "[On Play] / [On KO] Look at 5 cards from the top of your deck; reveal up to 2 {ODYSSEY} type cards and add them to your hand. Then, place the rest at the bottom of your deck in any order.\n[Activate Main] [Once Per  Turn] If you do not have another [Lim] Character with a base cost of 5, set up to 2 of your DON!! cards as active.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/adc541c1-4d74-4f9e-bfb5-39da1fe3bece.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-018"
+    },
+    {
      "id": "EB06-022",
      "name": "Arlong",
      "rarity": "SR",
@@ -1048,6 +1070,29 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-025"
     },
     {
+     "id": "EB06-027",
+     "name": "Lucy",
+     "rarity": "?",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": 6,
+     "life": null,
+     "power": 8000,
+     "counter": null,
+     "attribute": "Strike",
+     "traits": [
+      "Dressrosa",
+      "Revolutionary Army"
+     ],
+     "effect": "<Blocker>\n[On Play] If your Leader has the {Dressrosa} type, activate up to 1 {Dressrosa} type Event card with a cost of 4 or less from your hand.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/1e858dc3-fcdf-47bb-97a3-765d22ea61f2.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-027"
+    },
+    {
      "id": "EB06-033",
      "name": "Kaya & Merry",
      "rarity": "C",
@@ -1066,6 +1111,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/78734b25-d5bc-4de8-9d29-12ad62517b84.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-033"
+    },
+    {
+     "id": "EB06-034",
+     "name": "Crocus",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Purple"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/ccc2730b-ddee-4691-babd-89b5a0629d2f.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-034"
     },
     {
      "id": "EB06-037",
