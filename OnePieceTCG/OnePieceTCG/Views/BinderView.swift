@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import SwiftData
 
@@ -111,6 +112,11 @@ struct BinderView: View {
         }
         .padding(.horizontal)
         .onAppear(perform: reload)
+        // Picks another device made arrive through sync (SyncService writes BinderArtStore).
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in
+            let latest = BinderArtStore.art
+            if latest != art { art = latest }
+        }
         // A new set or layout starts on the first page.
         .onChange(of: set) { page = 0 }
         .onChange(of: pocketsRaw) { page = 0 }

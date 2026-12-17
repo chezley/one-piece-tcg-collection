@@ -92,6 +92,20 @@ describe('sync API', () => {
     expect((await pull({ 'game:g1': 1 })).docs).toEqual([{ id: 'game:g1', version: 2, body: null, deleted: true, updatedAt: now }]);
   });
 
+  it('stores the binder art, and refuses only its deletion by an app that does not know it', async () => {
+    expect((await push([{ id: 'binder', baseVersion: 0, body: { 'OP01-001': 'OP01-001_p1' } }])).results[0]).toEqual({ id: 'binder', ok: true, version: 1 });
+    // An older app sends a deletion; that change alone is refused with the server's copy, the rest is written.
+    const res = await push([
+      { id: 'binder', baseVersion: 1, deleted: true },
+      { id: 'collection', baseVersion: 0, body: [] },
+    ]);
+    expect(res.results).toEqual([
+      { id: 'binder', ok: false, current: { id: 'binder', version: 1, body: { 'OP01-001': 'OP01-001_p1' }, deleted: false, updatedAt: now } },
+      { id: 'collection', ok: true, version: 1 },
+    ]);
+    expect((await pull({ collection: 1 })).docs.map((d: { id: string }) => d.id)).toEqual(['binder']);
+  });
+
   it('rejects malformed changes', async () => {
     const bad = [
       [{ id: 'other', baseVersion: 0, body: {} }],
@@ -101,6 +115,8 @@ describe('sync API', () => {
       [{ id: 'collection', baseVersion: -1, body: [] }],
       [{ id: 'collection', baseVersion: 1.5, body: [] }],
       [{ id: 'collection', baseVersion: 1, deleted: true }],
+      [{ id: 'settings', baseVersion: 1, deleted: true }],
+      [{ id: 'binder', baseVersion: 0, body: 'text' }],
       [{ id: 'deck:a', baseVersion: 0, body: 'text' }],
       [{ id: 'deck:a', baseVersion: 0 }],
       [{ id: 'deck:a', baseVersion: 0, body: {} }, { id: 'deck:a', baseVersion: 0, body: {} }],

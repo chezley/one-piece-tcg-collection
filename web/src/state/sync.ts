@@ -125,6 +125,7 @@ export function useCloudSync({ data, apply, writable }: CloudSyncInput): SyncCon
             app: BACKUP_APP_ID, version: __APP_VERSION__, exportedAt: new Date().toISOString(),
             collection: local.collection, decks: local.decks, games: local.games,
           };
+          if (Object.keys(local.binderArt).length) snapshot.binderArt = local.binderArt;
           save(SYNC_KEYS.backup, snapshot);
           setBackup(snapshot);
         },
