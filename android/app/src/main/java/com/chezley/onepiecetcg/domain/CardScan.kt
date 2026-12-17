@@ -97,10 +97,19 @@ object CardScan {
 
     // --- Grading slabs ------------------------------------------------------
 
+    // A Beckett label, when the word "BECKETT" (small, under the logo) isn't read: two of its
+    // subgrade names, "BLACK LABEL", or a 10-digit cert starting "00".
+    private val BGS_SUBGRADES = Regex("""\b(CENTERING|CENTRING|CORNERS|EDGES|SURFACE)\b""")
+    private val BGS_CERT = Regex("""(?<![0-9])00[0-9]{8}(?![0-9])""")
+
+    private fun looksLikeBeckett(upper: String): Boolean =
+        BGS_SUBGRADES.findAll(upper).map { it.groupValues[1] }.toSet().size >= 2 ||
+            Regex("""BLACK\s*LABEL""").containsMatchIn(upper) || BGS_CERT.containsMatchIn(upper)
+
     // Company names as printed on labels, in the order they're checked.
     private val COMPANY_PATTERNS = listOf(
         GradingCompany.PSA to Regex("""\bPSA\b|PROFESSIONAL SPORTS AUTHENTICATOR"""),
-        GradingCompany.BGS to Regex("""\bBGS\b|BECKETT"""),
+        GradingCompany.BGS to Regex("""\bBGS\b|BECKETT?\b"""),
         GradingCompany.CGC to Regex("""\bCGC\b"""),
         GradingCompany.TAG to Regex("""\bTAG\b"""),
         GradingCompany.ARS to Regex("""\bARS\b"""),
@@ -140,7 +149,8 @@ object CardScan {
 
     /**
      * Reads a grading slab's label from OCR text: the company (PSA, BGS/Beckett,
-     * CGC, TAG, ARS), the grade (halves allowed) and the cert number. Null when no
+     * CGC, TAG, ARS; a Beckett label is also known by its subgrades or cert when the
+     * name isn't read), the grade (halves allowed) and the cert number. Null when no
      * company or no grade is found: the scan is then treated as a raw card.
      *
      * The grade is the first candidate next to a grade name ("GEM MT 10") or
@@ -154,7 +164,9 @@ object CardScan {
             .replace(COMPANY_THEN_DIGIT, "$1 ")
         val company = COMPANY_PATTERNS
             .mapNotNull { (c, re) -> re.find(upper)?.let { c to it.range.first } }
-            .minByOrNull { it.second }?.first ?: return null
+            .minByOrNull { it.second }?.first
+            ?: (if (looksLikeBeckett(upper)) GradingCompany.BGS else null)
+            ?: return null
 
         var named: Double? = null
         var first: Double? = null
