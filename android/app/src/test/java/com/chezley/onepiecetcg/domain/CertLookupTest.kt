@@ -91,6 +91,29 @@ class CertLookupTest {
             CertLookup.printings("X-001", listOf("X-001_p1", "X-001_p2"), mapOf("X-001_p1" to "SP", "X-001_p2" to "MR"), "PARALLEL"),
         )
         assertEquals(emptyList<String>(), CertLookup.printings("X-001", emptyList(), emptyMap(), "PARALLEL"))
+        // No printing of that rarity: "MANGA ALTERNATE ART" is still an alt art.
+        assertEquals(
+            listOf("X-002_p1"),
+            CertLookup.printings("X-002", listOf("X-002_p1", "X-002_p2"), mapOf("X-002_p1" to "SEC", "X-002_p2" to "SP"), "MANGA ALTERNATE ART"),
+        )
+    }
+
+    @Test
+    fun tellsAMangaArtFromItsRedVersion() {
+        fun luffy(variety: String) = CertLookup.printings(
+            "OP13-118",
+            listOf("OP13-118_p1", "OP13-118_p2", "OP13-118_p3", "OP13-118_p4"),
+            mapOf("OP13-118_p1" to "SEC", "OP13-118_p2" to "MR", "OP13-118_p3" to "MR", "OP13-118_p4" to "SP"),
+            variety,
+        )
+        assertEquals(listOf("OP13-118_p2"), luffy("MANGA ALTERNATE ART"))
+        assertEquals(listOf("OP13-118_p3"), luffy("RED MANGA ALTERNATE ART"))
+        assertEquals(listOf("OP13-118_p1"), luffy("ALTERNATE ART"))
+        // One manga art and its reprint: both still allowed.
+        assertEquals(
+            listOf("OP01-120_p2", "OP01-120_r2"),
+            CertLookup.printings("OP01-120", listOf("OP01-120_p2", "OP01-120_r2"), mapOf("OP01-120_p2" to "MR", "OP01-120_r2" to "MR"), "RED MANGA"),
+        )
     }
 
     @Test
@@ -104,6 +127,17 @@ class CertLookupTest {
         val all = listOf("OP01-120", "OP01-120_p1", "OP01-120_p2", "OP01-120_p3", "OP01-120_r1")
         assertEquals(PrintingChoice(all, false), CertLookup.printingChoice(id, variants, rarities, shanks.copy(variety = "TREASURE RARE")))
         assertEquals(PrintingChoice(all, false), CertLookup.printingChoice(id, variants, rarities, null))
+    }
+
+    @Test
+    fun usesTheLabelsVarietyWhenPsaGivesNoAnswer() {
+        val all = listOf("OP01-120", "OP01-120_p1", "OP01-120_p2", "OP01-120_p3", "OP01-120_r1")
+        val label = SlabReading(GradingCompany.PSA, 10.0, "148961967", variety = "MANGA ALTERNATE ART")
+        assertEquals(PrintingChoice(listOf("OP01-120_p2"), true), CertLookup.printingChoice(id, variants, rarities, null, label))
+        // PSA's answer wins over the label.
+        assertEquals(PrintingChoice(listOf("OP01-120_p1"), true), CertLookup.printingChoice(id, variants, rarities, shanks, label))
+        // A label without a variety read says nothing (OCR may have missed it).
+        assertEquals(PrintingChoice(all, false), CertLookup.printingChoice(id, variants, rarities, null, SlabReading(GradingCompany.PSA, 10.0)))
     }
 
     @Test

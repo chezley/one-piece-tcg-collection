@@ -244,7 +244,8 @@ function Scanner() {
       if (!card) return;
       const slab = parseSlabLabel(text);
       let grading = slab ? slabGrading(slab) : null;
-      // A PSA slab: PSA's records give the grade, the card and the art's variety (lib/certLookup.ts).
+      // A PSA slab: PSA's records give the grade, the card and the art's variety (lib/certLookup.ts);
+      // without them, the variety printed on the label narrows the art.
       const cert = canLookUpCert(slab) ? await cachedCertLookup(slab!.certNumber!) : null;
       if (stopped) return;
       if (cert) {
@@ -252,7 +253,7 @@ function Scanner() {
         const certCard = cardsById.get(certCardId(cert, catalogIds) ?? '');
         if (certCard) card = certCard;
       }
-      const choice = certPrintingChoice(card, cert);
+      const choice = certPrintingChoice(card, cert, slab);
       // Which art: compare the card in the guide with each printing's art (lib/artMatch.ts).
       const video = videoRef.current;
       const frame = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height);

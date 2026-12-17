@@ -177,10 +177,18 @@ def optcg_cards(cache_dir: str | None) -> list[dict]:
 
 def manga_printings(api_cards: list[dict]) -> set[str]:
     """Print IDs of manga rares (`OP05-119_p2`, `OP05-119_r2`): the OPTCG API
-    names them "… (Manga)"."""
+    names them "… (Manga)". OP13's manga-panel SECs it names "(Super Alternate
+    Art)" and "(Red Super Alternate Art)"; PSA labels them "MANGA ALTERNATE ART"
+    and "RED MANGA ALTERNATE ART", so they are manga rares too.
+
+    >>> sorted(manga_printings([{"card_name": "Luffy (Manga)", "card_image_id": "OP05-119_p2"},
+    ...     {"card_name": "Luffy (118) (Red Super Alternate Art)", "card_image_id": "OP13-118_p3"},
+    ...     {"card_name": "Luffy (118) (Parallel)", "card_image_id": "OP13-118_p1"}]))
+    ['OP05-119_p2', 'OP13-118_p3']
+    """
     return {
         c["card_image_id"] for c in api_cards
-        if re.search(r"\(manga\)", c.get("card_name") or "", re.I) and c.get("card_image_id")
+        if re.search(r"\((manga|(red )?super alternate art)\)", c.get("card_name") or "", re.I) and c.get("card_image_id")
     }
 
 

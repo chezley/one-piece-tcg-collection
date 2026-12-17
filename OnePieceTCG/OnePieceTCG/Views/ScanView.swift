@@ -142,7 +142,8 @@ struct ScanView: View {
             var grading = slab?.grading
             // The frame first: the card may move while the cert is looked up.
             let frame = await grabber.capture()
-            // A PSA slab: PSA's records give the grade, the card and the art's variety (CertLookup).
+            // A PSA slab: PSA's records give the grade, the card and the art's variety (CertLookup);
+            // without them, the variety printed on the label narrows the art.
             var cert: CertInfo?
             if CertLookup.canLookUp(slab), let number = slab?.certNumber {
                 cert = await CertLookupCache.lookUp(number)
@@ -151,7 +152,7 @@ struct ScanView: View {
                 grading = CertLookup.grading(cert, reading: slab)
                 if let certID = CertLookup.cardID(cert, catalogIDs: Set(cards.keys)), let certCard = cards[certID] { card = certCard }
             }
-            let choice = CertLookup.printingChoice(id: card.id, variants: card.variants, rarities: card.variantRarities, info: cert)
+            let choice = CertLookup.printingChoice(id: card.id, variants: card.variants, rarities: card.variantRarities, info: cert, reading: slab)
             // Which art: compare the card in the guide with each printing's art (ArtMatch).
             var refs: [ArtMatch.Reference] = []
             for p in choice.printings {

@@ -88,6 +88,25 @@ final class CertLookupTests: XCTestCase {
                                             rarities: ["X-001_p1": "SP", "X-001_p2": "MR"], variety: "PARALLEL"),
                        ["X-001_p1", "X-001_p2"])
         XCTAssertEqual(CertLookup.printings(id: "X-001", variants: [], rarities: [:], variety: "PARALLEL"), [])
+        // No printing of that rarity: "MANGA ALTERNATE ART" is still an alt art.
+        XCTAssertEqual(CertLookup.printings(id: "X-002", variants: ["X-002_p1", "X-002_p2"],
+                                            rarities: ["X-002_p1": "SEC", "X-002_p2": "SP"], variety: "MANGA ALTERNATE ART"),
+                       ["X-002_p1"])
+    }
+
+    func testTellsAMangaArtFromItsRedVersion() {
+        func luffy(_ variety: String) -> [String] {
+            CertLookup.printings(
+                id: "OP13-118", variants: ["OP13-118_p1", "OP13-118_p2", "OP13-118_p3", "OP13-118_p4"],
+                rarities: ["OP13-118_p1": "SEC", "OP13-118_p2": "MR", "OP13-118_p3": "MR", "OP13-118_p4": "SP"], variety: variety)
+        }
+        XCTAssertEqual(luffy("MANGA ALTERNATE ART"), ["OP13-118_p2"])
+        XCTAssertEqual(luffy("RED MANGA ALTERNATE ART"), ["OP13-118_p3"])
+        XCTAssertEqual(luffy("ALTERNATE ART"), ["OP13-118_p1"])
+        // One manga art and its reprint: both still allowed.
+        XCTAssertEqual(CertLookup.printings(id: "OP01-120", variants: ["OP01-120_p2", "OP01-120_r2"],
+                                            rarities: ["OP01-120_p2": "MR", "OP01-120_r2": "MR"], variety: "RED MANGA"),
+                       ["OP01-120_p2", "OP01-120_r2"])
     }
 
     func testChoosesAmongThePrintingsTheVarietyAllows() {
@@ -103,6 +122,20 @@ final class CertLookupTests: XCTestCase {
         let all = ["OP01-120", "OP01-120_p1", "OP01-120_p2", "OP01-120_p3", "OP01-120_r1"]
         XCTAssertTrue(choice(with { $0.variety = "TREASURE RARE" }) == (all, false))
         XCTAssertTrue(choice(nil) == (all, false))
+    }
+
+    func testUsesTheLabelsVarietyWhenPSAGivesNoAnswer() {
+        func choice(_ info: CertInfo?, _ reading: SlabReading) -> ([String], Bool) {
+            let c = CertLookup.printingChoice(id: id, variants: variants, rarities: rarities, info: info, reading: reading)
+            return (c.printings, c.certain)
+        }
+        let all = ["OP01-120", "OP01-120_p1", "OP01-120_p2", "OP01-120_p3", "OP01-120_r1"]
+        let label = SlabReading(company: .psa, grade: 10, certNumber: "148961967", variety: "MANGA ALTERNATE ART")
+        XCTAssertTrue(choice(nil, label) == (["OP01-120_p2"], true))
+        // PSA's answer wins over the label.
+        XCTAssertTrue(choice(shanks, label) == (["OP01-120_p1"], true))
+        // A label without a variety read says nothing (OCR may have missed it).
+        XCTAssertTrue(choice(nil, SlabReading(company: .psa, grade: 10)) == (all, false))
     }
 
     func testSumsTheCertUpInOneLine() {

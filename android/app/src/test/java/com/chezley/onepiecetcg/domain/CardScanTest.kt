@@ -55,7 +55,22 @@ class CardScanTest {
     @Test
     fun readsAPsaLabel() {
         val text = "2022 ONE PIECE JAPANESE ROMANCE DAWN\n#120 SHANKS - ALT ART\nGEM MT 10\n71234567\nPSA"
-        assertEquals(SlabReading(GradingCompany.PSA, 10.0, "71234567"), CardScan.parseSlabLabel(text))
+        assertEquals(SlabReading(GradingCompany.PSA, 10.0, "71234567", variety = "ALT ART"), CardScan.parseSlabLabel(text))
+    }
+
+    @Test
+    fun readsTheArtsVarietyOffTheLabel() {
+        val luffy = "2025 ONE PIECE OP13 EN #118\nMONKEY D. LUFFY\nMANGA ALTERNATE ART\nGEM MT 10\n148961967\nPSA\n6 7000\n" +
+            "Double Attack\nOn Play If your Leader is multicolored\nMonkey.D.Luffy\nOP13-118"
+        assertEquals(
+            SlabReading(GradingCompany.PSA, 10.0, "148961967", variety = "MANGA ALTERNATE ART"),
+            CardScan.parseSlabLabel(luffy),
+        )
+        assertEquals("RED MANGA ALTERNATE ART", CardScan.parseSlabLabel("PSA\nGEM MT 10\nRED  MANGA\nALTERNATE ART\n148961968")?.variety)
+        assertEquals("PARALLEL", CardScan.parseSlabLabel("PSA GEM MT 10 SHANKS PARALLEL 71234567")?.variety)
+        assertEquals("SP CARD", CardScan.parseSlabLabel("PSA GEM MT 10 SP CARD 71234567")?.variety)
+        // A card's own text names no variety.
+        assertNull(CardScan.parseSlabLabel("PSA GEM MT 10 OP05-119 MONKEY.D.LUFFY Rush DON!! -1 71234567")?.variety)
     }
 
     @Test

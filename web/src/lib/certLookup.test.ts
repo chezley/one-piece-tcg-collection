@@ -70,6 +70,23 @@ describe('PSA cert lookup', () => {
     const onlySpecial = { id: 'X-001', variants: ['X-001_p1', 'X-001_p2'], variantRarities: { 'X-001_p1': 'SP', 'X-001_p2': 'MR' } };
     expect(certPrintings(onlySpecial, 'PARALLEL')).toEqual(['X-001_p1', 'X-001_p2']);
     expect(certPrintings({ id: 'X-001', variants: [] }, 'PARALLEL')).toEqual([]);
+    // No printing of that rarity: "MANGA ALTERNATE ART" is still an alt art.
+    const noManga = { id: 'X-002', variants: ['X-002_p1', 'X-002_p2'], variantRarities: { 'X-002_p1': 'SEC', 'X-002_p2': 'SP' } };
+    expect(certPrintings(noManga, 'MANGA ALTERNATE ART')).toEqual(['X-002_p1']);
+  });
+
+  it('tells a manga art from its red version (OP13)', () => {
+    const luffy = {
+      id: 'OP13-118',
+      variants: ['OP13-118_p1', 'OP13-118_p2', 'OP13-118_p3', 'OP13-118_p4'],
+      variantRarities: { 'OP13-118_p1': 'SEC', 'OP13-118_p2': 'MR', 'OP13-118_p3': 'MR', 'OP13-118_p4': 'SP' },
+    };
+    expect(certPrintings(luffy, 'MANGA ALTERNATE ART')).toEqual(['OP13-118_p2']);
+    expect(certPrintings(luffy, 'RED MANGA ALTERNATE ART')).toEqual(['OP13-118_p3']);
+    expect(certPrintings(luffy, 'ALTERNATE ART')).toEqual(['OP13-118_p1']);
+    // One manga art and its reprint: both still allowed.
+    const shanks = { id: 'OP01-120', variants: ['OP01-120_p2', 'OP01-120_r2'], variantRarities: { 'OP01-120_p2': 'MR', 'OP01-120_r2': 'MR' } };
+    expect(certPrintings(shanks, 'RED MANGA')).toEqual(['OP01-120_p2', 'OP01-120_r2']);
   });
 
   it('chooses among the printings the variety allows', () => {
@@ -79,6 +96,16 @@ describe('PSA cert lookup', () => {
     const all = ['OP01-120', 'OP01-120_p1', 'OP01-120_p2', 'OP01-120_p3', 'OP01-120_r1'];
     expect(certPrintingChoice(CARD, { ...SHANKS, variety: 'TREASURE RARE' })).toEqual({ printings: all, certain: false });
     expect(certPrintingChoice(CARD, null)).toEqual({ printings: all, certain: false });
+  });
+
+  it('uses the label’s variety when PSA gives no answer', () => {
+    const all = ['OP01-120', 'OP01-120_p1', 'OP01-120_p2', 'OP01-120_p3', 'OP01-120_r1'];
+    const label = { company: 'PSA' as const, grade: 10, certNumber: '148961967', variety: 'MANGA ALTERNATE ART' };
+    expect(certPrintingChoice(CARD, null, label)).toEqual({ printings: ['OP01-120_p2'], certain: true });
+    // PSA's answer wins over the label.
+    expect(certPrintingChoice(CARD, SHANKS, label)).toEqual({ printings: ['OP01-120_p1'], certain: true });
+    // A label without a variety read says nothing (OCR may have missed it).
+    expect(certPrintingChoice(CARD, null, { company: 'PSA', grade: 10 })).toEqual({ printings: all, certain: false });
   });
 
   it('sums the cert up in one line', () => {
