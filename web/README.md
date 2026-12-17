@@ -329,16 +329,17 @@ against Production, or temporarily change `Account.apiOrigin`.
      | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | from step 3 |
      | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_SERVICES_ID` | from step 4 |
      | `APPLE_PRIVATE_KEY` | the whole `.p8` file, `-----BEGIN…` and `-----END…` lines included |
+     | `PSA_API_TOKEN` | PSA Public API access token, for the scanner's cert lookup (below) |
 
    - Copy the store's **ID** from the Secrets Store page. In GitHub → Settings → Secrets and
      variables → Actions → **Variables** (repository level, not an environment), add
-     `SECRETS_STORE_ID` with that ID. Add it **after** all 8 secrets exist. The next deploy of each
+     `SECRETS_STORE_ID` with that ID. Add it **after** all 9 secrets exist (a missing one fails the deploy). The next deploy of each
      stage binds them as `STORE_<NAME>` (`scripts/stage-config.mjs`, read in `worker/secrets.ts`).
    - The Cloudflare API token (`CLOUDFLARE_API_TOKEN`) needs **Secrets Store** read access (Edit if
      Read isn't offered) next to Workers and D1.
    - A key in the store wins over a per-Worker secret of the same name (Workers → *worker* →
      Settings → Variables and Secrets), which still works as a fallback or a per-stage override.
-     Once the store works on a stage, its per-Worker copies of these 8 can be deleted.
+     Once the store works on a stage, its per-Worker copies of these 9 can be deleted.
    - Per-Worker only, optional: `APPLE_APP_ID` (the iOS bundle ID, default
      `com.chezley.onepiecetcg`). `AUTH_ORIGIN` (the address sign-ins return to) is already set
      for Production in `wrangler.jsonc` (`https://logposedeck.com`); Testing and Staging use the
@@ -347,3 +348,22 @@ against Production, or temporarily change `Account.apiOrigin`.
    A provider turns on once all of its keys are present. Never commit any of them.
 6. **App Store Connect**: update the App Privacy answers (see `OnePieceTCG/README.md`) before
    submitting a build with accounts.
+
+## Graded-card cert lookup (PSA)
+
+When the scanner reads a PSA slab's label with a cert number, the website and the iOS and Android
+apps ask `GET /api/cert/psa/<cert>` (`worker/cert.ts`), which calls PSA's Public API
+(`https://api.psacard.com/publicapi/cert/GetByCertNumber/<cert>`) and returns the grade, year,
+brand, card number, subject and variety. The scanner then fills in the grade and cert number,
+picks the card from PSA's card number and narrows the art from the variety (`src/lib/certLookup.ts`,
+ported to `CertLookup.swift` and `CertLookup.kt`). The native apps call https://logposedeck.com's
+endpoint, so only the Worker holds the token.
+
+- Token: `PSA_API_TOKEN`, from the Secrets Store (above) or a per-Worker secret
+  (`npx wrangler secret put PSA_API_TOKEN --env <stage>`). Without it the endpoint answers
+  503 `unavailable` and the scanner uses the label alone.
+- PSA's free plan allows about 100 calls a day: answers are cached with the Cache API (found certs
+  30 days, unknown ones a day) and each IP gets at most 20 uncached lookups per 10 minutes when the
+  stage has a database.
+- Only PSA has a public API. BGS, CGC, TAG and ARS slabs are read from the label (no scraping).
+

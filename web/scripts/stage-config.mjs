@@ -2,7 +2,7 @@
 //
 //   node scripts/stage-config.mjs <stage>      stage: develop | testing | staging | production
 //
-// Also binds the OAuth keys from the Cloudflare Secrets Store (STORE_SECRETS, as STORE_<NAME>) when
+// Also binds the OAuth keys and the PSA token from the Cloudflare Secrets Store (STORE_SECRETS, as STORE_<NAME>) when
 // SECRETS_STORE_ID (the store's ID, from the dashboard's Secrets Store page) is set; see
 // web/worker/secrets.ts.
 //
@@ -39,6 +39,7 @@ export const STORE_SECRETS = [
   'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
   'DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET',
   'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_SERVICES_ID', 'APPLE_PRIVATE_KEY',
+  'PSA_API_TOKEN',
 ];
 
 /** Binds every shared key from the Secrets Store to the stage (not inherited by envs, so per stage). */

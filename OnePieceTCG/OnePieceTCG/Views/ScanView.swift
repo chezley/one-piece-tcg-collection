@@ -9,6 +9,8 @@ import VisionKit
 /// finds the card number and a slab's label, and `ArtMatch` (Catalog/ArtMatch.swift)
 /// picks the art by comparing the card in the guide with each printing's art. Opens from Collection and from the
 /// website's QR code (https://logposedeck.com/scan, a Universal Link: see `AppLinks`).
+/// A PSA slab's cert number is looked up online (`CertLookup`, through the website's
+/// /api/cert/psa/<cert>): PSA's answer sets the grade, the card and narrows the art.
 struct ScanView: View {
     enum Mode: String, CaseIterable, Identifiable {
         case single, continuous
@@ -29,6 +31,8 @@ struct ScanView: View {
         let card: Card
         let grading: Grading?
         let printing: String
+        /// What PSA says about the slab's cert, when it was looked up.
+        var cert: CertInfo?
         var id: String { card.id }
     }
 
@@ -59,7 +63,7 @@ struct ScanView: View {
                     Text((mode == .single
                           ? "Fit the card in the frame so its number (bottom right, e.g. OP05-119) is sharp. It's added in the art it shows; when the art isn't clear, you're asked."
                           : "Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.")
-                         + " Graded slabs are read from the label.")
+                         + " Graded slabs are read from the label; PSA cert numbers are checked online.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -130,19 +134,33 @@ struct ScanView: View {
 
     private func handle(_ text: String) {
         guard let id = stabilizer.push(CardScan.matchCardIDs(text, catalogIDs: Set(cards.keys))),
-              let card = cards[id], pending == nil, !resolving else { return }
+              let readCard = cards[id], pending == nil, !resolving else { return }
         let slab = CardScan.parseSlabLabel(text)
-        let grading = slab?.grading
         resolving = true
         Task {
-            // Which art: compare the card in the guide with each printing's art (ArtMatch).
+            var card = readCard
+            var grading = slab?.grading
+            // The frame first: the card may move while the cert is looked up.
             let frame = await grabber.capture()
+            // A PSA slab: PSA's records give the grade, the card and the art's variety (CertLookup).
+            var cert: CertInfo?
+            if CertLookup.canLookUp(slab), let number = slab?.certNumber {
+                cert = await CertLookupCache.lookUp(number)
+            }
+            if let cert {
+                grading = CertLookup.grading(cert, reading: slab)
+                if let certID = CertLookup.cardID(cert, catalogIDs: Set(cards.keys)), let certCard = cards[certID] { card = certCard }
+            }
+            let choice = CertLookup.printingChoice(id: card.id, variants: card.variants, rarities: card.variantRarities, info: cert)
+            // Which art: compare the card in the guide with each printing's art (ArtMatch).
             var refs: [ArtMatch.Reference] = []
-            for p in card.printings {
+            for p in choice.printings {
                 refs.append(ArtMatch.Reference(printing: p, descriptor: await ArtReferences.descriptor(card, printing: p)))
             }
             let references = refs
             let isSlab = slab != nil
+            // One printing left (PSA's variety settled it): pickArt is sure of it.
+            let only = choice.printings.first
             let pick = await Task.detached {
                 let scans = frame.map { f in
                     ArtMatch.scanDescriptors(
@@ -155,9 +173,9 @@ struct ScanView: View {
             }.value
             // Sure of the art (or continuous mode, which never stops to ask): add it straight away.
             if pick.confident || mode == .continuous {
-                add(card, printing: pick.printing ?? card.id, grading: grading)
+                add(card, printing: pick.printing ?? only ?? card.id, grading: grading)
             } else {
-                pending = Pending(card: card, grading: grading, printing: pick.printing ?? card.id)
+                pending = Pending(card: card, grading: grading, printing: pick.printing ?? only ?? card.id, cert: cert)
             }
             resolving = false
         }
@@ -215,8 +233,11 @@ private struct ConfirmScanSheet: View {
         NavigationStack {
             Form {
                 if let grading = scan.grading {
-                    Section("Slab label read") {
+                    Section(scan.cert == nil ? "Slab label read" : "PSA cert checked") {
                         Text(grading.badge + (grading.certNumber.map { " · Cert \($0)" } ?? ""))
+                        if let cert = scan.cert, !CertLookup.summary(cert).isEmpty {
+                            Text(CertLookup.summary(cert)).font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 Section(card.printings.count > 1 ? "Which art is it?" : "Art") {

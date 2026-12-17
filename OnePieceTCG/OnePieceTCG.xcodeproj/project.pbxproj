@@ -50,6 +50,7 @@
 		7ADBB5B31695CAB21B4BF0CF /* CollectionList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432C86423E2E6E7DBB13158D /* CollectionList.swift */; };
 		9CE42F51ED67AC3EF4118610 /* Grading.swift in Sources */ = {isa = PBXBuildFile; fileRef = F074F2E65F40BDE1E4166889 /* Grading.swift */; };
 		2E884D1695888B4BA48A978E /* CardScan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564EDC8A4E6F3A5B62FC46C0 /* CardScan.swift */; };
+		19C5422027630751C9ED9F12 /* CertLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658E710B2BE1ACD9EF32CE38 /* CertLookup.swift */; };
 		8E54FB3297237772F6CBF6CB /* ArtMatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4A948616C30E5FF52FE62B /* ArtMatch.swift */; };
 		41567F52D9B94B3A9BE6FFB0 /* CatalogLoaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C67300142D464D86EC004F /* CatalogLoaderTests.swift */; };
 		703DFFCBA0B0F62015C7419A /* Deck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1F064E5E5DC70CDB124A35 /* Deck.swift */; };
@@ -94,6 +95,7 @@
 		9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C9737160B33B84FB787D347 /* CollectionListTests.swift */; };
 		D6AFC824C89EE4FF05D08D3B /* GradingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8527BB918813BCED99559A /* GradingTests.swift */; };
 		AC327FEFA0E11407BCB602AD /* CardScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E884156D400F20EB506F387 /* CardScanTests.swift */; };
+		2C61D54063C9842C85CEAE0A /* CertLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31CCB8A5ED80923CC438D40C /* CertLookupTests.swift */; };
 		0EC5F3D426665E2F9DDF0DE6 /* ArtMatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D0F6526CB24CF20DD5C190 /* ArtMatchTests.swift */; };
 		6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */; };
 		67879CBD1B97C20F85777415 /* MatchupsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2130343529C161E374B0E1C8 /* MatchupsTests.swift */; };
@@ -192,6 +194,7 @@
 		432C86423E2E6E7DBB13158D /* CollectionList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionList.swift; sourceTree = "<group>"; };
 		F074F2E65F40BDE1E4166889 /* Grading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Grading.swift; sourceTree = "<group>"; };
 		564EDC8A4E6F3A5B62FC46C0 /* CardScan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardScan.swift; sourceTree = "<group>"; };
+		658E710B2BE1ACD9EF32CE38 /* CertLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertLookup.swift; sourceTree = "<group>"; };
 		0A4A948616C30E5FF52FE62B /* ArtMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtMatch.swift; sourceTree = "<group>"; };
 		67C67300142D464D86EC004F /* CatalogLoaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogLoaderTests.swift; sourceTree = "<group>"; };
 		3A1F064E5E5DC70CDB124A35 /* Deck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Deck.swift; sourceTree = "<group>"; };
@@ -236,6 +239,7 @@
 		1C9737160B33B84FB787D347 /* CollectionListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionListTests.swift; sourceTree = "<group>"; };
 		DA8527BB918813BCED99559A /* GradingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradingTests.swift; sourceTree = "<group>"; };
 		2E884156D400F20EB506F387 /* CardScanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardScanTests.swift; sourceTree = "<group>"; };
+		31CCB8A5ED80923CC438D40C /* CertLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertLookupTests.swift; sourceTree = "<group>"; };
 		43D0F6526CB24CF20DD5C190 /* ArtMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtMatchTests.swift; sourceTree = "<group>"; };
 		A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickBuyTests.swift; sourceTree = "<group>"; };
 		2130343529C161E374B0E1C8 /* MatchupsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchupsTests.swift; sourceTree = "<group>"; };
@@ -382,6 +386,7 @@
 				432C86423E2E6E7DBB13158D /* CollectionList.swift */,
 				F074F2E65F40BDE1E4166889 /* Grading.swift */,
 				564EDC8A4E6F3A5B62FC46C0 /* CardScan.swift */,
+				658E710B2BE1ACD9EF32CE38 /* CertLookup.swift */,
 				0A4A948616C30E5FF52FE62B /* ArtMatch.swift */,
 				338176258F8D6DCC30C08D95 /* Prices.swift */,
 			);
@@ -440,6 +445,7 @@
 				1C9737160B33B84FB787D347 /* CollectionListTests.swift */,
 				DA8527BB918813BCED99559A /* GradingTests.swift */,
 				2E884156D400F20EB506F387 /* CardScanTests.swift */,
+				31CCB8A5ED80923CC438D40C /* CertLookupTests.swift */,
 				43D0F6526CB24CF20DD5C190 /* ArtMatchTests.swift */,
 				A28CB498F15DE09E00E06917 /* QuickBuyTests.swift */,
 				123BDB59266A47664C6839D5 /* PricesTests.swift */,
@@ -664,6 +670,7 @@
 				9471F0CC4E0D8253E8AF7DF7 /* CollectionListTests.swift in Sources */,
 				D6AFC824C89EE4FF05D08D3B /* GradingTests.swift in Sources */,
 				AC327FEFA0E11407BCB602AD /* CardScanTests.swift in Sources */,
+				2C61D54063C9842C85CEAE0A /* CertLookupTests.swift in Sources */,
 				0EC5F3D426665E2F9DDF0DE6 /* ArtMatchTests.swift in Sources */,
 				6463D6558F0F7EEDF896C45B /* QuickBuyTests.swift in Sources */,
 				F451059B190DD0D10B7C42FC /* AccountTests.swift in Sources */,
@@ -773,6 +780,7 @@
 				7ADBB5B31695CAB21B4BF0CF /* CollectionList.swift in Sources */,
 				9CE42F51ED67AC3EF4118610 /* Grading.swift in Sources */,
 				2E884D1695888B4BA48A978E /* CardScan.swift in Sources */,
+				19C5422027630751C9ED9F12 /* CertLookup.swift in Sources */,
 				8E54FB3297237772F6CBF6CB /* ArtMatch.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -890,7 +898,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 50500;
+				CURRENT_PROJECT_VERSION = 50600;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -906,7 +914,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.5.0;
+				MARKETING_VERSION = 5.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
@@ -924,7 +932,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_ENTITLEMENTS = OnePieceTCG/OnePieceTCG.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 50500;
+				CURRENT_PROJECT_VERSION = 50600;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = LogPoseDeck;
@@ -940,7 +948,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.5.0;
+				MARKETING_VERSION = 5.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.chezley.onepiecetcg;
 				PRODUCT_NAME = OnePieceTCG;
 				SDKROOT = iphoneos;
