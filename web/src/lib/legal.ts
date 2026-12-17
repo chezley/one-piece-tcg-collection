@@ -43,6 +43,12 @@ export const DATA_SOURCES: DataSource[] = [
     provides: 'Official event results, including events in Japan.',
   },
   {
+    id: 'card-kaizoku',
+    name: 'Card Kaizoku',
+    url: 'https://www.cardkaizoku.com/',
+    provides: 'Unofficial spoilers (marked via Card Kaizoku).',
+  },
+  {
     id: 'limitless',
     name: 'Limitless TCG',
     url: 'https://onepiece.limitlesstcg.com/',
@@ -85,7 +91,7 @@ export const CREDITS = {
   catalog: 'Card data and images from the One Piece Card Game official site. ©Eiichiro Oda/Shueisha, Toei Animation',
   tournaments: 'Tournament data from Limitless TCG, OPTCG.GG and Bandai TCG+.',
   playRates: 'Play rates and matchups from Limitless TCG (tournaments and OPTCGSim) and decklists posted on X.',
-  spoilers: 'Spoilers from the One Piece Card Game official site and OPTCG.GG.',
+  spoilers: 'Spoilers from the One Piece Card Game official site, Card Kaizoku and OPTCG.GG.',
   pricesTcgplayer: 'Prices from TCGplayer via OPTCG API.',
   pricesCardmarket: 'Prices from Cardmarket and TCGplayer.',
 } as const;

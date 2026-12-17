@@ -12,10 +12,10 @@ final class SpoilersTests: XCTestCase {
 
     private func set(_ code: String, _ releaseDate: String, kind: String = "Booster Pack", contents: String? = nil, url: String = "https://example.com",
                      revealURL: String? = nil, cardListURL: String? = nil, communityURL: String? = nil,
-                     cards: [SpoilerCard] = [], reveals: [SpoilerReveal]? = nil) -> SpoilerSet {
+                     kaizokuURL: String? = nil, cards: [SpoilerCard] = [], reveals: [SpoilerReveal]? = nil) -> SpoilerSet {
         SpoilerSet(id: code.replacingOccurrences(of: "-", with: ""), code: code, name: code, kind: kind,
                    releaseDate: releaseDate, contents: contents, url: url, revealURL: revealURL,
-                   cardListURL: cardListURL, communityURL: communityURL, cards: cards, reveals: reveals)
+                   cardListURL: cardListURL, communityURL: communityURL, kaizokuURL: kaizokuURL, cards: cards, reveals: reveals)
     }
 
     private func reveal(_ id: String, _ name: String, _ caption: String? = nil) -> SpoilerReveal {
@@ -107,6 +107,16 @@ final class SpoilersTests: XCTestCase {
         ])
     }
 
+    func testSetLinksListCardKaizokuBeforeOPTCGGGWhenBothAreUsed() {
+        let s = set("EB-06", "2027-01-29", url: "https://p", communityURL: "https://www.optcg.gg/spoilers",
+                    kaizokuURL: "https://www.cardkaizoku.com/spoilers/eb06")
+        XCTAssertEqual(Spoilers.setLinks(s), [
+            SpoilerLink(label: "Official product page", url: "https://p"),
+            SpoilerLink(label: "Spoilers on Card Kaizoku", url: "https://www.cardkaizoku.com/spoilers/eb06"),
+            SpoilerLink(label: "Spoilers on OPTCG.GG", url: "https://www.optcg.gg/spoilers"),
+        ])
+    }
+
     func testSetLinksListRevealSiteAndCardListThenProductPage() {
         let s = set("OP-19", "2027-03-05", url: "https://p", revealURL: "https://r", cardListURL: "https://c")
         XCTAssertEqual(Spoilers.setLinks(s), [
@@ -123,6 +133,7 @@ final class SpoilersTests: XCTestCase {
 
     func testSourceNameNamesUnofficialSourcesAndIsNilForBandaiData() {
         XCTAssertEqual(Spoilers.sourceName(card("ST37-001", source: "optcg.gg")), "OPTCG.GG")
+        XCTAssertEqual(Spoilers.sourceName(card("EB06-002", source: "cardkaizoku.com")), "Card Kaizoku")
         XCTAssertEqual(Spoilers.sourceName(card("ST37-001", source: "other.site")), "other.site")
         XCTAssertNil(Spoilers.sourceName(card("ST37-001")))
         XCTAssertNil(Spoilers.sourceName(nil))
@@ -183,7 +194,7 @@ final class SpoilersTests: XCTestCase {
         "trigger":null,"imageURL":"https://x/OP19-001.png"}]},
         {"id":"ST37","code":"ST-37","name":"Deck","kind":"Starter Deck","releaseDate":"2026-12-18","preReleaseDate":null,
          "price":null,"contents":null,"description":null,"highlights":[],"images":[],"url":"https://y",
-         "communityURL":"https://www.optcg.gg/spoilers",
+         "communityURL":"https://www.optcg.gg/spoilers","kaizokuURL":"https://www.cardkaizoku.com/spoilers/st37",
          "cards":[{"id":"ST37-001","name":"Nami","rarity":"L","category":"Leader","colors":["Blue"],"cost":null,"life":4,
          "power":5000,"counter":null,"attribute":null,"traits":[],"effect":null,"trigger":null,"imageURL":null,
          "source":"optcg.gg","sourceURL":"https://www.optcg.gg/products/cards/ST37-001"}]}]}
@@ -203,6 +214,8 @@ final class SpoilersTests: XCTestCase {
         XCTAssertNil(store.dataset.sets[0].communityURL)
         XCTAssertNil(store.dataset.sets[0].cards.first?.source)
         XCTAssertEqual(store.dataset.sets[1].communityURL, "https://www.optcg.gg/spoilers")
+        XCTAssertNil(store.dataset.sets[0].kaizokuURL)
+        XCTAssertEqual(store.dataset.sets[1].kaizokuURL, "https://www.cardkaizoku.com/spoilers/st37")
         XCTAssertEqual(store.dataset.sets[1].cards.first?.source, "optcg.gg")
         XCTAssertEqual(store.dataset.sets[1].cards.first?.sourceURL, "https://www.optcg.gg/products/cards/ST37-001")
     }

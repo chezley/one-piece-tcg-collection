@@ -24,6 +24,7 @@ object Legal {
     val DATA_SOURCES: List<DataSource> = listOf(
         DataSource("bandai", "One Piece Card Game official site (Bandai)", "https://en.onepiece-cardgame.com/", "Card list, card images and text, set and product information, and upcoming-set reveals."),
         DataSource("bandai-tcg-plus", "Bandai TCG+", "https://www.bandai-tcg-plus.com/", "Official event results, including events in Japan."),
+        DataSource("card-kaizoku", "Card Kaizoku", "https://www.cardkaizoku.com/", "Unofficial spoilers (marked via Card Kaizoku)."),
         DataSource("limitless", "Limitless TCG", "https://onepiece.limitlesstcg.com/", "Tournament results, decklists, play rates and matchups (including OPTCGSim events), and which Cardmarket product matches each card art."),
         DataSource("optcg-gg", "OPTCG.GG", "https://www.optcg.gg/", "Results of Regionals and other big events, and unofficial spoilers (marked via OPTCG.GG)."),
         DataSource("optcgapi", "OPTCG API by DomoSlime", "https://optcgapi.com/", "Alternate-art printings and TCGplayer prices for each card."),
@@ -37,7 +38,7 @@ object Legal {
         const val CATALOG = "Card data and images from the One Piece Card Game official site. ©Eiichiro Oda/Shueisha, Toei Animation"
         const val TOURNAMENTS = "Tournament data from Limitless TCG, OPTCG.GG and Bandai TCG+."
         const val PLAY_RATES = "Play rates and matchups from Limitless TCG (tournaments and OPTCGSim) and decklists posted on X."
-        const val SPOILERS = "Spoilers from the One Piece Card Game official site and OPTCG.GG."
+        const val SPOILERS = "Spoilers from the One Piece Card Game official site, Card Kaizoku and OPTCG.GG."
         const val PRICES_TCGPLAYER = "Prices from TCGplayer via OPTCG API."
         const val PRICES_CARDMARKET = "Prices from Cardmarket and TCGplayer."
     }

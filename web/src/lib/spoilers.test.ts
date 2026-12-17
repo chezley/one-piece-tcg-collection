@@ -157,6 +157,18 @@ describe('setLinks', () => {
       { label: 'Spoilers on OPTCG.GG', url: 'https://www.optcg.gg/spoilers' },
     ]);
   });
+  it('lists Card Kaizoku before OPTCG.GG when both are used', () => {
+    const s = set('EB-06', '2027-01-29', {
+      url: 'https://p',
+      kaizokuURL: 'https://www.cardkaizoku.com/spoilers/eb06',
+      communityURL: 'https://www.optcg.gg/spoilers',
+    });
+    expect(setLinks(s)).toEqual([
+      { label: 'Official product page', url: 'https://p' },
+      { label: 'Spoilers on Card Kaizoku', url: 'https://www.cardkaizoku.com/spoilers/eb06' },
+      { label: 'Spoilers on OPTCG.GG', url: 'https://www.optcg.gg/spoilers' },
+    ]);
+  });
   it('lists the reveal site and card list when they exist, then the product page', () => {
     const s = set('OP-19', '2027-03-05', { url: 'https://p', revealURL: 'https://r', cardListURL: 'https://c' });
     expect(setLinks(s)).toEqual([
@@ -219,6 +231,7 @@ describe('filterColors', () => {
 describe('sourceName', () => {
   it('names unofficial sources and is null for Bandai data', () => {
     expect(sourceName(card('ST37-001', { source: 'optcg.gg' }))).toBe('OPTCG.GG');
+    expect(sourceName(card('EB06-002', { source: 'cardkaizoku.com' }))).toBe('Card Kaizoku');
     expect(sourceName(card('ST37-001', { source: 'other.site' }))).toBe('other.site');
     expect(sourceName(card('ST37-001'))).toBeNull();
     expect(sourceName(null)).toBeNull();

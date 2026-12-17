@@ -105,7 +105,8 @@ export function SpoilersPage() {
             ))}
           </ul>
           <p className="muted small">
-            From Bandai's official site, plus unofficial spoilers tracked by OPTCG.GG (marked "via OPTCG.GG"). Each set links to
+            From Bandai's official site, plus unofficial spoilers tracked by Card Kaizoku and OPTCG.GG (marked "via Card Kaizoku" or
+            "via OPTCG.GG"). Each set links to
             Bandai's reveal site and card list as soon as they open.
           </p>
           <Credit>{CREDITS.spoilers}</Credit>

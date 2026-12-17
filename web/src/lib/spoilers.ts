@@ -21,7 +21,7 @@ export interface SpoilerCard {
   effect: string | null;
   trigger: string | null;
   imageURL: string | null;
-  /** Where an unofficial spoiler came from ("optcg.gg"); absent for Bandai's own card list. */
+  /** Where an unofficial spoiler came from ("cardkaizoku.com", "optcg.gg"); absent for Bandai's own card list. */
   source?: string | null;
   /** The card's page at that source. */
   sourceURL?: string | null;
@@ -65,8 +65,10 @@ export interface SpoilerSet {
   revealURL?: string | null;
   /** The set on Bandai's card list, once it's listed. Absent in older data. */
   cardListURL?: string | null;
-  /** Community spoiler page, when `cards` includes unofficial spoilers. Absent in older data. */
+  /** OPTCG.GG's spoiler page, when `cards` includes its spoilers. Absent in older data. */
   communityURL?: string | null;
+  /** Card Kaizoku's spoiler page for the set, when `cards` includes its spoilers. Absent in older data. */
+  kaizokuURL?: string | null;
   /** Cards from Bandai's card list not yet in the catalog, by card ID. */
   cards: SpoilerCard[];
   /** Cards featured on the reveal site, in Bandai's order. Absent in older data. */
@@ -148,9 +150,9 @@ export function cardList(set: SpoilerSet): SpoilerEntry[] {
 }
 
 /** Display names of unofficial spoiler sources. */
-export const SOURCE_NAMES: Record<string, string> = { 'optcg.gg': 'OPTCG.GG' };
+export const SOURCE_NAMES: Record<string, string> = { 'cardkaizoku.com': 'Card Kaizoku', 'optcg.gg': 'OPTCG.GG' };
 
-/** "OPTCG.GG" for a card from an unofficial source, null for Bandai's own data. */
+/** "Card Kaizoku" or "OPTCG.GG" for a card from an unofficial source, null for Bandai's own data. */
 export function sourceName(card: SpoilerCard | null): string | null {
   if (!card?.source) return null;
   return SOURCE_NAMES[card.source] ?? card.source;
@@ -158,13 +160,14 @@ export function sourceName(card: SpoilerCard | null): string | null {
 
 /**
  * Links for the set: Bandai's reveal site and card list when they exist, its
- * product page, and the community spoiler page when its cards are used.
+ * product page, and the community spoiler pages (Card Kaizoku, OPTCG.GG) whose cards are used.
  */
 export function setLinks(set: SpoilerSet): SpoilerLink[] {
   const links: SpoilerLink[] = [];
   if (set.revealURL) links.push({ label: "Bandai's reveal site", url: set.revealURL });
   if (set.cardListURL) links.push({ label: "Bandai's card list", url: set.cardListURL });
   links.push({ label: 'Official product page', url: set.url });
+  if (set.kaizokuURL) links.push({ label: 'Spoilers on Card Kaizoku', url: set.kaizokuURL });
   if (set.communityURL) links.push({ label: 'Spoilers on OPTCG.GG', url: set.communityURL });
   return links;
 }
