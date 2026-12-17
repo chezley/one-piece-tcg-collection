@@ -15,7 +15,7 @@ final class LegalTests: XCTestCase {
 
     func testListsEveryDataSourceOnceWithAnHTTPSLink() {
         XCTAssertEqual(Legal.dataSources.map(\.id), [
-            "bandai", "bandai-tcg-plus", "limitless", "optcg-gg", "optcgapi", "tcgplayer", "cardmarket", "x",
+            "bandai", "bandai-tcg-plus", "card-kaizoku", "limitless", "optcg-gg", "optcgapi", "tcgplayer", "cardmarket", "x",
         ])
         for source in Legal.dataSources {
             XCTAssertEqual(source.url.scheme, "https", source.id)
@@ -25,6 +25,8 @@ final class LegalTests: XCTestCase {
     func testCreditsTheSourcesOnThePagesThatShowTheirData() {
         XCTAssertTrue(Legal.Credits.tournaments.contains("Limitless TCG"))
         XCTAssertTrue(Legal.Credits.playRates.contains("Limitless TCG"))
+        XCTAssertTrue(Legal.Credits.spoilers.contains("Card Kaizoku"))
+        XCTAssertTrue(Legal.Credits.spoilers.contains("OPTCG.GG"))
         XCTAssertTrue(Legal.Credits.pricesTcgplayer.contains("TCGplayer"))
         XCTAssertTrue(Legal.Credits.pricesCardmarket.contains("Cardmarket"))
         XCTAssertTrue(Legal.Credits.catalog.contains(Legal.copyright))

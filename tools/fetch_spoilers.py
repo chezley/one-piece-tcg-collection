@@ -28,8 +28,16 @@ Source: the official English site, the same one tools/fetch_catalog.py reads.
   on OPTCG.GG, and the set gets `communityURL`. Bandai's own card list wins
   for any card it already has. Partly revealed cards ("1 Cost / 1000 Power")
   keep what's known and are named "Name not revealed yet".
+* **Card Kaizoku (unofficial)**: Card Kaizoku (https://www.cardkaizoku.com/spoilers)
+  tracks reveals too, and often has cards OPTCG.GG doesn't yet. Its site reads
+  every card, spoilers included, from one file
+  (https://cdn.cardkaizoku.com/card_data.json). Cards of an upcoming set that
+  aren't in the catalog are added with `"source": "cardkaizoku.com"` and a link
+  to the card on Card Kaizoku, and the set gets `kaizokuURL`. Priority:
+  Bandai's card list, then Card Kaizoku, then OPTCG.GG; OPTCG.GG fills in what
+  a Card Kaizoku card leaves blank and adds cards Card Kaizoku doesn't have.
 
-Runs daily in .github/workflows/playrates.yml. Once a set is out it drops
+Runs hourly in .github/workflows/spoilers.yml. Once a set is out it drops
 off the list on its release day + 1, and `fetch_catalog.py` adds it to the catalog.
 
 Output (default OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json):
@@ -46,13 +54,15 @@ Output (default OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json):
      "revealURL": "https://en.onepiece-cardgame.com/products/boosters/op19/",   # or null
      "cardListURL": "https://en.onepiece-cardgame.com/cardlist/?series=569119", # or null
      "communityURL": "https://www.optcg.gg/spoilers",   # when OPTCG.GG cards are included, else null
+     "kaizokuURL": "https://www.cardkaizoku.com/spoilers/op19",   # when Card Kaizoku cards are included, else null
      "reveals": [{"id": "OP19-001", "name": "Vegapunk", "caption": "New Leader!",
                   "image": {"id": "reveal-OP19-001", "url": "https://en.onepiece-cardgame.com/products/boosters/op19/images/cards/OP19-001.webp"}}],
      "cards": [{"id": "OP19-001", "name": ..., "rarity": "L", "category": "Leader",
                 "colors": [...], "cost": null, "life": 5, "power": 5000, "counter": null,
                 "attribute": ..., "traits": [...], "effect": ..., "trigger": null,
                 "imageURL": "https://en.onepiece-cardgame.com/images/cardlist/card/OP19-001.png"}]}
-                # OPTCG.GG cards also have "source": "optcg.gg" and "sourceURL"
+                # OPTCG.GG / Card Kaizoku cards also have "source" ("optcg.gg" /
+                # "cardkaizoku.com") and "sourceURL"
   ]
 }
 
@@ -90,6 +100,9 @@ CARD_LISTS = [SITE, "https://asia-en.onepiece-cardgame.com"]
 # spoilers included (`"is_spoiler": true`), in its Next.js payload.
 COMMUNITY = "https://www.optcg.gg"
 COMMUNITY_SPOILERS = f"{COMMUNITY}/spoilers"
+# Unofficial: Card Kaizoku's card data (spoilers included), as its own site reads it.
+KAIZOKU = "https://www.cardkaizoku.com"
+KAIZOKU_DATA = "https://cdn.cardkaizoku.com/card_data.json"
 COLORS = ["Red", "Green", "Blue", "Purple", "Black", "Yellow"]
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 CATALOG = os.path.join(ROOT, "OnePieceTCG", "OnePieceTCG", "CatalogData")
@@ -476,6 +489,114 @@ def community_spoilers(cache: str | None) -> dict[str, list[dict]]:
     return {k: [v[i] for i in sorted(v)] for k, v in by_set.items()}
 
 
+def kaizoku_text(value: str | None) -> str | None:
+    """Card Kaizoku's card text as plain text: `<br/>` line breaks become newlines.
+
+    >>> kaizoku_text("[On Play] Draw 1. <br/> [Once Per Turn] Rest it.<br/>• K.O. it &amp; that.")
+    '[On Play] Draw 1.\\n[Once Per Turn] Rest it.\\n• K.O. it & that.'
+    >>> kaizoku_text(""), kaizoku_text(None), kaizoku_text("-")
+    (None, None, None)
+    """
+    if not value:
+        return None
+    t = re.sub(r"\s*<br\s*/?>\s*", "\n", value)
+    t = html.unescape(re.sub(r"<[^>]+>", "", t)).strip()
+    return t if t and t != "-" else None
+
+
+def kaizoku_card(r: dict) -> dict | None:
+    """A Card Kaizoku card as a spoiler card; None if it has no card number.
+    Numbers are strings ("" when unknown) and a Leader's life is in `cost`.
+
+    >>> c = kaizoku_card({"cardNumber": "EB06-001", "cardName": "Monkey.D.Luffy", "cost": "4",
+    ...     "attribute": "Strike", "cardType": "LEADER", "power": "5000", "counter": "", "color": "Red/Black",
+    ...     "feature": "East Blue/Straw Hat Crew", "text": "[Activate: Main] Draw 1.", "rarity": "L", "trigger": "",
+    ...     "bucketImg": "https://cdn.cardkaizoku.com/cards_en/EB06/EB06-001.png", "cardSet": "EB06"})
+    >>> c["category"], c["life"], c["cost"], c["power"], c["counter"], c["colors"], c["traits"], c["rarity"], c["trigger"]
+    ('Leader', 4, None, 5000, None, ['Red', 'Black'], ['East Blue', 'Straw Hat Crew'], 'L', None)
+    >>> c["imageURL"], c["source"], c["sourceURL"]
+    ('https://cdn.cardkaizoku.com/cards_en/EB06/EB06-001.png', 'cardkaizoku.com', 'https://www.cardkaizoku.com/cards/EB06-001')
+    >>> c = kaizoku_card({"cardNumber": "EB06-055", "cardName": "Dracule Mihawk", "cost": "7", "attribute": "Slash",
+    ...     "cardType": "CHARACTER", "power": "8000", "counter": "", "color": "Yellow", "feature": "East Blue",
+    ...     "text": "", "rarity": "?", "trigger": "[Trigger] K.O. up to 1 Character.", "bucketImg": ""})
+    >>> c["cost"], c["life"], c["power"], c["effect"], c["trigger"], c["rarity"], c["imageURL"]
+    (7, None, 8000, None, 'K.O. up to 1 Character.', '?', None)
+    >>> c = kaizoku_card({"cardNumber": "EB06-020", "cardName": "", "cost": "2", "attribute": "", "cardType": "EVENT",
+    ...     "power": "", "counter": "", "color": "Green", "feature": "", "text": "[Main] Draw 1.", "rarity": ""})
+    >>> c["name"], c["category"], c["power"], c["attribute"], c["traits"], c["rarity"]
+    ('Name not revealed yet', 'Event', None, None, [], '?')
+    >>> kaizoku_card({"cardNumber": "", "cardName": "Don"}) is None
+    True
+    """
+    number = (r.get("cardNumber") or "").strip()
+    if not re.fullmatch(r"[A-Z]+\d*-\d+", number):
+        return None
+
+    def num(key: str) -> int | None:
+        v = str(r.get(key) or "").strip()
+        return int(v) if v.isdigit() and int(v) > 0 else None
+
+    category = (r.get("cardType") or "").strip().title() or "Unknown"
+    cost, life = num("cost"), None
+    if category == "Leader":
+        life, cost = cost, None
+    attribute = (r.get("attribute") or "").strip()
+    trigger = kaizoku_text(re.sub(r"^\s*\[Trigger\]\s*", "", r.get("trigger") or ""))
+    return {
+        "id": number, "name": (r.get("cardName") or "").strip() or "Name not revealed yet",
+        "rarity": (r.get("rarity") or "").strip() or "?",
+        "category": category,
+        "colors": [c for c in re.split(r"[/\s]+", r.get("color") or "") if c in COLORS],
+        "cost": cost, "life": life, "power": num("power"), "counter": num("counter"),
+        "attribute": attribute if attribute not in ("", "?", "-") else None,
+        "traits": [t.strip() for t in (r.get("feature") or "").split("/") if t.strip()],
+        "effect": kaizoku_text(r.get("text")), "trigger": trigger,
+        "imageURL": r.get("bucketImg") or None,
+        "source": "cardkaizoku.com", "sourceURL": f"{KAIZOKU}/cards/{number}",
+    }
+
+
+def kaizoku_spoilers(cache: str | None) -> dict[str, list[dict]]:
+    """Card Kaizoku's cards by set ID (`EB06`), all of them; the caller keeps
+    those of upcoming sets that aren't in the catalog. Empty if it can't be read."""
+    body = page_if_exists(KAIZOKU_DATA, cache)
+    try:
+        rows = json.loads(body) if body else None
+    except ValueError:
+        rows = None
+    if not isinstance(rows, list):
+        print(f"  {KAIZOKU_DATA}: unavailable, no Card Kaizoku spoilers today", file=sys.stderr)
+        return {}
+    by_set: dict[str, dict[str, dict]] = {}
+    for r in rows:
+        c = kaizoku_card(r) if isinstance(r, dict) else None
+        if c:  # first row per number is the card itself, later ones are its alt arts
+            by_set.setdefault(c["id"].split("-")[0], {}).setdefault(c["id"], c)
+    return {k: [v[i] for i in sorted(v)] for k, v in by_set.items()}
+
+
+def fill_blanks(card: dict, other: dict) -> dict:
+    """`card` with whatever it leaves blank (unknown name, rarity or category,
+    no cost, effect, image…) taken from `other`, the same card from another source.
+
+    >>> a = {"id": "EB06-018", "name": "Lim", "rarity": "?", "category": "Character", "cost": 5, "power": None,
+    ...      "traits": [], "effect": "Draw 1.", "imageURL": None, "source": "cardkaizoku.com"}
+    >>> b = {"id": "EB06-018", "name": "Lim", "rarity": "SR", "category": "Character", "cost": 4, "power": 3000,
+    ...      "traits": ["ODYSSEY"], "effect": "Draw 2.", "imageURL": "https://gg/x.png", "source": "optcg.gg"}
+    >>> c = fill_blanks(a, b)
+    >>> c["rarity"], c["cost"], c["power"], c["traits"], c["effect"], c["imageURL"], c["source"]
+    ('SR', 5, 3000, ['ODYSSEY'], 'Draw 1.', 'https://gg/x.png', 'cardkaizoku.com')
+    """
+    blank = (None, "", "?", "Unknown", "Name not revealed yet", [])
+    out = dict(card)
+    for key, value in other.items():
+        if key in ("source", "sourceURL"):
+            continue
+        if out.get(key) in blank and value not in blank:
+            out[key] = value
+    return out
+
+
 def catalog_ids() -> set[str]:
     ids: set[str] = set()
     for path in glob.glob(os.path.join(CATALOG, "*.json")):
@@ -535,6 +656,7 @@ def main() -> int:
     known = catalog_ids()
     series_cache: dict = {}
     community = community_spoilers(args.cache)
+    kaizoku = kaizoku_spoilers(args.cache)
     sets = []
     for p in products.values():
         kind, name, code = split_title(p["title"])  # type: ignore[misc]
@@ -543,9 +665,21 @@ def main() -> int:
         sid = set_id(code)
         cards, card_list_url = revealed_cards(code, known, args.cache, series_cache)
         reveal_url, reveals = find_reveal_site(product_page, sid, args.cache)
-        # Community spoilers fill in what Bandai's card list doesn't have yet.
+        # Community spoilers fill in what Bandai's card list doesn't have yet:
+        # Card Kaizoku first, OPTCG.GG for its blanks and the cards it lacks.
         official = {c["id"] for c in cards}
-        extra = [c for c in community.get(sid, []) if c["id"] not in official and c["id"] not in known]
+        unofficial: dict[str, dict] = {}
+        for c in kaizoku.get(sid, []):
+            if c["id"] not in official and c["id"] not in known:
+                unofficial[c["id"]] = c
+        from_gg = 0
+        for c in community.get(sid, []):
+            if c["id"] in official or c["id"] in known:
+                continue
+            from_gg += 1
+            unofficial[c["id"]] = fill_blanks(unofficial[c["id"]], c) if c["id"] in unofficial else c
+        extra = list(unofficial.values())
+        from_kaizoku = sum(c["source"] == "cardkaizoku.com" for c in extra)
         cards = sorted(cards + extra, key=lambda c: c["id"])
         sets.append({
             "id": sid,
@@ -562,12 +696,14 @@ def main() -> int:
             "url": p["url"],
             "revealURL": reveal_url,
             "cardListURL": card_list_url,
-            "communityURL": COMMUNITY_SPOILERS if extra else None,
+            "communityURL": COMMUNITY_SPOILERS if from_gg else None,
+            "kaizokuURL": f"{KAIZOKU}/spoilers/{sid.lower()}" if from_kaizoku else None,
             "cards": cards,
             "reveals": reveals,
         })
         print(f"  {code:<8} {sets[-1]['releaseDate']}  {kind}: {name}  ({len(cards) - len(extra)} from Bandai's card list, "
-              f"{len(extra)} from OPTCG.GG, {len(reveals)} on the reveal site: {reveal_url or 'not open yet'})", file=sys.stderr)
+              f"{from_kaizoku} from Card Kaizoku, {len(extra) - from_kaizoku} more from OPTCG.GG, "
+              f"{len(reveals)} on the reveal site: {reveal_url or 'not open yet'})", file=sys.stderr)
         time.sleep(0.3)
 
     sets.sort(key=lambda s: (s["releaseDate"], s["code"]))
