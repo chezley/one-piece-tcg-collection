@@ -8,10 +8,11 @@ import java.net.URLEncoder
  * Port of web/src/lib/quickBuy.ts and DeckBuilding/QuickBuy.swift — change them together.
  *
  * - Cardmarket: Wants → create a wants list → "Add deck list", one card per
- *   line: `1x Roronoa Zoro OP01-025 (V.2)` (V.1 = standard art, V.2… the
- *   parallels; no version = any). We copy the list and open the Wants page.
- *   In practice the import drops the version of One Piece lines, so alt arts
- *   must be fixed there or added from their product page ([QuickBuy.productUrl]).
+ *   line: `1x Sanji OP12-070 (V.2) (Legacy of the Master)`. The version only
+ *   sticks when the expansion follows it (tested 2026-12), and versions are
+ *   numbered per Cardmarket expansion, so both come from the art's product
+ *   link ([QuickBuy.cardmarketProduct]). Without a link: V.1 = standard art,
+ *   V.2… the parallels, no expansion. We copy the list and open the Wants page.
  * - TCGplayer: Mass Entry, pre-filled from the URL (`c=` lines joined by `||`).
  *
  * The marketplace is chosen in Settings; the deck builder's Quick buy opens it
@@ -96,7 +97,28 @@ object QuickBuy {
     fun cardmarketVersion(printingId: String): Int? =
         if (printingId == Printings.baseId(printingId)) 1 else Printings.parallelNumber(printingId)?.plus(1)
 
-    fun cardmarketLine(line: BuyLine): String {
+    /** A Cardmarket product's expansion and version, as named in a wants list. */
+    data class CardmarketProduct(val expansion: String, val version: Int)
+
+    /**
+     * Expansion and version of a printing's Cardmarket product, read from its
+     * product link (`Legacy-of-the-Master/Sanji-OP12-070-V2` →
+     * "Legacy of the Master", 2; no `-Vn` → 1). Null without a usable link.
+     */
+    fun cardmarketProduct(link: PrintingLinks?): CardmarketProduct? {
+        val m = Regex("^([^/]+)/[^/]*?(?:-V(\\d+))?$").find(link?.cardmarket ?: return null) ?: return null
+        return CardmarketProduct(m.groupValues[1].replace('-', ' '), m.groupValues[2].toIntOrNull() ?: 1)
+    }
+
+    /**
+     * One wants-list line. With the art's product link ([links], by printing ID)
+     * it names Cardmarket's own version and expansion, which the import needs to
+     * keep the version: `1x Sanji OP12-070 (V.2) (Legacy of the Master)`.
+     */
+    fun cardmarketLine(line: BuyLine, links: Map<String, PrintingLinks>? = null): String {
+        cardmarketProduct(links?.get(line.printingId))?.let {
+            return "${line.quantity}x ${line.name} ${line.cardId} (V.${it.version}) (${it.expansion})"
+        }
         val version = cardmarketVersion(line.printingId)?.let { " (V.$it)" } ?: ""
         return "${line.quantity}x ${line.name} ${line.cardId}$version"
     }
@@ -107,8 +129,8 @@ object QuickBuy {
         return "${line.quantity} ${line.name}$parallel [${line.setCode}]"
     }
 
-    fun wantsListText(market: Marketplace, lines: List<BuyLine>): String =
-        lines.joinToString("\n") { if (market == Marketplace.CARDMARKET) cardmarketLine(it) else tcgplayerLine(it) }
+    fun wantsListText(market: Marketplace, lines: List<BuyLine>, links: Map<String, PrintingLinks>? = null): String =
+        lines.joinToString("\n") { if (market == Marketplace.CARDMARKET) cardmarketLine(it, links) else tcgplayerLine(it) }
 
     fun tcgplayerMassEntryUrl(lines: List<BuyLine>): String {
         // URLEncoder writes spaces as "+"; use %20 like the website so "+" can only mean a literal plus (%2B).

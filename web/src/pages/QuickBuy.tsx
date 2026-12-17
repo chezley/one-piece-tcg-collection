@@ -10,7 +10,7 @@ import { useStore } from '../state/Store';
  * Returns a function that does it and resolves to a message for the player.
  */
 export function useQuickBuy() {
-  const { marketplace, quickBuyOnlyMissing, ownedByPrinting } = useStore();
+  const { marketplace, quickBuyOnlyMissing, ownedByPrinting, prices } = useStore();
   return async (deck: Deck, leader: Card | null, deckLines: Array<{ card: Card; count: number }>): Promise<string> => {
     const lines = buyLines(leader, deckLines, (c, n) => artSplit(deck, c, n), quickBuyOnlyMissing ? ownedByPrinting : undefined);
     if (!lines.length) return quickBuyOnlyMissing ? 'You already own every card in this deck.' : 'This deck has no cards yet.';
@@ -20,7 +20,7 @@ export function useQuickBuy() {
     if (marketplace === 'tcgplayer') {
       return `${name} Mass Entry opened with your list. Check the matches, then add them to your cart.`;
     }
-    const copied = await (navigator.clipboard?.writeText(wantsListText(marketplace, lines)).then(
+    const copied = await (navigator.clipboard?.writeText(wantsListText(marketplace, lines, prices.links)).then(
       () => true,
       () => false,
     ) ?? Promise.resolve(false));

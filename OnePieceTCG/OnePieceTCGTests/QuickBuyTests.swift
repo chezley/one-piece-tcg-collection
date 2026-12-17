@@ -128,6 +128,33 @@ final class QuickBuyTests: XCTestCase {
         XCTAssertEqual(QuickBuy.cardmarketLine(line("OP01-025_r1", 1)), "1x Roronoa Zoro OP01-025")
     }
 
+    func testCardmarketProductFromLink() {
+        let sanji = QuickBuy.cardmarketProduct(PrintingLinks(cardmarket: "Legacy-of-the-Master/Sanji-OP12-070-V2"))
+        XCTAssertEqual(sanji?.expansion, "Legacy of the Master")
+        XCTAssertEqual(sanji?.version, 2)
+        let best = QuickBuy.cardmarketProduct(PrintingLinks(cardmarket: "The-Best/Roronoa-Zoro-OP01-025-V3"))
+        XCTAssertEqual(best?.expansion, "The Best")
+        XCTAssertEqual(best?.version, 3)
+        let plain = QuickBuy.cardmarketProduct(PrintingLinks(cardmarket: "Romance-Dawn/Roronoa-Zoro-OP01-025"))
+        XCTAssertEqual(plain?.expansion, "Romance Dawn")
+        XCTAssertEqual(plain?.version, 1)
+        XCTAssertNil(QuickBuy.cardmarketProduct(PrintingLinks(tcgplayer: 1)))
+        XCTAssertNil(QuickBuy.cardmarketProduct(nil))
+    }
+
+    func testCardmarketLinesWithLinks() {
+        let links = [
+            "OP01-025_p1": PrintingLinks(cardmarket: "The-Best/Roronoa-Zoro-OP01-025-V3"),
+            "OP01-016": PrintingLinks(cardmarket: "Romance-Dawn/Nami-OP01-016-V1"),
+        ]
+        let zoro = { (p: String, q: Int) in BuyLine(cardID: "OP01-025", name: "Roronoa Zoro", setCode: "OP01", printingID: p, quantity: q) }
+        let nami = BuyLine(cardID: "OP01-016", name: "Nami", setCode: "OP01", printingID: "OP01-016", quantity: 2)
+        XCTAssertEqual(QuickBuy.cardmarketLine(zoro("OP01-025_p1", 4), links: links), "4x Roronoa Zoro OP01-025 (V.3) (The Best)")
+        XCTAssertEqual(QuickBuy.cardmarketLine(nami, links: links), "2x Nami OP01-016 (V.1) (Romance Dawn)")
+        XCTAssertEqual(QuickBuy.cardmarketLine(zoro("OP01-025_p2", 1), links: links), "1x Roronoa Zoro OP01-025 (V.3)")
+        XCTAssertEqual(QuickBuy.wantsListText(.cardmarket, [nami], links: links), "2x Nami OP01-016 (V.1) (Romance Dawn)")
+    }
+
     // MARK: TCGplayer
 
     func testTCGplayerLines() {

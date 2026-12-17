@@ -190,7 +190,7 @@ struct DeckBuilderView: View {
         }
         guard let url = QuickBuy.url(market, lines) else { return }
         if market == .cardmarket {
-            UIPasteboard.general.string = QuickBuy.wantsListText(market, lines)
+            UIPasteboard.general.string = QuickBuy.wantsListText(market, lines, links: PriceStore.shared.dataset.links)
             buyMessage = "\(market.name) opened and your list is copied: create a wants list → \"Add deck list\" → paste."
         } else {
             buyMessage = "\(market.name) Mass Entry opened with your list. Check the matches, then add them to your cart."

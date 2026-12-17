@@ -134,7 +134,7 @@ class AppSmokeTest {
         compose.onNodeWithText("Quick buy · Cardmarket").performClick()
         waitForText("Cardmarket opened and your list is copied", substring = true)
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
-        assertEquals("1x Roronoa Zoro OP01-001 (V.2)\n1x Izo EB01-002 (V.1)", clipboard.primaryClip?.getItemAt(0)?.text?.toString()?.trim())
+        assertEquals("1x Roronoa Zoro OP01-001 (V.2) (Romance Dawn)\n1x Izo EB01-002 (V.1) (Memorial Collection)", clipboard.primaryClip?.getItemAt(0)?.text?.toString()?.trim())
         // Deck tools: test hand, health check and the tournament-list comparison. The comparison
         // shows the closest list, or (when the daily data has no lists for this Leader, which
         // happens as it rotates out) says there is nothing to compare with: either means it opened.
