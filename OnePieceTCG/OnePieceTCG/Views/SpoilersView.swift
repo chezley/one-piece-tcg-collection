@@ -26,7 +26,7 @@ struct SpoilersView: View {
                         }
                     }
                 } footer: {
-                    Text("From Bandai's official site, plus unofficial spoilers tracked by OPTCG.GG (marked \"via OPTCG.GG\"). Each set links to Bandai's reveal site and card list as soon as they open.")
+                    Text("From Bandai's official site, plus unofficial spoilers tracked by Card Kaizoku and OPTCG.GG (marked \"via Card Kaizoku\" or \"via OPTCG.GG\"). Each set links to Bandai's reveal site and card list as soon as they open.")
                 }
                 Section {
                     CreditText(Legal.Credits.spoilers)

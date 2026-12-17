@@ -19,7 +19,7 @@ describe('legal text', () => {
 
   it('lists every data source once, with an https link', () => {
     expect(DATA_SOURCES.map((s) => s.id)).toEqual([
-      'bandai', 'bandai-tcg-plus', 'limitless', 'optcg-gg', 'optcgapi', 'tcgplayer', 'cardmarket', 'x',
+      'bandai', 'bandai-tcg-plus', 'card-kaizoku', 'limitless', 'optcg-gg', 'optcgapi', 'tcgplayer', 'cardmarket', 'x',
     ]);
     for (const s of DATA_SOURCES) expect(s.url).toMatch(/^https:\/\//);
   });
@@ -27,6 +27,8 @@ describe('legal text', () => {
   it('credits the sources on the pages that show their data', () => {
     expect(CREDITS.tournaments).toContain('Limitless TCG');
     expect(CREDITS.playRates).toContain('Limitless TCG');
+    expect(CREDITS.spoilers).toContain('Card Kaizoku');
+    expect(CREDITS.spoilers).toContain('OPTCG.GG');
     expect(CREDITS.pricesTcgplayer).toContain('TCGplayer');
     expect(CREDITS.pricesCardmarket).toContain('Cardmarket');
     expect(CREDITS.catalog).toContain(COPYRIGHT);

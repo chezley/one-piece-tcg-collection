@@ -16,7 +16,7 @@ class LegalTest {
     }
 
     @Test fun `lists every data source once with an https link`() {
-        assertEquals(listOf("bandai", "bandai-tcg-plus", "limitless", "optcg-gg", "optcgapi", "tcgplayer", "cardmarket", "x"),
+        assertEquals(listOf("bandai", "bandai-tcg-plus", "card-kaizoku", "limitless", "optcg-gg", "optcgapi", "tcgplayer", "cardmarket", "x"),
             Legal.DATA_SOURCES.map { it.id })
         for (source in Legal.DATA_SOURCES) assertEquals(source.id, "https", URI(source.url).scheme)
     }
@@ -24,6 +24,8 @@ class LegalTest {
     @Test fun `credits the sources on the pages that show their data`() {
         assertTrue(Legal.Credits.TOURNAMENTS.contains("Limitless TCG"))
         assertTrue(Legal.Credits.PLAY_RATES.contains("Limitless TCG"))
+        assertTrue(Legal.Credits.SPOILERS.contains("Card Kaizoku"))
+        assertTrue(Legal.Credits.SPOILERS.contains("OPTCG.GG"))
         assertTrue(Legal.Credits.PRICES_TCGPLAYER.contains("TCGplayer"))
         assertTrue(Legal.Credits.PRICES_CARDMARKET.contains("Cardmarket"))
         assertTrue(Legal.Credits.CATALOG.contains(Legal.COPYRIGHT))

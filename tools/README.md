@@ -127,7 +127,7 @@ python3 tools/fetch_spoilers.py --cache /tmp/opcg-spoilers
 python3 -m doctest tools/fetch_spoilers.py   # parser tests
 ```
 
-Runs **every 6 hours** in `playrates.yml` and writes
+Runs **every hour** in `spoilers.yml` (commits only when the cards change) and writes
 `OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json` for the apps' Spoilers
 screen (the banner at the top of Browse). From Bandai's official English site:
 
@@ -150,7 +150,12 @@ screen (the banner at the top of Browse). From Bandai's official English site:
   site, card list and product page.
 - **Community spoilers (unofficial)**: Bandai's English sites only list cards
   near release, so cards already spoiled elsewhere (mostly Bandai Japan's
-  reveals) come from OPTCG.GG (`www.optcg.gg/search`, its `/spoilers` page).
+  reveals) come from Card Kaizoku (`cdn.cardkaizoku.com/card_data.json`, the
+  file its `/spoilers` pages read) and OPTCG.GG (`www.optcg.gg/search`, its
+  `/spoilers` page). Card Kaizoku comes first; OPTCG.GG fills in what a Card
+  Kaizoku card leaves blank and adds the cards it doesn't have. Card Kaizoku
+  cards get `source: "cardkaizoku.com"` (link: the card on Card Kaizoku) and
+  the set gets `kaizokuURL`.
   Cards of an upcoming set that neither Bandai's card list nor the catalog
   has are added with `source: "optcg.gg"` and `sourceURL` (the card's OPTCG.GG
   page); the set gets `communityURL`. The apps mark them "via OPTCG.GG" and

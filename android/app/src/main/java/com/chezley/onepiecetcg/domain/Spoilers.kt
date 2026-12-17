@@ -73,8 +73,10 @@ data class SpoilerSet(
     val revealURL: String? = null,
     /** The set on Bandai's card list, once it's listed. */
     val cardListURL: String? = null,
-    /** Community spoiler page, when [cards] includes unofficial spoilers. */
+    /** OPTCG.GG's spoiler page, when [cards] includes its spoilers. */
     val communityURL: String? = null,
+    /** Card Kaizoku's spoiler page for the set, when [cards] includes its spoilers. Absent in older data. */
+    val kaizokuURL: String? = null,
     /** Cards from Bandai's card list not yet in the catalog, by card ID. */
     val cards: List<SpoilerCard> = emptyList(),
     /** Cards featured on the reveal site, in Bandai's order. Absent in older data. */
@@ -144,9 +146,9 @@ object Spoilers {
     }
 
     /** Display names of unofficial spoiler sources. */
-    val SOURCE_NAMES = mapOf("optcg.gg" to "OPTCG.GG")
+    val SOURCE_NAMES = mapOf("cardkaizoku.com" to "Card Kaizoku", "optcg.gg" to "OPTCG.GG")
 
-    /** "OPTCG.GG" for a card from an unofficial source, null for Bandai's own data. */
+    /** "Card Kaizoku" or "OPTCG.GG" for a card from an unofficial source, null for Bandai's own data. */
     fun sourceName(card: SpoilerCard?): String? {
         val source = card?.source?.takeIf { it.isNotEmpty() } ?: return null
         return SOURCE_NAMES[source] ?: source
@@ -154,12 +156,13 @@ object Spoilers {
 
     /**
      * Links for the set: Bandai's reveal site and card list when they exist, its
-     * product page, and the community spoiler page when its cards are used.
+     * product page, and the community spoiler pages (Card Kaizoku, OPTCG.GG) whose cards are used.
      */
     fun setLinks(set: SpoilerSet): List<SpoilerLink> = buildList {
         set.revealURL?.takeIf { it.isNotEmpty() }?.let { add(SpoilerLink("Bandai's reveal site", it)) }
         set.cardListURL?.takeIf { it.isNotEmpty() }?.let { add(SpoilerLink("Bandai's card list", it)) }
         add(SpoilerLink("Official product page", set.url))
+        set.kaizokuURL?.takeIf { it.isNotEmpty() }?.let { add(SpoilerLink("Spoilers on Card Kaizoku", it)) }
         set.communityURL?.takeIf { it.isNotEmpty() }?.let { add(SpoilerLink("Spoilers on OPTCG.GG", it)) }
     }
 
