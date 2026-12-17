@@ -94,16 +94,33 @@ enum CertLookup {
 
     private static func isParallel(_ p: String) -> Bool { p.range(of: "_p[0-9]+$", options: .regularExpression) != nil }
 
+    private static func parallelNumber(_ p: String) -> Int {
+        guard let r = p.range(of: "[0-9]+$", options: .regularExpression), isParallel(p) else { return 0 }
+        return Int(p[r]) ?? 0
+    }
+
+    /// A card with more than one manga parallel (OP13's Luffy, Ace and Sabo: the manga art and
+    /// its red version, both "MR"): "RED MANGA…" is the later ones, plain "MANGA…" the first
+    /// (with its reprints).
+    private static func mangaByRed(_ manga: [String], variety: String) -> [String] {
+        let parallels = manga.filter(isParallel)
+        guard parallels.count > 1, let first = parallels.min(by: { parallelNumber($0) < parallelNumber($1) }) else { return manga }
+        let red = variety.range(of: "\\bRED\\b", options: .regularExpression) != nil
+        return manga.filter { (isParallel($0) && $0 != first) == red }
+    }
+
     /// The printings PSA's variety allows, standard art first; empty when the variety says
     /// nothing the catalog can match (then any printing may be it). No variety is the standard
     /// art (or a reprint of it); "PARALLEL" / "ALT ART" a plain parallel; "MANGA", "SP",
-    /// "TREASURE"… that alt-art rarity.
+    /// "TREASURE"… that alt-art rarity ("RED MANGA" the red manga art). A rarity the card has
+    /// no printing of falls back to the parallel rule ("MANGA ALTERNATE ART" is still an alt art).
     static func printings(id: String, variants: [String], rarities: [String: String], variety: String) -> [String] {
         let all = Printings.printings(id: id, variants: variants)
         let v = variety.uppercased().trimmingCharacters(in: .whitespacesAndNewlines)
         if v.isEmpty { return all.filter { !isParallel($0) } }
-        for (code, re) in rarityVarieties where matches(re, v) {
-            return all.filter { rarities[$0] == code }
+        if let code = rarityVarieties.first(where: { matches($0.1, v) })?.0 {
+            let special = all.filter { rarities[$0] == code }
+            if !special.isEmpty { return code == "MR" ? mangaByRed(special, variety: v) : special }
         }
         if matches(parallelVariety, v) {
             let parallels = all.filter(isParallel)
@@ -114,9 +131,13 @@ enum CertLookup {
     }
 
     /// Which printings the scanner chooses from: those PSA's variety allows (certain when it's
-    /// just one), else all of the card's printings.
-    static func printingChoice(id: String, variants: [String], rarities: [String: String], info: CertInfo?) -> (printings: [String], certain: Bool) {
-        let allowed = info.map { printings(id: id, variants: variants, rarities: rarities, variety: $0.variety) } ?? []
+    /// just one), else all of the card's printings. Without PSA's answer (the lookup failed, or
+    /// not a PSA slab) the variety read off the label is used instead, when one was read.
+    static func printingChoice(
+        id: String, variants: [String], rarities: [String: String], info: CertInfo?, reading: SlabReading? = nil
+    ) -> (printings: [String], certain: Bool) {
+        let variety = info.map(\.variety) ?? reading?.variety
+        let allowed = variety.map { printings(id: id, variants: variants, rarities: rarities, variety: $0) } ?? []
         if allowed.isEmpty { return (Printings.printings(id: id, variants: variants), false) }
         return (allowed, allowed.count == 1)
     }

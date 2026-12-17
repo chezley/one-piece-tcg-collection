@@ -201,13 +201,14 @@ fun ScanScreen(onBack: () -> Unit) {
             scope.launch {
                 var card: Card = readCard
                 var grading = slab?.toGrading()
-                // A PSA slab: PSA's records give the grade, the card and the art's variety (domain/CertLookup.kt).
+                // A PSA slab: PSA's records give the grade, the card and the art's variety (domain/CertLookup.kt);
+                // without them, the variety printed on the label narrows the art.
                 val cert = if (CertLookup.canLookUp(slab)) CertLookup.lookUpCached(slab!!.certNumber!!) else null
                 if (cert != null) {
                     grading = CertLookup.grading(cert, slab)
                     CertLookup.cardId(cert, cards.keys)?.let { cards[it] }?.let { card = it }
                 }
-                val choice = CertLookup.printingChoice(card.id, card.variants, card.variantRarities, cert)
+                val choice = CertLookup.printingChoice(card.id, card.variants, card.variantRarities, cert, slab)
                 // Which art: compare the card in the guide with each printing's art (domain/ArtMatch.kt).
                 // One printing left (PSA's variety settled it): pickArt is sure of it.
                 val only = choice.printings.firstOrNull()

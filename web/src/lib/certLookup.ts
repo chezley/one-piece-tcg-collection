@@ -86,22 +86,42 @@ const SPECIAL_CODES = new Set(RARITY_VARIETIES.map(([code]) => code).concat('UP'
 
 type Printable = Pick<Card, 'id' | 'variants'> & Partial<Pick<Card, 'variantRarities'>>;
 
+const isParallel = (p: string) => /_p\d+$/.test(p);
+const parallelNumber = (p: string) => Number(/_p(\d+)$/.exec(p)?.[1] ?? 0);
+
+/**
+ * A card with more than one manga parallel (OP13's Luffy, Ace and Sabo: the
+ * manga art and its red version, both "MR"): "RED MANGA…" is the later ones,
+ * plain "MANGA…" the first (with its reprints).
+ */
+function mangaByRed(manga: string[], variety: string): string[] {
+  const parallels = manga.filter(isParallel);
+  if (parallels.length < 2) return manga;
+  const first = parallels.reduce((a, b) => (parallelNumber(b) < parallelNumber(a) ? b : a));
+  const red = /\bRED\b/.test(variety);
+  return manga.filter((p) => (isParallel(p) && p !== first) === red);
+}
+
 /**
  * The printings PSA's variety allows, standard art first; empty when the
  * variety says nothing the catalog can match (then any printing may be it).
  * No variety is the standard art (or a reprint of it); "PARALLEL" / "ALT ART"
- * a plain parallel; "MANGA", "SP", "TREASURE"… that alt-art rarity.
+ * a plain parallel; "MANGA", "SP", "TREASURE"… that alt-art rarity ("RED
+ * MANGA" the red manga art). A rarity the card has no printing of falls back
+ * to the parallel rule ("MANGA ALTERNATE ART" is still an alt art).
  */
 export function certPrintings(card: Printable, variety: string): string[] {
   const all = printingsOf(card);
   const v = variety.toUpperCase().trim();
   const rarity = (p: string) => card.variantRarities?.[p];
-  if (!v) return all.filter((p) => !/_p\d+$/.test(p));
-  for (const [code, re] of RARITY_VARIETIES) {
-    if (re.test(v)) return all.filter((p) => rarity(p) === code);
+  if (!v) return all.filter((p) => !isParallel(p));
+  const code = RARITY_VARIETIES.find(([, re]) => re.test(v))?.[0];
+  if (code) {
+    const special = all.filter((p) => rarity(p) === code);
+    if (special.length > 0) return code === 'MR' ? mangaByRed(special, v) : special;
   }
   if (PARALLEL_VARIETY.test(v)) {
-    const parallels = all.filter((p) => /_p\d+$/.test(p));
+    const parallels = all.filter(isParallel);
     const plain = parallels.filter((p) => !SPECIAL_CODES.has(rarity(p) ?? ''));
     return plain.length > 0 ? plain : parallels;
   }
@@ -110,10 +130,17 @@ export function certPrintings(card: Printable, variety: string): string[] {
 
 /**
  * Which printings the scanner chooses from: those PSA's variety allows (sure
- * when it's just one), else all of the card's printings.
+ * when it's just one), else all of the card's printings. Without PSA's answer
+ * (the lookup failed, or not a PSA slab) the variety read off the label is
+ * used instead, when one was read.
  */
-export function certPrintingChoice(card: Printable, info: CertInfo | null): { printings: string[]; certain: boolean } {
-  const allowed = info ? certPrintings(card, info.variety) : [];
+export function certPrintingChoice(
+  card: Printable,
+  info: CertInfo | null,
+  reading?: SlabReading | null,
+): { printings: string[]; certain: boolean } {
+  const variety = info ? info.variety : reading?.variety;
+  const allowed = variety !== undefined ? certPrintings(card, variety) : [];
   if (allowed.length === 0) return { printings: printingsOf(card), certain: false };
   return { printings: allowed, certain: allowed.length === 1 };
 }

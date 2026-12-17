@@ -47,7 +47,19 @@ final class CardScanTests: XCTestCase {
 
     func testReadsAPSALabel() {
         let text = "2022 ONE PIECE JAPANESE ROMANCE DAWN\n#120 SHANKS - ALT ART\nGEM MT 10\n71234567\nPSA"
-        XCTAssertEqual(CardScan.parseSlabLabel(text), SlabReading(company: .psa, grade: 10, certNumber: "71234567"))
+        XCTAssertEqual(CardScan.parseSlabLabel(text), SlabReading(company: .psa, grade: 10, certNumber: "71234567", variety: "ALT ART"))
+    }
+
+    func testReadsTheArtsVarietyOffTheLabel() {
+        let luffy = "2025 ONE PIECE OP13 EN #118\nMONKEY D. LUFFY\nMANGA ALTERNATE ART\nGEM MT 10\n148961967\nPSA\n6 7000\n"
+            + "Double Attack\nOn Play If your Leader is multicolored\nMonkey.D.Luffy\nOP13-118"
+        XCTAssertEqual(CardScan.parseSlabLabel(luffy),
+                       SlabReading(company: .psa, grade: 10, certNumber: "148961967", variety: "MANGA ALTERNATE ART"))
+        XCTAssertEqual(CardScan.parseSlabLabel("PSA\nGEM MT 10\nRED  MANGA\nALTERNATE ART\n148961968")?.variety, "RED MANGA ALTERNATE ART")
+        XCTAssertEqual(CardScan.parseSlabLabel("PSA GEM MT 10 SHANKS PARALLEL 71234567")?.variety, "PARALLEL")
+        XCTAssertEqual(CardScan.parseSlabLabel("PSA GEM MT 10 SP CARD 71234567")?.variety, "SP CARD")
+        // A card's own text names no variety.
+        XCTAssertNil(CardScan.parseSlabLabel("PSA GEM MT 10 OP05-119 MONKEY.D.LUFFY Rush DON!! -1 71234567")?.variety)
     }
 
     func testReadsAPSALabelWithOCRNoise() {
