@@ -102,11 +102,20 @@ export interface SlabReading {
 // Company names as printed on labels, in the order they're checked.
 const COMPANY_PATTERNS: Array<[GradingCompany, RegExp]> = [
   ['PSA', /\bPSA\b|PROFESSIONAL SPORTS AUTHENTICATOR/],
-  ['BGS', /\bBGS\b|BECKETT/],
+  ['BGS', /\bBGS\b|BECKETT?\b/],
   ['CGC', /\bCGC\b/],
   ['TAG', /\bTAG\b/],
   ['ARS', /\bARS\b/],
 ];
+
+// A Beckett label, when the word "BECKETT" (small, under the logo) isn't read:
+// two of its subgrade names, "BLACK LABEL", or a 10-digit cert starting "00".
+const BGS_SUBGRADES = /\b(CENTERING|CENTRING|CORNERS|EDGES|SURFACE)\b/g;
+const BGS_CERT = /(?<![0-9])00[0-9]{8}(?![0-9])/;
+function looksLikeBeckett(upper: string): boolean {
+  const subgrades = new Set([...upper.matchAll(BGS_SUBGRADES)].map((m) => m[1]));
+  return subgrades.size >= 2 || /BLACK\s*LABEL/.test(upper) || BGS_CERT.test(upper);
+}
 
 // A grade name right before the number ("GEM MT 10", "NM-MT 8") …
 const WORD_BEFORE = /(?<![A-Z])(MI?NT|MT|PRISTINE|PERFECT|NM|EX|VG|GOOD|FAIR|POOR|AUTHENTIC)\+?\s*$/;
@@ -138,7 +147,8 @@ function gradeValue(whole: string, half: string | undefined): number | null {
 
 /**
  * Reads a grading slab's label from OCR text: the company (PSA, BGS/Beckett,
- * CGC, TAG, ARS), the grade (halves allowed) and the cert number. Null when no
+ * CGC, TAG, ARS; a Beckett label is also known by its subgrades or cert when
+ * the name isn't read), the grade (halves allowed) and the cert number. Null when no
  * company or no grade is found: the scan is then treated as a raw card.
  *
  * The grade is the first candidate next to a grade name ("GEM MT 10") or
@@ -161,6 +171,7 @@ export function parseSlabLabel(text: string): SlabReading | null {
       companyAt = m.index;
     }
   }
+  if (!company && looksLikeBeckett(upper)) company = 'BGS';
   if (!company) return null;
 
   let named: number | null = null;

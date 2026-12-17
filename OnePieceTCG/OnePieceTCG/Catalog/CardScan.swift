@@ -106,11 +106,23 @@ enum CardScan {
     // Company names as printed on labels, in the order they're checked.
     private static let companyPatterns: [(GradingCompany, NSRegularExpression)] = [
         (.psa, regex("\\bPSA\\b|PROFESSIONAL SPORTS AUTHENTICATOR")),
-        (.bgs, regex("\\bBGS\\b|BECKETT")),
+        (.bgs, regex("\\bBGS\\b|BECKETT?\\b")),
         (.cgc, regex("\\bCGC\\b")),
         (.tag, regex("\\bTAG\\b")),
         (.ars, regex("\\bARS\\b")),
     ]
+    // A Beckett label, when the word "BECKETT" (small, under the logo) isn't read: two of its
+    // subgrade names, "BLACK LABEL", or a 10-digit cert starting "00".
+    private static let bgsSubgrades = regex("\\b(CENTERING|CENTRING|CORNERS|EDGES|SURFACE)\\b")
+    private static let bgsCert = regex("(?<![0-9])00[0-9]{8}(?![0-9])")
+
+    private static func looksLikeBeckett(_ upper: String) -> Bool {
+        let ns = upper as NSString
+        let subgrades = Set(bgsSubgrades.matches(in: upper, range: NSRange(location: 0, length: ns.length))
+            .map { ns.substring(with: $0.range(at: 1)) })
+        return subgrades.count >= 2 || matches(blackLabelPattern, upper) || matches(bgsCert, upper)
+    }
+
     // A grade name right before the number ("GEM MT 10", "NM-MT 8") …
     private static let wordBefore = regex("(?<![A-Z])(MI?NT|MT|PRISTINE|PERFECT|NM|EX|VG|GOOD|FAIR|POOR|AUTHENTIC)\\+?\\s*$")
     // … or right after it ("9.5 GEM MINT", "10 PRISTINE", "10 BLACK LABEL").
@@ -155,7 +167,8 @@ enum CardScan {
     }
 
     /// Reads a grading slab's label from OCR text: the company (PSA, BGS/Beckett,
-    /// CGC, TAG, ARS), the grade (halves allowed) and the cert number. Nil when no
+    /// CGC, TAG, ARS; a Beckett label is also known by its subgrades or cert when the name
+    /// isn't read), the grade (halves allowed) and the cert number. Nil when no
     /// company or no grade is found: the scan is then treated as a raw card.
     ///
     /// The grade is the first candidate next to a grade name ("GEM MT 10") or
@@ -179,6 +192,7 @@ enum CardScan {
                 companyAt = m.range.location
             }
         }
+        if company == nil && looksLikeBeckett(upper) { company = .bgs }
         guard let company else { return nil }
 
         var named: Double?
