@@ -96,7 +96,7 @@ export interface PolicySection {
 }
 
 /** Date the privacy policy last changed (YYYY-MM-DD). Update it with every change below. */
-export const PRIVACY_UPDATED = '2026-12-15';
+export const PRIVACY_UPDATED = '2026-12-17';
 
 /**
  * The privacy policy, in plain language. Add a section (and update PRIVACY_UPDATED, the iOS privacy
@@ -131,7 +131,7 @@ export const PRIVACY_POLICY: PolicySection[] = [
   {
     title: 'Sync',
     paragraphs: [
-      'While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates), the games you log in My games (date, Leaders, deck, result, who went first, venue and note) and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).',
+      'While you are signed in, your collection (each card, its printing and condition, how many copies and when you added it), your decks (name, cards, chosen arts, format and dates), the games you log in My games (date, Leaders, deck, result, who went first, venue and note), the art you pick for each binder pocket and your marketplace settings are stored with your account in Cloudflare D1, so the website and the apps can sync them. We process them because you signed in to sync (to provide the service).',
       'Each device also keeps the copy it last synced, and before its first sync a backup of the data it had. Your synced data is part of Export account data and is deleted straight away with Delete account. Signing out stops syncing; the data on your device stays.',
     ],
   },
