@@ -127,7 +127,7 @@ python3 tools/fetch_spoilers.py --cache /tmp/opcg-spoilers
 python3 -m doctest tools/fetch_spoilers.py   # parser tests
 ```
 
-Runs **every 6 hours** in `playrates.yml` and writes
+Runs **every hour** in `spoilers.yml` (commits only when the cards change) and writes
 `OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json` for the apps' Spoilers
 screen (the banner at the top of Browse). From Bandai's official English site:
 

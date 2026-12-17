@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exit 0 if a regenerated data file has meaningful changes, 1 if not.
 
-The daily refresh (.github/workflows/playrates.yml) uses this so it only
+The data refreshes (.github/workflows/playrates.yml and spoilers.yml) use this so it only
 commits when the stats change. Some fields change on every run by design and
 are ignored:
 - playrates.json: generatedAt, to, windowDays (the run time and the window's end)

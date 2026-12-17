@@ -37,7 +37,7 @@ Source: the official English site, the same one tools/fetch_catalog.py reads.
   Bandai's card list, then Card Kaizoku, then OPTCG.GG; OPTCG.GG fills in what
   a Card Kaizoku card leaves blank and adds cards Card Kaizoku doesn't have.
 
-Runs daily in .github/workflows/playrates.yml. Once a set is out it drops
+Runs hourly in .github/workflows/spoilers.yml. Once a set is out it drops
 off the list on its release day + 1, and `fetch_catalog.py` adds it to the catalog.
 
 Output (default OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json):

@@ -1,0 +1,104 @@
+name: Refresh spoilers (hourly)
+
+# Every hour: rebuilds the upcoming sets for Spoilers
+# (OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json) with tools/fetch_spoilers.py
+# (Bandai's product pages, card lists and reveal sites, Card Kaizoku and
+# OPTCG.GG), and when the cards changed commits them to main, merges them into
+# staging, testing and develop, and redeploys those websites. The apps
+# download /data/spoilers.json from the website, so new reveals reach them
+# without an app update. Split out of playrates.yml (every 6 hours) because
+# reveals come out during the day and shouldn't wait for the next stats run.
+#
+# Scheduled runs use this file from the default branch but always run main's
+# tools, like playrates.yml.
+
+on:
+  schedule:
+    # :41 past every hour, away from playrates.yml's :17 and the busy :00.
+    - cron: '41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spoilers
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # commit the refreshed data
+      actions: write # start the website deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Spoilers (upcoming sets)
+        run: |
+          python3 -m doctest tools/fetch_spoilers.py tools/data_changed.py
+          python3 tools/fetch_spoilers.py
+      - name: Commit if changed
+        id: commit
+        # Only when the sets or cards change, not just the run time (see
+        # tools/data_changed.py). playrates.yml also pushes to main, so a push
+        # that loses the race pulls its commit in (other files) and retries.
+        run: |
+          file=OnePieceTCG/OnePieceTCG/Spoilers/spoilers.json
+          if ! python3 tools/data_changed.py $file; then
+            echo "No new spoilers."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git add $file
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh spoilers ($(date -u +'%Y-%m-%d %H:%M') UTC)"
+          for attempt in 1 2 3 4; do
+            if git push origin HEAD:main; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep $((attempt * 10))
+            git pull --rebase origin main
+          done
+          echo "::error::Couldn't push the new spoilers to main."
+          exit 1
+      # Pushes made with GITHUB_TOKEN don't start other workflows, so start
+      # the website deploys explicitly. A failed merge only skips that branch;
+      # the next refresh with new data (or playrates.yml) merges it again.
+      - name: Merge new data into staging, testing and develop
+        id: sync
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          main_sha=$(git rev-parse HEAD) # the data commit just pushed to main
+          git fetch --unshallow origin || true # merging needs the history
+          synced=""
+          for branch in staging testing develop; do
+            if ! git fetch origin "$branch:$branch" 2>/dev/null; then
+              echo "No $branch branch; skipping."
+              continue
+            fi
+            git checkout -q "$branch"
+            if git merge --no-edit -m "Merge refreshed spoilers from main into $branch" "$main_sha" && git push origin "$branch"; then
+              synced="$synced $branch"
+            else
+              echo "::warning::Couldn't merge the new spoilers into $branch; it will be retried on the next refresh."
+              git merge --abort 2>/dev/null || true
+            fi
+          done
+          echo "branches=$synced" >> "$GITHUB_OUTPUT"
+      - name: Redeploy website
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNCED: ${{ steps.sync.outputs.branches }}
+        run: |
+          for branch in main $SYNCED; do
+            gh workflow run deploy.yml --ref "$branch"
+          done
