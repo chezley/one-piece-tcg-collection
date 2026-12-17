@@ -1,6 +1,11 @@
 {
  "events": [
   {
+   "slug": "ChinoizeCup%20%23150",
+   "name": "ChinoizeCup #150",
+   "date": "2026-12-16"
+  },
+  {
    "slug": "ChinoizeCup%20%23149",
    "name": "ChinoizeCup #149",
    "date": "2026-12-15"
@@ -11,9 +16,19 @@
    "date": "2026-12-13"
   },
   {
+   "slug": "Bandai%20Card%20Games%20Fest%2026-27%20Kuala%20Lumpur%20Championship%202026%20-1on1%20",
+   "name": "Bandai Card Games Fest 26-27 Kuala Lumpur Championship 2026 -1on1",
+   "date": "2026-12-12"
+  },
+  {
    "slug": "%E3%83%81%E3%83%A3%E3%83%B3%E3%83%94%E3%82%AA%E3%83%B3%E3%82%B7%E3%83%83%E3%83%9726-27%20Season%202%20%E3%82%A8%E3%83%AA%E3%82%A2%E5%A4%A7%E4%BC%9A%20%E5%BA%83%E5%B3%B6%E4%BC%9A%E5%A0%B4",
    "name": "チャンピオンシップ26-27 Season 2 エリア大会 広島会場",
    "date": "2026-12-12"
+  },
+  {
+   "slug": "Bandai%20Card%20Games%20Fest%2026-27%20Kuala%20Lumpur%20Flagship%20Battle%20EX%20",
+   "name": "Bandai Card Games Fest 26-27 Kuala Lumpur Flagship Battle EX",
+   "date": "2026-12-11"
   },
   {
    "slug": "%E3%80%90December%E3%80%91Championship%2026-27%20Regionals%20Season%202%20%5BNA%5D%20Carta%20Magica%20-%20One%20Piece%20-%20Montreal%20Regionals%20-%20December%2012%2C%202026",
