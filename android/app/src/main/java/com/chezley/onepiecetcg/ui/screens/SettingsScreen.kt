@@ -127,7 +127,7 @@ fun SettingsScreen(
                     }
                     Text(
                         if (market == Marketplace.TCGPLAYER) "Card prices come from TCGplayer. Quick buy in the deck builder opens TCGplayer Mass Entry straight away with your list filled in. Alternate arts are requested as \"(Parallel)\"."
-                        else "Prices are the lowest Cardmarket listing; arts Cardmarket can’t be matched to (some alternate arts, reprints, promos) show TCGplayer prices. Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.",
+                        else "Prices are the lowest Cardmarket listing; arts Cardmarket can’t be matched to (some alternate arts, reprints, promos) show TCGplayer prices. Quick buy in the deck builder opens Cardmarket straight away and copies your list: create a wants list → \"Add deck list\" → paste. Each line names the art’s version and expansion on Cardmarket, e.g. \"1x Sanji OP12-070 (V.2) (Legacy of the Master)\"; reprints are requested as any version.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

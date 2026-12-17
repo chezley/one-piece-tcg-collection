@@ -105,7 +105,7 @@ export function SettingsPage() {
         </label>
         <p className="faint small">
           {marketplace === 'cardmarket'
-            ? 'Cardmarket: the list is copied for you. Create a wants list → "Add deck list" → paste. V.1 is the standard art, V.2 onwards the parallels; reprints are requested as any version.'
+            ? 'Cardmarket: the list is copied for you. Create a wants list → "Add deck list" → paste. Each line names the art’s version and expansion on Cardmarket, e.g. "1x Sanji OP12-070 (V.2) (Legacy of the Master)"; reprints are requested as any version.'
             : 'TCGplayer: Mass Entry opens with your list filled in. Alternate arts are requested as "(Parallel)".'}
         </p>
       </section>
