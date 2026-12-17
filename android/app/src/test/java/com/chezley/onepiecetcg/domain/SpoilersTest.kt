@@ -17,9 +17,9 @@ class SpoilersTest {
 
     private fun set(code: String, releaseDate: String, kind: String = "Booster Pack", contents: String? = null, url: String = "https://example.com",
                     revealURL: String? = null, cardListURL: String? = null, communityURL: String? = null,
-                    cards: List<SpoilerCard> = emptyList(), reveals: List<SpoilerReveal>? = null) =
+                    kaizokuURL: String? = null, cards: List<SpoilerCard> = emptyList(), reveals: List<SpoilerReveal>? = null) =
         SpoilerSet(id = code.replace("-", ""), code = code, name = code, kind = kind, releaseDate = releaseDate, contents = contents,
-            url = url, revealURL = revealURL, cardListURL = cardListURL, communityURL = communityURL, cards = cards, reveals = reveals)
+            url = url, revealURL = revealURL, cardListURL = cardListURL, communityURL = communityURL, kaizokuURL = kaizokuURL, cards = cards, reveals = reveals)
 
     private fun reveal(id: String, name: String, caption: String? = null) =
         SpoilerReveal(id, name, caption, SpoilerImage("reveal-$id", "https://x/$id.webp"))
@@ -108,6 +108,14 @@ class SpoilersTest {
             Spoilers.setLinks(s))
     }
 
+    @Test fun setLinksListCardKaizokuBeforeOPTCGGGWhenBothAreUsed() {
+        val s = set("EB-06", "2027-01-29", url = "https://p", communityURL = "https://www.optcg.gg/spoilers",
+            kaizokuURL = "https://www.cardkaizoku.com/spoilers/eb06")
+        assertEquals(listOf(SpoilerLink("Official product page", "https://p"),
+            SpoilerLink("Spoilers on Card Kaizoku", "https://www.cardkaizoku.com/spoilers/eb06"),
+            SpoilerLink("Spoilers on OPTCG.GG", "https://www.optcg.gg/spoilers")), Spoilers.setLinks(s))
+    }
+
     @Test fun setLinksListRevealSiteAndCardListThenProductPage() {
         val s = set("OP-19", "2027-03-05", url = "https://p", revealURL = "https://r", cardListURL = "https://c")
         assertEquals(listOf(SpoilerLink("Bandai's reveal site", "https://r"), SpoilerLink("Bandai's card list", "https://c"),
@@ -120,6 +128,7 @@ class SpoilersTest {
 
     @Test fun sourceNameNamesUnofficialSourcesAndIsNullForBandaiData() {
         assertEquals("OPTCG.GG", Spoilers.sourceName(card("ST37-001", source = "optcg.gg")))
+        assertEquals("Card Kaizoku", Spoilers.sourceName(card("EB06-002", source = "cardkaizoku.com")))
         assertEquals("other.site", Spoilers.sourceName(card("ST37-001", source = "other.site")))
         assertNull(Spoilers.sourceName(card("ST37-001")))
         assertNull(Spoilers.sourceName(null))
@@ -177,7 +186,7 @@ class SpoilersTest {
         "trigger":null,"imageURL":"https://x/OP19-001.png"}]},
         {"id":"ST37","code":"ST-37","name":"Deck","kind":"Starter Deck","releaseDate":"2026-12-18","preReleaseDate":null,
          "price":null,"contents":null,"description":null,"highlights":[],"images":[],"url":"https://y",
-         "communityURL":"https://www.optcg.gg/spoilers",
+         "communityURL":"https://www.optcg.gg/spoilers","kaizokuURL":"https://www.cardkaizoku.com/spoilers/st37",
          "cards":[{"id":"ST37-001","name":"Nami","rarity":"L","category":"Leader","colors":["Blue"],"cost":null,"life":4,
          "power":5000,"counter":null,"attribute":null,"traits":[],"effect":null,"trigger":null,"imageURL":null,
          "source":"optcg.gg","sourceURL":"https://www.optcg.gg/products/cards/ST37-001"}]}]}
@@ -197,6 +206,8 @@ class SpoilersTest {
         assertNull(sets[0].communityURL)
         assertNull(sets[0].cards.first().source)
         assertEquals("https://www.optcg.gg/spoilers", sets[1].communityURL)
+        assertNull(sets[0].kaizokuURL)
+        assertEquals("https://www.cardkaizoku.com/spoilers/st37", sets[1].kaizokuURL)
         assertEquals("optcg.gg", sets[1].cards.first().source)
         assertEquals("https://www.optcg.gg/products/cards/ST37-001", sets[1].cards.first().sourceURL)
     }

@@ -36,6 +36,12 @@ enum Legal {
             provides: "Official event results, including events in Japan."
         ),
         DataSource(
+            id: "card-kaizoku",
+            name: "Card Kaizoku",
+            url: URL(string: "https://www.cardkaizoku.com/")!,
+            provides: "Unofficial spoilers (marked via Card Kaizoku)."
+        ),
+        DataSource(
             id: "limitless",
             name: "Limitless TCG",
             url: URL(string: "https://onepiece.limitlesstcg.com/")!,
@@ -78,7 +84,7 @@ enum Legal {
         static let catalog = "Card data and images from the One Piece Card Game official site. ©Eiichiro Oda/Shueisha, Toei Animation"
         static let tournaments = "Tournament data from Limitless TCG, OPTCG.GG and Bandai TCG+."
         static let playRates = "Play rates and matchups from Limitless TCG (tournaments and OPTCGSim) and decklists posted on X."
-        static let spoilers = "Spoilers from the One Piece Card Game official site and OPTCG.GG."
+        static let spoilers = "Spoilers from the One Piece Card Game official site, Card Kaizoku and OPTCG.GG."
         static let pricesTcgplayer = "Prices from TCGplayer via OPTCG API."
         static let pricesCardmarket = "Prices from Cardmarket and TCGplayer."
     }

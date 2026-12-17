@@ -107,8 +107,9 @@ deployed by `.github/workflows/deploy.yml` on every push):
   apart). Never open or merge a promotion PR unless the owner asks you to.
 - Google Play internal testing still ships from `testing`, so Android
   testers only get a change once the owner promotes it there.
-- The daily data refresh (`playrates.yml`) commits to `main` and merges the
-  data into `staging`, `testing` and `develop` itself; data isn't an app change.
+- The data refreshes (`playrates.yml` every 6 hours, `spoilers.yml` every
+  hour) commit to `main` and merge the data into `staging`, `testing` and
+  `develop` themselves; data isn't an app change.
 
 ## You work tickets through `pm` (GitHub Issues)
 
