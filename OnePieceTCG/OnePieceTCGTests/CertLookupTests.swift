@@ -39,6 +39,8 @@ final class CertLookupTests: XCTestCase {
 
     func testParsesTheEndpointsAnswer() {
         XCTAssertEqual(CertLookup.parse(shanksJSON), shanks)
+        // As JSONSerialization gives it (NSNumber), like a real answer.
+        XCTAssertEqual(CertLookup.parse(data: try! JSONSerialization.data(withJSONObject: shanksJSON)), shanks)
         XCTAssertEqual(CertLookup.parse(["company": "PSA", "certNumber": "1234567", "grade": NSNull(), "subject": " LUFFY "]),
                        CertInfo(certNumber: "1234567", grade: nil, subject: "LUFFY"))
         var odd = shanksJSON

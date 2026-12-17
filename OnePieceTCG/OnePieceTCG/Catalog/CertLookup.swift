@@ -47,9 +47,17 @@ enum CertLookup {
               let cert = o["certNumber"] as? String, !cert.isEmpty else { return nil }
         func s(_ key: String) -> String { (o[key] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
         var grade: Double?
-        if let g = o["grade"] as? Double, g >= 1, g <= 10, (g * 2).rounded() == g * 2 { grade = g }
+        if let g = number(o["grade"]), g >= 1, g <= 10, (g * 2).rounded() == g * 2 { grade = g }
         return CertInfo(certNumber: cert, grade: grade, gradeLabel: s("gradeLabel"), year: s("year"), brand: s("brand"),
                         category: s("category"), cardNumber: s("cardNumber"), subject: s("subject"), variety: s("variety"))
+    }
+
+    /// A JSON number as Double: from JSONSerialization (NSNumber) or a Swift Int / Double. Not a Bool.
+    private static func number(_ value: Any?) -> Double? {
+        if let n = value as? NSNumber, CFGetTypeID(n) == CFBooleanGetTypeID() { return nil }
+        if let d = value as? Double { return d }
+        if let i = value as? Int { return Double(i) }
+        return (value as? NSNumber)?.doubleValue
     }
 
     /// The endpoint's JSON bytes as CertInfo.
