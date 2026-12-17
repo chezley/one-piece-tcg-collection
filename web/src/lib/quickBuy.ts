@@ -77,11 +77,11 @@ export function cardmarketProduct(link?: PrintingLinks): { expansion: string; ve
 /**
  * Cardmarket expansions whose name the link slug loses punctuation from. The
  * import matches the name exactly (tested 2026-12: "Adventure on Kamis
- * Island" fails), so these are spelled out. Same table on iOS and Android.
+ * Island" fails, and Cardmarket writes "Kami’s" with a curly apostrophe), so these are spelled out. Same table on iOS and Android.
  */
 export const CARDMARKET_EXPANSION_NAMES: Record<string, string> = {
-  'Adventure-on-Kamis-Island': "Adventure on Kami's Island",
-  'The-Azure-Seas-Seven': "The Azure Sea's Seven",
+  'Adventure-on-Kamis-Island': "Adventure on Kami’s Island",
+  'The-Azure-Seas-Seven': "The Azure Sea’s Seven",
 };
 
 /**

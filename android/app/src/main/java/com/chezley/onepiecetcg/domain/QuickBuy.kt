@@ -114,11 +114,11 @@ object QuickBuy {
     /**
      * Cardmarket expansions whose name the link slug loses punctuation from. The
      * import matches the name exactly (tested 2026-12: "Adventure on Kamis
-     * Island" fails), so these are spelled out. Same table on web and iOS.
+     * Island" fails, and Cardmarket writes "Kami’s" with a curly apostrophe), so these are spelled out. Same table on web and iOS.
      */
     val CARDMARKET_EXPANSION_NAMES: Map<String, String> = mapOf(
-        "Adventure-on-Kamis-Island" to "Adventure on Kami's Island",
-        "The-Azure-Seas-Seven" to "The Azure Sea's Seven",
+        "Adventure-on-Kamis-Island" to "Adventure on Kami’s Island",
+        "The-Azure-Seas-Seven" to "The Azure Sea’s Seven",
     )
 
     /**

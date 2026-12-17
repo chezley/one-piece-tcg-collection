@@ -137,10 +137,10 @@ enum QuickBuy {
 
     /// Cardmarket expansions whose name the link slug loses punctuation from.
     /// The import matches the name exactly (tested 2026-12: "Adventure on Kamis
-    /// Island" fails), so these are spelled out. Same table on web and Android.
+    /// Island" fails, and Cardmarket writes "Kami’s" with a curly apostrophe), so these are spelled out. Same table on web and Android.
     static let cardmarketExpansionNames: [String: String] = [
-        "Adventure-on-Kamis-Island": "Adventure on Kami's Island",
-        "The-Azure-Seas-Seven": "The Azure Sea's Seven",
+        "Adventure-on-Kamis-Island": "Adventure on Kami’s Island",
+        "The-Azure-Seas-Seven": "The Azure Sea’s Seven",
     ]
 
     /// One wants-list line. With the art's product link (`links`, by printing

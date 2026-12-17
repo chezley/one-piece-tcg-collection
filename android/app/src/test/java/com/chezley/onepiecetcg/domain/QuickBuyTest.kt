@@ -123,9 +123,9 @@ class QuickBuyTest {
             QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "The-Best/Roronoa-Zoro-OP01-025-V3")))
         assertEquals(QuickBuy.CardmarketProduct("Romance Dawn", 1),
             QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "Romance-Dawn/Roronoa-Zoro-OP01-025")))
-        assertEquals(QuickBuy.CardmarketProduct("Adventure on Kami's Island", 3),
+        assertEquals(QuickBuy.CardmarketProduct("Adventure on Kami’s Island", 3),
             QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "Adventure-on-Kamis-Island/Enel-OP15-118-V3")))
-        assertEquals(QuickBuy.CardmarketProduct("The Azure Sea's Seven", 2),
+        assertEquals(QuickBuy.CardmarketProduct("The Azure Sea’s Seven", 2),
             QuickBuy.cardmarketProduct(PrintingLinks(cardmarket = "The-Azure-Seas-Seven/Shanks-OP14-001-V2")))
         assertNull(QuickBuy.cardmarketProduct(PrintingLinks(tcgplayer = 1)))
         assertNull(QuickBuy.cardmarketProduct(null))
