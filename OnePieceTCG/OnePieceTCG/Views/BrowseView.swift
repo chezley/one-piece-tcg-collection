@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 
 /// "Browse" tab: the full catalog as a grid, with search (name, number,
-/// trait, effect) and filters (set, rarity, cost, color, category, owned).
+/// trait, effect) and filters (sets, rarities, colors, categories, owned):
+/// every list filter takes several values at once.
 /// Port of the website's `web/src/pages/BrowsePage.tsx`.
 struct BrowseView: View {
     @Environment(\.modelContext) private var modelContext
@@ -145,7 +146,7 @@ private struct BrowseCell: View {
     }
 }
 
-/// Set, rarity, cost, color, category and owned-only filters.
+/// Sets, rarities, colors, categories and owned-only filters.
 private struct BrowseFiltersView: View {
     @Binding var filters: CardFilters
     let sets: [CardSet]
@@ -155,17 +156,10 @@ private struct BrowseFiltersView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Set", selection: $filters.setCode) {
-                    Text("All sets").tag(String?.none)
-                    ForEach(sets, id: \.code) { set in
-                        Text("\(set.code) · \(set.name)").tag(String?.some(set.code))
-                    }
-                }
-                Picker("Cost / life", selection: $filters.cost) {
-                    Text("Any").tag(Int?.none)
-                    ForEach(CardSearch.costs, id: \.self) { cost in
-                        Text(cost == 10 ? "10+" : "\(cost)").tag(Int?.some(cost))
-                    }
+                NavigationLink {
+                    SetPickerView(sets: sets, selected: $filters.setCodes)
+                } label: {
+                    LabeledContent("Sets", value: filters.setCodes.isEmpty ? "All sets" : filters.setCodes.joined(separator: ", "))
                 }
             }
             if rarities.count > 1 {
@@ -174,10 +168,10 @@ private struct BrowseFiltersView: View {
                 }
             }
             Section("Color") {
-                chips(CardColor.allCases.map(\.rawValue), selection: $filters.color) { CardColor(rawValue: $0)?.swatch ?? .accentColor }
+                chips(CardColor.allCases.map(\.rawValue), selection: $filters.colors) { CardColor(rawValue: $0)?.swatch ?? .accentColor }
             }
             Section("Category") {
-                chips(CardCategory.allCases.map(\.rawValue), selection: $filters.category) { _ in .accentColor }
+                chips(CardCategory.allCases.map(\.rawValue), selection: $filters.categories) { _ in .accentColor }
             }
             Section {
                 Toggle("Owned only", isOn: $filters.ownedOnly)
@@ -195,17 +189,47 @@ private struct BrowseFiltersView: View {
         }
     }
 
-    /// Tap a chip to filter on it, tap it again to clear.
-    private func chips(_ values: [String], selection: Binding<String?>, tint: @escaping (String) -> Color) -> some View {
+    /// Tap chips to show only those values (several at once), tap again to remove one.
+    private func chips(_ values: [String], selection: Binding<[String]>, tint: @escaping (String) -> Color) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack {
                 ForEach(values, id: \.self) { value in
-                    FilterChip(title: value, tint: tint(value), isSelected: selection.wrappedValue == value) {
-                        selection.wrappedValue = selection.wrappedValue == value ? nil : value
+                    FilterChip(title: value, tint: tint(value), isSelected: selection.wrappedValue.contains(value)) {
+                        selection.wrappedValue = CardSearch.toggleValue(selection.wrappedValue, value)
                     }
                 }
             }
         }
+    }
+}
+
+/// Pick several sets to browse; none picked means all sets.
+private struct SetPickerView: View {
+    let sets: [CardSet]
+    @Binding var selected: [String]
+
+    var body: some View {
+        List {
+            if !selected.isEmpty {
+                Button("Show all sets") { selected = [] }
+            }
+            ForEach(sets, id: \.code) { set in
+                Button {
+                    selected = CardSearch.toggleValue(selected, set.code)
+                } label: {
+                    HStack {
+                        Text("\(set.code) · \(set.name)").foregroundStyle(.primary)
+                        Spacer()
+                        if selected.contains(set.code) {
+                            Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
+                        }
+                    }
+                }
+                .accessibilityAddTraits(selected.contains(set.code) ? .isSelected : [])
+            }
+        }
+        .navigationTitle(selected.isEmpty ? "Sets" : "Sets (\(selected.count))")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

@@ -2,21 +2,22 @@ package com.chezley.onepiecetcg.domain
 
 import com.chezley.onepiecetcg.data.model.Card
 
-/** Browse filters (shared rarity helpers: Collection, deck builder). Port of `CardFilters` in web/src/lib/search.ts and Catalog/CardSearch.swift. */
+/** Browse filters (shared rarity helpers: Collection, deck builder). Port of `CardFilters` in web/src/lib/search.ts and Catalog/CardSearch.swift — change them together. */
 data class CardFilters(
     val query: String = "",
-    val setCode: String? = null,
-    val color: String? = null,
-    val category: String? = null,
+    /** Set codes to show; empty means all. */
+    val setCodes: List<String> = emptyList(),
+    /** Colours to show (a multi-colour card matches any of them); empty means all. */
+    val colors: List<String> = emptyList(),
+    /** Categories (Leader, Character…) to show; empty means all. */
+    val categories: List<String> = emptyList(),
     /** Rarities to show; empty means all. */
     val rarities: List<String> = emptyList(),
-    /** Exact play cost (Leaders: life); 10 means "10 or more". */
-    val cost: Int? = null,
     val ownedOnly: Boolean = false,
 ) {
-    /** Filters set besides the search text (for the "Filters (n)" badge). */
+    /** Filters set besides the search text (for the "Filters (n)" badge); each list counts once. */
     val activeCount: Int
-        get() = listOfNotNull(setCode, color, category, cost).size + (if (rarities.isEmpty()) 0 else 1) + (if (ownedOnly) 1 else 0)
+        get() = listOf(setCodes, colors, categories, rarities).count { it.isNotEmpty() } + (if (ownedOnly) 1 else 0)
 
     /** Clears every filter but keeps the search text. */
     fun cleared(): CardFilters = CardFilters(query = query)
@@ -26,8 +27,9 @@ object CardSearch {
     /** Rarities in display order (labels: [Card.RARITY_LABELS]). */
     val RARITY_ORDER = listOf("L", "C", "UC", "R", "SR", "SEC", "SP CARD", "TR", "P")
 
-    /** Cost / life choices; the last one means "10 or more". */
-    val COSTS = (0..10).toList()
+    /** Adds the value if it isn't picked, removes it if it is. */
+    fun toggleValue(values: List<String>, value: String): List<String> =
+        if (value in values) values - value else values + value
 
     /** Matches name, card number, traits and effect text (case-insensitive). */
     fun matchesQuery(card: Card, query: String): Boolean {
@@ -56,14 +58,10 @@ object CardSearch {
     fun raritiesIn(cards: List<Card>): List<String> = sortRarities(cards.map { it.rarity }.distinct())
 
     fun matches(card: Card, f: CardFilters, owned: Map<String, Int> = emptyMap()): Boolean {
-        if (f.setCode != null && card.setCode != f.setCode) return false
-        if (f.color != null && f.color !in card.colors) return false
-        if (f.category != null && card.type != f.category) return false
+        if (f.setCodes.isNotEmpty() && card.setCode !in f.setCodes) return false
+        if (f.colors.isNotEmpty() && card.colors.none { it in f.colors }) return false
+        if (f.categories.isNotEmpty() && (card.type ?: "") !in f.categories) return false
         if (!matchesRarities(card.rarity, f.rarities)) return false
-        if (f.cost != null) {
-            val cost = card.cost ?: card.life
-            if (if (f.cost >= 10) (cost ?: -1) < 10 else cost != f.cost) return false
-        }
         if (f.ownedOnly && (owned[card.id] ?: 0) == 0) return false
         return matchesQuery(card, f.query)
     }

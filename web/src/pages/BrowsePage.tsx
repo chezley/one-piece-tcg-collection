@@ -4,14 +4,21 @@ import { setCardTrail, useListNav } from '../components/Shortcuts';
 import { CardImage, Chip, COLOR_SWATCH, Empty, PageHeader, RarityChips, useIncremental } from '../components/ui';
 import { totalsByPrinting } from '../lib/collection';
 import { BULK_COPIES } from '../lib/deckRules';
-import { EMPTY_FILTERS, filterCards, raritiesIn, sortRarities, type CardFilters } from '../lib/search';
+import {
+  activeFilterCount,
+  EMPTY_FILTERS,
+  filterCards,
+  filtersFromParams,
+  filtersToParams,
+  raritiesIn,
+  toggleValue,
+  type CardFilters,
+} from '../lib/search';
 import { CATEGORIES, COLORS } from '../lib/types';
 import { useStore } from '../state/Store';
 import { SpoilersBanner } from './SpoilersPage';
 import { CREDITS } from '../lib/legal';
 import { Credit } from './LegalPages';
-
-const COSTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /** Filters live in the URL so a search can be bookmarked or shared. */
 function useFilters(): [CardFilters, (change: Partial<CardFilters>) => void] {
@@ -20,32 +27,9 @@ function useFilters(): [CardFilters, (change: Partial<CardFilters>) => void] {
   // filtered results a new array each render, and useIncremental would reset
   // back to the first page every time it tried to load more (stuck at 60).
   const key = params.toString();
-  const filters: CardFilters = useMemo(
-    () => ({
-      query: params.get('q') ?? '',
-      set: params.get('set'),
-      color: params.get('color'),
-      category: params.get('type'),
-      // `rarity=SR,SEC`; a single code (older bookmarks) still works.
-      rarities: sortRarities((params.get('rarity') ?? '').split(',').filter(Boolean)),
-      cost: params.has('cost') ? Number(params.get('cost')) : null,
-      ownedOnly: params.get('owned') === '1',
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [key],
-  );
-  const update = (change: Partial<CardFilters>) => {
-    const next = { ...filters, ...change };
-    const p = new URLSearchParams();
-    if (next.query) p.set('q', next.query);
-    if (next.set) p.set('set', next.set);
-    if (next.color) p.set('color', next.color);
-    if (next.category) p.set('type', next.category);
-    if (next.rarities.length) p.set('rarity', next.rarities.join(','));
-    if (next.cost !== null) p.set('cost', String(next.cost));
-    if (next.ownedOnly) p.set('owned', '1');
-    setParams(p, { replace: true });
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const filters: CardFilters = useMemo(() => filtersFromParams(params), [key]);
+  const update = (change: Partial<CardFilters>) => setParams(filtersToParams({ ...filters, ...change }), { replace: true });
   return [filters, update];
 }
 
@@ -62,10 +46,8 @@ export function BrowsePage() {
   const grid = useRef<HTMLDivElement>(null);
   useListNav(grid, (cardId, delta) => addOwnedCopies(cardId, delta));
   useEffect(() => setCardTrail(results.map((c) => c.id)), [results]);
-  const activeCount =
-    [filters.set, filters.color, filters.category, filters.cost].filter((v) => v !== null).length +
-    (filters.rarities.length ? 1 : 0) +
-    (filters.ownedOnly ? 1 : 0);
+  const activeCount = activeFilterCount(filters);
+  const unpickedSets = catalog.sets.filter((s) => !filters.sets.includes(s.code));
 
   return (
     <div className="page">
@@ -88,42 +70,44 @@ export function BrowsePage() {
       <div className={`filters${showFilters ? ' open' : ''}`}>
         <div className="filter-row">
           <label className="select">
-            <span>Set</span>
-            <select value={filters.set ?? ''} onChange={(e) => setFilters({ set: e.target.value || null })}>
-              <option value="">All sets</option>
-              {catalog.sets.map((s) => (
+            <span>Sets</span>
+            <select
+              value=""
+              onChange={(e) => e.target.value && setFilters({ sets: [...filters.sets, e.target.value] })}
+              disabled={unpickedSets.length === 0}
+            >
+              <option value="">{filters.sets.length ? 'Add another set…' : 'All sets (pick to narrow)'}</option>
+              {unpickedSets.map((s) => (
                 <option key={s.code} value={s.code}>
                   {s.code} · {s.name}
                 </option>
               ))}
             </select>
           </label>
-          <label className="select">
-            <span>Cost / life</span>
-            <select
-              value={filters.cost ?? ''}
-              onChange={(e) => setFilters({ cost: e.target.value === '' ? null : Number(e.target.value) })}
-            >
-              <option value="">Any</option>
-              {COSTS.map((c) => (
-                <option key={c} value={c}>
-                  {c === 10 ? '10+' : c}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
+        {filters.sets.length > 0 && (
+          <div className="chips" role="group" aria-label="Picked sets">
+            {filters.sets.map((code) => (
+              <Chip key={code} active onClick={() => setFilters({ sets: toggleValue(filters.sets, code) })}>
+                <span aria-label={`Remove set ${code}`}>{code} ×</span>
+              </Chip>
+            ))}
+            <button type="button" className="btn ghost small" onClick={() => setFilters({ sets: [] })}>
+              All sets
+            </button>
+          </div>
+        )}
         <RarityChips options={rarities} selected={filters.rarities} onChange={(rarities) => setFilters({ rarities })} />
         <div className="chips">
           {COLORS.map((c) => (
-            <Chip key={c} tint={COLOR_SWATCH[c]} active={filters.color === c} onClick={() => setFilters({ color: filters.color === c ? null : c })}>
+            <Chip key={c} tint={COLOR_SWATCH[c]} active={filters.colors.includes(c)} onClick={() => setFilters({ colors: toggleValue(filters.colors, c) })}>
               {c}
             </Chip>
           ))}
         </div>
         <div className="chips">
           {CATEGORIES.map((c) => (
-            <Chip key={c} active={filters.category === c} onClick={() => setFilters({ category: filters.category === c ? null : c })}>
+            <Chip key={c} active={filters.categories.includes(c)} onClick={() => setFilters({ categories: toggleValue(filters.categories, c) })}>
               {c}
             </Chip>
           ))}
