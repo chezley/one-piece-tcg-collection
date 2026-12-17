@@ -189,6 +189,8 @@ describe('Cardmarket', () => {
     expect(cardmarketProduct({ cardmarket: 'Legacy-of-the-Master/Sanji-OP12-070-V2' })).toEqual({ expansion: 'Legacy of the Master', version: 2 });
     expect(cardmarketProduct({ cardmarket: 'The-Best/Roronoa-Zoro-OP01-025-V3' })).toEqual({ expansion: 'The Best', version: 3 });
     expect(cardmarketProduct({ cardmarket: 'Romance-Dawn/Roronoa-Zoro-OP01-025' })).toEqual({ expansion: 'Romance Dawn', version: 1 });
+    expect(cardmarketProduct({ cardmarket: 'Adventure-on-Kamis-Island/Enel-OP15-118-V3' })).toEqual({ expansion: "Adventure on Kami's Island", version: 3 });
+    expect(cardmarketProduct({ cardmarket: 'The-Azure-Seas-Seven/Shanks-OP14-001-V2' })).toEqual({ expansion: "The Azure Sea's Seven", version: 2 });
     expect(cardmarketProduct({ tcgplayer: 1 })).toBeNull();
     expect(cardmarketProduct(undefined)).toBeNull();
   });

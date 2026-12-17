@@ -125,7 +125,8 @@ enum QuickBuy {
         guard let path = link?.cardmarket else { return nil }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 2, !parts[0].isEmpty else { return nil }
-        let expansion = parts[0].replacingOccurrences(of: "-", with: " ")
+        let slug = String(parts[0])
+        let expansion = cardmarketExpansionNames[slug] ?? slug.replacingOccurrences(of: "-", with: " ")
         var version = 1
         if let range = parts[1].range(of: #"-V(\d+)$"#, options: .regularExpression),
            let n = Int(parts[1][range].dropFirst(2)) {
@@ -133,6 +134,14 @@ enum QuickBuy {
         }
         return (expansion, version)
     }
+
+    /// Cardmarket expansions whose name the link slug loses punctuation from.
+    /// The import matches the name exactly (tested 2026-12: "Adventure on Kamis
+    /// Island" fails), so these are spelled out. Same table on web and Android.
+    static let cardmarketExpansionNames: [String: String] = [
+        "Adventure-on-Kamis-Island": "Adventure on Kami's Island",
+        "The-Azure-Seas-Seven": "The Azure Sea's Seven",
+    ]
 
     /// One wants-list line. With the art's product link (`links`, by printing
     /// ID) it names Cardmarket's own version and expansion, which the import

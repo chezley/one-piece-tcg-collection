@@ -71,8 +71,18 @@ export function cardmarketVersion(printingId: string): number | null {
 export function cardmarketProduct(link?: PrintingLinks): { expansion: string; version: number } | null {
   const m = /^([^/]+)\/[^/]*?(?:-V(\d+))?$/.exec(link?.cardmarket ?? '');
   if (!m) return null;
-  return { expansion: m[1].replace(/-/g, ' '), version: m[2] ? Number(m[2]) : 1 };
+  return { expansion: CARDMARKET_EXPANSION_NAMES[m[1]] ?? m[1].replace(/-/g, ' '), version: m[2] ? Number(m[2]) : 1 };
 }
+
+/**
+ * Cardmarket expansions whose name the link slug loses punctuation from. The
+ * import matches the name exactly (tested 2026-12: "Adventure on Kamis
+ * Island" fails), so these are spelled out. Same table on iOS and Android.
+ */
+export const CARDMARKET_EXPANSION_NAMES: Record<string, string> = {
+  'Adventure-on-Kamis-Island': "Adventure on Kami's Island",
+  'The-Azure-Seas-Seven': "The Azure Sea's Seven",
+};
 
 /**
  * One wants-list line. With the art's product link (`links`, by printing ID)

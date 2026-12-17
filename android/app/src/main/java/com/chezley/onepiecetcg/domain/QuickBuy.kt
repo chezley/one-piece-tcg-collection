@@ -107,8 +107,19 @@ object QuickBuy {
      */
     fun cardmarketProduct(link: PrintingLinks?): CardmarketProduct? {
         val m = Regex("^([^/]+)/[^/]*?(?:-V(\\d+))?$").find(link?.cardmarket ?: return null) ?: return null
-        return CardmarketProduct(m.groupValues[1].replace('-', ' '), m.groupValues[2].toIntOrNull() ?: 1)
+        val slug = m.groupValues[1]
+        return CardmarketProduct(CARDMARKET_EXPANSION_NAMES[slug] ?: slug.replace('-', ' '), m.groupValues[2].toIntOrNull() ?: 1)
     }
+
+    /**
+     * Cardmarket expansions whose name the link slug loses punctuation from. The
+     * import matches the name exactly (tested 2026-12: "Adventure on Kamis
+     * Island" fails), so these are spelled out. Same table on web and iOS.
+     */
+    val CARDMARKET_EXPANSION_NAMES: Map<String, String> = mapOf(
+        "Adventure-on-Kamis-Island" to "Adventure on Kami's Island",
+        "The-Azure-Seas-Seven" to "The Azure Sea's Seven",
+    )
 
     /**
      * One wants-list line. With the art's product link ([links], by printing ID)

@@ -138,6 +138,12 @@ final class QuickBuyTests: XCTestCase {
         let plain = QuickBuy.cardmarketProduct(PrintingLinks(cardmarket: "Romance-Dawn/Roronoa-Zoro-OP01-025"))
         XCTAssertEqual(plain?.expansion, "Romance Dawn")
         XCTAssertEqual(plain?.version, 1)
+        let enel = QuickBuy.cardmarketProduct(PrintingLinks(cardmarket: "Adventure-on-Kamis-Island/Enel-OP15-118-V3"))
+        XCTAssertEqual(enel?.expansion, "Adventure on Kami's Island")
+        XCTAssertEqual(enel?.version, 3)
+        let shanks = QuickBuy.cardmarketProduct(PrintingLinks(cardmarket: "The-Azure-Seas-Seven/Shanks-OP14-001-V2"))
+        XCTAssertEqual(shanks?.expansion, "The Azure Sea's Seven")
+        XCTAssertEqual(shanks?.version, 2)
         XCTAssertNil(QuickBuy.cardmarketProduct(PrintingLinks(tcgplayer: 1)))
         XCTAssertNil(QuickBuy.cardmarketProduct(nil))
     }
