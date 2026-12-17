@@ -1,7 +1,7 @@
 // Same cases as OnePieceTCGTests/SyncTests.swift and android/.../domain/SyncTest.kt.
 import { describe, expect, it } from 'vitest';
 import {
-  applyPushResults, describeSummary, firstSyncMessage, firstSyncPreview, keepUnknownCards, knownVersions, lastSyncedText, mergeCollection, mergeDeck, mergeGame,
+  applyPushResults, describeSummary, firstSyncMessage, firstSyncPreview, keepUnknownCards, knownVersions, lastSyncedText, mergeBinderArt, mergeCollection, mergeDeck, mergeGame,
   normalizeCollection, normalizeDeck, parseRemoteBody, reconcile, sameBody, toDocs,
   type BaseDoc, type RemoteDoc, type SyncData, type SyncSettings,
 } from './sync';
@@ -19,7 +19,8 @@ const deck = (id: string, updatedAt = D1, cards: Record<string, number> = { 'OP0
 const SETTINGS: SyncSettings = { marketplace: 'cardmarket', quickBuyOnlyMissing: false };
 const game = (id: string, date = '2026-12-01', loggedAt = D1): LoggedGame =>
   ({ id, date, leaderId: 'OP01-001', opponentId: 'OP02-001', won: true, wentFirst: false, venue: 'locals', loggedAt });
-const data = (collection: OwnedCard[], decks: Deck[] = [], settings = SETTINGS, games: LoggedGame[] = []): SyncData => ({ collection, decks, games, settings });
+const data = (collection: OwnedCard[], decks: Deck[] = [], settings = SETTINGS, games: LoggedGame[] = [], binderArt: Record<string, string> = {}): SyncData =>
+  ({ collection, decks, games, settings, binderArt });
 /** The bases a device has after syncing `d` at version 1. */
 const synced = (d: SyncData): Record<string, BaseDoc> => Object.fromEntries(Object.entries(toDocs(d)).map(([id, body]) => [id, { version: 1, body }]));
 const remote = (id: string, version: number, body: unknown, deleted = false): RemoteDoc => ({ id, version, body, deleted });
@@ -50,6 +51,10 @@ describe('normal form', () => {
     expect(parseRemoteBody('game:g', game('h'), false)).toBeUndefined();
     expect(parseRemoteBody('game:g', { id: 'g' }, false)).toBeUndefined();
     expect(parseRemoteBody('game:g', null, true)).toBeNull();
+    expect(parseRemoteBody('binder', { 'OP01-002': 'OP01-002_p1', 'OP01-001': 'OP01-001_p2', 'OP01-003': 'OP01-004_p1', 'OP01-005': 'OP01-005' }, false))
+      .toEqual({ 'OP01-001': 'OP01-001_p2', 'OP01-002': 'OP01-002_p1' });
+    expect(parseRemoteBody('binder', { 'OP01-001': 3 }, false)).toBeUndefined();
+    expect(parseRemoteBody('binder', null, true)).toBeUndefined();
   });
 });
 
@@ -76,6 +81,18 @@ describe('merging', () => {
     expect(mergeDeck(null, null)).toBeNull();
   });
 
+  it('merges binder art per card: this device’s change, else the other device’s', () => {
+    const base = { 'OP01-001': 'OP01-001_p1', 'OP01-002': 'OP01-002_p1' };
+    // Here: OP01-001 changed. There: OP01-002 cleared, OP01-003 picked.
+    expect(mergeBinderArt(base, { 'OP01-001': 'OP01-001_p2', 'OP01-002': 'OP01-002_p1' }, { 'OP01-001': 'OP01-001_p1', 'OP01-003': 'OP01-003_p1' }))
+      .toEqual({ 'OP01-001': 'OP01-001_p2', 'OP01-003': 'OP01-003_p1' });
+    // A pick cleared here stays cleared, even if the other device changed it.
+    expect(mergeBinderArt({ 'OP01-001': 'OP01-001_p1' }, {}, { 'OP01-001': 'OP01-001_p2' })).toEqual({});
+    // First sync: both devices' picks, the account's for a card both picked.
+    expect(mergeBinderArt(null, { 'OP01-001': 'OP01-001_p1', 'OP01-002': 'OP01-002_p1' }, { 'OP01-001': 'OP01-001_p2' }))
+      .toEqual({ 'OP01-001': 'OP01-001_p2', 'OP01-002': 'OP01-002_p1' });
+  });
+
   it('lets a deleted game stay deleted', () => {
     expect(mergeGame(game('g'), game('g'))).toEqual(game('g'));
     expect(mergeGame(null, game('g'))).toBeNull();
@@ -96,7 +113,7 @@ describe('reconcile', () => {
 
   it('uploads everything on a device that never synced', () => {
     const r = reconcile(data([own('A', 1)], [deck('a')]), {}, []);
-    expect(r.pushes.map((p) => [p.id, p.baseVersion])).toEqual([['collection', 0], ['deck:a', 0], ['settings', 0]]);
+    expect(r.pushes.map((p) => [p.id, p.baseVersion])).toEqual([['binder', 0], ['collection', 0], ['deck:a', 0], ['settings', 0]]);
   });
 
   it('takes the other device’s changes when this one has none', () => {
@@ -106,7 +123,7 @@ describe('reconcile', () => {
     expect(r.data.collection).toEqual([own('A', 1), own('B', 2)]);
     expect(r.data.decks).toEqual([deck('a', D2, { 'OP01-016': 2 })]);
     expect(r.docs.collection).toEqual({ version: 2, body: [own('A', 1), own('B', 2)] });
-    expect(knownVersions(r.docs)).toEqual({ collection: 2, 'deck:a': 2, settings: 1 });
+    expect(knownVersions(r.docs)).toEqual({ binder: 1, collection: 2, 'deck:a': 2, settings: 1 });
   });
 
   it('merges when both devices changed the collection, and uploads the merge', () => {
@@ -159,7 +176,7 @@ describe('reconcile', () => {
     const r = reconcile(data([own('A', 2)], [deck('a', D2)]), {}, [remote('collection', 3, [own('A', 1), own('B', 1)]), remote('deck:a', 1, deck('a', D1, {}, 'Old')), remote('deck:b', 1, deck('b'))]);
     expect(r.data.collection).toEqual([own('A', 2), own('B', 1)]);
     expect(r.data.decks.map((d) => [d.id, d.name])).toEqual([['b', 'Luffy'], ['a', 'Luffy']]);
-    expect(r.pushes.map((p) => [p.id, p.baseVersion])).toEqual([['collection', 3], ['deck:a', 1], ['settings', 0]]);
+    expect(r.pushes.map((p) => [p.id, p.baseVersion])).toEqual([['binder', 0], ['collection', 3], ['deck:a', 1], ['settings', 0]]);
   });
 
   it('uploads logged games and takes other devices’ games, newest first', () => {
@@ -177,14 +194,28 @@ describe('reconcile', () => {
     // A device that still has the game (even on its first sync) drops it.
     const first = reconcile(data([], [], SETTINGS, [game('a')]), {}, [remote('game:a', 2, null, true)]);
     expect(first.data.games).toEqual([]);
-    expect(first.pushes.map((p) => p.id)).toEqual(['collection', 'settings']);
+    expect(first.pushes.map((p) => p.id)).toEqual(['binder', 'collection', 'settings']);
   });
 
   it('keeps games whose ID the server can’t store on this device only', () => {
     const odd = game('not a uuid');
     const r = reconcile(data([], [], SETTINGS, [odd]), {}, []);
-    expect(r.pushes.map((p) => p.id)).toEqual(['collection', 'settings']);
+    expect(r.pushes.map((p) => p.id)).toEqual(['binder', 'collection', 'settings']);
     expect(r.data.games).toEqual([odd]);
+  });
+
+  it('uploads binder art picked here, takes the other device’s, and merges when both changed', () => {
+    const before = data([], [], SETTINGS, [], { 'OP01-001': 'OP01-001_p1' });
+    const picked = reconcile(data([], [], SETTINGS, [], { 'OP01-001': 'OP01-001_p1', 'OP01-002': 'OP01-002_p1' }), synced(before), []);
+    expect(picked.pushes).toEqual([{ id: 'binder', baseVersion: 1, body: { 'OP01-001': 'OP01-001_p1', 'OP01-002': 'OP01-002_p1' }, deleted: false }]);
+
+    const taken = reconcile(before, synced(before), [remote('binder', 2, { 'OP01-001': 'OP01-001_p2' })]);
+    expect(taken.pushes).toEqual([]);
+    expect(taken.data.binderArt).toEqual({ 'OP01-001': 'OP01-001_p2' });
+
+    const both = reconcile(data([], [], SETTINGS, [], { 'OP01-001': 'OP01-001_p1', 'OP01-002': 'OP01-002_p1' }), synced(before), [remote('binder', 2, {})]);
+    expect(both.data.binderArt).toEqual({ 'OP01-002': 'OP01-002_p1' });
+    expect(both.pushes).toEqual([{ id: 'binder', baseVersion: 2, body: { 'OP01-002': 'OP01-002_p1' }, deleted: false }]);
   });
 
   it('ignores server documents it already has', () => {

@@ -6,7 +6,8 @@
 // sync.test.ts, SyncTests.swift and SyncTest.kt have the same cases.
 //
 // Documents: 'collection' (every owned printing), 'settings' (marketplace and Quick buy's
-// "only missing"), 'deck:<id>' per deck and 'game:<id>' per logged game (ticket #190), in the backup file's shapes (backup.ts). Each device
+// "only missing"), 'deck:<id>' per deck, 'game:<id>' per logged game (ticket #190) and 'binder' (the art picked for
+// each binder pocket, ticket #186), in the backup file's shapes (backup.ts). Each device
 // keeps, per document, the version and body it last synced (the base). Whatever differs from the
 // base is waiting to upload, so changes made offline simply upload on the next sync.
 //
@@ -16,9 +17,15 @@
 //   count of each card wins;
 // - decks: last writer wins by `updatedAt`; an edit beats a deletion (no lost decks);
 // - settings: this device wins (it wrote last); on the first sync the account's settings win;
-// - games: never edited once logged, only added or deleted, so a deletion wins (tombstone).
+// - games: never edited once logged, only added or deleted, so a deletion wins (tombstone);
+// - binder art: merged per card (the pick this device changed since the base, else the other
+//   device's); without a base (first sync) the account's pick wins for cards both have.
+//
+// Older apps don't know the 'binder' document: they leave it alone on the server (unreadable
+// documents they don't hold are never uploaded), so it keeps working next to them.
 
 import { parseCollection, parseDecks } from './backup';
+import { parseBinderArt, type BinderArt } from './binder';
 import { baseIdOf } from './printings';
 import { gradingKey } from './grading';
 import { normalizeGame, parseGames, sortGames, type LoggedGame } from './gameLog';
@@ -29,16 +36,18 @@ export interface SyncSettings {
   quickBuyOnlyMissing: boolean;
 }
 
-/** What syncs: the device's collection, decks, logged games and settings. */
+/** What syncs: the device's collection, decks, logged games, settings and binder art. */
 export interface SyncData {
   collection: OwnedCard[];
   decks: Deck[];
   /** Newest first (gameLog.sortGames). */
   games: LoggedGame[];
   settings: SyncSettings;
+  /** The art picked for each binder pocket: card ID -> printing ID (binder.ts). */
+  binderArt: BinderArt;
 }
 
-export type DocBody = OwnedCard[] | Deck | LoggedGame | SyncSettings;
+export type DocBody = OwnedCard[] | Deck | LoggedGame | SyncSettings | BinderArt;
 
 /** A document as the device last synced it. `body` null: a deleted deck or game. */
 export interface BaseDoc {
@@ -72,6 +81,7 @@ export type PushResult = { id: string; ok: true; version: number } | { id: strin
 
 export const COLLECTION_ID = 'collection';
 export const SETTINGS_ID = 'settings';
+export const BINDER_ID = 'binder';
 export const deckDocId = (deckId: string) => `deck:${deckId}`;
 const DECK_PREFIX = 'deck:';
 export const gameDocId = (gameId: string) => `game:${gameId}`;
@@ -139,6 +149,9 @@ export function normalizeDeck(deck: Deck): Deck {
 
 export const normalizeSettings = (s: SyncSettings): SyncSettings => ({ marketplace: s.marketplace, quickBuyOnlyMissing: s.quickBuyOnlyMissing });
 
+/** Binder art with only real picks (an alternate printing of its card), sorted by card ID. */
+export const normalizeBinderArt = (art: BinderArt): BinderArt => sortedRecord(parseBinderArt(art) ?? {}, () => true);
+
 function canonical(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value && typeof value === 'object') {
@@ -156,6 +169,7 @@ export function toDocs(data: SyncData): Record<string, DocBody> {
   const docs: Record<string, DocBody> = {
     [COLLECTION_ID]: normalizeCollection(data.collection),
     [SETTINGS_ID]: normalizeSettings(data.settings),
+    [BINDER_ID]: normalizeBinderArt(data.binderArt),
   };
   for (const deck of data.decks) docs[deckDocId(deck.id)] = normalizeDeck(deck);
   for (const game of data.games) if (isSyncableGame(game)) docs[gameDocId(game.id)] = normalizeGame(game);
@@ -187,6 +201,10 @@ export function parseRemoteBody(id: string, body: unknown, deleted: boolean): Do
     const s = body as Partial<SyncSettings> | null;
     if (!s || typeof s !== 'object' || typeof s.marketplace !== 'string') return undefined;
     return { marketplace: s.marketplace, quickBuyOnlyMissing: s.quickBuyOnlyMissing === true };
+  }
+  if (id === BINDER_ID) {
+    const art = parseBinderArt(body);
+    return art ? normalizeBinderArt(art) : undefined;
   }
   return undefined;
 }
@@ -232,11 +250,28 @@ export function mergeGame(local: LoggedGame | null, remote: LoggedGame | null): 
 /** Settings both devices changed: this device's, except on the first sync (no base), where the account's win. */
 export const mergeSettings = (hasBase: boolean, local: SyncSettings, remote: SyncSettings) => (hasBase ? local : remote);
 
+/**
+ * Binder art both devices changed, per card: the pick this device changed since the base (a
+ * cleared pick included), else the other device's. Without a base (first sync), both devices'
+ * picks are kept and the account's wins for a card both picked differently.
+ */
+export function mergeBinderArt(base: BinderArt | null, local: BinderArt, remote: BinderArt): BinderArt {
+  const out: BinderArt = {};
+  for (const cardId of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const mine = local[cardId];
+    const theirs = remote[cardId];
+    const pick = base ? (mine !== base[cardId] ? mine : theirs) : theirs ?? mine;
+    if (pick) out[cardId] = pick;
+  }
+  return normalizeBinderArt(out);
+}
+
 function mergeBodies(id: string, base: BaseDoc | undefined, local: DocBody | null, remote: DocBody | null): DocBody | null {
   if (id === COLLECTION_ID) {
     return mergeCollection(base?.body ? (base.body as OwnedCard[]) : null, (local ?? []) as OwnedCard[], (remote ?? []) as OwnedCard[]);
   }
   if (id === SETTINGS_ID) return mergeSettings(!!base, local as SyncSettings, remote as SyncSettings);
+  if (id === BINDER_ID) return mergeBinderArt(base?.body ? (base.body as BinderArt) : null, (local ?? {}) as BinderArt, (remote ?? {}) as BinderArt);
   if (id.startsWith(GAME_PREFIX)) return mergeGame(local as LoggedGame | null, remote as LoggedGame | null);
   return mergeDeck(local as Deck | null, remote as Deck | null);
 }
@@ -337,6 +372,7 @@ export function reconcile(local: SyncData, baseDocs: Record<string, BaseDoc>, re
         ...local.games.filter((g) => !isSyncableGame(g)),
       ]),
       settings: (result[SETTINGS_ID] as SyncSettings | null) ?? local.settings,
+      binderArt: (result[BINDER_ID] as BinderArt | null) ?? local.binderArt,
     },
     docs,
     pushes,
@@ -453,7 +489,7 @@ export interface FirstSyncPreview {
 
 /** The data the account holds, from a full pull (deleted decks left out). */
 export function remoteData(remote: RemoteDoc[], fallbackSettings: SyncSettings): SyncData {
-  return reconcile({ collection: [], decks: [], games: [], settings: fallbackSettings }, {}, remote).data;
+  return reconcile({ collection: [], decks: [], games: [], settings: fallbackSettings, binderArt: {} }, {}, remote).data;
 }
 
 /**

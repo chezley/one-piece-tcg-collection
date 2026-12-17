@@ -27,8 +27,8 @@ class SyncTest {
 
     private fun data(
         collection: List<Backup.OwnedEntry>, decks: List<Backup.DeckEntry> = emptyList(), s: Sync.Settings = settings,
-        games: List<LoggedGame> = emptyList(),
-    ) = Sync.SyncData(collection, decks, s, games)
+        games: List<LoggedGame> = emptyList(), binderArt: Map<String, String> = emptyMap(),
+    ) = Sync.SyncData(collection, decks, s, games, binderArt)
 
     /** The bases a device has after syncing [d] at version 1. */
     private fun synced(d: Sync.SyncData) = Sync.toDocs(d).mapValues { Sync.BaseDoc(1, it.value) }
@@ -80,6 +80,12 @@ class SyncTest {
         assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("game:g", json(game("h")), false))
         assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("game:g", json("""{"id":"g"}"""), false))
         assertEquals(Sync.RemoteBody.Deleted, Sync.parseRemoteBody("game:g", null, true))
+        assertEquals(
+            Sync.RemoteBody.Value(Sync.DocBody.BinderArt(mapOf("OP01-001" to "OP01-001_p2", "OP01-002" to "OP01-002_p1"))),
+            Sync.parseRemoteBody("binder", json("""{"OP01-002":"OP01-002_p1","OP01-001":"OP01-001_p2","OP01-003":"OP01-004_p1","OP01-005":"OP01-005"}"""), false),
+        )
+        assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("binder", json("""{"OP01-001":3}"""), false))
+        assertEquals(Sync.RemoteBody.Unreadable, Sync.parseRemoteBody("binder", null, true))
     }
 
     // Merging
@@ -118,6 +124,23 @@ class SyncTest {
         assertNull(Sync.mergeGame(null, null))
     }
 
+    @Test
+    fun mergesBinderArtPerCardThisDevicesChangeElseTheOtherDevices() {
+        val base = mapOf("OP01-001" to "OP01-001_p1", "OP01-002" to "OP01-002_p1")
+        // Here: OP01-001 changed. There: OP01-002 cleared, OP01-003 picked.
+        assertEquals(
+            mapOf("OP01-001" to "OP01-001_p2", "OP01-003" to "OP01-003_p1"),
+            Sync.mergeBinderArt(base, mapOf("OP01-001" to "OP01-001_p2", "OP01-002" to "OP01-002_p1"), mapOf("OP01-001" to "OP01-001_p1", "OP01-003" to "OP01-003_p1")),
+        )
+        // A pick cleared here stays cleared, even if the other device changed it.
+        assertEquals(emptyMap<String, String>(), Sync.mergeBinderArt(mapOf("OP01-001" to "OP01-001_p1"), emptyMap(), mapOf("OP01-001" to "OP01-001_p2")))
+        // First sync: both devices' picks, the account's for a card both picked.
+        assertEquals(
+            mapOf("OP01-001" to "OP01-001_p2", "OP01-002" to "OP01-002_p1"),
+            Sync.mergeBinderArt(null, mapOf("OP01-001" to "OP01-001_p1", "OP01-002" to "OP01-002_p1"), mapOf("OP01-001" to "OP01-001_p2")),
+        )
+    }
+
     // Reconcile
 
     @Test
@@ -133,7 +156,7 @@ class SyncTest {
     @Test
     fun uploadsEverythingOnADeviceThatNeverSynced() {
         val r = Sync.reconcile(data(listOf(own("A", 1)), listOf(deck("a"))), emptyMap(), emptyList())
-        assertEquals(listOf("collection" to 0, "deck:a" to 0, "settings" to 0), r.pushes.map { it.id to it.baseVersion })
+        assertEquals(listOf("binder" to 0, "collection" to 0, "deck:a" to 0, "settings" to 0), r.pushes.map { it.id to it.baseVersion })
     }
 
     @Test
@@ -147,7 +170,7 @@ class SyncTest {
         assertEquals(listOf(own("A", 1), own("B", 2)), r.data.collection)
         assertEquals(listOf(deck("a", d2, mapOf("OP01-016" to 2))), r.data.decks)
         assertEquals(Sync.BaseDoc(2, collectionBody(own("A", 1), own("B", 2))), r.docs["collection"])
-        assertEquals(mapOf("collection" to 2, "deck:a" to 2, "settings" to 1), Sync.knownVersions(r.docs))
+        assertEquals(mapOf("binder" to 1, "collection" to 2, "deck:a" to 2, "settings" to 1), Sync.knownVersions(r.docs))
     }
 
     @Test
@@ -211,7 +234,7 @@ class SyncTest {
         ))
         assertEquals(listOf(own("A", 2), own("B", 1)), r.data.collection)
         assertEquals(listOf("b" to "Luffy", "a" to "Luffy"), r.data.decks.map { it.id to it.name })
-        assertEquals(listOf("collection" to 3, "deck:a" to 1, "settings" to 0), r.pushes.map { it.id to it.baseVersion })
+        assertEquals(listOf("binder" to 0, "collection" to 3, "deck:a" to 1, "settings" to 0), r.pushes.map { it.id to it.baseVersion })
     }
 
     @Test
@@ -232,15 +255,31 @@ class SyncTest {
         // A device that still has the game (even on its first sync) drops it.
         val first = Sync.reconcile(data(emptyList(), games = listOf(game("a"))), emptyMap(), listOf(remote("game:a", 2, null, deleted = true)))
         assertEquals(emptyList<LoggedGame>(), first.data.games)
-        assertEquals(listOf("collection", "settings"), first.pushes.map { it.id })
+        assertEquals(listOf("binder", "collection", "settings"), first.pushes.map { it.id })
     }
 
     @Test
     fun keepsGamesWhoseIdTheServerCantStoreOnThisDeviceOnly() {
         val odd = game("not a uuid")
         val r = Sync.reconcile(data(emptyList(), games = listOf(odd)), emptyMap(), emptyList())
-        assertEquals(listOf("collection", "settings"), r.pushes.map { it.id })
+        assertEquals(listOf("binder", "collection", "settings"), r.pushes.map { it.id })
         assertEquals(listOf(odd), r.data.games)
+    }
+
+    @Test
+    fun uploadsBinderArtPickedHereTakesTheOtherDevicesAndMergesWhenBothChanged() {
+        val before = data(emptyList(), binderArt = mapOf("OP01-001" to "OP01-001_p1"))
+        val picked = Sync.reconcile(data(emptyList(), binderArt = mapOf("OP01-001" to "OP01-001_p1", "OP01-002" to "OP01-002_p1")), synced(before), emptyList())
+        assertEquals(listOf(Sync.PushChange("binder", 1, Sync.DocBody.BinderArt(mapOf("OP01-001" to "OP01-001_p1", "OP01-002" to "OP01-002_p1")))), picked.pushes)
+
+        val taken = Sync.reconcile(before, synced(before), listOf(remote("binder", 2, json("""{"OP01-001":"OP01-001_p2"}"""))))
+        assertEquals(emptyList<Sync.PushChange>(), taken.pushes)
+        assertEquals(mapOf("OP01-001" to "OP01-001_p2"), taken.data.binderArt)
+
+        val both = Sync.reconcile(data(emptyList(), binderArt = mapOf("OP01-001" to "OP01-001_p1", "OP01-002" to "OP01-002_p1")), synced(before),
+                                  listOf(remote("binder", 2, json("{}"))))
+        assertEquals(mapOf("OP01-002" to "OP01-002_p1"), both.data.binderArt)
+        assertEquals(listOf(Sync.PushChange("binder", 2, Sync.DocBody.BinderArt(mapOf("OP01-002" to "OP01-002_p1")))), both.pushes)
     }
 
     @Test

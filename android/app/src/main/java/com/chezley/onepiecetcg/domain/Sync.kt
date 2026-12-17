@@ -28,7 +28,8 @@ import java.util.Locale
  * them together; `SyncTest`, `sync.test.ts` and `SyncTests.swift` have the same cases.
  *
  * Documents: "collection" (every owned printing), "settings" (marketplace and Quick buy's "only
- * missing"), "deck:<id>" per deck and "game:<id>" per logged game (ticket #190), in the backup file's shapes ([Backup]). Each device keeps,
+ * missing"), "deck:<id>" per deck, "game:<id>" per logged game (ticket #190) and "binder" (the art picked for each
+ * binder pocket, ticket #186), in the backup file's shapes ([Backup]). Each device keeps,
  * per document, the version and body it last synced (the base). Whatever differs from the base is
  * waiting to upload, so changes made offline simply upload on the next sync.
  *
@@ -38,18 +39,27 @@ import java.util.Locale
  *   each card wins;
  * - decks: last writer wins by `updatedAt`; an edit beats a deletion (no lost decks);
  * - settings: this device wins (it wrote last); on the first sync the account's settings win;
- * - games: never edited once logged, only added or deleted, so a deletion wins (tombstone).
+ * - games: never edited once logged, only added or deleted, so a deletion wins (tombstone);
+ * - binder art: merged per card (the pick this device changed since the base, else the other
+ *   device's); without a base (first sync) the account's pick wins for cards both have.
+ *
+ * Older apps don't know the "binder" document: they leave it alone on the server (unreadable
+ * documents they don't hold are never uploaded), so it keeps working next to them.
  */
 object Sync {
     @Serializable
     data class Settings(val marketplace: String, val quickBuyOnlyMissing: Boolean = false)
 
-    /** What syncs: the device's collection, decks, settings and logged games (newest first). */
+    /**
+     * What syncs: the device's collection, decks, settings, logged games (newest first) and binder
+     * art (card ID -> printing ID, `BinderArtStore`).
+     */
     data class SyncData(
         val collection: List<Backup.OwnedEntry>,
         val decks: List<Backup.DeckEntry>,
         val settings: Settings,
         val games: List<LoggedGame> = emptyList(),
+        val binderArt: Map<String, String> = emptyMap(),
     )
 
     @Serializable
@@ -58,6 +68,7 @@ object Sync {
         @Serializable @SerialName("deck") data class Deck(val deck: Backup.DeckEntry) : DocBody()
         @Serializable @SerialName("settings") data class Prefs(val settings: Settings) : DocBody()
         @Serializable @SerialName("game") data class Game(val game: LoggedGame) : DocBody()
+        @Serializable @SerialName("binder") data class BinderArt(val art: Map<String, String>) : DocBody()
     }
 
     /** A document as the device last synced it. [body] null: a deleted deck or game. */
@@ -88,6 +99,7 @@ object Sync {
 
     const val COLLECTION_ID = "collection"
     const val SETTINGS_ID = "settings"
+    const val BINDER_ID = "binder"
     private const val DECK_PREFIX = "deck:"
     fun deckDocId(deckId: String) = DECK_PREFIX + deckId
     private const val GAME_PREFIX = "game:"
@@ -160,6 +172,7 @@ object Sync {
         val docs = linkedMapOf<String, DocBody>(
             COLLECTION_ID to DocBody.Collection(normalizeCollection(data.collection)),
             SETTINGS_ID to DocBody.Prefs(data.settings),
+            BINDER_ID to DocBody.BinderArt(Binder.validArt(data.binderArt)),
         )
         for (deck in data.decks) docs[deckDocId(deck.id)] = DocBody.Deck(normalizeDeck(deck))
         for (game in data.games) if (isSyncableGame(game)) docs[gameDocId(game.id)] = DocBody.Game(GameLog.normalize(game))
@@ -213,6 +226,11 @@ object Sync {
                 val onlyMissing = (o["quickBuyOnlyMissing"] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull == true
                 RemoteBody.Value(DocBody.Prefs(Settings(market, onlyMissing)))
             }
+            BINDER_ID -> {
+                val o = present as? JsonObject ?: return RemoteBody.Unreadable
+                val art = o.mapValues { (_, v) -> (v as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return RemoteBody.Unreadable }
+                RemoteBody.Value(DocBody.BinderArt(Binder.validArt(art)))
+            }
             else -> RemoteBody.Unreadable
         }
     }
@@ -257,6 +275,22 @@ object Sync {
     /** Settings both devices changed: this device's, except on the first sync (no base), where the account's win. */
     fun mergeSettings(hasBase: Boolean, local: Settings, remote: Settings) = if (hasBase) local else remote
 
+    /**
+     * Binder art both devices changed, per card: the pick this device changed since the base (a
+     * cleared pick included), else the other device's. Without a base (first sync), both devices'
+     * picks are kept and the account's wins for a card both picked differently.
+     */
+    fun mergeBinderArt(base: Map<String, String>?, local: Map<String, String>, remote: Map<String, String>): Map<String, String> {
+        val out = mutableMapOf<String, String>()
+        for (cardId in local.keys + remote.keys) {
+            val mine = local[cardId]
+            val theirs = remote[cardId]
+            val pick = if (base != null) (if (mine != base[cardId]) mine else theirs) else theirs ?: mine
+            if (pick != null) out[cardId] = pick
+        }
+        return Binder.validArt(out)
+    }
+
     /** A game both devices changed: games are never edited, so only a deletion can differ, and it wins. */
     fun mergeGame(local: LoggedGame?, remote: LoggedGame?): LoggedGame? = if (local != null && remote != null) remote else null
 
@@ -264,6 +298,8 @@ object Sync {
         local is DocBody.Collection && remote is DocBody.Collection ->
             DocBody.Collection(mergeCollection((base?.body as? DocBody.Collection)?.entries, local.entries, remote.entries))
         local is DocBody.Prefs && remote is DocBody.Prefs -> DocBody.Prefs(mergeSettings(base != null, local.settings, remote.settings))
+        local is DocBody.BinderArt && remote is DocBody.BinderArt ->
+            DocBody.BinderArt(mergeBinderArt((base?.body as? DocBody.BinderArt)?.art, local.art, remote.art))
         id.startsWith(GAME_PREFIX) -> mergeGame((local as? DocBody.Game)?.game, (remote as? DocBody.Game)?.game)?.let { DocBody.Game(it) }
         else -> mergeDeck((local as? DocBody.Deck)?.deck, (remote as? DocBody.Deck)?.deck)?.let { DocBody.Deck(it) }
     }
@@ -367,6 +403,7 @@ object Sync {
                 collection = (result[COLLECTION_ID] as? DocBody.Collection)?.entries ?: emptyList(),
                 decks = added + known,
                 settings = (result[SETTINGS_ID] as? DocBody.Prefs)?.settings ?: local.settings,
+                binderArt = (result[BINDER_ID] as? DocBody.BinderArt)?.art ?: local.binderArt,
                 games = GameLog.sorted(
                     result.filterKeys { it.startsWith(GAME_PREFIX) }.values.mapNotNull { (it as? DocBody.Game)?.game } +
                         local.games.filterNot(::isSyncableGame),
@@ -410,6 +447,7 @@ object Sync {
         is DocBody.Deck -> json.encodeToJsonElement(Backup.DeckEntry.serializer(), body.deck)
         is DocBody.Prefs -> json.encodeToJsonElement(Settings.serializer(), body.settings)
         is DocBody.Game -> json.encodeToJsonElement(LoggedGame.serializer(), body.game)
+        is DocBody.BinderArt -> JsonObject(body.art.toSortedMap().mapValues { JsonPrimitive(it.value) })
     }
 
     /** The body of POST /api/sync/pull. */

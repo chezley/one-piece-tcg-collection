@@ -5,8 +5,14 @@
 
 import type { Db, Stmt } from './db';
 
-/** collection | settings | deck:<id> | game:<id>. Deck and game IDs are UUIDs (older browsers made shorter deck IDs). */
-export const DOC_ID = /^(collection|settings|(deck|game):[A-Za-z0-9_-]{1,100})$/;
+/** collection | settings | binder | deck:<id> | game:<id>. Deck and game IDs are UUIDs (older browsers made shorter deck IDs). */
+export const DOC_ID = /^(collection|settings|binder|(deck|game):[A-Za-z0-9_-]{1,100})$/;
+/**
+ * Documents newer than some apps (binder: ticket #186). An app that doesn't know one asks to
+ * delete it when another device changes it; that change alone is refused like a stale write
+ * (the app then keeps the server's copy), rather than the whole push.
+ */
+export const NEWER_DOCS: ReadonlySet<string> = new Set(['binder']);
 /** Largest document body (JSON text). A 5,000-entry collection is about 500 KB; D1 rows hold 2 MB. */
 export const MAX_BODY_BYTES = 1_500_000;
 /** Most documents one account keeps (decks, logged games and their tombstones, plus collection and settings). */
@@ -69,13 +75,16 @@ export function parseChanges(body: unknown): Change[] {
     if (typeof id !== 'string' || !DOC_ID.test(id) || seen.has(id)) throw new SyncError('bad_request');
     if (!Number.isSafeInteger(baseVersion) || (baseVersion as number) < 0) throw new SyncError('bad_request');
     const isDeleted = deleted === true;
-    // Only decks and games can be deleted; the collection and settings always exist.
-    if (isDeleted && !id.startsWith('deck:') && !id.startsWith('game:')) throw new SyncError('bad_request');
+    // Only decks and games can be deleted; the collection, settings and binder always exist.
+    if (isDeleted && !id.startsWith('deck:') && !id.startsWith('game:') && !NEWER_DOCS.has(id)) throw new SyncError('bad_request');
     if (!isDeleted && (docBody === undefined || docBody === null || typeof docBody !== 'object')) throw new SyncError('bad_request');
     seen.add(id);
     return { id, baseVersion: baseVersion as number, body: isDeleted ? null : docBody, deleted: isDeleted };
   });
 }
+
+/** A deletion of a document that always exists, from an app that doesn't know it (NEWER_DOCS). */
+const refused = (c: Change) => c.deleted && NEWER_DOCS.has(c.id);
 
 export type PushResult =
   | { id: string; ok: true; version: number }
@@ -90,7 +99,7 @@ export async function pushDocs(db: Db, userId: string, changes: Change[], now: n
   const texts = changes.map((c) => (c.deleted ? null : JSON.stringify(c.body)));
   if (texts.some((t) => t !== null && new TextEncoder().encode(t).length > MAX_BODY_BYTES)) throw new SyncError('too_large', 413);
 
-  const creating = changes.filter((c) => c.baseVersion === 0).length;
+  const creating = changes.filter((c) => c.baseVersion === 0 && !refused(c)).length;
   if (creating > 0) {
     const count = await db.prepare('SELECT COUNT(*) AS n FROM sync_docs WHERE user_id = ?').bind(userId).first<{ n: number }>();
     if ((count?.n ?? 0) + creating > MAX_DOCS) throw new SyncError('too_many_docs', 413);
@@ -98,6 +107,12 @@ export async function pushDocs(db: Db, userId: string, changes: Change[], now: n
 
   const results: PushResult[] = [];
   for (const [i, c] of changes.entries()) {
+    if (refused(c)) {
+      const row = await db.prepare('SELECT doc_id, version, body, deleted, updated_at FROM sync_docs WHERE user_id = ? AND doc_id = ?')
+        .bind(userId, c.id).first<Row>();
+      results.push({ id: c.id, ok: false, current: row ? toDoc(row) : null });
+      continue;
+    }
     const text = texts[i];
     const stmt: Stmt = c.baseVersion === 0
       ? db.prepare('INSERT INTO sync_docs (user_id, doc_id, version, body, deleted, updated_at) VALUES (?, ?, 1, ?, ?, ?) ON CONFLICT (user_id, doc_id) DO NOTHING RETURNING version')
