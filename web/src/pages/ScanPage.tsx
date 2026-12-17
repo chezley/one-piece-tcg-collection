@@ -6,6 +6,9 @@
 // computer it first shows a QR code for <this site>/scan: the phone opens the
 // LogPoseDeck app's scanner when the app is installed (Universal Links / App
 // Links, served by worker/appLinks.ts), else this page in its browser.
+//
+// A PSA slab's cert number is looked up online (lib/certLookup.ts, through
+// worker/cert.ts): PSA's answer sets the grade, the card and narrows the art.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
@@ -13,6 +16,7 @@ import { Icon } from '../components/Icon';
 import { CardImage, Chip, GradeBadge, Modal, PageHeader } from '../components/ui';
 import { guideRect, pickArt, scanDescriptors, artDescriptor } from '../lib/artMatch';
 import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, slabGrading } from '../lib/cardScan';
+import { canLookUpCert, certCardId, certGrading, certPrintingChoice, certSummary, lookUpCert, type CertInfo } from '../lib/certLookup';
 import { addOwnedCopies } from '../lib/collection';
 import { addGradedCopy, gradedEntryKey, setGradedQuantity, type Grading } from '../lib/grading';
 import { printingLabel, printingsOf } from '../lib/printings';
@@ -23,6 +27,19 @@ import { GradingForm, emptyDraft, toDraft } from './GradedCopies';
 type ScanMode = 'single' | 'continuous';
 
 const artCache = new Map<string, Promise<number[] | null>>();
+/** Cert lookups of this visit, so a slab held in view is looked up once. */
+const certCache = new Map<string, Promise<CertInfo | null>>();
+
+function cachedCertLookup(certNumber: string): Promise<CertInfo | null> {
+  let cached = certCache.get(certNumber);
+  if (!cached) {
+    cached = lookUpCert(certNumber);
+    certCache.set(certNumber, cached);
+    // A failed lookup (offline, PSA's daily limit) may work next time.
+    void cached.then((info) => info === null && certCache.delete(certNumber));
+  }
+  return cached;
+}
 
 /** The art-match descriptor of a printing's mirrored art (`art/<printing>.webp`), or null without art. */
 function artReference(printing: string, artIds: Set<string>): Promise<number[] | null> {
@@ -62,6 +79,8 @@ interface Pending {
   grading: Grading | null;
   /** The closest art, preselected. */
   printing: string;
+  /** What PSA says about the slab's cert, when it was looked up. */
+  cert: CertInfo | null;
 }
 
 /** The address the QR code holds: a real path, so app links can match it (see worker/appLinks.ts). */
@@ -221,18 +240,27 @@ function Scanner() {
       const ids = matchCardIds(text, catalogIds);
       const id = stabilizer.current.push(ids);
       if (!id || latest.current.pending) return;
-      const card = cardsById.get(id);
+      let card = cardsById.get(id);
       if (!card) return;
       const slab = parseSlabLabel(text);
-      const grading = slab ? slabGrading(slab) : null;
+      let grading = slab ? slabGrading(slab) : null;
+      // A PSA slab: PSA's records give the grade, the card and the art's variety (lib/certLookup.ts).
+      const cert = canLookUpCert(slab) ? await cachedCertLookup(slab!.certNumber!) : null;
+      if (stopped) return;
+      if (cert) {
+        grading = certGrading(cert, slab);
+        const certCard = cardsById.get(certCardId(cert, catalogIds) ?? '');
+        if (certCard) card = certCard;
+      }
+      const choice = certPrintingChoice(card, cert);
       // Which art: compare the card in the guide with each printing's art (lib/artMatch.ts).
       const video = videoRef.current;
       const frame = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height);
       const rect = guideRect(canvas.width, canvas.height, video?.clientWidth || canvas.width, video?.clientHeight || canvas.height);
       const scans = frame ? scanDescriptors(frame, rect, slab !== null) : [];
-      const refs = await Promise.all(printingsOf(card).map(async (p) => ({ printing: p, descriptor: await artReference(p, artIds) })));
+      const refs = await Promise.all(choice.printings.map(async (p) => ({ printing: p, descriptor: await artReference(p, artIds) })));
       if (stopped) return;
-      const pick = pickArt(refs, scans);
+      const pick = choice.certain ? { printing: choice.printings[0], confident: true } : pickArt(refs, scans);
       if (pick.confident || latest.current.mode === 'continuous') {
         // Sure of the art (or continuous mode, which never stops to ask): add it straight away.
         const printing = pick.printing ?? card.id;
@@ -240,7 +268,7 @@ function Scanner() {
         else setNotice(null);
         navigator.vibrate?.(40);
       } else {
-        setPending({ card, grading, printing: pick.printing ?? card.id });
+        setPending({ card, grading, printing: pick.printing ?? choice.printings[0] ?? card.id, cert });
         setState('paused');
       }
     };
@@ -336,7 +364,7 @@ function Scanner() {
         {mode === 'single'
           ? 'Fit the card in the frame with its number (bottom right, e.g. OP05-119) sharp. It’s added in the art it shows; when the art isn’t clear, you’re asked.'
           : 'Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.'}{' '}
-        Graded slabs are read from the label.
+        Graded slabs are read from the label; PSA cert numbers are checked online.
       </p>
       <div className="scan-camera">
         <video ref={videoRef} playsInline muted aria-label="Camera" />
@@ -416,10 +444,11 @@ function ConfirmScan({
     <Modal title={`${card.id} · ${card.name}`} onClose={onCancel}>
       {pending.grading && (
         <p className="small">
-          Slab label read: <GradeBadge grading={pending.grading} inline />
+          {pending.cert ? 'PSA cert checked:' : 'Slab label read:'} <GradeBadge grading={pending.grading} inline />
           {pending.grading.certNumber && <> · Cert {pending.grading.certNumber}</>}
         </p>
       )}
+      {pending.cert && certSummary(pending.cert) && <p className="muted small">{certSummary(pending.cert)}</p>}
       {printings.length > 1 && <p className="muted small">Which art is it?</p>}
       <div className="art-grid" role="radiogroup" aria-label={`Art for ${card.name}`}>
         {printings.map((p) => (

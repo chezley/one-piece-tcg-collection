@@ -28,4 +28,6 @@ interface EnvBase {
   GOOGLE_CLIENT_SECRET?: string;
   DISCORD_CLIENT_ID?: string;
   DISCORD_CLIENT_SECRET?: string;
+  /** PSA Public API access token for /api/cert/psa/<cert> (cert.ts). */
+  PSA_API_TOKEN?: string;
 }

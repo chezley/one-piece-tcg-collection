@@ -1,7 +1,7 @@
 {
   "name": "one-piece-tcg-web",
   "private": true,
-  "version": "5.5.1",
+  "version": "5.6.1",
   "type": "module",
   "scripts": {
     "sync-data": "node scripts/sync-data.mjs",
