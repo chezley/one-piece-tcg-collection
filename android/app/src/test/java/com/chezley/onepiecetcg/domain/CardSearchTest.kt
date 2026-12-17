@@ -59,29 +59,6 @@ class CardSearchTest {
         )
     }
 
-    @Test fun `filters a cost or life range, using life for Leaders`() {
-        assertEquals(listOf("OP01-001", "ST03-001", "EB01-002"), ids(CardFilters(costMin = 5, costMax = 5)))
-        assertEquals(listOf("OP01-120", "OP02-004"), ids(CardFilters(costMin = 7)))
-        assertEquals(listOf("OP01-016"), ids(CardFilters(costMax = 1)))
-        assertEquals(listOf("OP01-001", "ST03-001", "EB01-002", "OP02-004"), ids(CardFilters(costMin = 5, costMax = 7)))
-        // A min above the max is read the other way round.
-        assertEquals(listOf("OP01-001", "ST03-001", "EB01-002", "OP02-004"), ids(CardFilters(costMin = 7, costMax = 5)))
-        assertEquals(true, CardSearch.matchesCost(null, null, null))
-        assertEquals(false, CardSearch.matchesCost(null, 0, null))
-        assertEquals(true, CardSearch.matchesCost(0, 0, 0))
-    }
-
-    @Test fun `reads cost or life fields as whole numbers, anything else as no limit`() {
-        assertEquals(3, CardSearch.parseCostBound("3"))
-        assertEquals(10, CardSearch.parseCostBound(" 10 "))
-        assertEquals(0, CardSearch.parseCostBound("0"))
-        assertEquals(null, CardSearch.parseCostBound(""))
-        assertEquals(null, CardSearch.parseCostBound("-2"))
-        assertEquals(null, CardSearch.parseCostBound("2.5"))
-        assertEquals(null, CardSearch.parseCostBound("abc"))
-        assertEquals(null, CardSearch.parseCostBound("100"))
-    }
-
     @Test fun `toggles values`() {
         assertEquals(listOf("Red"), CardSearch.toggleValue(emptyList(), "Red"))
         assertEquals(listOf("Red", "Green"), CardSearch.toggleValue(listOf("Red"), "Green"))
@@ -93,10 +70,10 @@ class CardSearchTest {
 
     @Test fun `counts active filters and clears them`() {
         assertEquals(0, CardFilters().activeCount)
-        assertEquals(4, CardFilters(query = "zoro", setCodes = listOf("OP01", "OP02"), colors = listOf("Red", "Green"), costMax = 3, ownedOnly = true).activeCount)
-        assertEquals(3, CardFilters(categories = listOf("Leader"), rarities = listOf("L"), costMin = 0).activeCount)
-        val f = CardFilters(query = "zoro", setCodes = listOf("OP01"), costMin = 0, ownedOnly = true)
-        assertEquals(3, f.activeCount)
+        assertEquals(3, CardFilters(query = "zoro", setCodes = listOf("OP01", "OP02"), colors = listOf("Red", "Green"), ownedOnly = true).activeCount)
+        assertEquals(2, CardFilters(categories = listOf("Leader"), rarities = listOf("L")).activeCount)
+        val f = CardFilters(query = "zoro", setCodes = listOf("OP01"), ownedOnly = true)
+        assertEquals(2, f.activeCount)
         assertEquals(CardFilters(query = "zoro"), f.cleared())
     }
 

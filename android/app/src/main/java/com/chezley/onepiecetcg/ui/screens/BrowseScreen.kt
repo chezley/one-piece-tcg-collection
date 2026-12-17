@@ -4,11 +4,9 @@ package com.chezley.onepiecetcg.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,8 +72,8 @@ import kotlinx.coroutines.launch
 
 /**
  * "Browse" tab: the full catalog as a grid with search (name, number, trait,
- * effect) and filters (sets, rarities, cost / life range, colors, categories,
- * owned; list filters take several values at once). Port of the website's
+ * effect) and filters (sets, rarities, colors, categories, owned; list filters
+ * take several values at once). Port of the website's
  * BrowsePage and the iOS BrowseView.
  */
 @Composable
@@ -213,12 +211,6 @@ private fun BrowseFilters(filters: CardFilters, sets: List<CardSet>, cards: List
                 TextButton(onClick = { onChange(filters.copy(setCodes = emptyList())) }) { Text("All sets") }
             }
         }
-        Text("Cost / life", style = MaterialTheme.typography.labelLarge)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            CostField("Min", "Minimum cost or life", filters.costMin, { onChange(filters.copy(costMin = it)) }, Modifier.weight(1f))
-            Text("–")
-            CostField("Max", "Maximum cost or life", filters.costMax, { onChange(filters.copy(costMax = it)) }, Modifier.weight(1f))
-        }
         if (rarities.size > 1) {
             Text("Rarity", style = MaterialTheme.typography.labelLarge)
             RarityChips(rarities, filters.rarities, { onChange(filters.copy(rarities = it)) })
@@ -253,15 +245,3 @@ private fun MultiChipRow(options: List<String>, selected: List<String>, onChange
     }
 }
 
-/** A number field for one end of the cost / life range; empty means no limit. */
-@Composable
-private fun CostField(label: String, description: String, value: Int?, onChange: (Int?) -> Unit, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        value = value?.toString() ?: "",
-        onValueChange = { text -> onChange(CardSearch.parseCostBound(text.filter { it.isDigit() }.take(2))) },
-        label = { Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier.semantics { contentDescription = description },
-    )
-}

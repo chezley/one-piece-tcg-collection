@@ -13,16 +13,11 @@ data class CardFilters(
     val categories: List<String> = emptyList(),
     /** Rarities to show; empty means all. */
     val rarities: List<String> = emptyList(),
-    /** Lowest play cost (Leaders: life) to show; null means no lower limit. */
-    val costMin: Int? = null,
-    /** Highest play cost (Leaders: life) to show; null means no upper limit. */
-    val costMax: Int? = null,
     val ownedOnly: Boolean = false,
 ) {
-    /** Filters set besides the search text (for the "Filters (n)" badge); each list and the cost range count once. */
+    /** Filters set besides the search text (for the "Filters (n)" badge); each list counts once. */
     val activeCount: Int
-        get() = listOf(setCodes, colors, categories, rarities).count { it.isNotEmpty() } +
-            (if (costMin == null && costMax == null) 0 else 1) + (if (ownedOnly) 1 else 0)
+        get() = listOf(setCodes, colors, categories, rarities).count { it.isNotEmpty() } + (if (ownedOnly) 1 else 0)
 
     /** Clears every filter but keeps the search text. */
     fun cleared(): CardFilters = CardFilters(query = query)
@@ -35,24 +30,6 @@ object CardSearch {
     /** Adds the value if it isn't picked, removes it if it is. */
     fun toggleValue(values: List<String>, value: String): List<String> =
         if (value in values) values - value else values + value
-
-    /**
-     * Reads a cost / life text field: a whole number from 0 to 99, or null for
-     * empty or anything else (negative, decimals, letters), meaning "no limit".
-     */
-    fun parseCostBound(text: String): Int? {
-        val t = text.trim()
-        return if (t.length in 1..2 && t.all { it in '0'..'9' }) t.toInt() else null
-    }
-
-    /** True when the cost (Leaders: life) is in the range; a min above the max is read the other way round. */
-    fun matchesCost(cost: Int?, min: Int?, max: Int?): Boolean {
-        if (min == null && max == null) return true
-        if (cost == null) return false
-        val lo = if (min != null && max != null) minOf(min, max) else min
-        val hi = if (min != null && max != null) maxOf(min, max) else max
-        return (lo == null || cost >= lo) && (hi == null || cost <= hi)
-    }
 
     /** Matches name, card number, traits and effect text (case-insensitive). */
     fun matchesQuery(card: Card, query: String): Boolean {
@@ -85,7 +62,6 @@ object CardSearch {
         if (f.colors.isNotEmpty() && card.colors.none { it in f.colors }) return false
         if (f.categories.isNotEmpty() && (card.type ?: "") !in f.categories) return false
         if (!matchesRarities(card.rarity, f.rarities)) return false
-        if (!matchesCost(card.cost ?: card.life, f.costMin, f.costMax)) return false
         if (f.ownedOnly && (owned[card.id] ?: 0) == 0) return false
         return matchesQuery(card, f.query)
     }

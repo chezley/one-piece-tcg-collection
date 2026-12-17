@@ -12,16 +12,11 @@ struct CardFilters: Equatable {
     var categories: [String] = []
     /// Rarities to show; empty means all.
     var rarities: [String] = []
-    /// Lowest play cost (Leaders: life) to show; nil means no lower limit.
-    var costMin: Int?
-    /// Highest play cost (Leaders: life) to show; nil means no upper limit.
-    var costMax: Int?
     var ownedOnly = false
 
-    /// Filters set besides the search text (for the "Filters (n)" badge); each list and the cost range count once.
+    /// Filters set besides the search text (for the "Filters (n)" badge); each list counts once.
     var activeCount: Int {
-        [setCodes, colors, categories, rarities].filter { !$0.isEmpty }.count
-            + (costMin == nil && costMax == nil ? 0 : 1) + (ownedOnly ? 1 : 0)
+        [setCodes, colors, categories, rarities].filter { !$0.isEmpty }.count + (ownedOnly ? 1 : 0)
     }
 
     /// Clears every filter but keeps the search text.
@@ -36,23 +31,6 @@ enum CardSearch {
     /// Adds the value if it isn't picked, removes it if it is.
     static func toggleValue(_ values: [String], _ value: String) -> [String] {
         values.contains(value) ? values.filter { $0 != value } : values + [value]
-    }
-
-    /// Reads a cost / life text field: a whole number from 0 to 99, or nil for
-    /// empty or anything else (negative, decimals, letters), meaning "no limit".
-    static func parseCostBound(_ text: String) -> Int? {
-        let t = text.trimmingCharacters(in: .whitespaces)
-        guard (1...2).contains(t.count), t.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
-        return Int(t)
-    }
-
-    /// True when the cost (Leaders: life) is in the range; a min above the max is read the other way round.
-    static func matchesCost(_ cost: Int?, min: Int?, max: Int?) -> Bool {
-        if min == nil && max == nil { return true }
-        guard let cost else { return false }
-        var lo = min, hi = max
-        if let a = min, let b = max { lo = Swift.min(a, b); hi = Swift.max(a, b) }
-        return (lo.map { cost >= $0 } ?? true) && (hi.map { cost <= $0 } ?? true)
     }
 
     /// Matches name, card number, traits and effect text (case-insensitive).
@@ -91,7 +69,6 @@ enum CardSearch {
         if !f.colors.isEmpty, !card.colors.contains(where: { f.colors.contains($0) }) { return false }
         if !f.categories.isEmpty, !f.categories.contains(card.type ?? "") { return false }
         if !matchesRarities(card.rarity, f.rarities) { return false }
-        if !matchesCost(card.cost ?? card.life, min: f.costMin, max: f.costMax) { return false }
         if f.ownedOnly, owned[card.id, default: 0] == 0 { return false }
         return matchesQuery(card, f.query)
     }

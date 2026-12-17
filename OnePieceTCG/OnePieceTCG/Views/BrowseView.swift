@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 
 /// "Browse" tab: the full catalog as a grid, with search (name, number,
-/// trait, effect) and filters (sets, rarities, cost range, colors, categories,
-/// owned): every list filter takes several values at once.
+/// trait, effect) and filters (sets, rarities, colors, categories, owned):
+/// every list filter takes several values at once.
 /// Port of the website's `web/src/pages/BrowsePage.tsx`.
 struct BrowseView: View {
     @Environment(\.modelContext) private var modelContext
@@ -146,7 +146,7 @@ private struct BrowseCell: View {
     }
 }
 
-/// Sets, rarities, cost / life range, colors, categories and owned-only filters.
+/// Sets, rarities, colors, categories and owned-only filters.
 private struct BrowseFiltersView: View {
     @Binding var filters: CardFilters
     let sets: [CardSet]
@@ -161,15 +161,6 @@ private struct BrowseFiltersView: View {
                 } label: {
                     LabeledContent("Sets", value: filters.setCodes.isEmpty ? "All sets" : filters.setCodes.joined(separator: ", "))
                 }
-                LabeledContent("Cost / life") {
-                    HStack {
-                        costField("Min", value: $filters.costMin)
-                        Text("–").foregroundStyle(.secondary)
-                        costField("Max", value: $filters.costMax)
-                    }
-                }
-            } footer: {
-                Text("Leave a cost field empty for no limit.")
             }
             if rarities.count > 1 {
                 Section("Rarity") {
@@ -209,19 +200,6 @@ private struct BrowseFiltersView: View {
                 }
             }
         }
-    }
-
-    /// A number field for one end of the cost / life range; empty means no limit.
-    private func costField(_ title: String, value: Binding<Int?>) -> some View {
-        TextField(title, text: Binding(
-            get: { value.wrappedValue.map(String.init) ?? "" },
-            set: { value.wrappedValue = CardSearch.parseCostBound(String($0.filter(\.isNumber).prefix(2))) }
-        ))
-        .keyboardType(.numberPad)
-        .multilineTextAlignment(.center)
-        .textFieldStyle(.roundedBorder)
-        .frame(width: 64)
-        .accessibilityLabel(title == "Min" ? "Minimum cost or life" : "Maximum cost or life")
     }
 }
 

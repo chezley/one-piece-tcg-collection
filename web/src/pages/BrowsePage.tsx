@@ -10,7 +10,6 @@ import {
   filterCards,
   filtersFromParams,
   filtersToParams,
-  parseCostBound,
   raritiesIn,
   toggleValue,
   type CardFilters,
@@ -85,30 +84,6 @@ export function BrowsePage() {
               ))}
             </select>
           </label>
-          <fieldset className="cost-range">
-            <legend>Cost / life</legend>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={99}
-              placeholder="Min"
-              aria-label="Minimum cost or life"
-              value={filters.costMin ?? ''}
-              onChange={(e) => setFilters({ costMin: parseCostBound(e.target.value) })}
-            />
-            <span aria-hidden="true">–</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={99}
-              placeholder="Max"
-              aria-label="Maximum cost or life"
-              value={filters.costMax ?? ''}
-              onChange={(e) => setFilters({ costMax: parseCostBound(e.target.value) })}
-            />
-          </fieldset>
         </div>
         {filters.sets.length > 0 && (
           <div className="chips" role="group" aria-label="Picked sets">

@@ -5,9 +5,7 @@ import {
   filterCards,
   filtersFromParams,
   filtersToParams,
-  matchesCost,
   matchesRarities,
-  parseCostBound,
   raritiesIn,
   sortRarities,
   toggleRarity,
@@ -58,27 +56,6 @@ describe('filterCards', () => {
       'OP02-004',
     ]);
   });
-  it('filters a cost / life range, using life for Leaders', () => {
-    expect(ids({ costMin: 5, costMax: 5 })).toEqual(['OP01-001', 'ST03-001', 'EB01-002']);
-    expect(ids({ costMin: 7 })).toEqual(['OP01-120', 'OP02-004']);
-    expect(ids({ costMax: 1 })).toEqual(['OP01-016']);
-    expect(ids({ costMin: 5, costMax: 7 })).toEqual(['OP01-001', 'ST03-001', 'EB01-002', 'OP02-004']);
-    // A min above the max is read the other way round.
-    expect(ids({ costMin: 7, costMax: 5 })).toEqual(['OP01-001', 'ST03-001', 'EB01-002', 'OP02-004']);
-    expect(matchesCost(null, null, null)).toBe(true);
-    expect(matchesCost(null, 0, null)).toBe(false);
-    expect(matchesCost(0, 0, 0)).toBe(true);
-  });
-  it('reads cost / life fields as whole numbers, anything else as no limit', () => {
-    expect(parseCostBound('3')).toBe(3);
-    expect(parseCostBound(' 10 ')).toBe(10);
-    expect(parseCostBound('0')).toBe(0);
-    expect(parseCostBound('')).toBeNull();
-    expect(parseCostBound('-2')).toBeNull();
-    expect(parseCostBound('2.5')).toBeNull();
-    expect(parseCostBound('abc')).toBeNull();
-    expect(parseCostBound('100')).toBeNull();
-  });
   it('can show owned cards only', () => {
     expect(ids({ ownedOnly: true }, new Map([['OP01-016', 2], ['OP01-120', 0]]))).toEqual(['OP01-016']);
   });
@@ -87,10 +64,8 @@ describe('filterCards', () => {
 describe('filter bookkeeping', () => {
   it('counts each picked filter once and toggles values', () => {
     expect(activeFilterCount(EMPTY_FILTERS)).toBe(0);
-    expect(
-      activeFilterCount({ ...EMPTY_FILTERS, query: 'zoro', sets: ['OP01', 'OP02'], colors: ['Red', 'Green'], costMax: 3, ownedOnly: true }),
-    ).toBe(4);
-    expect(activeFilterCount({ ...EMPTY_FILTERS, categories: ['Leader'], rarities: ['L'], costMin: 0 })).toBe(3);
+    expect(activeFilterCount({ ...EMPTY_FILTERS, query: 'zoro', sets: ['OP01', 'OP02'], colors: ['Red', 'Green'], ownedOnly: true })).toBe(3);
+    expect(activeFilterCount({ ...EMPTY_FILTERS, categories: ['Leader'], rarities: ['L'] })).toBe(2);
     expect(toggleValue([], 'Red')).toEqual(['Red']);
     expect(toggleValue(['Red'], 'Green')).toEqual(['Red', 'Green']);
     expect(toggleValue(['Red', 'Green'], 'Red')).toEqual(['Green']);
@@ -98,7 +73,7 @@ describe('filter bookkeeping', () => {
 });
 
 describe('filters in the URL', () => {
-  it('round-trips lists and the cost range', () => {
+  it('round-trips lists', () => {
     const f: CardFilters = {
       ...EMPTY_FILTERS,
       query: 'luffy',
@@ -106,20 +81,17 @@ describe('filters in the URL', () => {
       colors: ['Red', 'Green'],
       categories: ['Leader', 'Character'],
       rarities: ['SR', 'SEC'],
-      costMin: 3,
-      costMax: 5,
       ownedOnly: true,
     };
     const p = filtersToParams(f);
-    expect(p.toString()).toBe('q=luffy&set=OP09%2COP10&color=Red%2CGreen&type=Leader%2CCharacter&rarity=SR%2CSEC&costMin=3&costMax=5&owned=1');
+    expect(p.toString()).toBe('q=luffy&set=OP09%2COP10&color=Red%2CGreen&type=Leader%2CCharacter&rarity=SR%2CSEC&owned=1');
     expect(filtersFromParams(p)).toEqual(f);
     expect(filtersFromParams(new URLSearchParams())).toEqual(EMPTY_FILTERS);
   });
-  it('still loads older single-value links', () => {
+  it('still loads older single-value links, ignoring their cost', () => {
     const old = filtersFromParams(new URLSearchParams('set=OP01&color=Red&type=Leader&rarity=L&cost=4'));
-    expect(old).toEqual({ ...EMPTY_FILTERS, sets: ['OP01'], colors: ['Red'], categories: ['Leader'], rarities: ['L'], costMin: 4, costMax: 4 });
-    expect(filtersFromParams(new URLSearchParams('cost=10'))).toMatchObject({ costMin: 10, costMax: null });
-    expect(filtersFromParams(new URLSearchParams('cost=abc&costMax=-1'))).toMatchObject({ costMin: null, costMax: null });
+    expect(old).toEqual({ ...EMPTY_FILTERS, sets: ['OP01'], colors: ['Red'], categories: ['Leader'], rarities: ['L'] });
+    expect(filtersFromParams(new URLSearchParams('cost=10'))).toEqual(EMPTY_FILTERS);
   });
 });
 

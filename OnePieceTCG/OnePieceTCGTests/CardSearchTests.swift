@@ -77,29 +77,6 @@ final class CardSearchTests: XCTestCase {
                        ["OP01-016", "OP01-120", "OP02-004"])
     }
 
-    func testCostRangeUsesLifeForLeaders() {
-        XCTAssertEqual(ids(CardFilters(costMin: 5, costMax: 5)), ["OP01-001", "ST03-001", "EB01-002"])
-        XCTAssertEqual(ids(CardFilters(costMin: 7)), ["OP01-120", "OP02-004"])
-        XCTAssertEqual(ids(CardFilters(costMax: 1)), ["OP01-016"])
-        XCTAssertEqual(ids(CardFilters(costMin: 5, costMax: 7)), ["OP01-001", "ST03-001", "EB01-002", "OP02-004"])
-        // A min above the max is read the other way round.
-        XCTAssertEqual(ids(CardFilters(costMin: 7, costMax: 5)), ["OP01-001", "ST03-001", "EB01-002", "OP02-004"])
-        XCTAssertTrue(CardSearch.matchesCost(nil, min: nil, max: nil))
-        XCTAssertFalse(CardSearch.matchesCost(nil, min: 0, max: nil))
-        XCTAssertTrue(CardSearch.matchesCost(0, min: 0, max: 0))
-    }
-
-    func testParseCostBound() {
-        XCTAssertEqual(CardSearch.parseCostBound("3"), 3)
-        XCTAssertEqual(CardSearch.parseCostBound(" 10 "), 10)
-        XCTAssertEqual(CardSearch.parseCostBound("0"), 0)
-        XCTAssertNil(CardSearch.parseCostBound(""))
-        XCTAssertNil(CardSearch.parseCostBound("-2"))
-        XCTAssertNil(CardSearch.parseCostBound("2.5"))
-        XCTAssertNil(CardSearch.parseCostBound("abc"))
-        XCTAssertNil(CardSearch.parseCostBound("100"))
-    }
-
     func testToggleValue() {
         XCTAssertEqual(CardSearch.toggleValue([], "Red"), ["Red"])
         XCTAssertEqual(CardSearch.toggleValue(["Red"], "Green"), ["Red", "Green"])
@@ -112,10 +89,10 @@ final class CardSearchTests: XCTestCase {
 
     func testActiveCountAndClear() {
         XCTAssertEqual(CardFilters().activeCount, 0)
-        XCTAssertEqual(CardFilters(query: "zoro", setCodes: ["OP01", "OP02"], colors: ["Red", "Green"], costMax: 3, ownedOnly: true).activeCount, 4)
-        XCTAssertEqual(CardFilters(categories: ["Leader"], rarities: ["L"], costMin: 0).activeCount, 3)
-        var f = CardFilters(query: "zoro", setCodes: ["OP01"], costMin: 0, ownedOnly: true)
-        XCTAssertEqual(f.activeCount, 3)
+        XCTAssertEqual(CardFilters(query: "zoro", setCodes: ["OP01", "OP02"], colors: ["Red", "Green"], ownedOnly: true).activeCount, 3)
+        XCTAssertEqual(CardFilters(categories: ["Leader"], rarities: ["L"]).activeCount, 2)
+        var f = CardFilters(query: "zoro", setCodes: ["OP01"], ownedOnly: true)
+        XCTAssertEqual(f.activeCount, 2)
         f.clear()
         XCTAssertEqual(f, CardFilters(query: "zoro"))
     }
