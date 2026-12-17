@@ -72,6 +72,8 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.chezley.onepiecetcg.domain.ArtMatch
 import com.chezley.onepiecetcg.domain.CardScan
+import com.chezley.onepiecetcg.domain.CertInfo
+import com.chezley.onepiecetcg.domain.CertLookup
 import com.chezley.onepiecetcg.domain.Grading
 import com.chezley.onepiecetcg.domain.ScanStabilizer
 import com.chezley.onepiecetcg.ui.components.ChipRow
@@ -92,6 +94,8 @@ import java.util.concurrent.Executors
 // number and a slab's label, and domain/ArtMatch.kt picks the art by comparing
 // the card in the guide with each printing's art. Opens from Collection and from the website's QR
 // code (https://logposedeck.com/scan, an App Link: see MainActivity).
+// A PSA slab's cert number is looked up online (domain/CertLookup.kt, through the
+// website's /api/cert/psa/<cert>): PSA's answer sets the grade, the card and narrows the art.
 
 /** Scan modes, like the website's. */
 enum class ScanMode(val title: String) { SINGLE("One at a time"), CONTINUOUS("Continuous") }
@@ -100,7 +104,7 @@ enum class ScanMode(val title: String) { SINGLE("One at a time"), CONTINUOUS("Co
 private data class TallyEntry(val n: Int, val card: Card, val printing: String, val grading: Grading?)
 
 /** A read waiting for the user to confirm (single mode, when the art isn't clear); [printing] is the best guess. */
-private data class PendingScan(val card: Card, val grading: Grading?, val printing: String)
+private data class PendingScan(val card: Card, val grading: Grading?, val printing: String, val cert: CertInfo? = null)
 
 /** A camera frame the text was read from, upright, and the size of the view showing it. */
 private class ScanFrame(val pixels: ArtMatch.Pixels, val viewW: Int, val viewH: Int)
@@ -190,15 +194,25 @@ fun ScanScreen(onBack: () -> Unit) {
 
     val onText by rememberUpdatedState { text: String, frame: ScanFrame? ->
         val id = stabilizer.push(CardScan.matchCardIds(text, cards.keys))
-        val card = id?.let { cards[it] }
-        if (card != null && pending == null && !resolving) {
+        val readCard = id?.let { cards[it] }
+        if (readCard != null && pending == null && !resolving) {
             val slab = CardScan.parseSlabLabel(text)
-            val grading = slab?.toGrading()
             resolving = true
             scope.launch {
+                var card: Card = readCard
+                var grading = slab?.toGrading()
+                // A PSA slab: PSA's records give the grade, the card and the art's variety (domain/CertLookup.kt).
+                val cert = if (CertLookup.canLookUp(slab)) CertLookup.lookUpCached(slab!!.certNumber!!) else null
+                if (cert != null) {
+                    grading = CertLookup.grading(cert, slab)
+                    CertLookup.cardId(cert, cards.keys)?.let { cards[it] }?.let { card = it }
+                }
+                val choice = CertLookup.printingChoice(card.id, card.variants, card.variantRarities, cert)
                 // Which art: compare the card in the guide with each printing's art (domain/ArtMatch.kt).
+                // One printing left (PSA's variety settled it): pickArt is sure of it.
+                val only = choice.printings.firstOrNull()
                 val pick = coroutineScope {
-                    val refs = card.printings.map { p -> async { ArtMatch.Reference(p, artReference(context, card, p)) } }.awaitAll()
+                    val refs = choice.printings.map { p -> async { ArtMatch.Reference(p, artReference(context, card, p)) } }.awaitAll()
                     withContext(Dispatchers.Default) {
                         val scans = frame?.let {
                             val rect = ArtMatch.guideRect(
@@ -211,8 +225,8 @@ fun ScanScreen(onBack: () -> Unit) {
                     }
                 }
                 // Sure of the art (or continuous mode, which never stops to ask): add it straight away.
-                if (pick.confident || mode == ScanMode.CONTINUOUS) add(card, pick.printing ?: card.id, grading)
-                else pending = PendingScan(card, grading, pick.printing ?: card.id)
+                if (pick.confident || mode == ScanMode.CONTINUOUS) add(card, pick.printing ?: only ?: card.id, grading)
+                else pending = PendingScan(card, grading, pick.printing ?: only ?: card.id, cert)
                 resolving = false
             }
         }
@@ -232,7 +246,7 @@ fun ScanScreen(onBack: () -> Unit) {
                 Text(
                     (if (mode == ScanMode.SINGLE) "Fit the card in the frame so its number (bottom right, e.g. OP05-119) is sharp. It's added in the art it shows; when the art isn't clear, you're asked."
                     else "Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.") +
-                        " Graded slabs are read from the label.",
+                        " Graded slabs are read from the label; PSA cert numbers are checked online.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -288,7 +302,12 @@ private fun ConfirmScanDialog(scan: PendingScan, onAdd: (String, Grading?) -> Un
         title = { Text("${card.id} · ${card.name}") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                scan.grading?.let { Text("Slab label read: ${it.badge}" + (it.certNumber?.let { c -> " · Cert $c" } ?: "")) }
+                scan.grading?.let {
+                    Text((if (scan.cert != null) "PSA cert checked: " else "Slab label read: ") + it.badge + (it.certNumber?.let { c -> " · Cert $c" } ?: ""))
+                }
+                scan.cert?.let { CertLookup.summary(it) }?.takeIf { it.isNotEmpty() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall)
+                }
                 GradedCardImage(card, 140.dp, printing, scan.grading)
                 if (card.printings.size > 1) {
                     Text("Which art is it?", style = MaterialTheme.typography.bodySmall)

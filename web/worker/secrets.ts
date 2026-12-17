@@ -1,4 +1,4 @@
-// OAuth keys can come from two places:
+// OAuth keys and the PSA token (cert.ts) can come from two places:
 // - Cloudflare Secrets Store (shared by all stages, edited once in the dashboard). deploy.yml binds
 //   each key below as STORE_<NAME> when the GitHub variable SECRETS_STORE_ID is set
 //   (scripts/stage-config.mjs);
@@ -13,6 +13,7 @@ export const STORE_SECRETS = [
   'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
   'DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET',
   'APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_SERVICES_ID', 'APPLE_PRIVATE_KEY',
+  'PSA_API_TOKEN',
 ] as const;
 export type StoreSecretName = (typeof STORE_SECRETS)[number];
 
