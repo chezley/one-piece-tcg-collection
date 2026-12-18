@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T11:54:02Z",
+ "generatedAt": "2026-12-18T07:13:19Z",
  "sets": [
   {
    "id": "ST37",
@@ -835,6 +835,29 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-001"
     },
     {
+     "id": "EB06-002",
+     "name": "Sanji",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": 4,
+     "life": null,
+     "power": 1000,
+     "counter": 2000,
+     "attribute": "Strike",
+     "traits": [
+      "East Blue",
+      "Straw Hat Crew"
+     ],
+     "effect": "If you do not have a Character with 7000 base power or more, give this card in your hand -2 cost.\n[On Play] This Character gains [Rush] during this turn. Then,  give up to 1 of your opponent's rested Characters −4000 power during this turn.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/25bae945-f458-4016-a03c-bf22431346f2.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-002"
+    },
+    {
      "id": "EB06-003",
      "name": "Shanks",
      "rarity": "SR",
@@ -1133,6 +1156,29 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-034"
     },
     {
+     "id": "EB06-036",
+     "name": "Scopper Gaban",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Purple"
+     ],
+     "cost": 7,
+     "life": null,
+     "power": 9000,
+     "counter": null,
+     "attribute": "Slash",
+     "traits": [
+      "Elbaph",
+      "Former Roger Pirates"
+     ],
+     "effect": "[On Play] If you have any DON!! cards given, add up to 1 DON!! card as rested from your DON!! deck. Then, add up to 1 card from the top of your opponent’s Life cards to the owner’s hand.\n[When Attacking] Negate the effect of up to 1 of your opponent’s Characters with 6000 power or less during this turn.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/9e4760c3-a5f8-4123-b29a-e7f69595520a.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-036"
+    },
+    {
      "id": "EB06-037",
      "name": "Smoker",
      "rarity": "SR",
@@ -1176,6 +1222,26 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-042"
     },
     {
+     "id": "EB06-044",
+     "name": "Koby",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Black"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/49d18847-db84-4898-a156-984e66e4d72c.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-044"
+    },
+    {
      "id": "EB06-045",
      "name": "Nami",
      "rarity": "SR",
@@ -1199,6 +1265,29 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-045"
     },
     {
+     "id": "EB06-047",
+     "name": "Monkey.D.Luffy",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Black"
+     ],
+     "cost": 1,
+     "life": null,
+     "power": null,
+     "counter": 2000,
+     "attribute": "Strike",
+     "traits": [
+      "East Blue",
+      "Windmill Village"
+     ],
+     "effect": "[Activate: Main] You may trash this Character: Play up to 1 [Monkey.D.Luffy] with 1000 power from your trash.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/b18c9c1f-b925-4f28-83f7-617e971435d0.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-047"
+    },
+    {
      "id": "EB06-052",
      "name": "Ushiano",
      "rarity": "C",
@@ -1217,6 +1306,29 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/244ca2b2-8c6c-4d34-ae66-78b4287b9a1c.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-052"
+    },
+    {
+     "id": "EB06-053",
+     "name": "Gan.Fall & Pierre",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Yellow"
+     ],
+     "cost": 4,
+     "life": null,
+     "power": 6000,
+     "counter": null,
+     "attribute": "Slash/Strike",
+     "traits": [
+      "Animals",
+      "Sky Island"
+     ],
+     "effect": "<Blocker>\n[On Play] You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a cost equal to or less than the number of your opponent's Life cards.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/11d2655c-2d5d-487b-aa8a-4ed1721e629f.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-053"
     },
     {
      "id": "EB06-055",
