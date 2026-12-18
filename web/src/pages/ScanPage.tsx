@@ -192,26 +192,26 @@ function Scanner() {
   const [notice, setNotice] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const stabilizer = useRef(new ScanStabilizer(2, 3));
-  // The latest values for the recognition loop, which outlives renders.
-  const latest = useRef({ mode, pending, owned });
-  latest.current = { mode, pending, owned };
+  // The latest values for the recognition loop, which outlives renders. The
+  // store's functions are read from here too: they change with every collection
+  // change, and the camera effect must not restart (camera and OCR torn down)
+  // each time a card is added.
+  const latest = useRef({ mode, pending, owned, addCopies, editCollection });
+  latest.current = { mode, pending, owned, addCopies, editCollection };
   const counter = useRef(0);
 
-  /** Adds a scan; false when that slab (same cert number) is already in the collection. */
-  const add = useCallback(
-    (card: Card, printing: string, grading: Grading | null): boolean => {
-      if (grading) {
-        const current = latest.current.owned;
-        if (addGradedCopy(current, card.id, grading, printing) === current) return false;
-        editCollection((o) => addGradedCopy(o, card.id, grading, printing));
-      } else {
-        addCopies(card.id, 1, printing);
-      }
-      setTally((t) => [{ n: ++counter.current, card, printing, grading: grading ?? undefined }, ...t]);
-      return true;
-    },
-    [addCopies, editCollection],
-  );
+  /** Adds a scan; false when that slab (same cert number) is already in the collection. Stable across renders. */
+  const add = useCallback((card: Card, printing: string, grading: Grading | null): boolean => {
+    const { owned: current, addCopies: addRaw, editCollection: edit } = latest.current;
+    if (grading) {
+      if (addGradedCopy(current, card.id, grading, printing) === current) return false;
+      edit((o) => addGradedCopy(o, card.id, grading, printing));
+    } else {
+      addRaw(card.id, 1, printing);
+    }
+    setTally((t) => [{ n: ++counter.current, card, printing, grading: grading ?? undefined }, ...t]);
+    return true;
+  }, []);
 
   const undo = (entry: TallyEntry) => {
     if (entry.grading) {
