@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T02:40:20Z",
+ "generatedAt": "2026-12-19T08:39:34Z",
  "sets": [
   {
    "id": "EB06",
@@ -79,7 +79,7 @@
      ],
      "effect": "If you do not have a Character with 7000 base power or more, give this card in your hand -2 cost.\n[On Play] This Character gains [Rush] during this turn. Then,  give up to 1 of your opponent's rested Characters −4000 power during this turn.",
      "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/25bae945-f458-4016-a03c-bf22431346f2.png",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/fd8386a8-0b92-4176-a294-43d406af66ea.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-002"
     },
@@ -400,7 +400,7 @@
      ],
      "effect": "[On Play] If you have any DON!! cards given, add up to 1 DON!! card as rested from your DON!! deck. Then, add up to 1 card from the top of your opponent’s Life cards to the owner’s hand.\n[When Attacking] Negate the effect of up to 1 of your opponent’s Characters with 6000 power or less during this turn.",
      "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/9e4760c3-a5f8-4123-b29a-e7f69595520a.png",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/233b8b90-6b7f-4d33-86f6-848aaf589f1c.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-036"
     },
@@ -509,9 +509,32 @@
      ],
      "effect": "[Activate: Main] You may trash this Character: Play up to 1 [Monkey.D.Luffy] with 1000 power from your trash.",
      "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/b18c9c1f-b925-4f28-83f7-617e971435d0.png",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/2c9fa22a-87a7-4999-aeae-a05e74548407.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-047"
+    },
+    {
+     "id": "EB06-051",
+     "name": "Going Merry",
+     "rarity": "C",
+     "category": "Stage",
+     "colors": [
+      "Black"
+     ],
+     "cost": 1,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [
+      "East Blue",
+      "Straw Hat Crew"
+     ],
+     "effect": "[Opponent’s Turn] The base power of all of your {Straw Hat Crew} type Characters and 1000 base power become 6000.\n[On Play] If your Leader is [Monkey D. Luffy], draw 1 card. Then, you may trash 4 cards from the top of your deck.",
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/9f6bb8e4-abf0-4838-b720-f1fba7b68cf5.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-051"
     },
     {
      "id": "EB06-052",
@@ -552,7 +575,7 @@
      ],
      "effect": "<Blocker>\n[On Play] You may trash 1 card from your hand: K.O. up to 1 of your opponent's Characters with a cost equal to or less than the number of your opponent's Life cards.",
      "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/11d2655c-2d5d-487b-aa8a-4ed1721e629f.png",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/e9fedd8e-edde-4d0d-81ee-4e8bd1c9946f.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-053"
     },
@@ -578,6 +601,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/966768e2-6a6b-4b16-ad8e-4f8c88689c57.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-055"
+    },
+    {
+     "id": "EB06-056",
+     "name": "Jiron",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Yellow"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/8768ce20-caff-47db-a83a-7d46348d58be.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-056"
     },
     {
      "id": "EB06-058",
