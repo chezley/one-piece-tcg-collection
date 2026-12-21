@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T08:39:34Z",
+ "generatedAt": "2026-12-21T09:44:32Z",
  "sets": [
   {
    "id": "EB06",
@@ -340,6 +340,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/1e858dc3-fcdf-47bb-97a3-765d22ea61f2.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-027"
+    },
+    {
+     "id": "EB06-028",
+     "name": "Mr.Store",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/6b665f9e-6205-4e14-9cb2-09dfe4120a8a.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-028"
     },
     {
      "id": "EB06-033",
