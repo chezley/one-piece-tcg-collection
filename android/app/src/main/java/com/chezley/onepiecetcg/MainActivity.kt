@@ -7,6 +7,7 @@ import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
 import android.view.Menu
 import com.chezley.onepiecetcg.domain.Legal
+import com.chezley.onepiecetcg.domain.DeckUndo
 import com.chezley.onepiecetcg.domain.Shortcuts
 import com.chezley.onepiecetcg.navigation.KeyboardShortcuts
 import com.chezley.onepiecetcg.navigation.OnePieceDestination
@@ -83,6 +84,9 @@ class MainActivity : ComponentActivity() {
             val char = event.getUnicodeChar(0).takeIf { it > 0 }?.toChar()
             val action = Shortcuts.match(char, event.isCtrlPressed, event.isAltPressed, event.isMetaPressed)
             if (action != null && KeyboardShortcuts.send(action)) return true
+            // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y: undo / redo in the deck builder (domain/DeckUndo.kt).
+            val undo = DeckUndo.keyAction(char?.toString().orEmpty(), event.isCtrlPressed && !event.isMetaPressed, event.isShiftPressed, event.isAltPressed)
+            if (undo != null && KeyboardShortcuts.sendUndo(undo)) return true
         }
         return super.dispatchKeyEvent(event)
     }
@@ -92,7 +96,11 @@ class MainActivity : ComponentActivity() {
         super.onProvideKeyboardShortcuts(data, menu, deviceId)
         if (!AppGraph.get(applicationContext).settings.shortcutsEnabled.value) return
         val items = listOf(KeyboardShortcutInfo("Show shortcuts", KeyEvent.KEYCODE_SLASH, KeyEvent.META_CTRL_ON)) +
-            OnePieceDestination.entries.mapIndexed { index, tab -> KeyboardShortcutInfo(tab.label, KeyEvent.KEYCODE_1 + index, KeyEvent.META_CTRL_ON) }
+            OnePieceDestination.entries.mapIndexed { index, tab -> KeyboardShortcutInfo(tab.label, KeyEvent.KEYCODE_1 + index, KeyEvent.META_CTRL_ON) } +
+            listOf(
+                KeyboardShortcutInfo("Undo (deck builder)", KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON),
+                KeyboardShortcutInfo("Redo (deck builder)", KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON),
+            )
         data.add(KeyboardShortcutGroup(Legal.APP_NAME, items))
     }
 

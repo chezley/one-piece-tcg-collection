@@ -31,6 +31,10 @@ object Shortcuts {
             Shortcut("Close shortcuts", listOf("Esc")),
         )),
         ShortcutGroup("goto", "Go to", tabLabels.mapIndexed { index, tab -> Shortcut(tab, listOf("Ctrl", "${index + 1}")) }),
+        ShortcutGroup("deck", "Deck builder", listOf(
+            Shortcut("Undo", listOf("Ctrl", "Z")),
+            Shortcut("Redo", listOf("Ctrl", "Shift", "Z")),
+        )),
     )
 
     /** The groups with only the shortcuts whose label (or group title) contains the query; empty groups left out. */

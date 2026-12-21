@@ -110,6 +110,8 @@ button, input, select { font: inherit; color: inherit; }
 .page-header { display: flex; align-items: center; gap: 8px; min-height: 52px; margin-bottom: 8px; flex-wrap: wrap; }
 .page-header h1 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .page-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.undo-buttons { display: flex; gap: 2px; }
+.undo-buttons .btn { min-width: 34px; font-size: 1.05rem; }
 .loading { padding: 48px 0; text-align: center; color: var(--muted); }
 .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
 .empty h2 { text-transform: none; letter-spacing: 0; font-size: 1.15rem; color: var(--text); }

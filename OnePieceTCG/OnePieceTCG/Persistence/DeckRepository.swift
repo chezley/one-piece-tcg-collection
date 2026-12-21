@@ -61,6 +61,9 @@ protocol DeckRepository {
     func setArt(_ printingID: String, for card: Card, in deck: Deck) throws
     /// Moves one copy of `card` from its main art to `printingID` (delta 1) or back (-1), to mix arts.
     func stepArt(_ printingID: String, delta: Int, for card: Card, in deck: Deck) throws
+    /// Puts the deck's cards and arts back as they were (deck builder undo / redo, `DeckUndo`).
+    /// Not checked against the rules: it only restores what the deck held before.
+    func restore(cards: [String: Int], art: [String: String], artCopies: [String: Int], in deck: Deck) throws
     func deleteDeck(_ deck: Deck) throws
     /// Owned copies per printing ID (the card ID for the standard art) across
     /// all conditions (for Quick buy's "only cards I don't own").
@@ -236,6 +239,27 @@ final class SwiftDataDeckRepository: DeckRepository {
                                      count: deck.copies(of: card), printing: printingID, delta: delta)
         guard next != deck.artCopies else { return }
         deck.artCopies = next
+        deck.updatedAt = Date()
+        try modelContext.save()
+    }
+
+    func restore(cards: [String: Int], art: [String: String], artCopies: [String: Int], in deck: Deck) throws {
+        for entry in deck.entries {
+            if let count = cards[entry.cardID], count > 0 {
+                entry.quantity = count
+            } else {
+                deck.entries.removeAll { $0 === entry }
+                modelContext.delete(entry)
+            }
+        }
+        let existing = Set(deck.entries.map(\.cardID))
+        for (id, count) in cards.sorted(by: { $0.key < $1.key }) where count > 0 && !existing.contains(id) {
+            let entry = DeckEntry(cardID: id, quantity: count)
+            modelContext.insert(entry)
+            deck.entries.append(entry)
+        }
+        deck.art = art
+        deck.artCopies = artCopies
         deck.updatedAt = Date()
         try modelContext.save()
     }

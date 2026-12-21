@@ -39,6 +39,8 @@ interface Entry {
   handler: RefObject<PageKeyHandler>;
   /** Registered by an open modal (e.g. Test hand): the only handler that gets keys while it's open. */
   modal: boolean;
+  /** Also gets keys with Ctrl / ⌘ / Alt held (e.g. ⌘Z in the deck builder); other handlers never do. */
+  modifiers: boolean;
 }
 
 interface ShortcutPrefs {
@@ -121,15 +123,18 @@ export function ShortcutsProvider({ children }: { children: ReactNode }) {
  * typing in a field; page handlers never while a modal is open, and modal
  * handlers only then.
  */
-export function usePageKeys(handler: PageKeyHandler, { modal = false, enabled = true }: { modal?: boolean; enabled?: boolean } = {}) {
+export function usePageKeys(
+  handler: PageKeyHandler,
+  { modal = false, enabled = true, modifiers = false }: { modal?: boolean; enabled?: boolean; modifiers?: boolean } = {},
+) {
   const api = useContext(ShortcutsContext);
   const ref = useRef(handler);
   ref.current = handler;
   const register = api?.register;
   useEffect(() => {
     if (!register || !enabled) return;
-    return register({ handler: ref, modal });
-  }, [register, modal, enabled]);
+    return register({ handler: ref, modal, modifiers });
+  }, [register, modal, enabled, modifiers]);
 }
 
 function ShortcutsLayer({ stack, open, setOpen }: { stack: RefObject<Entry[]>; open: boolean; setOpen: (open: boolean) => void }) {
@@ -182,8 +187,8 @@ function ShortcutsLayer({ stack, open, setOpen }: { stack: RefObject<Entry[]>; o
       // Page handlers, newest first; while a modal is open only the modal's own (modals close themselves on Esc).
       const modalOpen = !!document.querySelector('[aria-modal="true"]');
       const pageKeys = () => {
-        if (typing || modifier) return;
-        const entries = [...(stack.current ?? [])].reverse().filter((en) => en.modal === modalOpen);
+        if (typing) return;
+        const entries = [...(stack.current ?? [])].reverse().filter((en) => en.modal === modalOpen && (!modifier || en.modifiers));
         if (entries.some((en) => en.handler.current?.(e))) e.preventDefault();
       };
       if (modalOpen) return pageKeys();

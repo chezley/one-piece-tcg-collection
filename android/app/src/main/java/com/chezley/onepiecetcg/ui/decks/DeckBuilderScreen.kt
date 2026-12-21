@@ -22,6 +22,11 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.ui.focus.onFocusChanged
+import com.chezley.onepiecetcg.domain.DeckUndo
+import com.chezley.onepiecetcg.navigation.KeyboardShortcuts
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
@@ -134,6 +139,14 @@ fun DeckBuilderScreen(
 
     LaunchedEffect(s.message) { s.message?.let { snackbar.showSnackbar(it); vm.showMessage(null) } }
 
+    // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y undo and redo (MainActivity → KeyboardShortcuts), except while a text field or dialog
+    // has the keys, so Ctrl+Z still undoes typing there.
+    var searchFocused by remember { mutableStateOf(false) }
+    val keysFree = !searchFocused && !renaming && artFor == null && tool == null
+    LaunchedEffect(keysFree) {
+        if (keysFree) KeyboardShortcuts.undoActions.collect { if (it == DeckUndo.KeyAction.UNDO) vm.undo() else vm.redo() }
+    }
+
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -142,6 +155,12 @@ fun DeckBuilderScreen(
                 title = { Text(s.deck?.name ?: "Deck", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                 actions = {
+                    IconButton(onClick = vm::undo, enabled = s.history.canUndo) {
+                        Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo")
+                    }
+                    IconButton(onClick = vm::redo, enabled = s.history.canRedo) {
+                        Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Redo")
+                    }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "Deck actions") }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -211,7 +230,7 @@ fun DeckBuilderScreen(
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Deck ($count)") })
                 }
             }
-            if (tab == 0) poolSection(vm, s, onOpenCard)
+            if (tab == 0) poolSection(vm, s, onOpenCard) { searchFocused = it }
             else deckSection(vm, s, lines, deckView, graph.settings::setDeckView, onOpenCard, onPickArt = { artFor = it })
         }
     }
@@ -278,7 +297,12 @@ private fun Header(vm: DeckBuilderViewModel, s: DeckBuilderUiState, count: Int, 
     }
 }
 
-private fun LazyListScope.poolSection(vm: DeckBuilderViewModel, s: DeckBuilderUiState, onOpenCard: (String) -> Unit) {
+private fun LazyListScope.poolSection(
+    vm: DeckBuilderViewModel,
+    s: DeckBuilderUiState,
+    onOpenCard: (String) -> Unit,
+    onSearchFocus: (Boolean) -> Unit,
+) {
     val pool = vm.filteredPool(s)
     item {
         Column(Modifier.padding(16.dp, 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -286,7 +310,7 @@ private fun LazyListScope.poolSection(vm: DeckBuilderViewModel, s: DeckBuilderUi
                 value = s.query, onValueChange = vm::setQuery, singleLine = true,
                 placeholder = { Text("Name, number or type") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { onSearchFocus(it.isFocused) },
             )
             ChipRow(CategoryFilter.entries, s.category, { it.title }, { vm.setCategory(it ?: CategoryFilter.ALL) })
             RarityChips(vm.poolRarities(s), s.rarities, vm::setRarities)
