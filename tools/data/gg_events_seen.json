@@ -1,13 +1,48 @@
 {
  "events": [
   {
+   "slug": "TAK%20Game's%20Melbourne%20Treasure%20Cup",
+   "name": "TAK Game's Melbourne Treasure Cup",
+   "date": "2026-12-20"
+  },
+  {
+   "slug": "PPG%20Events%20Monroeville%20Regionals",
+   "name": "PPG Events Monroeville Regionals",
+   "date": "2026-12-20"
+  },
+  {
    "slug": "Championship%2026-27%20Season%202%20Regional%20Finals%20%5BPH%5D%20",
    "name": "Championship 26-27 Season 2 Regional Finals [PH]",
    "date": "2026-12-19"
   },
   {
+   "slug": "BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Taiwan%20Flagship%20Battle%20EX%20",
+   "name": "BANDAI CARD GAMES Fest 26-27 in Taiwan Flagship Battle EX",
+   "date": "2026-12-19"
+  },
+  {
+   "slug": "%E5%86%A0%E8%BB%8D%E9%8C%A6%E6%A8%99%E8%B3%BD26-27%20Season%202%20%E5%8D%80%E5%9F%9F%E6%B1%BA%E8%B3%BD%20%5BTW%5D%20",
+   "name": "冠軍錦標賽26-27 Season 2 區域決賽 [TW]",
+   "date": "2026-12-19"
+  },
+  {
+   "slug": "Championship%2026-27%20Season%202%20Regional%20Finals%20%5BSG%5D%20",
+   "name": "Championship 26-27 Season 2 Regional Finals [SG]",
+   "date": "2026-12-18"
+  },
+  {
    "slug": "Championship%2026-27%20Season%202%20Regional%20Finals%20%5BMY%5D%20",
    "name": "Championship 26-27 Season 2 Regional Finals [MY]",
+   "date": "2026-12-18"
+  },
+  {
+   "slug": "BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Taiwan%20Championship2026%20-1on1%20",
+   "name": "BANDAI CARD GAMES Fest 26-27 in Taiwan Championship2026 -1on1",
+   "date": "2026-12-18"
+  },
+  {
+   "slug": "%E3%80%90December%E3%80%91Championship%2026-27%20Offline%20Regionals%20Season%202%20%5BOCE%5D%20TAK%20Games%20presents%20the%20One%20Piece%20Regional%20Championships%20in%20Melbourne%2C%20VIC",
+   "name": "【December】Championship 26-27 Offline Regionals Season 2 [OCE] TAK Games presents the One Piece Regional Championships in Melbourne, VIC",
    "date": "2026-12-18"
   },
   {
@@ -461,6 +496,11 @@
    "date": "2026-08-31"
   },
   {
+   "slug": "ChinoizeCup%20%23103",
+   "name": "ChinoizeCup #103",
+   "date": "2026-08-31"
+  },
+  {
    "slug": "Chinoize%20Cup%20Road%20To%20Utrecht%20Win-A-Case",
    "name": "Chinoize Cup Road To Utrecht Win-A-Case",
    "date": "2026-08-30"
@@ -491,6 +531,11 @@
    "date": "2026-08-24"
   },
   {
+   "slug": "ChinoizeCup%20%2399",
+   "name": "ChinoizeCup #99",
+   "date": "2026-08-19"
+  },
+  {
    "slug": "ChinoizeCup%20%2398",
    "name": "ChinoizeCup #98",
    "date": "2026-08-19"
@@ -504,6 +549,356 @@
    "slug": "iKailaCup%20OP17%20%231",
    "name": "iKailaCup OP17 #1",
    "date": "2026-08-16"
+  },
+  {
+   "slug": "PlayLATAM%2026-27%20Championship%20Latin%20American%20Finals",
+   "name": "PlayLATAM 26-27 Championship Latin American Finals",
+   "date": "2026-08-16"
+  },
+  {
+   "slug": "Magic%20Omen's%20Zagreb%20Regionals",
+   "name": "Magic Omen's Zagreb Regionals",
+   "date": "2026-08-16"
+  },
+  {
+   "slug": "Kyoto%20Championship%20Season%201",
+   "name": "Kyoto Championship Season 1",
+   "date": "2026-08-15"
+  },
+  {
+   "slug": "Carta%20Magica%20Calgary%20Treasure%20Cup",
+   "name": "Carta Magica Calgary Treasure Cup",
+   "date": "2026-08-15"
+  },
+  {
+   "slug": "Carta%20Magica%20Calgary%20Regionals",
+   "name": "Carta Magica Calgary Regionals",
+   "date": "2026-08-15"
+  },
+  {
+   "slug": "Egman%20Events'%20OP16%2BSTs%20Triple%20Win-A-Box",
+   "name": "Egman Events' OP16+STs Triple Win-A-Box",
+   "date": "2026-08-11"
+  },
+  {
+   "slug": "Play!TCG%20Oklahoma%20City%20Regionals",
+   "name": "Play!TCG Oklahoma City Regionals",
+   "date": "2026-08-09"
+  },
+  {
+   "slug": "Gen%20Con%20Regionals",
+   "name": "Gen Con Regionals",
+   "date": "2026-08-01"
+  },
+  {
+   "slug": "ChinoizeCup%20%2390",
+   "name": "ChinoizeCup #90",
+   "date": "2026-07-29"
+  },
+  {
+   "slug": "ChinoizeCup%20%2389",
+   "name": "ChinoizeCup #89",
+   "date": "2026-07-28"
+  },
+  {
+   "slug": "ChinoizeCup%20%2388",
+   "name": "ChinoizeCup #88",
+   "date": "2026-07-27"
+  },
+  {
+   "slug": "SangSang%20Events%20Puebla%20Treasure%20Cup%20%232",
+   "name": "SangSang Events Puebla Treasure Cup #2",
+   "date": "2026-07-26"
+  },
+  {
+   "slug": "SangSang%20Events%20Puebla%20Regional",
+   "name": "SangSang Events Puebla Regional",
+   "date": "2026-07-26"
+  },
+  {
+   "slug": "Top%20Cut%20Events'%20Peoria%20Treasure%20Cup",
+   "name": "Top Cut Events' Peoria Treasure Cup",
+   "date": "2026-07-25"
+  },
+  {
+   "slug": "Top%20Cut%20Events'%20Peoria%20Regionals",
+   "name": "Top Cut Events' Peoria Regionals",
+   "date": "2026-07-25"
+  },
+  {
+   "slug": "SangSang%20Events%20Puebla%20Treasure%20Cup%20%231",
+   "name": "SangSang Events Puebla Treasure Cup #1",
+   "date": "2026-07-25"
+  },
+  {
+   "slug": "ChinoizeCup%20%2387",
+   "name": "ChinoizeCup #87",
+   "date": "2026-07-22"
+  },
+  {
+   "slug": "ChinoizeCup%20%2386",
+   "name": "ChinoizeCup #86",
+   "date": "2026-07-22"
+  },
+  {
+   "slug": "Victory%20Road%20Utrecht%20Treasure%20Cup",
+   "name": "Victory Road Utrecht Treasure Cup",
+   "date": "2026-07-21"
+  },
+  {
+   "slug": "Victory%20Road%20Utrecht%20Regionals",
+   "name": "Victory Road Utrecht Regionals",
+   "date": "2026-07-21"
+  },
+  {
+   "slug": "Marine%20Day%20Season%201%20CS",
+   "name": "Marine Day Season 1 CS",
+   "date": "2026-07-21"
+  },
+  {
+   "slug": "ChinoizeCup%20%2385",
+   "name": "ChinoizeCup #85",
+   "date": "2026-07-20"
+  },
+  {
+   "slug": "Organized%20Play%20Events%20Wolverhampton%20Regionals",
+   "name": "Organized Play Events Wolverhampton Regionals",
+   "date": "2026-07-19"
+  },
+  {
+   "slug": "Hiroshima%20Season%201%20CS",
+   "name": "Hiroshima Season 1 CS",
+   "date": "2026-07-18"
+  },
+  {
+   "slug": "ChinoizeCup%20%23200",
+   "name": "ChinoizeCup #200",
+   "date": "2026-07-15"
+  },
+  {
+   "slug": "Fukuoka%20Season%201%20CS",
+   "name": "Fukuoka Season 1 CS",
+   "date": "2026-07-12"
+  },
+  {
+   "slug": "The%20Booster%20Box%20Virginia%20Treasure%20Cup",
+   "name": "The Booster Box Virginia Treasure Cup",
+   "date": "2026-07-11"
+  },
+  {
+   "slug": "noHeroes%20Bielefeld%20Treasure%20Cup",
+   "name": "noHeroes Bielefeld Treasure Cup",
+   "date": "2026-07-05"
+  },
+  {
+   "slug": "noHeroes%20Bielefeld%20Regionals",
+   "name": "noHeroes Bielefeld Regionals",
+   "date": "2026-07-05"
+  },
+  {
+   "slug": "Osaka%20Season%201%20CS",
+   "name": "Osaka Season 1 CS",
+   "date": "2026-07-05"
+  },
+  {
+   "slug": "ChinoizeCup%20%2378",
+   "name": "ChinoizeCup #78",
+   "date": "2026-07-01"
+  },
+  {
+   "slug": "ChinoizeCup%20%2377",
+   "name": "ChinoizeCup #77",
+   "date": "2026-06-30"
+  },
+  {
+   "slug": "ChinoizeCup%20%2376",
+   "name": "ChinoizeCup #76",
+   "date": "2026-06-29"
+  },
+  {
+   "slug": "PEC%20Occitania's%20Toulouse%20Regionals",
+   "name": "PEC Occitania's Toulouse Regionals",
+   "date": "2026-06-28"
+  },
+  {
+   "slug": "Unsung%20Events%20%2F%20Carta%20Magica's%20Toronto%20Treasure%20Cup",
+   "name": "Unsung Events / Carta Magica's Toronto Treasure Cup",
+   "date": "2026-06-27"
+  },
+  {
+   "slug": "Unsung%20Events%20%2F%20Carta%20Magica's%20Toronto%20Regional",
+   "name": "Unsung Events / Carta Magica's Toronto Regional",
+   "date": "2026-06-27"
+  },
+  {
+   "slug": "ChinoizeCup%20%2375",
+   "name": "ChinoizeCup #75",
+   "date": "2026-06-24"
+  },
+  {
+   "slug": "ChinoizeCup%20%2374",
+   "name": "ChinoizeCup #74",
+   "date": "2026-06-23"
+  },
+  {
+   "slug": "ChinoizeCup%20%2373",
+   "name": "ChinoizeCup #73",
+   "date": "2026-06-23"
+  },
+  {
+   "slug": "Top%20Cut%20Event's%20Sunday%20Treasure%20Cup",
+   "name": "Top Cut Event's Sunday Treasure Cup",
+   "date": "2026-06-21"
+  },
+  {
+   "slug": "Top%20Cut%20Event's%20Peoria%20Regional",
+   "name": "Top Cut Event's Peoria Regional",
+   "date": "2026-06-21"
+  },
+  {
+   "slug": "SangSang%20Event's%20Mexico%20City%20Regionals",
+   "name": "SangSang Event's Mexico City Regionals",
+   "date": "2026-06-21"
+  },
+  {
+   "slug": "Top%20Cut%20Events'%20Saturday%20Treasure%20Cup",
+   "name": "Top Cut Events' Saturday Treasure Cup",
+   "date": "2026-06-20"
+  },
+  {
+   "slug": "Miyagi%20Season%201%20CS",
+   "name": "Miyagi Season 1 CS",
+   "date": "2026-06-20"
+  },
+  {
+   "slug": "ChinoizeCup%20%2372",
+   "name": "ChinoizeCup #72",
+   "date": "2026-06-17"
+  },
+  {
+   "slug": "Egman%20Event's%20OP16%20Triple%20Win-A-Box",
+   "name": "Egman Event's OP16 Triple Win-A-Box",
+   "date": "2026-06-16"
+  },
+  {
+   "slug": "ChinoizeCup%20%2371",
+   "name": "ChinoizeCup #71",
+   "date": "2026-06-16"
+  },
+  {
+   "slug": "ChinoizeCup%20%2370",
+   "name": "ChinoizeCup #70",
+   "date": "2026-06-15"
+  },
+  {
+   "slug": "CoreTCG%20Los%20Angeles%20Regionals",
+   "name": "CoreTCG Los Angeles Regionals",
+   "date": "2026-06-14"
+  },
+  {
+   "slug": "401%20Games'%20Toronto%20Regionals",
+   "name": "401 Games' Toronto Regionals",
+   "date": "2026-06-14"
+  },
+  {
+   "slug": "ChinoizeCup%20%2369",
+   "name": "ChinoizeCup #69",
+   "date": "2026-06-10"
+  },
+  {
+   "slug": "ChinoizeCup%20%2368",
+   "name": "ChinoizeCup #68",
+   "date": "2026-06-09"
+  },
+  {
+   "slug": "ChinoizeCup%20%2367",
+   "name": "ChinoizeCup #67",
+   "date": "2026-06-08"
+  },
+  {
+   "slug": "Let's%20Play%20Games'%20Perth%20Regionals",
+   "name": "Let's Play Games' Perth Regionals",
+   "date": "2026-06-07"
+  },
+  {
+   "slug": "Gametrade%20Distribuzione's%20Lucca%20Regionals",
+   "name": "Gametrade Distribuzione's Lucca Regionals",
+   "date": "2026-06-07"
+  },
+  {
+   "slug": "Hokkaido%20Season%201%20CS",
+   "name": "Hokkaido Season 1 CS",
+   "date": "2026-06-06"
+  },
+  {
+   "slug": "ChinoizeCup%20%2366",
+   "name": "ChinoizeCup #66",
+   "date": "2026-06-04"
+  },
+  {
+   "slug": "ChinoizeCup%20%2365",
+   "name": "ChinoizeCup #65",
+   "date": "2026-06-02"
+  },
+  {
+   "slug": "ChinoizeCup%20%2364",
+   "name": "ChinoizeCup #64",
+   "date": "2026-06-01"
+  },
+  {
+   "slug": "Let's%20Play%20Games'%20Sydney%20Regionals",
+   "name": "Let's Play Games' Sydney Regionals",
+   "date": "2026-05-24"
+  },
+  {
+   "slug": "Gametrade%20Distribuzione's%20Venice%20Regionals",
+   "name": "Gametrade Distribuzione's Venice Regionals",
+   "date": "2026-05-24"
+  },
+  {
+   "slug": "SangSang's%20Merida%20Regional",
+   "name": "SangSang's Merida Regional",
+   "date": "2026-05-17"
+  },
+  {
+   "slug": "401%20Games'%20Toronto%20Sunday%20Treasure%20Cup",
+   "name": "401 Games' Toronto Sunday Treasure Cup",
+   "date": "2026-05-17"
+  },
+  {
+   "slug": "401%20Games'%20Toronto%20Regional",
+   "name": "401 Games' Toronto Regional",
+   "date": "2026-05-17"
+  },
+  {
+   "slug": "401%20Games'%20Toronto%20Saturday%20Treasure%20Cup",
+   "name": "401 Games' Toronto Saturday Treasure Cup",
+   "date": "2026-05-16"
+  },
+  {
+   "slug": "%5BENG%20OP15.5%5D%20401%20Games%E2%80%99%20Toronto%20Regionals",
+   "name": "[ENG OP15.5] 401 Games’ Toronto Regionals",
+   "date": "2026-05-16"
+  },
+  {
+   "slug": "Victory%20Road%20Barcelona%20Regionals",
+   "name": "Victory Road Barcelona Regionals",
+   "date": "2026-05-10"
+  },
+  {
+   "slug": "TAK%20Games%E2%80%99%20Brisbane%20Regionals",
+   "name": "TAK Games’ Brisbane Regionals",
+   "date": "2026-05-10"
+  },
+  {
+   "slug": "%5BENG%20EB03%5D%20CoreTCG%20Pomona%20Regionals",
+   "name": "[ENG EB03] CoreTCG Pomona Regionals",
+   "date": "2026-03-29"
+  },
+  {
+   "slug": "%5BENG%20EB03%5D%20Play!TCG%20Mesquite%20Regionals",
+   "name": "[ENG EB03] Play!TCG Mesquite Regionals",
+   "date": "2026-03-22"
   }
  ]
 }
