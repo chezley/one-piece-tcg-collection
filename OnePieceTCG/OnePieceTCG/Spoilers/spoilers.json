@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-21T09:44:32Z",
+ "generatedAt": "2026-12-22T09:34:09Z",
  "sets": [
   {
    "id": "EB06",
@@ -400,6 +400,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/ccc2730b-ddee-4691-babd-89b5a0629d2f.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-034"
+    },
+    {
+     "id": "EB06-035",
+     "name": "Silvers Rayleigh",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Purple"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/15b1a6fc-8612-4815-b31f-90c31846617c.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-035"
     },
     {
      "id": "EB06-036",
