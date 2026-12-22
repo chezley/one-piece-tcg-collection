@@ -35,9 +35,13 @@ import {
 } from '../lib/banList';
 import { ROTATION_URL } from '../lib/rotation';
 import { CREDITS } from '../lib/legal';
+import { canRedo, canUndo, EMPTY_HISTORY, recordChange, redo, sameSnapshot, snapshotOf, undo, undoKey, type DeckSnapshot, type UndoHistory } from '../lib/deckUndo';
+import { modKey, platformOf } from '../lib/shortcuts';
 import { Credit } from './LegalPages';
 
 type CategoryFilter = 'All' | 'Character' | 'Event' | 'Stage';
+
+const platform = platformOf(typeof navigator === 'undefined' ? '' : navigator.userAgent);
 
 /** How the deck column shows the deck: a compact grid of pictures (fits a whole deck on screen) or detailed rows. */
 type DeckView = 'grid' | 'list';
@@ -199,6 +203,51 @@ export function DeckBuilderPage() {
     setTestingHand(true);
     return true;
   });
+
+  // Undo / redo (⌘Z, ⌘⇧Z or Ctrl+Y, and the header buttons): what each change of cards or arts
+  // actually did to this deck (lib/deckUndo.ts), kept while the builder is open.
+  const [history, setHistory] = useState<UndoHistory>(EMPTY_HISTORY);
+  const snapshot = useMemo(() => (deck ? snapshotOf(deck) : null), [deck]);
+  const seen = useRef<DeckSnapshot | null>(null);
+  /** Why the deck is about to change: an edit made here (recorded), an undo / redo (not), else it changed elsewhere. */
+  const pending = useRef<'edit' | 'restore' | null>(null);
+  useEffect(() => {
+    setHistory(EMPTY_HISTORY);
+    seen.current = null;
+  }, [id]);
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = snapshot;
+    const cause = pending.current;
+    pending.current = null;
+    if (!before || !snapshot || sameSnapshot(before, snapshot)) return;
+    if (cause === 'edit') setHistory((h) => recordChange(h, before, snapshot));
+    // Changed on another device or tab: undoing past it would throw that change away.
+    else if (cause === null) setHistory(EMPTY_HISTORY);
+  }, [snapshot]);
+  const edit = (change: () => void) => {
+    pending.current = 'edit';
+    change();
+  };
+  const step = (kind: 'undo' | 'redo'): boolean => {
+    if (!deck || !snapshot) return false;
+    const next = kind === 'undo' ? undo(history, snapshot) : redo(history, snapshot);
+    if (!next) return false;
+    pending.current = 'restore';
+    setHistory(next.history);
+    updateDeck(deck.id, { cards: next.restore.cards, art: next.restore.art, artCopies: next.restore.artCopies });
+    setError(kind === 'undo' ? 'Undone.' : 'Redone.');
+    return true;
+  };
+  usePageKeys(
+    (e) => {
+      const mod = platform === 'mac' ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
+      const kind = undoKey(e.key, mod, e.shiftKey, e.altKey);
+      return kind ? step(kind) : false;
+    },
+    { modifiers: true },
+  );
+
   const deckCardIds = deck ? Object.keys(deck.cards).join(',') : '';
   useEffect(() => {
     setCardTrail([...new Set([...filteredPool.map((c) => c.id), ...deckCardIds.split(',').filter(Boolean)])]);
@@ -235,7 +284,10 @@ export function DeckBuilderPage() {
   // Competitive (tournament) decks refuse banned and rotated-out cards (addToDeck says why); casual decks add them with a notice.
   const add = (card: Card, copies = 1) => {
     const newBans = bansAddedBy(card.id, deck.leaderId, Object.keys(deck.cards));
-    setError(addToDeck(deck.id, card, copies) ?? banNotice(newBans));
+    pending.current = 'edit';
+    const refusal = addToDeck(deck.id, card, copies);
+    if (refusal) pending.current = null;
+    setError(refusal ?? banNotice(newBans));
   };
   const switchFormat = () => {
     const refusal = formatChangeRefusal(otherFormat, deck.leaderId, Object.keys(deck.cards));
@@ -244,7 +296,7 @@ export function DeckBuilderPage() {
     setError(`Moved to ${DECK_FORMAT_NAMES[otherFormat]} decks.`);
   };
   const remove = (card: Card, copies = 1) => {
-    removeFromDeck(deck.id, card.id, copies);
+    edit(() => removeFromDeck(deck.id, card.id, copies));
     setError(null);
   };
   const canAdd = (card: Card) =>
@@ -277,6 +329,14 @@ export function DeckBuilderPage() {
   return (
     <div className="page builder">
       <PageHeader title={deck.name} back={<BackButton />}>
+        <div className="undo-buttons" role="group" aria-label="Undo and redo">
+          <button type="button" className="btn ghost small" onClick={() => step('undo')} disabled={!canUndo(history)} aria-label="Undo" title={`Undo (${modKey(platform)}${platform === 'mac' ? '' : '+'}Z)`} aria-keyshortcuts={platform === 'mac' ? 'Meta+Z' : 'Control+Z'}>
+            ↶
+          </button>
+          <button type="button" className="btn ghost small" onClick={() => step('redo')} disabled={!canRedo(history)} aria-label="Redo" title={platform === 'mac' ? 'Redo (⌘⇧Z)' : 'Redo (Ctrl+Y)'} aria-keyshortcuts={platform === 'mac' ? 'Meta+Shift+Z' : 'Control+Y'}>
+            ↷
+          </button>
+        </div>
         <ActionMenu label="Deck actions">
           <button type="button" className="btn ghost small" onClick={() => {
             const name = window.prompt('Deck name', deck.name);
@@ -430,10 +490,10 @@ export function DeckBuilderPage() {
           count={artFor.id === leader?.id ? 1 : deck.cards[artFor.id] ?? 0}
           onClose={() => setArtFor(null)}
           onPick={(printing) => {
-            setDeckArt(deck.id, artFor.id, printing);
+            edit(() => setDeckArt(deck.id, artFor.id, printing));
             setArtFor(null);
           }}
-          onStep={(printing, delta) => stepDeckArt(deck.id, artFor, printing, delta)}
+          onStep={(printing, delta) => edit(() => stepDeckArt(deck.id, artFor, printing, delta))}
         />
       )}
 

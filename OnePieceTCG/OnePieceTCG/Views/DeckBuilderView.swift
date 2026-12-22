@@ -69,28 +69,39 @@ struct DeckBuilderView: View {
             if !text.isEmpty { tab = .pool }
         }
         .toolbar {
-            Menu {
-                Button("Rename…") {
-                    newName = model.deck.name
-                    isRenaming = true
-                }
-                Button("Move to \(model.format.other.name)") { model.switchFormat() }
-                Button("Quick buy · \(market.name)", action: quickBuy)
-                    .disabled(model.leader == nil && model.deckCards.isEmpty)
-                Button("Test hand") { isTestingHand = true }
-                    .disabled(model.deckCards.isEmpty)
-                Button("Matchup prep") { isPrepping = true }
-                    .disabled(model.leader == nil)
-                Button("Share as image") { isSharingImage = true }
-                    .disabled(model.leader == nil && model.deckCards.isEmpty)
-                // Health check and tournament comparison are for Competitive decks only (owner's call), as on the website.
-                if model.format == .tournament {
-                    Button("Health check") { isCheckingHealth = true }
+            // Undo / redo of card and art changes (DeckUndo), with ⌘Z / ⌘⇧Z on a hardware keyboard, as on the website and Android.
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
+                    .keyboardShortcut("z", modifiers: .command)
+                    .disabled(!model.canUndo)
+                Button { model.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
+                    .keyboardShortcut("z", modifiers: [.command, .shift])
+                    .disabled(!model.canRedo)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button("Rename…") {
+                        newName = model.deck.name
+                        isRenaming = true
+                    }
+                    Button("Move to \(model.format.other.name)") { model.switchFormat() }
+                    Button("Quick buy · \(market.name)", action: quickBuy)
+                        .disabled(model.leader == nil && model.deckCards.isEmpty)
+                    Button("Test hand") { isTestingHand = true }
                         .disabled(model.deckCards.isEmpty)
-                    Button("Compare with tournament lists") { isComparing = true }
+                    Button("Matchup prep") { isPrepping = true }
                         .disabled(model.leader == nil)
-                }
-            } label: { Image(systemName: "ellipsis.circle") }
+                    Button("Share as image") { isSharingImage = true }
+                        .disabled(model.leader == nil && model.deckCards.isEmpty)
+                    // Health check and tournament comparison are for Competitive decks only (owner's call), as on the website.
+                    if model.format == .tournament {
+                        Button("Health check") { isCheckingHealth = true }
+                            .disabled(model.deckCards.isEmpty)
+                        Button("Compare with tournament lists") { isComparing = true }
+                            .disabled(model.leader == nil)
+                    }
+                } label: { Image(systemName: "ellipsis.circle") }
+            }
         }
         // Deck names are unique (DeckNames): a taken or empty name is refused with a message, as on the website and Android.
         .alert("Rename deck", isPresented: $isRenaming) {

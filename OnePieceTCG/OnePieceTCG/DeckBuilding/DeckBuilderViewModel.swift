@@ -192,12 +192,12 @@ final class DeckBuilderViewModel {
     /// still be added, with a notice (as on the website).
     func add(_ card: Card, copies: Int = 1) {
         let newBans = BanList.bansAdded(by: card.id, leaderID: leader?.id, cardIDs: Array(counts.keys))
-        perform { try repository.addCopies(copies, of: card, to: deck) }
+        recorded { try repository.addCopies(copies, of: card, to: deck) }
         if errorMessage == nil { errorMessage = banNotice(newBans) }
     }
 
     func remove(_ card: Card, copies: Int = 1) {
-        perform { try repository.removeCopies(copies, of: card, from: deck) }
+        recorded { try repository.removeCopies(copies, of: card, from: deck) }
     }
 
     // MARK: - Art and Quick buy
@@ -215,12 +215,12 @@ final class DeckBuilderViewModel {
 
     /// Plays every copy of `card` in `printingID`.
     func setArt(_ printingID: String, for card: Card) {
-        perform { try repository.setArt(printingID, for: card, in: deck) }
+        recorded { try repository.setArt(printingID, for: card, in: deck) }
     }
 
     /// Moves one copy of `card` from its main art to `printingID` (delta 1) or back (-1).
     func stepArt(_ printingID: String, delta: Int, for card: Card) {
-        perform { try repository.stepArt(printingID, delta: delta, for: card, in: deck) }
+        recorded { try repository.stepArt(printingID, delta: delta, for: card, in: deck) }
     }
 
     func canStepArt(_ printingID: String, delta: Int, for card: Card) -> Bool {
@@ -236,6 +236,40 @@ final class DeckBuilderViewModel {
             cards: deckCards.map { (card: $0.card, split: artSplit(of: $0.card)) },
             owned: owned
         )
+    }
+
+    // MARK: - Undo / redo
+
+    /// What each change of cards or arts actually did to the deck (`DeckUndo`), kept while the builder is open.
+    private(set) var history = DeckUndo.History()
+
+    var canUndo: Bool { history.canUndo }
+    var canRedo: Bool { history.canRedo }
+
+    /// Undoes the last change (⌘Z); does nothing with nothing to undo.
+    func undo() {
+        guard let step = DeckUndo.undo(history, current: DeckUndo.snapshot(of: deck)) else { return }
+        restore(step, message: "Undone.")
+    }
+
+    /// Redoes the last undone change (⌘⇧Z); does nothing with nothing to redo.
+    func redo() {
+        guard let step = DeckUndo.redo(history, current: DeckUndo.snapshot(of: deck)) else { return }
+        restore(step, message: "Redone.")
+    }
+
+    private func restore(_ step: DeckUndo.Step, message: String) {
+        perform { try repository.restore(cards: step.restore.cards, art: step.restore.art, artCopies: step.restore.artCopies, in: deck) }
+        guard errorMessage == nil else { return }
+        history = step.history
+        errorMessage = message
+    }
+
+    /// Runs a change and records what it actually did (an add can be capped or refused by the rules).
+    private func recorded(_ action: () throws -> Void) {
+        let before = DeckUndo.snapshot(of: deck)
+        perform(action)
+        history = DeckUndo.record(history, before: before, after: DeckUndo.snapshot(of: deck))
     }
 
     private func perform(_ action: () throws -> Void) {

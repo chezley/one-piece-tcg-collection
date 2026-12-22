@@ -25,6 +25,7 @@ import com.chezley.onepiecetcg.domain.CardSearch
 import com.chezley.onepiecetcg.domain.DeckRuleViolation
 import com.chezley.onepiecetcg.domain.DeckImage
 import com.chezley.onepiecetcg.domain.DeckRules
+import com.chezley.onepiecetcg.domain.DeckUndo
 import com.chezley.onepiecetcg.domain.LeaderPlayRates
 import com.chezley.onepiecetcg.domain.PlayRateStore
 import com.chezley.onepiecetcg.domain.Printings
@@ -34,6 +35,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 enum class CategoryFilter(val title: String) { ALL("All"), CHARACTER("Character"), EVENT("Event"), STAGE("Stage") }
 
@@ -52,6 +55,8 @@ data class DeckBuilderUiState(
     /** Cards without a play rate are hidden by default when the Leader has data. */
     val showUnplayed: Boolean = false,
     val message: String? = null,
+    /** Undo / redo of card and art changes ([DeckUndo]), kept while the builder is open. */
+    val history: DeckUndo.History = DeckUndo.History(),
 )
 
 /**
@@ -186,16 +191,50 @@ class DeckBuilderViewModel(
         val s = _state.value
         val newBans = BanList.bansAdded(card.id, s.leader?.id, s.deck?.cards?.keys.orEmpty())
         perform(notice = BanList.violationLabel(newBans)?.let { label -> "$label: " + newBans.joinToString(" ") { describe(it, s) } }) {
-            decks.addCopies(deckId, card, copies)
+            recorded { decks.addCopies(deckId, card, copies) }
         }
     }
-    fun remove(card: Card, copies: Int = 1) = perform { decks.removeCopies(deckId, card, copies) }
+    fun remove(card: Card, copies: Int = 1) = perform { recorded { decks.removeCopies(deckId, card, copies) } }
 
     /** Plays every copy of [card] in [printingId]. */
-    fun setArt(card: Card, printingId: String) = perform { decks.setArt(deckId, card, printingId) }
+    fun setArt(card: Card, printingId: String) = perform { recorded { decks.setArt(deckId, card, printingId) } }
 
     /** Moves one copy of [card] from its main art to [printingId] (delta 1) or back (-1). */
-    fun stepArt(card: Card, printingId: String, delta: Int) = perform { decks.stepArt(deckId, card, printingId, delta) }
+    fun stepArt(card: Card, printingId: String, delta: Int) = perform { recorded { decks.stepArt(deckId, card, printingId, delta) } }
+
+    // Undo / redo (Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y, and the top bar buttons)
+
+    /** One change or undo at a time, so each records the deck exactly before and after it. */
+    private val editing = Mutex()
+
+    private suspend fun snapshot(): DeckUndo.Snapshot? =
+        decks.deck(deckId)?.let { DeckUndo.snapshot(it.cards, it.art, it.artCopies) }
+
+    /** Runs a change and records what it actually did (an add can be capped or refused by the rules). */
+    private suspend fun recorded(action: suspend () -> Unit) = editing.withLock {
+        val before = snapshot()
+        action()
+        val after = snapshot()
+        if (before != null && after != null) _state.update { it.copy(history = DeckUndo.record(it.history, before, after)) }
+    }
+
+    /** Undoes the last change; does nothing with nothing to undo. */
+    fun undo() = step(undo = true)
+
+    /** Redoes the last undone change; does nothing with nothing to redo. */
+    fun redo() = step(undo = false)
+
+    private fun step(undo: Boolean) {
+        viewModelScope.launch {
+            editing.withLock {
+                val current = snapshot() ?: return@withLock
+                val history = _state.value.history
+                val step = (if (undo) DeckUndo.undo(history, current) else DeckUndo.redo(history, current)) ?: return@withLock
+                decks.restore(deckId, step.restore.cards, step.restore.art, step.restore.artCopies)
+                _state.update { it.copy(history = step.history, message = if (undo) "Undone." else "Redone.") }
+            }
+        }
+    }
 
     /** How the deck's copies of [card] split across its arts. */
     fun artSplit(card: Card, s: DeckBuilderUiState = _state.value): List<ArtCopies> = s.deck?.artSplit(card).orEmpty()
