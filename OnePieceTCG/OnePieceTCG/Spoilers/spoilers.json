@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T09:34:09Z",
+ "generatedAt": "2026-12-23T10:55:39Z",
  "sets": [
   {
    "id": "EB06",
@@ -529,6 +529,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/2151e36c-8ef7-4047-b5f3-9f583c16424a.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-045"
+    },
+    {
+     "id": "EB06-046",
+     "name": "Brook",
+     "rarity": "C",
+     "category": "Character",
+     "colors": [
+      "Black"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/bfed9834-0b1b-48b3-a111-cd7fd30f40df.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-046"
     },
     {
      "id": "EB06-047",
