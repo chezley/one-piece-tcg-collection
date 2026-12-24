@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T03:42:52Z",
+ "generatedAt": "2026-12-24T11:57:08Z",
  "sets": [
   {
    "id": "EB06",
@@ -168,6 +168,29 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/e2558ecd-2799-4720-ac3b-bf195ab3a49b.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-009"
+    },
+    {
+     "id": "EB06-011",
+     "name": "You’re putting your life on the line by pointing that at me",
+     "rarity": "?",
+     "category": "Event",
+     "colors": [
+      "Red"
+     ],
+     "cost": 6,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [
+      "East Blue",
+      "Red-Haired Pirates"
+     ],
+     "effect": "[Main] If your Leader has the {Red-Haired Pirates} type, give up to 2 of your opponent's Characters −5000 power during this turn. Then, trash up to 1 of your opponent's Characters with 2000 power or less.",
+     "trigger": "Draw 2 cards and trash 1 card from your hand.",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/82385cfc-68ae-48ce-81ed-fe82d118ffe4.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-011"
     },
     {
      "id": "EB06-013",
@@ -704,6 +727,29 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/e76b8e3f-713a-4547-9a5e-9de9c97c2549.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-058"
+    },
+    {
+     "id": "EB06-062",
+     "name": "Grand Line, Here We Come!!",
+     "rarity": "?",
+     "category": "Event",
+     "colors": [
+      "Yellow"
+     ],
+     "cost": 1,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [
+      "East Blue",
+      "Straw Hat Crew"
+     ],
+     "effect": "[Main] Look at 5 cards from the top of your deck, reveal up to 1 card with a cost of 6 or more, and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
+     "trigger": "Activate this card’s [Main] effect.",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/978e3b15-17bb-40be-8e14-4ce166de7833.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-062"
     }
    ],
    "reveals": []
