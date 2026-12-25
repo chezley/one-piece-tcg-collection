@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T11:57:08Z",
+ "generatedAt": "2026-12-25T06:58:44Z",
  "sets": [
   {
    "id": "EB06",
@@ -105,6 +105,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/9c070ebf-4d9c-4b67-886c-25a82938592d.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-003"
+    },
+    {
+     "id": "EB06-004",
+     "name": "Higuma",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/df598e78-4706-4aa0-a9a4-6aff9548238f.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-004"
     },
     {
      "id": "EB06-007",
