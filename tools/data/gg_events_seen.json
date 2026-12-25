@@ -12,22 +12,22 @@
   },
   {
    "slug": "TAK%20Game's%20Melbourne%20Treasure%20Cup",
-   "name": "TAK Game's Melbourne Treasure Cup",
+   "name": "Melbourne Treasure Cup",
    "date": "2026-12-20"
   },
   {
    "slug": "PPG%20Events%20Monroeville%20Regionals",
-   "name": "PPG Events Monroeville Regionals",
+   "name": "Monroeville Regional",
    "date": "2026-12-20"
   },
   {
    "slug": "Championship%2026-27%20Season%202%20Regional%20Finals%20%5BPH%5D%20",
-   "name": "Championship 26-27 Season 2 Regional Finals [PH]",
+   "name": "Philippines Regional Finals",
    "date": "2026-12-19"
   },
   {
    "slug": "BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Taiwan%20Flagship%20Battle%20EX%20",
-   "name": "BANDAI CARD GAMES Fest 26-27 in Taiwan Flagship Battle EX",
+   "name": "Taiwan Flagship EX",
    "date": "2026-12-19"
   },
   {
@@ -37,22 +37,22 @@
   },
   {
    "slug": "Championship%2026-27%20Season%202%20Regional%20Finals%20%5BSG%5D%20",
-   "name": "Championship 26-27 Season 2 Regional Finals [SG]",
+   "name": "Singapore Regional Finals",
    "date": "2026-12-18"
   },
   {
    "slug": "Championship%2026-27%20Season%202%20Regional%20Finals%20%5BMY%5D%20",
-   "name": "Championship 26-27 Season 2 Regional Finals [MY]",
+   "name": "Malaysia Regional Finals",
    "date": "2026-12-18"
   },
   {
    "slug": "BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Taiwan%20Championship2026%20-1on1%20",
-   "name": "BANDAI CARD GAMES Fest 26-27 in Taiwan Championship2026 -1on1",
+   "name": "Taipei CS",
    "date": "2026-12-18"
   },
   {
    "slug": "%E3%80%90December%E3%80%91Championship%2026-27%20Offline%20Regionals%20Season%202%20%5BOCE%5D%20TAK%20Games%20presents%20the%20One%20Piece%20Regional%20Championships%20in%20Melbourne%2C%20VIC",
-   "name": "【December】Championship 26-27 Offline Regionals Season 2 [OCE] TAK Games presents the One Piece Regional Championships in Melbourne, VIC",
+   "name": "Melbourne Regional",
    "date": "2026-12-18"
   },
   {
@@ -67,7 +67,7 @@
   },
   {
    "slug": "Versus%20Games'%20Kissimmee%20Regionals",
-   "name": "Versus Games' Kissimmee Regionals",
+   "name": "Kissimmee Regional",
    "date": "2026-12-13"
   },
   {
@@ -77,22 +77,22 @@
   },
   {
    "slug": "Bandai%20Card%20Games%20Fest%2026-27%20Kuala%20Lumpur%20Championship%202026%20-1on1%20",
-   "name": "Bandai Card Games Fest 26-27 Kuala Lumpur Championship 2026 -1on1",
+   "name": "Kuala Lumpur CS",
    "date": "2026-12-12"
   },
   {
    "slug": "%E3%83%81%E3%83%A3%E3%83%B3%E3%83%94%E3%82%AA%E3%83%B3%E3%82%B7%E3%83%83%E3%83%9726-27%20Season%202%20%E3%82%A8%E3%83%AA%E3%82%A2%E5%A4%A7%E4%BC%9A%20%E5%BA%83%E5%B3%B6%E4%BC%9A%E5%A0%B4",
-   "name": "チャンピオンシップ26-27 Season 2 エリア大会 広島会場",
+   "name": "Hiroshima CS",
    "date": "2026-12-12"
   },
   {
    "slug": "Bandai%20Card%20Games%20Fest%2026-27%20Kuala%20Lumpur%20Flagship%20Battle%20EX%20",
-   "name": "Bandai Card Games Fest 26-27 Kuala Lumpur Flagship Battle EX",
+   "name": "Kuala Lumpur Flagship EX",
    "date": "2026-12-11"
   },
   {
    "slug": "%E3%80%90December%E3%80%91Championship%2026-27%20Regionals%20Season%202%20%5BNA%5D%20Carta%20Magica%20-%20One%20Piece%20-%20Montreal%20Regionals%20-%20December%2012%2C%202026",
-   "name": "【December】Championship 26-27 Regionals Season 2 [NA] Carta Magica - One Piece - Montreal Regionals - December 12, 2026",
+   "name": "Montréal Regional",
    "date": "2026-12-11"
   },
   {
@@ -112,17 +112,17 @@
   },
   {
    "slug": "Top%20Cut%20Event's%20Peoria%20Treasure%20Cup",
-   "name": "Top Cut Event's Peoria Treasure Cup",
+   "name": "Peoria Treasure Cup",
    "date": "2026-12-06"
   },
   {
    "slug": "Top%20Cut%20Event's%20Peoria%20Regionals",
-   "name": "Top Cut Event's Peoria Regionals",
+   "name": "Peoria Regional",
    "date": "2026-12-06"
   },
   {
    "slug": "Olli-Baba's%20Utrecht%20Treasure%20Cup",
-   "name": "Olli-Baba's Utrecht Treasure Cup",
+   "name": "Utrecht Treasure Cup",
    "date": "2026-12-06"
   },
   {
@@ -132,12 +132,12 @@
   },
   {
    "slug": "BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Singapore%20Championship2026%20-1on1%20",
-   "name": "BANDAI CARD GAMES Fest 26-27 in Singapore Championship2026 -1on1",
+   "name": "Singapore CS",
    "date": "2026-12-05"
   },
   {
    "slug": "Flagship%20Battle%20EX%20in%20BANDAI%20CARD%20GAMES%20Fest%2026-27%20in%20Singapore%20",
-   "name": "Flagship Battle EX in BANDAI CARD GAMES Fest 26-27 in Singapore",
+   "name": "Singapore Flagship EX",
    "date": "2026-12-04"
   },
   {
