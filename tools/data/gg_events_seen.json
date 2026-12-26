@@ -1,6 +1,11 @@
 {
  "events": [
   {
+   "slug": "ChinoizeCup%20%23153",
+   "name": "ChinoizeCup #153",
+   "date": "2026-12-23"
+  },
+  {
    "slug": "ChinoizeCup%20%23152",
    "name": "ChinoizeCup #152",
    "date": "2026-12-22"
@@ -221,6 +226,11 @@
    "date": "2026-11-23"
   },
   {
+   "slug": "Extra%20Championship%2026-27%20Season%202%20Regional%20Finals%20%5BPH%5D%20Extra%20Championship%2026-27%20Season%202%20Regional%20Finals%20%5BPH%5D",
+   "name": "Extra Championship 26-27 Season 2 Regional Finals [PH] Extra Championship 26-27 Season 2 Regional Finals [PH]",
+   "date": "2026-11-20"
+  },
+  {
    "slug": "%E3%80%90November%E3%80%91Championship%2026-27%20Regionals%20Season%202%20%5BEU%5D%20OPE%20One%20Piece%20Regional%20Championships%20-%20Bristol%2021st%2F22nd%20November%202026",
    "name": "【November】Championship 26-27 Regionals Season 2 [EU] OPE One Piece Regional Championships - Bristol 21st/22nd November 2026",
    "date": "2026-11-20"
@@ -269,6 +279,16 @@
    "slug": "Aichi%20Area%20Tournament",
    "name": "Aichi Area Tournament",
    "date": "2026-11-08"
+  },
+  {
+   "slug": "Extra%20Championship%2026-27%20Season%202%20Regional%20Finals%20%5BSG%5D%20",
+   "name": "Extra Championship 26-27 Season 2 Regional Finals [SG]",
+   "date": "2026-11-07"
+  },
+  {
+   "slug": "Championship%2026-27%20Season%202%20Regional%20Finals%20%5BID%5D%20",
+   "name": "Championship 26-27 Season 2 Regional Finals [ID]",
+   "date": "2026-11-06"
   },
   {
    "slug": "Egman%20Events%20EB05%20Triple%20Win-A-Box",
@@ -616,6 +636,11 @@
    "date": "2026-07-27"
   },
   {
+   "slug": "Sofia%20Treasure%20Cup",
+   "name": "Sofia Treasure Cup",
+   "date": "2026-07-26"
+  },
+  {
    "slug": "SangSang%20Events%20Puebla%20Treasure%20Cup%20%232",
    "name": "SangSang Events Puebla Treasure Cup #2",
    "date": "2026-07-26"
@@ -633,6 +658,11 @@
   {
    "slug": "Top%20Cut%20Events'%20Peoria%20Regionals",
    "name": "Top Cut Events' Peoria Regionals",
+   "date": "2026-07-25"
+  },
+  {
+   "slug": "Sofia%20Regional",
+   "name": "Sofia Regional",
    "date": "2026-07-25"
   },
   {
@@ -669,6 +699,11 @@
    "slug": "ChinoizeCup%20%2385",
    "name": "ChinoizeCup #85",
    "date": "2026-07-20"
+  },
+  {
+   "slug": "Wolverhampton%20Treasure%20Cup",
+   "name": "Wolverhampton Treasure Cup",
+   "date": "2026-07-19"
   },
   {
    "slug": "Organized%20Play%20Events%20Wolverhampton%20Regionals",
@@ -724,6 +759,11 @@
    "slug": "ChinoizeCup%20%2376",
    "name": "ChinoizeCup #76",
    "date": "2026-06-29"
+  },
+  {
+   "slug": "Toulouse%20Treasure%20Cup",
+   "name": "Toulouse Treasure Cup",
+   "date": "2026-06-28"
   },
   {
    "slug": "PEC%20Occitania's%20Toulouse%20Regionals",
@@ -901,14 +941,219 @@
    "date": "2026-05-10"
   },
   {
+   "slug": "noHeroes%20Warsaw%20Regionals",
+   "name": "noHeroes Warsaw Regionals",
+   "date": "2026-05-03"
+  },
+  {
+   "slug": "Warsaw%20Treasure%20Cup",
+   "name": "Warsaw Treasure Cup",
+   "date": "2026-05-03"
+  },
+  {
+   "slug": "CCG%20Eventos%20S%C3%A3o%20Paulo%20Regional",
+   "name": "CCG Eventos São Paulo Regional",
+   "date": "2026-05-03"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2345",
+   "name": "Chinoize Cup 2026 #45",
+   "date": "2026-04-15"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2344",
+   "name": "Chinoize Cup 2026 #44",
+   "date": "2026-04-14"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2343",
+   "name": "Chinoize Cup 2026 #43",
+   "date": "2026-04-13"
+  },
+  {
+   "slug": "PEC%20Occitania%20Lille%20Regionals",
+   "name": "PEC Occitania Lille Regionals",
+   "date": "2026-04-12"
+  },
+  {
+   "slug": "Lille%20Treasure%20Cup",
+   "name": "Lille Treasure Cup",
+   "date": "2026-04-12"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2342",
+   "name": "Chinoize Cup 2026 #42",
+   "date": "2026-04-08"
+  },
+  {
+   "slug": "Egman%20Events%20OP15%20Triple%20Win-A-Box",
+   "name": "Egman Events OP15 Triple Win-A-Box",
+   "date": "2026-04-07"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2341",
+   "name": "Chinoize Cup 2026 #41",
+   "date": "2026-04-07"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2340",
+   "name": "Chinoize Cup 2026 #40",
+   "date": "2026-04-06"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2339",
+   "name": "Chinoize Cup 2026 #39",
+   "date": "2026-04-01"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2338",
+   "name": "Chinoize Cup 2026 #38",
+   "date": "2026-03-31"
+  },
+  {
+   "slug": "CoreTCG%20Pomona%20Treasure%20Cup",
+   "name": "CoreTCG Pomona Treasure Cup",
+   "date": "2026-03-30"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2337",
+   "name": "Chinoize Cup 2026 #37",
+   "date": "2026-03-30"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2336",
+   "name": "Chinoize Cup 2026 #36",
+   "date": "2026-03-30"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2335",
+   "name": "Chinoize Cup 2026 #35",
+   "date": "2026-03-30"
+  },
+  {
    "slug": "%5BENG%20EB03%5D%20CoreTCG%20Pomona%20Regionals",
    "name": "[ENG EB03] CoreTCG Pomona Regionals",
    "date": "2026-03-29"
   },
   {
+   "slug": "Chinoize%20Cup%202026%20%2334",
+   "name": "Chinoize Cup 2026 #34",
+   "date": "2026-03-24"
+  },
+  {
+   "slug": "TAK%20Games%E2%80%99%20Melbourne%20Regionals",
+   "name": "TAK Games’ Melbourne Regionals",
+   "date": "2026-03-22"
+  },
+  {
+   "slug": "Olli%20Baba%20Bonn%20Regionals",
+   "name": "Olli Baba Bonn Regionals",
+   "date": "2026-03-22"
+  },
+  {
    "slug": "%5BENG%20EB03%5D%20Play!TCG%20Mesquite%20Regionals",
    "name": "[ENG EB03] Play!TCG Mesquite Regionals",
    "date": "2026-03-22"
+  },
+  {
+   "slug": "Banana%20Games%20x%20GG%20Haven%20Case%20Tournament",
+   "name": "Banana Games x GG Haven Case Tournament",
+   "date": "2026-03-15"
+  },
+  {
+   "slug": "World%20Finals%202026",
+   "name": "World Finals 2026",
+   "date": "2026-03-14"
+  },
+  {
+   "slug": "ChinoizeCup%20Season%20Qualifier%20%231",
+   "name": "ChinoizeCup Season Qualifier #1",
+   "date": "2026-03-14"
+  },
+  {
+   "slug": "Egman%20Events%20EB03%20Triple%20Win-A-Box",
+   "name": "Egman Events EB03 Triple Win-A-Box",
+   "date": "2026-03-04"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2321",
+   "name": "Chinoize Cup 2026 #21",
+   "date": "2026-02-18"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2320",
+   "name": "Chinoize Cup 2026 #20",
+   "date": "2026-02-17"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%2319",
+   "name": "Chinoize Cup 2026 #19",
+   "date": "2026-02-16"
+  },
+  {
+   "slug": "North%20America%20Finals",
+   "name": "North America Finals",
+   "date": "2026-02-15"
+  },
+  {
+   "slug": "Emperor's%20Treasure%20%234%203V3",
+   "name": "Emperor's Treasure #4 3V3",
+   "date": "2026-02-15"
+  },
+  {
+   "slug": "Egman%20Events%20Half%20Case",
+   "name": "Egman Events Half Case",
+   "date": "2026-02-09"
+  },
+  {
+   "slug": "TAK%20Games%E2%80%99%20Oceania%20Finals",
+   "name": "TAK Games’ Oceania Finals",
+   "date": "2026-01-25"
+  },
+  {
+   "slug": "Egman%20Events%20Triple%20Win-A-Box",
+   "name": "Egman Events Triple Win-A-Box",
+   "date": "2026-01-21"
+  },
+  {
+   "slug": "Latin%20America%20Bandai%20Card%20Fest%20Finals",
+   "name": "Latin America Bandai Card Fest Finals",
+   "date": "2026-01-20"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%236",
+   "name": "Chinoize Cup 2026 #6",
+   "date": "2026-01-14"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%235",
+   "name": "Chinoize Cup 2026 #5",
+   "date": "2026-01-13"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%234",
+   "name": "Chinoize Cup 2026 #4",
+   "date": "2026-01-12"
+  },
+  {
+   "slug": "Japan%20Season%202%20Area%20Finals",
+   "name": "Japan Season 2 Area Finals",
+   "date": "2026-01-11"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%233",
+   "name": "Chinoize Cup 2026 #3",
+   "date": "2026-01-07"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%232",
+   "name": "Chinoize Cup 2026 #2",
+   "date": "2026-01-06"
+  },
+  {
+   "slug": "Chinoize%20Cup%202026%20%231",
+   "name": "Chinoize Cup 2026 #1",
+   "date": "2026-01-05"
   }
  ]
 }
