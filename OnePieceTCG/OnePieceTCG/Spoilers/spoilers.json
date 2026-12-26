@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-25T06:58:44Z",
+ "generatedAt": "2026-12-26T09:05:19Z",
  "sets": [
   {
    "id": "EB06",
@@ -360,6 +360,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/8b2058b7-46df-4a31-a4e1-71e6efa44cb1.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-025"
+    },
+    {
+     "id": "EB06-026",
+     "name": "Lucy",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Blue"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/a64f7995-a60f-442a-a4d9-bc97de9e21e8.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-026"
     },
     {
      "id": "EB06-027",
