@@ -184,6 +184,29 @@ class CardScanTest {
         assertEquals("B", s.push(listOf("B")))
     }
 
+    @Test
+    fun staysTheSameCopyWhileItsNameIsInView() {
+        val s = ScanStabilizer(2, 3)
+        s.push(listOf("A"))
+        assertEquals("A", s.push(listOf("A")))
+        repeat(5) { assertNull(s.push(emptyList(), stillShown = true)) }
+        assertNull(s.push(listOf("A")))
+        assertNull(s.push(listOf("A")))
+        // Another card still counts, whatever name is in view.
+        assertNull(s.push(listOf("B"), stillShown = true))
+        assertEquals("B", s.push(listOf("B"), stillShown = true))
+    }
+
+    @Test
+    fun findsTheNameDespiteCaseSpacesAndPunctuation() {
+        assertEquals(true, CardScan.showsName("CHARACTER\nMarco\nWhitebeard Pirates", "Marco"))
+        assertEquals(true, CardScan.showsName("MONKEY D LUFFY", "Monkey.D.Luffy"))
+        assertEquals(false, CardScan.showsName("Portgas.D.Ace", "Marco"))
+        assertEquals(false, CardScan.showsName("", "Marco"))
+        assertEquals(false, CardScan.showsName("Marco", null))
+        assertEquals(false, CardScan.showsName("Marco", ""))
+    }
+
     // --- tallyLabel
 
     @Test

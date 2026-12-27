@@ -6,7 +6,7 @@ import Foundation
 // them together, and keep CardScanTests.swift, cardScan.test.ts and
 // CardScanTest.kt on the same cases.
 //
-// The scanner (Collection → Scan, Views/ScanView.swift) runs VisionKit text
+// The scanner (Collection → Scan, Views/ScanView.swift) runs Vision text
 // recognition on the camera picture and hands the text to `CardScan.matchCardIDs`,
 // which finds the card number printed bottom-right (`OP05-119`, `ST01-001`,
 // `EB01-001`, `PRB01-001`, `P-001`) despite OCR noise (O/0, I/1/l, S/5, B/8, stray
@@ -94,6 +94,14 @@ enum CardScan {
             }
         }
         return found
+    }
+
+    /// Whether the text shows a card's name, ignoring case, spaces and punctuation. The number is
+    /// small and often missed in a frame; the name then tells the card is still in view.
+    static func showsName(_ text: String, name: String?) -> Bool {
+        func letters(_ s: String) -> String { String(s.uppercased().unicodeScalars.filter { ("A"..."Z").contains($0) || ("0"..."9").contains($0) }) }
+        guard let name = name.map(letters), name.count >= 3 else { return false }
+        return letters(text).contains(name)
     }
 
     // MARK: Grading slabs
@@ -240,7 +248,8 @@ struct ScanStabilizer {
     let clearFrames: Int
     private var candidate: String?
     private var streak = 0
-    private var locked: String?
+    /// The card that counted last, while it is still in view.
+    private(set) var locked: String?
     private var missing = 0
 
     init(requiredReads: Int = 2, clearFrames: Int = 3) {
@@ -249,7 +258,12 @@ struct ScanStabilizer {
     }
 
     /// The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
-    mutating func push(_ ids: [String]) -> String? {
+    /// `stillShown`: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
+    mutating func push(_ ids: [String], stillShown: Bool = false) -> String? {
+        if ids.isEmpty && locked != nil && stillShown {
+            missing = 0
+            return nil
+        }
         let id = ids.first
         if let locked {
             if ids.contains(locked) {

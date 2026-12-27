@@ -157,6 +157,43 @@ final class CardScanTests: XCTestCase {
         XCTAssertEqual(s.push(["B"]), "B")
     }
 
+    func testStaysTheSameCopyWhileItsNameIsInView() {
+        var s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+        _ = s.push(["A"])
+        XCTAssertEqual(s.push(["A"]), "A")
+        for _ in 0..<5 { XCTAssertNil(s.push([], stillShown: true)) }
+        XCTAssertNil(s.push(["A"]))
+        XCTAssertNil(s.push(["A"]))
+        // Another card still counts, whatever name is in view.
+        XCTAssertNil(s.push(["B"], stillShown: true))
+        XCTAssertEqual(s.push(["B"], stillShown: true), "B")
+    }
+
+    func testFindsTheNameDespiteCaseSpacesAndPunctuation() {
+        XCTAssertTrue(CardScan.showsName("CHARACTER\nMarco\nWhitebeard Pirates", name: "Marco"))
+        XCTAssertTrue(CardScan.showsName("MONKEY D LUFFY", name: "Monkey.D.Luffy"))
+        XCTAssertFalse(CardScan.showsName("Portgas.D.Ace", name: "Marco"))
+        XCTAssertFalse(CardScan.showsName("", name: "Marco"))
+        XCTAssertFalse(CardScan.showsName("Marco", name: nil))
+        XCTAssertFalse(CardScan.showsName("Marco", name: ""))
+    }
+
+    // MARK: ScanRegions (iOS only)
+
+    func testReadsTheNumbersCornerOfTheGuide() {
+        // A 4K portrait frame in a 3:4 view: the full width shows, 360 px are cut off above and below.
+        let visible = ScanRegions.visible(frameW: 2160, frameH: 3840, viewW: 300, viewH: 400)
+        XCTAssertEqual(visible.minX, 0, accuracy: 1e-9)
+        XCTAssertEqual(visible.width, 1, accuracy: 1e-9)
+        XCTAssertEqual(visible.minY, 0.125, accuracy: 1e-9)
+        XCTAssertEqual(visible.height, 0.75, accuracy: 1e-9)
+        let number = ScanRegions.number(frameW: 2160, frameH: 3840, viewW: 300, viewH: 400)
+        XCTAssertEqual(number.minX, 0.12 + 0.76 * 0.4, accuracy: 1e-9)
+        XCTAssertEqual(number.maxX, 0.88, accuracy: 1e-9)
+        XCTAssertEqual(number.minY, 0.125 + 0.75 * 0.1, accuracy: 1e-9)
+        XCTAssertEqual(number.height, 0.75 * 0.8 * 0.3, accuracy: 1e-9)
+    }
+
     // MARK: tallyLabel
 
     func testNamesThePrintingAndTheSlab() {
