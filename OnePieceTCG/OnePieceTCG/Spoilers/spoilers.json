@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-27T06:35:23Z",
+ "generatedAt": "2026-12-27T19:10:06Z",
  "sets": [
   {
    "id": "EB06",
@@ -807,7 +807,7 @@
      ],
      "effect": "[Main] Look at 5 cards from the top of your deck, reveal up to 1 card with a cost of 6 or more, and add it to your hand. Then, place the rest at the bottom of your deck in any order.",
      "trigger": "Activate this card’s [Main] effect.",
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/978e3b15-17bb-40be-8e14-4ce166de7833.png",
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/0290307f-1806-403d-841c-ba6df598cd1f.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-062"
     }
