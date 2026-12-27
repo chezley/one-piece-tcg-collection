@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-26T09:05:19Z",
+ "generatedAt": "2026-12-27T06:35:23Z",
  "sets": [
   {
    "id": "EB06",
@@ -423,6 +423,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/6b665f9e-6205-4e14-9cb2-09dfe4120a8a.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-028"
+    },
+    {
+     "id": "EB06-031",
+     "name": "Issho",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Purple"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/649eaeac-e329-4ab7-9999-15e596fc9cb4.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-031"
     },
     {
      "id": "EB06-033",
