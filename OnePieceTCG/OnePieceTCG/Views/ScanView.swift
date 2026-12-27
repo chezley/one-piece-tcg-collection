@@ -62,7 +62,7 @@ struct ScanView: View {
                     .pickerStyle(.segmented)
                     Text((mode == .single
                           ? "Fit the card in the frame so its number (bottom right, e.g. OP05-119) is sharp. It's added in the art it shows; when the art isn't clear, you're asked."
-                          : "Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.")
+                          : "Show the cards one after another, or put each on top of the last: each is added in the closest art, without asking, also when it's the same card again.")
                          + " Graded slabs are read from the label; PSA cert numbers are checked online.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -116,7 +116,11 @@ struct ScanView: View {
         if cameraAllowed == nil {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if cameraAllowed == true, ScanCamera.device != nil {
-            CameraTextReader(paused: pending != nil || resolving) { text, frame in handle(text, frame: frame) }
+            CameraTextReader(paused: pending != nil || resolving) { text, frame in
+                handle(text, frame: frame)
+            } onView: { view in
+                if pending == nil { stabilizer.see(view) }
+            }
                 .overlay {
                     // The card guide (ArtMatch.guideInsetX / Y from the edges): the art is compared inside it.
                     GeometryReader { geo in

@@ -12,6 +12,7 @@
 // (company, grade, cert number). `ScanStabilizer` decides when a read is steady
 // enough to add, and when the same card number may count again (the next copy in
 // a stack).
+import { CopyWatch, type WatchView } from './artMatch';
 import type { Grading, GradingCompany } from './grading';
 
 // Card number templates: L = letter, D = digit, '-' = optional separator.
@@ -225,13 +226,18 @@ export function showsName(text: string, name: string | null | undefined): boolea
  * Turns per-frame reads into scans. A card number counts once it is read in
  * `requiredReads` frames in a row. The same number then doesn't count again
  * until it has been out of view for `clearFrames` frames in a row (take the
- * card away, show the next copy) or another card has counted.
+ * card away, show the next copy) or another card has counted — unless the
+ * pictures (`see`) show another copy was put on top of it: then it counts at
+ * the next read.
  */
 export class ScanStabilizer {
   private candidate: string | null = null;
   private streak = 0;
   private locked: string | null = null;
   private missing = 0;
+  /** Copies that came since the card counted, seen in the picture but not read yet. */
+  private copies = 0;
+  private readonly watch = new CopyWatch();
 
   constructor(
     private readonly requiredReads = 2,
@@ -241,6 +247,11 @@ export class ScanStabilizer {
   /** The card that counted last, while it is still in view. */
   get lockedId(): string | null {
     return this.locked;
+  }
+
+  /** The next picture of the guide, about every 0.1 s: notices another copy of the card that counted last. */
+  see(view: WatchView): void {
+    if (this.locked !== null && this.watch.see(view)) this.copies++;
   }
 
   /**
@@ -254,8 +265,13 @@ export class ScanStabilizer {
     }
     const id = ids[0] ?? null;
     if (this.locked !== null) {
-      if (ids.includes(this.locked)) this.missing = 0;
-      else if (++this.missing >= this.clearFrames) this.locked = null;
+      if (ids.includes(this.locked)) {
+        this.missing = 0;
+        if (this.copies > 0) {
+          this.copies--;
+          return this.locked;
+        }
+      } else if (++this.missing >= this.clearFrames) this.locked = null;
     }
     if (id === null) {
       this.candidate = null;
@@ -270,6 +286,8 @@ export class ScanStabilizer {
     if (this.streak < this.requiredReads || id === this.locked) return null;
     this.locked = id;
     this.missing = 0;
+    this.copies = 0;
+    this.watch.restart();
     return id;
   }
 
@@ -279,6 +297,8 @@ export class ScanStabilizer {
     this.streak = 0;
     this.locked = null;
     this.missing = 0;
+    this.copies = 0;
+    this.watch.restart();
   }
 }
 

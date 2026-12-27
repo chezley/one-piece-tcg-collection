@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, GradeBadge, Modal, PageHeader } from '../components/ui';
-import { guideRect, pickArt, scanDescriptors, artDescriptor } from '../lib/artMatch';
+import { guideRect, pickArt, scanDescriptors, artDescriptor, watchView } from '../lib/artMatch';
 import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from '../lib/cardScan';
 import { canLookUpCert, certCardId, certGrading, certPrintingChoice, certSummary, lookUpCert, type CertInfo } from '../lib/certLookup';
 import { addOwnedCopies } from '../lib/collection';
@@ -275,6 +275,20 @@ function Scanner() {
       }
     };
 
+    // The picture, more often than text can be read: notices another copy put on top of the last.
+    const small = document.createElement('canvas');
+    const watchTimer = setInterval(() => {
+      const video = videoRef.current;
+      if (!video || video.readyState < 2 || !video.videoWidth || latest.current.pending || stabilizer.current.lockedId === null) return;
+      small.width = 240;
+      small.height = Math.round((240 * video.videoHeight) / video.videoWidth);
+      const ctx = small.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(video, 0, 0, small.width, small.height);
+      const rect = guideRect(small.width, small.height, video.clientWidth || small.width, video.clientHeight || small.height);
+      stabilizer.current.see(watchView(ctx.getImageData(0, 0, small.width, small.height), rect));
+    }, 100);
+
     const loop = async () => {
       while (!stopped) {
         const video = videoRef.current;
@@ -340,6 +354,7 @@ function Scanner() {
 
     return () => {
       stopped = true;
+      clearInterval(watchTimer);
       stream?.getTracks().forEach((t) => t.stop());
       void worker?.terminate();
       void numberWorker?.terminate();
@@ -365,7 +380,7 @@ function Scanner() {
       <p className="muted small">
         {mode === 'single'
           ? 'Fit the card in the frame with its number (bottom right, e.g. OP05-119) sharp. It’s added in the art it shows; when the art isn’t clear, you’re asked.'
-          : 'Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.'}{' '}
+          : 'Show the cards one after another, or put each on top of the last: each is added in the closest art, without asking, also when it’s the same card again.'}{' '}
         Graded slabs are read from the label; PSA cert numbers are checked online.
       </p>
       <div className="scan-camera">

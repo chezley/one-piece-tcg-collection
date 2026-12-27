@@ -205,6 +205,33 @@ enum ArtMatch {
         return Pick(printing: printing, confident: confident)
     }
 
+    // MARK: Another copy of the same card (CopyWatch)
+
+    /// A picture of the guide for `CopyWatch`: its middle, and crops around it that allow for a small move.
+    struct WatchView: Sendable {
+        let middle: [Double]
+        let crops: [[Double]]
+    }
+
+    /// The guide `rect` of a camera picture, for `CopyWatch`.
+    static func watchView(_ px: Pixels, rect: Rect) -> WatchView {
+        let work = resample(px, rect)
+        func crop(_ s: Double, _ fx: Double, _ fy: Double) -> [Double] {
+            grid(work, Double(workW) * (1 - s) * fx, Double(workH) * (1 - s) * fy, Double(workW) * s, Double(workH) * s)
+        }
+        let positions = [0, 0.25, 0.5, 0.75, 1]
+        var crops: [[Double]] = []
+        for s in [0.64, 0.7, 0.76] {
+            for fy in positions { for fx in positions { crops.append(crop(s, fx, fy)) } }
+        }
+        return WatchView(middle: crop(0.7, 0.5, 0.5), crops: crops)
+    }
+
+    /// How different a picture is from an earlier one, allowing for a small move.
+    static func watchDistance(_ earlier: WatchView, _ now: WatchView) -> Double {
+        now.crops.map { descriptorDistance(earlier.middle, $0) }.min() ?? .infinity
+    }
+
     /// The pixels of an image, drawn at most `maxWidth` wide (the comparison is coarse).
     static func pixels(of image: CGImage, maxWidth: Int) -> Pixels? {
         let width = min(image.width, maxWidth)
@@ -220,5 +247,69 @@ enum ArtMatch {
             return true
         }
         return drawn ? Pixels(data: data, width: width, height: height) : nil
+    }
+}
+
+/// Notices the next copy of a card put on top of (or in place of) the last one.
+/// Its number never leaves the view for long, but the picture tells: the card is
+/// covered, then the same picture is back and still. `see` gets a picture about
+/// every 0.1 s, more often than text can be read.
+struct CopyWatch {
+    /// A picture further than this from the card's no longer shows it: a hand or another card is over it.
+    private static let awayDistance = 0.55
+    /// A picture at most this far shows the card again. Real card art, moved or dimmed: up to 0.4; covered: from 0.56.
+    private static let backDistance = 0.42
+    /// Two pictures in a row at most this far apart: nothing moves.
+    private static let stillDistance = 0.15
+    /// Pictures (one per 0.1 s) in a row that decide the card went, or came back.
+    private static let count = 2
+    /// Still pictures of something else until that becomes the picture to watch.
+    private static let restartCount = 10
+
+    private var card: ArtMatch.WatchView?
+    private var last: ArtMatch.WatchView?
+    private var away = false
+    private var streak = 0
+    private var still = 0
+
+    /// Watches a new card, from the next still picture on.
+    mutating func restart() {
+        card = nil
+        away = false
+        streak = 0
+        still = 0
+    }
+
+    /// The next picture; true when another copy of the card has come.
+    mutating func see(_ now: ArtMatch.WatchView) -> Bool {
+        let isStill = last.map { ArtMatch.watchDistance($0, now) <= Self.stillDistance } ?? false
+        last = now
+        guard let card else {
+            if isStill { self.card = now }
+            return false
+        }
+        let distance = ArtMatch.watchDistance(card, now)
+        if !away {
+            streak = distance > Self.awayDistance ? streak + 1 : 0
+            if streak >= Self.count {
+                away = true
+                streak = 0
+                still = 0
+            }
+            return false
+        }
+        still = isStill ? still + 1 : 0
+        streak = isStill && distance <= Self.backDistance ? streak + 1 : 0
+        if streak >= Self.count {
+            away = false
+            streak = 0
+            return true
+        }
+        // Something else stays (the card was moved, or the first picture had a hand in it): watch that.
+        if still >= Self.restartCount {
+            restart()
+            self.card = now
+        }
+        return false
     }
 }

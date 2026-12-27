@@ -242,8 +242,10 @@ enum CardScan {
 /// Turns per-frame reads into scans. A card number counts once it is read in
 /// `requiredReads` frames in a row. The same number then doesn't count again
 /// until it has been out of view for `clearFrames` frames in a row (take the
-/// card away, show the next copy) or another card has counted.
-struct ScanStabilizer {
+/// card away, show the next copy) or another card has counted — unless the
+/// pictures (`see`) show another copy was put on top of it: then it counts at
+/// the next read. A class, so the many updates don't redraw the view holding it.
+final class ScanStabilizer {
     let requiredReads: Int
     let clearFrames: Int
     private var candidate: String?
@@ -251,15 +253,23 @@ struct ScanStabilizer {
     /// The card that counted last, while it is still in view.
     private(set) var locked: String?
     private var missing = 0
+    /// Copies that came since the card counted, seen in the picture but not read yet.
+    private var copies = 0
+    private var watch = CopyWatch()
 
     init(requiredReads: Int = 2, clearFrames: Int = 3) {
         self.requiredReads = requiredReads
         self.clearFrames = clearFrames
     }
 
+    /// The next picture of the guide, about every 0.1 s: notices another copy of the card that counted last.
+    func see(_ view: ArtMatch.WatchView) {
+        if locked != nil && watch.see(view) { copies += 1 }
+    }
+
     /// The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
     /// `stillShown`: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
-    mutating func push(_ ids: [String], stillShown: Bool = false) -> String? {
+    func push(_ ids: [String], stillShown: Bool = false) -> String? {
         if ids.isEmpty && locked != nil && stillShown {
             missing = 0
             return nil
@@ -268,6 +278,10 @@ struct ScanStabilizer {
         if let locked {
             if ids.contains(locked) {
                 missing = 0
+                if copies > 0 {
+                    copies -= 1
+                    return locked
+                }
             } else {
                 missing += 1
                 if missing >= clearFrames { self.locked = nil }
@@ -287,14 +301,18 @@ struct ScanStabilizer {
         if streak < requiredReads || id == locked { return nil }
         locked = id
         missing = 0
+        copies = 0
+        watch.restart()
         return id
     }
 
     /// Forgets everything (after a pause, or when the user closes the confirm sheet).
-    mutating func reset() {
+    func reset() {
         candidate = nil
         streak = 0
         locked = nil
         missing = 0
+        copies = 0
+        watch.restart()
     }
 }

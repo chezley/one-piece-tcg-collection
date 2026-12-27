@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { watchView } from './artMatch';
 import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from './cardScan';
 
 // Same cases as OnePieceTCGTests/CardScanTests.swift and android/.../domain/CardScanTest.kt.
@@ -181,6 +182,79 @@ describe('a card whose number is missed', () => {
     expect(showsName('', 'Marco')).toBe(false);
     expect(showsName('Marco', null)).toBe(false);
     expect(showsName('Marco', '')).toBe(false);
+  });
+});
+
+/** A made-up card picture: `seed` picks the art, `shift` moves it, `covered` puts a hand over most of it. */
+function view(seed: number, shift = 0, covered = false) {
+  const width = 96;
+  const height = 132;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const u = (x + shift) / 9;
+      const v = y / 11;
+      const hand = covered && x > 20;
+      data[i] = hand ? 205 : Math.floor(128 + 120 * Math.sin(u + seed) * Math.cos(v));
+      data[i + 1] = hand ? 150 : Math.floor(128 + 120 * Math.sin(v + seed * 2));
+      data[i + 2] = hand ? 120 : Math.floor(128 + 120 * Math.cos(u * 0.7 + v * 0.5 + seed * 3));
+      data[i + 3] = 255;
+    }
+  }
+  return watchView({ data, width, height }, { x: 0, y: 0, width, height });
+}
+
+describe('another copy put on top of the last', () => {
+  const card = view(1);
+  const moved = view(1, 4);
+  const hand = view(1, 0, true);
+  const other = view(3);
+  const counted = () => {
+    const s = new ScanStabilizer(2, 3);
+    s.push(['A']);
+    expect(s.push(['A'])).toBe('A');
+    for (let i = 0; i < 3; i++) s.see(card);
+    return s;
+  };
+
+  it('counts once the same picture is back', () => {
+    const s = counted();
+    for (let i = 0; i < 3; i++) s.see(hand);
+    // Still covered: not yet, even if the number shows.
+    expect(s.push(['A'])).toBeNull();
+    for (let i = 0; i < 3; i++) s.see(card);
+    expect(s.push(['A'])).toBe('A');
+    expect(s.push(['A'])).toBeNull();
+  });
+
+  it('counts every copy, also when they come faster than text is read', () => {
+    const s = counted();
+    for (let n = 0; n < 2; n++) {
+      for (let i = 0; i < 3; i++) s.see(hand);
+      for (let i = 0; i < 3; i++) s.see(moved);
+    }
+    expect(s.push(['A'])).toBe('A');
+    expect(s.push(['A'])).toBe('A');
+    expect(s.push(['A'])).toBeNull();
+  });
+
+  it('does not count a card that lies still, moves a little or is covered for an instant', () => {
+    const s = counted();
+    for (let i = 0; i < 5; i++) s.see(card);
+    for (let i = 0; i < 5; i++) s.see(moved);
+    s.see(hand);
+    for (let i = 0; i < 5; i++) s.see(card);
+    expect(s.push(['A'])).toBeNull();
+  });
+
+  it('does not count another picture', () => {
+    const s = counted();
+    for (let i = 0; i < 3; i++) s.see(hand);
+    for (let i = 0; i < 15; i++) s.see(other);
+    expect(s.push(['A'])).toBeNull();
+    expect(s.push(['B'])).toBeNull();
+    expect(s.push(['B'])).toBe('B');
   });
 });
 

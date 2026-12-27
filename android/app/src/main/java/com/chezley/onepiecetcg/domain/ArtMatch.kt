@@ -184,4 +184,95 @@ object ArtMatch {
         val confident = known.size == references.size && best.second <= MAX_DISTANCE && second - best.second >= MIN_MARGIN
         return Pick(printing, confident)
     }
+
+    // --- Another copy of the same card (CopyWatch)
+
+    /** A picture of the guide for [CopyWatch]: its middle, and crops around it that allow for a small move. */
+    class WatchView(val middle: DoubleArray, val crops: List<DoubleArray>)
+
+    private val WATCH_SIZES = listOf(0.64, 0.7, 0.76)
+    private val WATCH_POSITIONS = listOf(0.0, 0.25, 0.5, 0.75, 1.0)
+
+    /** The guide [rect] of a camera picture, for [CopyWatch]. */
+    fun watchView(px: Pixels, rect: Rect): WatchView {
+        val work = resample(px, rect)
+        fun crop(s: Double, fx: Double, fy: Double) =
+            grid(work, WORK_W * (1 - s) * fx, WORK_H * (1 - s) * fy, WORK_W * s, WORK_H * s)
+        return WatchView(
+            middle = crop(0.7, 0.5, 0.5),
+            crops = WATCH_SIZES.flatMap { s -> WATCH_POSITIONS.flatMap { fy -> WATCH_POSITIONS.map { fx -> crop(s, fx, fy) } } },
+        )
+    }
+
+    /** How different a picture is from an earlier one, allowing for a small move. */
+    fun watchDistance(earlier: WatchView, now: WatchView): Double = now.crops.minOf { descriptorDistance(earlier.middle, it) }
+}
+
+/**
+ * Notices the next copy of a card put on top of (or in place of) the last one.
+ * Its number never leaves the view for long, but the picture tells: the card is
+ * covered, then the same picture is back and still. [see] gets a picture about
+ * every 0.1 s, more often than text can be read.
+ */
+class CopyWatch {
+    private var card: ArtMatch.WatchView? = null
+    private var last: ArtMatch.WatchView? = null
+    private var away = false
+    private var streak = 0
+    private var still = 0
+
+    /** Watches a new card, from the next still picture on. */
+    fun restart() {
+        card = null
+        away = false
+        streak = 0
+        still = 0
+    }
+
+    /** The next picture; true when another copy of the card has come. */
+    fun see(now: ArtMatch.WatchView): Boolean {
+        val isStill = last?.let { ArtMatch.watchDistance(it, now) <= STILL } ?: false
+        last = now
+        val watched = card
+        if (watched == null) {
+            if (isStill) card = now
+            return false
+        }
+        val distance = ArtMatch.watchDistance(watched, now)
+        if (!away) {
+            streak = if (distance > AWAY) streak + 1 else 0
+            if (streak >= COUNT) {
+                away = true
+                streak = 0
+                still = 0
+            }
+            return false
+        }
+        still = if (isStill) still + 1 else 0
+        streak = if (isStill && distance <= BACK) streak + 1 else 0
+        if (streak >= COUNT) {
+            away = false
+            streak = 0
+            return true
+        }
+        // Something else stays (the card was moved, or the first picture had a hand in it): watch that.
+        if (still >= RESTART) {
+            restart()
+            card = now
+        }
+        return false
+    }
+
+    private companion object {
+        /** A picture further than this from the card's no longer shows it: a hand or another card is over it. */
+        const val AWAY = 0.55
+        /** A picture at most this far shows the card again. Real card art, moved or dimmed: up to 0.4; covered: from 0.56. */
+        const val BACK = 0.42
+        /** Two pictures in a row at most this far apart: nothing moves. */
+        const val STILL = 0.15
+        /** Pictures (one per 0.1 s) in a row that decide the card went, or came back. */
+        const val COUNT = 2
+        /** Still pictures of something else until that becomes the picture to watch. */
+        const val RESTART = 10
+    }
 }

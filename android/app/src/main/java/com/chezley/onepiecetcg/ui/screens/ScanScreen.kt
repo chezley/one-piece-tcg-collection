@@ -87,6 +87,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 // Collection → Scan: add cards by pointing the camera at them. Same screen as
 // web/src/pages/ScanPage.tsx and OnePieceTCG/Views/ScanView.swift. CameraX shows
@@ -136,6 +137,9 @@ private fun pixelsOf(bitmap: Bitmap, maxWidth: Int): ArtMatch.Pixels {
 
 /** Frames are read at most this often, so the stabiliser's counts mean the same time as on the website. */
 private const val FRAME_INTERVAL_MS = 300L
+
+/** The picture is looked at more often, so a quickly added copy isn't missed. */
+private const val VIEW_INTERVAL_MS = 100L
 
 @Composable
 fun ScanScreen(onBack: () -> Unit) {
@@ -247,7 +251,7 @@ fun ScanScreen(onBack: () -> Unit) {
             item {
                 Text(
                     (if (mode == ScanMode.SINGLE) "Fit the card in the frame so its number (bottom right, e.g. OP05-119) is sharp. It's added in the art it shows; when the art isn't clear, you're asked."
-                    else "Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.") +
+                    else "Show the cards one after another, or put each on top of the last: each is added in the closest art, without asking, also when it's the same card again.") +
                         " Graded slabs are read from the label; PSA cert numbers are checked online.",
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -255,7 +259,8 @@ fun ScanScreen(onBack: () -> Unit) {
             item {
                 Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f), contentAlignment = Alignment.Center) {
                     when {
-                        hasCamera -> CameraTextReader(paused = pending != null || resolving, onText = { text, frame -> onText(text, frame) })
+                        hasCamera -> CameraTextReader(paused = pending != null || resolving, onText = { text, frame -> onText(text, frame) },
+                            onView = { if (pending == null) stabilizer.see(it) })
                         asked -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("The scanner needs the camera. Allow it in the app's settings, or tap below.")
                             Button(onClick = { permission.launch(Manifest.permission.CAMERA) }) { Text("Allow camera") }
@@ -348,44 +353,56 @@ private fun ConfirmScanDialog(scan: PendingScan, onAdd: (String, Grading?) -> Un
 /**
  * Camera preview with the card guide, that reads the text in view (ML Kit,
  * on-device) and passes it to [onText] — with the frame when it may hold a card
- * number, for the art comparison.
+ * number, for the art comparison. [onView] gets the picture about every 0.1 s,
+ * also while [paused] (text only).
  */
 @Composable
-private fun CameraTextReader(paused: Boolean, onText: (String, ScanFrame?) -> Unit) {
+private fun CameraTextReader(paused: Boolean, onText: (String, ScanFrame?) -> Unit, onView: (ArtMatch.WatchView) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnText by rememberUpdatedState(onText)
+    val currentOnView by rememberUpdatedState(onView)
     val currentPaused by rememberUpdatedState(paused)
     val previewView = remember { PreviewView(context) }
     DisposableEffect(lifecycleOwner) {
         val executor = Executors.newSingleThreadExecutor()
         val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
         val providerFuture = ProcessCameraProvider.getInstance(context)
+        val mainExecutor = ContextCompat.getMainExecutor(context)
+        val reading = AtomicBoolean(false)
         var lastFrame = 0L
+        var lastView = 0L
         providerFuture.addListener({
             val provider = providerFuture.get()
             val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
             val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
             analysis.setAnalyzer(executor) { proxy ->
-                val media = proxy.image
                 val now = SystemClock.elapsedRealtime()
-                if (media == null || currentPaused || now - lastFrame < FRAME_INTERVAL_MS) {
+                if (now - lastView < VIEW_INTERVAL_MS) {
                     proxy.close()
                     return@setAnalyzer
                 }
+                lastView = now
+                // Copied, so the camera goes on while the text is read.
+                val upright = proxy.use { runCatching { uprightFrame(it.toBitmap(), it.imageInfo.rotationDegrees) }.getOrNull() }
+                val viewW = previewView.width
+                val viewH = previewView.height
+                if (upright == null || viewW == 0 || viewH == 0) return@setAnalyzer
+                val small = pixelsOf(upright, 240)
+                val view = ArtMatch.watchView(
+                    small, ArtMatch.guideRect(small.width.toDouble(), small.height.toDouble(), viewW.toDouble(), viewH.toDouble()),
+                )
+                mainExecutor.execute { currentOnView(view) }
+                if (currentPaused || now - lastFrame < FRAME_INTERVAL_MS || !reading.compareAndSet(false, true)) return@setAnalyzer
                 lastFrame = now
-                val rotation = proxy.imageInfo.rotationDegrees
-                recognizer.process(InputImage.fromMediaImage(media, rotation))
+                recognizer.process(InputImage.fromBitmap(upright, 0))
                     .addOnSuccessListener { result ->
                         if (currentPaused) return@addOnSuccessListener
                         // The picture is only needed when there's a card number to go with it.
-                        val frame = if (result.text.any { it.isDigit() }) {
-                            runCatching { uprightFrame(proxy.toBitmap(), rotation) }.getOrNull()
-                                ?.let { ScanFrame(pixelsOf(it, 480), previewView.width, previewView.height) }
-                        } else null
+                        val frame = if (result.text.any { it.isDigit() }) ScanFrame(pixelsOf(upright, 480), viewW, viewH) else null
                         currentOnText(result.text, frame)
                     }
-                    .addOnCompleteListener { proxy.close() }
+                    .addOnCompleteListener { reading.set(false) }
             }
             runCatching {
                 provider.unbindAll()
