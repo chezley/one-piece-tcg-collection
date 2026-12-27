@@ -45,12 +45,13 @@ enum ScanRegions {
     }
 }
 
-/// Live camera preview that passes the text in view to `onText` at most every 0.3 s
+/// Live camera preview that passes the text in view to `onText` at most every 0.1 s
 /// (also when nothing is in view, so the stabiliser sees a card leave), with the frame
 /// when it may hold a card number. `onView` gets the picture about every 0.1 s, also
 /// while `paused` (text only), so a quickly added copy isn't missed.
 struct CameraTextReader: UIViewRepresentable {
     let paused: Bool
+    let catalogIDs: Set<String>
     let onText: (String, ScanFrame?) -> Void
     let onView: (ArtMatch.WatchView) -> Void
 
@@ -64,6 +65,7 @@ struct CameraTextReader: UIViewRepresentable {
         camera.onText = onText
         camera.onView = onView
         camera.setPaused(paused)
+        camera.setCatalogIDs(catalogIDs)
         camera.start(previewLayer: view.previewLayer)
         return view
     }
@@ -72,6 +74,7 @@ struct CameraTextReader: UIViewRepresentable {
         context.coordinator.onText = onText
         context.coordinator.onView = onView
         context.coordinator.setPaused(paused)
+        context.coordinator.setCatalogIDs(catalogIDs)
     }
 
     static func dismantleUIView(_ view: CameraPreviewView, coordinator: ScanCamera) {
@@ -103,7 +106,7 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         ).devices.first
     }
 
-    private static let textInterval: TimeInterval = 0.3
+    private static let textInterval: TimeInterval = 0.1
     private static let viewInterval: TimeInterval = 0.1
 
     /// Main thread only.
@@ -125,13 +128,18 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
     private var lastRead: TimeInterval = 0
     private var lastView: TimeInterval = 0
     private var reading = false
-    // Shared between the main thread and frameQueue.
+    // textQueue only. The whole view's text (a slab's label) for the number it was read with: while
+    // that number stays, reading its corner again is enough. Not kept for a slab: the next may be another cert.
+    private var known: (id: String, text: String)?
+    // Shared between the threads.
     private let lock = NSLock()
     private var paused = false
     private var viewSize = CGSize.zero
+    private var catalogIDs: Set<String> = []
 
     func setPaused(_ value: Bool) { lock.withLock { paused = value } }
     func setViewSize(_ value: CGSize) { lock.withLock { viewSize = value } }
+    func setCatalogIDs(_ value: Set<String>) { lock.withLock { catalogIDs = value } }
     private var state: (paused: Bool, viewSize: CGSize) { lock.withLock { (paused, viewSize) } }
 
     /// Call on the main thread, once camera access is granted.
@@ -247,11 +255,18 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
             ScanRegions.number(frameW: frameW, frameH: frameH, viewW: viewSize.width, viewH: viewSize.height), minimumTextHeight: 0.015)
         let whole = Self.textRequest(
             ScanRegions.visible(frameW: frameW, frameH: frameH, viewW: viewSize.width, viewH: viewSize.height), minimumTextHeight: 0.008)
-        try? VNImageRequestHandler(cvPixelBuffer: buffer, orientation: .up).perform([number, whole])
-        return [number, whole]
-            .flatMap { $0.results ?? [] }
-            .compactMap { $0.topCandidates(1).first?.string }
-            .joined(separator: "\n")
+        let handler = VNImageRequestHandler(cvPixelBuffer: buffer, orientation: .up)
+        func read(_ request: VNRecognizeTextRequest) -> String {
+            try? handler.perform([request])
+            return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+        }
+        let numberText = read(number)
+        let id = CardScan.matchCardIDs(numberText, catalogIDs: lock.withLock { catalogIDs }).first
+        if let known, known.id == id { return numberText + "\n" + known.text }
+        let wholeText = read(whole)
+        known = nil
+        if let id, CardScan.parseSlabLabel(wholeText) == nil { known = (id: id, text: wholeText) }
+        return numberText + "\n" + wholeText
     }
 
     private static func textRequest(_ region: CGRect, minimumTextHeight: Float) -> VNRecognizeTextRequest {

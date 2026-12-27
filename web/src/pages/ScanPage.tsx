@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom';
 import qrcode from 'qrcode-generator';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, GradeBadge, Modal, PageHeader } from '../components/ui';
-import { guideRect, pickArt, scanDescriptors, artDescriptor, watchView } from '../lib/artMatch';
+import { guideRect, pickArt, scanDescriptors, artDescriptor, watchView, type Rect } from '../lib/artMatch';
 import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from '../lib/cardScan';
 import { canLookUpCert, certCardId, certGrading, certPrintingChoice, certSummary, lookUpCert, type CertInfo } from '../lib/certLookup';
 import { addOwnedCopies } from '../lib/collection';
@@ -241,8 +241,21 @@ function Scanner() {
       const last = cardsById.get(stabilizer.current.lockedId ?? '');
       const id = stabilizer.current.push(ids, showsName(text, last?.name));
       if (!id || latest.current.pending) return;
-      let card = cardsById.get(id);
+      const card = cardsById.get(id);
       if (!card) return;
+      // This frame, before anything is waited for: the canvas gets the next one.
+      const video = videoRef.current;
+      const frame = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height);
+      const rect = guideRect(canvas.width, canvas.height, video?.clientWidth || canvas.width, video?.clientHeight || canvas.height);
+      const resolved = resolve(card, text, frame, rect);
+      // Continuous mode goes on reading while the art is worked out.
+      if (latest.current.mode === 'continuous') resolved.catch(() => setNotice(`${id} couldn't be added. Scan it again.`));
+      else await resolved;
+    };
+
+    /** Works out a read card's grading and art, then adds it or asks. */
+    const resolve = async (read: Card, text: string, frame: ImageData | undefined, rect: Rect) => {
+      let card = read;
       const slab = parseSlabLabel(text);
       let grading = slab ? slabGrading(slab) : null;
       // A PSA slab: PSA's records give the grade, the card and the art's variety (lib/certLookup.ts);
@@ -256,11 +269,8 @@ function Scanner() {
       }
       const choice = certPrintingChoice(card, cert, slab);
       // Which art: compare the card in the guide with each printing's art (lib/artMatch.ts).
-      const video = videoRef.current;
-      const frame = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height);
-      const rect = guideRect(canvas.width, canvas.height, video?.clientWidth || canvas.width, video?.clientHeight || canvas.height);
       const scans = frame ? scanDescriptors(frame, rect, slab !== null) : [];
-      const refs = await Promise.all(choice.printings.map(async (p) => ({ printing: p, descriptor: await artReference(p, artIds) })));
+      const refs = await Promise.all(choice.printings.map(async (p, _, all) => ({ printing: p, descriptor: all.length > 1 ? await artReference(p, artIds) : null })));
       if (stopped) return;
       const pick = choice.certain ? { printing: choice.printings[0], confident: true } : pickArt(refs, scans);
       if (pick.confident || latest.current.mode === 'continuous') {
@@ -289,6 +299,22 @@ function Scanner() {
       stabilizer.current.see(watchView(ctx.getImageData(0, 0, small.width, small.height), rect));
     }, 100);
 
+    // The whole frame's text (a slab's label) for the number it was read with: while that number
+    // stays, reading its corner again is enough. Not kept for a slab: the next may be another cert.
+    let known: { id: string; text: string } | null = null;
+    const readText = async (whole: OcrWorker, number: OcrWorker, corner: HTMLCanvasElement): Promise<string> => {
+      if (known) {
+        const text = (await number.recognize(corner)).data.text;
+        if (matchCardIds(text, catalogIds)[0] === known.id) return `${known.text}\n${text}`;
+        known = null;
+        return `${(await whole.recognize(canvas)).data.text}\n${text}`;
+      }
+      const [w, n] = await Promise.all([whole.recognize(canvas), number.recognize(corner)]);
+      const id = matchCardIds(n.data.text, catalogIds)[0];
+      if (id && !parseSlabLabel(w.data.text)) known = { id, text: w.data.text };
+      return `${w.data.text}\n${n.data.text}`;
+    };
+
     const loop = async () => {
       while (!stopped) {
         const video = videoRef.current;
@@ -303,9 +329,8 @@ function Scanner() {
         canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
         try {
           const rect = guideRect(canvas.width, canvas.height, video.clientWidth || canvas.width, video.clientHeight || canvas.height);
-          const [whole, corner] = await Promise.all([worker.recognize(canvas), numberWorker.recognize(numberCorner(canvas, rect))]);
-          // Awaited: the art comparison reads this frame from the canvas.
-          if (!stopped) await handleText(`${whole.data.text}\n${corner.data.text}`);
+          const text = await readText(worker, numberWorker, numberCorner(canvas, rect));
+          if (!stopped) await handleText(text);
         } catch {
           await new Promise((r) => setTimeout(r, 500));
         }

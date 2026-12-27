@@ -135,8 +135,8 @@ private fun pixelsOf(bitmap: Bitmap, maxWidth: Int): ArtMatch.Pixels {
     return ArtMatch.Pixels(argb, small.width, small.height)
 }
 
-/** Frames are read at most this often, so the stabiliser's counts mean the same time as on the website. */
-private const val FRAME_INTERVAL_MS = 300L
+/** Text is read at most this often. */
+private const val FRAME_INTERVAL_MS = 150L
 
 /** The picture is looked at more often, so a quickly added copy isn't missed. */
 private const val VIEW_INTERVAL_MS = 100L
@@ -164,7 +164,7 @@ fun ScanScreen(onBack: () -> Unit) {
     var notice by remember { mutableStateOf<String?>(null) }
     val tally = remember { mutableStateListOf<TallyEntry>() }
     var counter by remember { mutableStateOf(0) }
-    val stabilizer = remember { ScanStabilizer(2, 3) }
+    val stabilizer = remember { ScanStabilizer(2, 6) } // 6 frames without the card: about a second
     // True while the art of a read card is being compared: the camera waits.
     var resolving by remember { mutableStateOf(false) }
 
@@ -202,7 +202,8 @@ fun ScanScreen(onBack: () -> Unit) {
         val readCard = id?.let { cards[it] }
         if (readCard != null && pending == null && !resolving) {
             val slab = CardScan.parseSlabLabel(text)
-            resolving = true
+            // Continuous mode goes on reading while the art is worked out.
+            resolving = mode == ScanMode.SINGLE
             scope.launch {
                 var card: Card = readCard
                 var grading = slab?.toGrading()
@@ -218,7 +219,9 @@ fun ScanScreen(onBack: () -> Unit) {
                 // One printing left (PSA's variety settled it): pickArt is sure of it.
                 val only = choice.printings.firstOrNull()
                 val pick = coroutineScope {
-                    val refs = choice.printings.map { p -> async { ArtMatch.Reference(p, artReference(context, card, p)) } }.awaitAll()
+                    // One printing needs no comparison.
+                    val compare = choice.printings.size > 1
+                    val refs = choice.printings.map { p -> async { ArtMatch.Reference(p, if (compare) artReference(context, card, p) else null) } }.awaitAll()
                     withContext(Dispatchers.Default) {
                         val scans = frame?.let {
                             val rect = ArtMatch.guideRect(
