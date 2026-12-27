@@ -238,8 +238,7 @@ function Scanner() {
 
     const handleText = async (text: string) => {
       const { ids, sure } = confirmIds(matchCardIds(text, catalogIds), text, (x) => cardsById.get(x)?.name);
-      const last = cardsById.get(stabilizer.current.lockedId ?? '');
-      const id = stabilizer.current.push(ids, showsName(text, last?.name), sure);
+      const id = stabilizer.current.push(ids, sure, (x) => showsName(text, cardsById.get(x)?.name));
       if (!id || latest.current.pending) return;
       const card = cardsById.get(id);
       if (!card) return;

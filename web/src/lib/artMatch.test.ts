@@ -3,16 +3,11 @@ import { artDescriptor, descriptorDistance, guideRect, pickArt, scanDescriptors,
 
 // Same cases as OnePieceTCGTests/ArtMatchTests.swift and android/.../domain/ArtMatchTest.kt.
 
-/** Test arts, 60 × 84 pixels. */
+/** Test arts, 60 × 84 pixels: tiles of 6 × 6 in made-up colours. */
 function art(kind: number, x: number, y: number): [number, number, number] {
-  switch (kind) {
-    case 0:
-      return [(x * 4) % 256, (y * 3) % 256, 128];
-    case 1:
-      return [255 - y * 3, 60, (x * 4) % 256];
-    default:
-      return [(Math.floor(x / 10) + Math.floor(y / 10)) % 2 === 1 ? 220 : 30, 100, ((x + y) * 2) % 256];
-  }
+  const tile = Math.floor(x / 6) * 7 + Math.floor(y / 6) * 13;
+  const shade = (n: number) => (((tile + n) * (tile + 3 * kind + n)) % 11) * 23;
+  return [shade(1), shade(2 + kind), shade(5)];
 }
 
 function image(width: number, height: number, color: (x: number, y: number) => [number, number, number]): Pixels {
@@ -57,27 +52,27 @@ describe('artMatch', () => {
     expect(wide.height).toBeCloseTo(768, 6);
   });
 
-  it('describes an image as an 8 × 11 grid of normalised colours', () => {
+  it('describes an image as normalised outlines', () => {
     const d = reference(0);
-    expect(d).toHaveLength(8 * 11 * 2);
+    expect(d).toHaveLength(26 * 38);
     expect(artDescriptor(image(30, 40, () => [120, 50, 200])).every((v) => v === 0)).toBe(true);
   });
 
   it('ignores lighting and tells different arts apart', () => {
     const lit = artDescriptor(image(ART_W, ART_H, (x, y) => art(1, x, y).map((v) => v * 0.6 + 40) as [number, number, number]));
-    expect(descriptorDistance(reference(1), reference(1))).toBe(0);
-    expect(descriptorDistance(reference(1), lit)).toBeLessThan(0.05);
+    expect(descriptorDistance(reference(1), reference(1))).toBeCloseTo(0, 9);
+    expect(descriptorDistance(reference(1), lit)).toBeLessThan(0.2);
     // Half of the card in deep shadow.
     const shaded = artDescriptor(image(ART_W, ART_H, (x, y) => art(1, x, y).map((v) => (x < 30 ? v : v * 0.35)) as [number, number, number]));
-    expect(descriptorDistance(reference(1), shaded)).toBeLessThan(0.05);
+    expect(descriptorDistance(reference(1), shaded)).toBeLessThan(0.2);
     expect(descriptorDistance(reference(0), reference(1))).toBeGreaterThan(0.5);
     expect(descriptorDistance(reference(1), reference(2))).toBeGreaterThan(0.5);
   });
 
-  it('tries 60 crops of a raw card and 45 of a slab', () => {
+  it('tries 165 crops of a raw card and 174 of a slab', () => {
     const frame = cameraFrame(0);
-    expect(scanDescriptors(frame, GUIDE)).toHaveLength(60);
-    expect(scanDescriptors(frame, GUIDE, true)).toHaveLength(45);
+    expect(scanDescriptors(frame, GUIDE)).toHaveLength(165);
+    expect(scanDescriptors(frame, GUIDE, true)).toHaveLength(174);
   });
 
   it('picks the art in the camera frame', () => {
@@ -108,13 +103,14 @@ describe('artMatch', () => {
   });
 
   it('guesses the standard art when another is hardly closer', () => {
-    const at = (d: number) => [Math.sqrt(d)];
+    // Two different arts, the second a little closer to the scan.
+    const at = (angle: number) => [Math.SQRT2 * Math.cos(angle), Math.SQRT2 * Math.sin(angle)];
     const refs = [
-      { printing: 'C', descriptor: at(0.81) },
-      { printing: 'C_p1', descriptor: at(0.75).map((v) => -v) },
+      { printing: 'C', descriptor: at(0.8) },
+      { printing: 'C_p1', descriptor: at(-0.78) },
     ];
-    expect(pickArt(refs, [[0]])).toEqual({ printing: 'C', confident: false });
-    expect(pickArt([refs[1], refs[0]], [[0]])).toEqual({ printing: 'C_p1', confident: false });
+    expect(pickArt(refs, [at(0)])).toEqual({ printing: 'C', confident: false });
+    expect(pickArt([refs[1], refs[0]], [at(0)])).toEqual({ printing: 'C_p1', confident: false });
   });
 
   it('needs no picture for a card with one printing', () => {
