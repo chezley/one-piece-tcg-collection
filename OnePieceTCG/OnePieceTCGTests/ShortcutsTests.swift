@@ -58,6 +58,11 @@ final class ShortcutsTests: XCTestCase {
         XCTAssertFalse(Shortcuts.groups().contains { $0.current })
     }
 
+    func testCatalogListsUndoAndRedoInTheDeckBuilder() {
+        let deck = Shortcuts.groups().first { $0.id == "deck" }!
+        XCTAssertEqual(deck.shortcuts, [Shortcut(label: "Undo", keys: ["⌘", "Z"]), Shortcut(label: "Redo", keys: ["⌘", "⇧", "Z"])])
+    }
+
     func testKeyWordsAreTheSameAsTheWebsite() {
         XCTAssertEqual(Shortcuts.keyWords, ["then", "to", "or"])
     }

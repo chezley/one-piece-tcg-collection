@@ -209,6 +209,16 @@ export function slabGrading(reading: SlabReading): Grading {
   return g;
 }
 
+/**
+ * Whether the text shows a card's name, ignoring case, spaces and punctuation. The number is
+ * small and often missed in a frame; the name then tells the card is still in view.
+ */
+export function showsName(text: string, name: string | null | undefined): boolean {
+  const letters = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const wanted = letters(name ?? '');
+  return wanted.length >= 3 && letters(text).includes(wanted);
+}
+
 // --- Steady reads ---------------------------------------------------------
 
 /**
@@ -228,8 +238,20 @@ export class ScanStabilizer {
     private readonly clearFrames = 3,
   ) {}
 
-  /** The card IDs read in one frame (best first); returns a card ID when it counts as a new scan. */
-  push(ids: readonly string[]): string | null {
+  /** The card that counted last, while it is still in view. */
+  get lockedId(): string | null {
+    return this.locked;
+  }
+
+  /**
+   * The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
+   * `stillShown`: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
+   */
+  push(ids: readonly string[], stillShown = false): string | null {
+    if (ids.length === 0 && this.locked !== null && stillShown) {
+      this.missing = 0;
+      return null;
+    }
     const id = ids[0] ?? null;
     if (this.locked !== null) {
       if (ids.includes(this.locked)) this.missing = 0;

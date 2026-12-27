@@ -51,6 +51,13 @@ class ShortcutsTest {
         assertFalse(Shortcuts.groups().any { it.current })
     }
 
+    @Test fun `catalog lists undo and redo in the deck builder`() {
+        assertEquals(
+            listOf(Shortcut("Undo", listOf("Ctrl", "Z")), Shortcut("Redo", listOf("Ctrl", "Shift", "Z"))),
+            Shortcuts.groups().first { it.id == "deck" }.shortcuts,
+        )
+    }
+
     @Test fun `key words are the same as the website`() {
         assertEquals(setOf("then", "to", "or"), Shortcuts.KEY_WORDS)
     }

@@ -107,6 +107,8 @@ export function shortcutGroups(page: ShortcutPage, platform: Platform): Shortcut
       { label: 'Add / remove a copy', keys: ['+', '−'] },
       { label: 'Test hand', keys: ['h'] },
       { label: 'New hand (in Test hand)', keys: ['n'] },
+      { label: 'Undo', keys: [mod, 'Z'] },
+      { label: 'Redo', keys: platform === 'mac' ? ['⌘', '⇧', 'Z'] : ['Ctrl', 'Y'] },
     ]),
     group('binder', 'Binder', [
       { label: 'Turn page', keys: ['←', '→'] },
