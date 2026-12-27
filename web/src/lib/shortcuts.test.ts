@@ -66,6 +66,13 @@ describe('shortcutGroups', () => {
     expect(shortcutGroups('card', 'mac')[0]).toMatchObject({ id: 'card', title: 'This page · Card' });
     expect(shortcutGroups('collection', 'mac')[0]).toMatchObject({ id: 'lists', title: 'This page · Collection' });
   });
+  it('lists undo and redo in the deck builder', () => {
+    const deck = (p: 'mac' | 'other') => shortcutGroups('deck', p)[0].shortcuts;
+    expect(deck('mac').find((s) => s.label === 'Undo')!.keys).toEqual(['⌘', 'Z']);
+    expect(deck('mac').find((s) => s.label === 'Redo')!.keys).toEqual(['⌘', '⇧', 'Z']);
+    expect(deck('other').find((s) => s.label === 'Undo')!.keys).toEqual(['Ctrl', 'Z']);
+    expect(deck('other').find((s) => s.label === 'Redo')!.keys).toEqual(['Ctrl', 'Y']);
+  });
   it('shows the platform modifier and back keys', () => {
     const anywhere = (p: 'mac' | 'other') => shortcutGroups('other', p).find((g) => g.id === 'anywhere')!.shortcuts;
     expect(anywhere('mac').find((s) => s.label === 'Search')!.keys).toEqual(['/', 'or', '⌘', 'K']);

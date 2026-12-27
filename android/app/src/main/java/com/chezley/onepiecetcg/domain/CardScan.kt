@@ -191,6 +191,16 @@ object CardScan {
         )
     }
 
+    /**
+     * Whether the text shows a card's name, ignoring case, spaces and punctuation. The number is
+     * small and often missed in a frame; the name then tells the card is still in view.
+     */
+    fun showsName(text: String, name: String?): Boolean {
+        fun letters(s: String) = s.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
+        val wanted = letters(name.orEmpty())
+        return wanted.length >= 3 && wanted in letters(text)
+    }
+
     /** A tally line in continuous mode: "OP05-119", "OP05-119_p1", "OP05-119 · PSA 10". */
     fun tallyLabel(printing: String, grading: Grading? = null): String =
         if (grading == null) printing else "$printing · ${grading.badge}"
@@ -205,11 +215,21 @@ object CardScan {
 class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames: Int = 3) {
     private var candidate: String? = null
     private var streak = 0
-    private var locked: String? = null
+
+    /** The card that counted last, while it is still in view. */
+    var locked: String? = null
+        private set
     private var missing = 0
 
-    /** The card IDs read in one frame (best first); returns a card ID when it counts as a new scan. */
-    fun push(ids: List<String>): String? {
+    /**
+     * The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
+     * [stillShown]: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
+     */
+    fun push(ids: List<String>, stillShown: Boolean = false): String? {
+        if (ids.isEmpty() && locked != null && stillShown) {
+            missing = 0
+            return null
+        }
         val id = ids.firstOrNull()
         locked?.let {
             if (it in ids) missing = 0

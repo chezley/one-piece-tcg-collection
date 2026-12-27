@@ -45,6 +45,10 @@ enum Shortcuts {
             ShortcutGroup(id: "goto", title: "Go to", shortcuts: tabs.enumerated().map { index, tab in
                 Shortcut(label: tab, keys: ["⌘", "\(index + 1)"])
             }),
+            ShortcutGroup(id: "deck", title: "Deck builder", shortcuts: [
+                Shortcut(label: "Undo", keys: ["⌘", "Z"]),
+                Shortcut(label: "Redo", keys: ["⌘", "⇧", "Z"]),
+            ]),
         ]
     }
 

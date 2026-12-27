@@ -173,6 +173,19 @@ class DeckRepository(
         touch(deckId) { it.copy(artCopies = encodeArtCopies(next)) }
     }
 
+    /**
+     * Puts the deck's cards and arts back as they were (deck builder undo / redo, [com.chezley.onepiecetcg.domain.DeckUndo]).
+     * Not checked against the rules: it only restores what the deck held before.
+     */
+    suspend fun restore(deckId: String, cardCounts: Map<String, Int>, art: Map<String, String>, artCopies: Map<String, Int>) =
+        database.withTransaction {
+            decks.get(deckId) ?: return@withTransaction
+            val kept = cardCounts.filterValues { it > 0 }
+            decks.deleteEntriesExcept(deckId, kept.keys.toList())
+            for ((id, count) in kept) decks.upsertEntry(DeckEntryEntity(deckId, id, count))
+            touch(deckId) { it.copy(art = encodeArt(art), artCopies = encodeArtCopies(artCopies)) }
+        }
+
     /** Owned copies per printing ID (the card ID for the standard art) across all conditions. */
     suspend fun ownedCopies(): Map<String, Int> =
         database.ownedCardDao().getAll().groupingBy { it.ownedCard.printing ?: it.card.id }

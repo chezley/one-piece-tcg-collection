@@ -193,7 +193,8 @@ fun ScanScreen(onBack: () -> Unit) {
     }
 
     val onText by rememberUpdatedState { text: String, frame: ScanFrame? ->
-        val id = stabilizer.push(CardScan.matchCardIds(text, cards.keys))
+        val lastName = stabilizer.locked?.let { cards[it]?.name }
+        val id = stabilizer.push(CardScan.matchCardIds(text, cards.keys), CardScan.showsName(text, lastName))
         val readCard = id?.let { cards[it] }
         if (readCard != null && pending == null && !resolving) {
             val slab = CardScan.parseSlabLabel(text)
