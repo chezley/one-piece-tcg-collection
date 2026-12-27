@@ -45,12 +45,15 @@ enum ScanRegions {
     }
 }
 
-/// Live camera preview that passes the text in view to `onText` at most every 0.3 s
+/// Live camera preview that passes the text in view to `onText` at most every 0.1 s
 /// (also when nothing is in view, so the stabiliser sees a card leave), with the frame
-/// when it may hold a card number.
+/// when it may hold a card number. `onView` gets the picture about every 0.1 s, also
+/// while `paused` (text only), so a quickly added copy isn't missed.
 struct CameraTextReader: UIViewRepresentable {
     let paused: Bool
+    let catalogIDs: Set<String>
     let onText: (String, ScanFrame?) -> Void
+    let onView: (ArtMatch.WatchView) -> Void
 
     func makeCoordinator() -> ScanCamera { ScanCamera() }
 
@@ -60,14 +63,18 @@ struct CameraTextReader: UIViewRepresentable {
         let camera = context.coordinator
         view.onLayout = { [weak camera] size in camera?.setViewSize(size) }
         camera.onText = onText
+        camera.onView = onView
         camera.setPaused(paused)
+        camera.setCatalogIDs(catalogIDs)
         camera.start(previewLayer: view.previewLayer)
         return view
     }
 
     func updateUIView(_ view: CameraPreviewView, context: Context) {
         context.coordinator.onText = onText
+        context.coordinator.onView = onView
         context.coordinator.setPaused(paused)
+        context.coordinator.setCatalogIDs(catalogIDs)
     }
 
     static func dismantleUIView(_ view: CameraPreviewView, coordinator: ScanCamera) {
@@ -88,8 +95,8 @@ final class CameraPreviewView: UIView {
 }
 
 /// The capture session and the text recognition. The session is set up, started and
-/// stopped on `sessionQueue`; frames are read on `frameQueue`, one at a time (frames
-/// that arrive meanwhile are dropped).
+/// stopped on `sessionQueue`; frames arrive on `frameQueue`, and their text is read on
+/// `textQueue`, one frame at a time.
 final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     /// The rear camera: a multi-lens one when there is one, since it switches to the lens that can focus on a close card.
     static var device: AVCaptureDevice? {
@@ -99,15 +106,18 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         ).devices.first
     }
 
-    private static let frameInterval: TimeInterval = 0.3
+    private static let textInterval: TimeInterval = 0.1
+    private static let viewInterval: TimeInterval = 0.1
 
     /// Main thread only.
     var onText: (String, ScanFrame?) -> Void = { _, _ in }
+    var onView: (ArtMatch.WatchView) -> Void = { _ in }
 
     private let session = AVCaptureSession()
     private let output = AVCaptureVideoDataOutput()
     private let sessionQueue = DispatchQueue(label: "scan.session")
     private let frameQueue = DispatchQueue(label: "scan.frames", qos: .userInitiated)
+    private let textQueue = DispatchQueue(label: "scan.text", qos: .userInitiated)
     private let imageContext = CIContext()
     // Main thread only.
     private var rotation: AVCaptureDevice.RotationCoordinator?
@@ -116,13 +126,20 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
     private var stopped = false
     // frameQueue only.
     private var lastRead: TimeInterval = 0
-    // Shared between the main thread and frameQueue.
+    private var lastView: TimeInterval = 0
+    private var reading = false
+    // textQueue only. The whole view's text (a slab's label) for the number it was read with: while
+    // that number stays, reading its corner again is enough. Not kept for a slab: the next may be another cert.
+    private var known: (id: String, text: String)?
+    // Shared between the threads.
     private let lock = NSLock()
     private var paused = false
     private var viewSize = CGSize.zero
+    private var catalogIDs: Set<String> = []
 
     func setPaused(_ value: Bool) { lock.withLock { paused = value } }
     func setViewSize(_ value: CGSize) { lock.withLock { viewSize = value } }
+    func setCatalogIDs(_ value: Set<String>) { lock.withLock { catalogIDs = value } }
     private var state: (paused: Bool, viewSize: CGSize) { lock.withLock { (paused, viewSize) } }
 
     /// Call on the main thread, once camera access is granted.
@@ -153,6 +170,7 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         rotationObservation = nil
         rotation = nil
         onText = { _, _ in }
+        onView = { _ in }
         setPaused(true)
         NotificationCenter.default.removeObserver(self)
         sessionQueue.async { [self] in
@@ -202,20 +220,30 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         }
     }
 
-    // MARK: Reading frames (frameQueue)
+    // MARK: Reading frames (frameQueue, textQueue)
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         let (paused, size) = state
         let now = ProcessInfo.processInfo.systemUptime
-        guard !paused, size.width > 0, size.height > 0, now - lastRead >= Self.frameInterval,
-              let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        guard size.width > 0, size.height > 0, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        if now - lastView >= Self.viewInterval, let frame = picture(buffer, viewSize: size, maxWidth: 240) {
+            lastView = now
+            let view = ArtMatch.watchView(frame.pixels, rect: ArtMatch.guideRect(
+                frameW: Double(frame.pixels.width), frameH: Double(frame.pixels.height), viewW: frame.viewW, viewH: frame.viewH))
+            DispatchQueue.main.async { [weak self] in self?.onView(view) }
+        }
+        guard !paused, !reading, now - lastRead >= Self.textInterval else { return }
         lastRead = now
-        let text = readText(buffer, viewSize: size)
-        // The picture is only needed when there's a card number to go with it.
-        let frame = text.contains(where: \.isNumber) ? picture(buffer, viewSize: size) : nil
-        DispatchQueue.main.async { [weak self] in
-            guard let self, !self.state.paused else { return }
-            self.onText(text, frame)
+        reading = true
+        textQueue.async { [self] in
+            let text = readText(buffer, viewSize: size)
+            // The picture is only needed when there's a card number to go with it.
+            let frame = text.contains(where: \.isNumber) ? picture(buffer, viewSize: size, maxWidth: 480) : nil
+            frameQueue.async { [weak self] in self?.reading = false }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.state.paused else { return }
+                self.onText(text, frame)
+            }
         }
     }
 
@@ -227,11 +255,18 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
             ScanRegions.number(frameW: frameW, frameH: frameH, viewW: viewSize.width, viewH: viewSize.height), minimumTextHeight: 0.015)
         let whole = Self.textRequest(
             ScanRegions.visible(frameW: frameW, frameH: frameH, viewW: viewSize.width, viewH: viewSize.height), minimumTextHeight: 0.008)
-        try? VNImageRequestHandler(cvPixelBuffer: buffer, orientation: .up).perform([number, whole])
-        return [number, whole]
-            .flatMap { $0.results ?? [] }
-            .compactMap { $0.topCandidates(1).first?.string }
-            .joined(separator: "\n")
+        let handler = VNImageRequestHandler(cvPixelBuffer: buffer, orientation: .up)
+        func read(_ request: VNRecognizeTextRequest) -> String {
+            try? handler.perform([request])
+            return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+        }
+        let numberText = read(number)
+        let id = CardScan.matchCardIDs(numberText, catalogIDs: lock.withLock { catalogIDs }).first
+        if let known, known.id == id { return numberText + "\n" + known.text }
+        let wholeText = read(whole)
+        known = nil
+        if let id, CardScan.parseSlabLabel(wholeText) == nil { known = (id: id, text: wholeText) }
+        return numberText + "\n" + wholeText
     }
 
     private static func textRequest(_ region: CGRect, minimumTextHeight: Float) -> VNRecognizeTextRequest {
@@ -245,13 +280,13 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
         return request
     }
 
-    /// The frame, small: the art comparison is coarse.
-    private func picture(_ buffer: CVPixelBuffer, viewSize: CGSize) -> ScanFrame? {
+    /// The frame, small: the comparisons are coarse.
+    private func picture(_ buffer: CVPixelBuffer, viewSize: CGSize, maxWidth: Int) -> ScanFrame? {
         let image = CIImage(cvPixelBuffer: buffer)
-        let scale = min(1, 480 / image.extent.width)
+        let scale = min(1, CGFloat(maxWidth) / image.extent.width)
         let small = image.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         guard let cgImage = imageContext.createCGImage(small, from: small.extent.integral),
-              let pixels = ArtMatch.pixels(of: cgImage, maxWidth: 480) else { return nil }
+              let pixels = ArtMatch.pixels(of: cgImage, maxWidth: maxWidth) else { return nil }
         return ScanFrame(pixels: pixels, viewW: viewSize.width, viewH: viewSize.height)
     }
 }

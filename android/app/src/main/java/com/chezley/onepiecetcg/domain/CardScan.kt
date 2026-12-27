@@ -210,7 +210,9 @@ object CardScan {
  * Turns per-frame reads into scans. A card number counts once it is read in
  * [requiredReads] frames in a row. The same number then doesn't count again
  * until it has been out of view for [clearFrames] frames in a row (take the
- * card away, show the next copy) or another card has counted.
+ * card away, show the next copy) or another card has counted — unless the
+ * pictures ([see]) show another copy was put on top of it: then it counts at
+ * the next read.
  */
 class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames: Int = 3) {
     private var candidate: String? = null
@@ -220,6 +222,15 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
     var locked: String? = null
         private set
     private var missing = 0
+
+    /** Copies that came since the card counted, seen in the picture but not read yet. */
+    private var copies = 0
+    private val watch = CopyWatch()
+
+    /** The next picture of the guide, about every 0.1 s: notices another copy of the card that counted last. */
+    fun see(view: ArtMatch.WatchView) {
+        if (locked != null && watch.see(view)) copies++
+    }
 
     /**
      * The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
@@ -232,8 +243,13 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
         }
         val id = ids.firstOrNull()
         locked?.let {
-            if (it in ids) missing = 0
-            else if (++missing >= clearFrames) locked = null
+            if (it in ids) {
+                missing = 0
+                if (copies > 0) {
+                    copies--
+                    return it
+                }
+            } else if (++missing >= clearFrames) locked = null
         }
         if (id == null) {
             candidate = null
@@ -247,6 +263,8 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
         if (streak < requiredReads || id == locked) return null
         locked = id
         missing = 0
+        copies = 0
+        watch.restart()
         return id
     }
 
@@ -256,5 +274,7 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
         streak = 0
         locked = null
         missing = 0
+        copies = 0
+        watch.restart()
     }
 }
