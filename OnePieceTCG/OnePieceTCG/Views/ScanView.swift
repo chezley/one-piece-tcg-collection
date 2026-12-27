@@ -40,7 +40,7 @@ struct ScanView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var mode: Mode = .single
     @State private var cards: [String: Card] = [:]
-    @State private var stabilizer = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+    @State private var stabilizer = ScanStabilizer(requiredReads: 2, clearFrames: 4)
     @State private var pending: Pending?
     @State private var tally: [TallyEntry] = []
     @State private var counter = 0
@@ -62,7 +62,7 @@ struct ScanView: View {
                     .pickerStyle(.segmented)
                     Text((mode == .single
                           ? "Fit the card in the frame so its number (bottom right, e.g. OP05-119) is sharp. It's added in the art it shows; when the art isn't clear, you're asked."
-                          : "Show the cards one after another: each is added in the closest art, without asking. Take a card out of view before showing another copy of it.")
+                          : "Show the cards one after another, or put each on top of the last: each is added in the closest art, without asking, also when it's the same card again.")
                          + " Graded slabs are read from the label; PSA cert numbers are checked online.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -116,7 +116,11 @@ struct ScanView: View {
         if cameraAllowed == nil {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if cameraAllowed == true, ScanCamera.device != nil {
-            CameraTextReader(paused: pending != nil || resolving) { text, frame in handle(text, frame: frame) }
+            CameraTextReader(paused: pending != nil || resolving, catalogIDs: Set(cards.keys)) { text, frame in
+                handle(text, frame: frame)
+            } onView: { view in
+                if pending == nil { stabilizer.see(view) }
+            }
                 .overlay {
                     // The card guide (ArtMatch.guideInsetX / Y from the edges): the art is compared inside it.
                     GeometryReader { geo in
@@ -144,7 +148,8 @@ struct ScanView: View {
         guard let id = stabilizer.push(ids, stillShown: CardScan.showsName(text, name: lastName)),
               let readCard = cards[id] else { return }
         let slab = CardScan.parseSlabLabel(text)
-        resolving = true
+        // Continuous mode goes on reading while the art is worked out.
+        resolving = mode == .single
         Task {
             var card = readCard
             var grading = slab?.grading
@@ -160,9 +165,14 @@ struct ScanView: View {
             }
             let choice = CertLookup.printingChoice(id: card.id, variants: card.variants, rarities: card.variantRarities, info: cert, reading: slab)
             // Which art: compare the card in the guide with each printing's art (ArtMatch).
+            // One printing needs no comparison; otherwise all arts are loaded at once.
+            let artCard = card
+            let downloads = choice.printings.count > 1
+                ? choice.printings.map { p in Task { @MainActor in await ArtReferences.descriptor(artCard, printing: p) } }
+                : []
             var refs: [ArtMatch.Reference] = []
-            for p in choice.printings {
-                refs.append(ArtMatch.Reference(printing: p, descriptor: await ArtReferences.descriptor(card, printing: p)))
+            for (i, p) in choice.printings.enumerated() {
+                refs.append(ArtMatch.Reference(printing: p, descriptor: downloads.isEmpty ? nil : await downloads[i].value))
             }
             let references = refs
             let isSlab = slab != nil

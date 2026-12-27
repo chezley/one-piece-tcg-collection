@@ -191,3 +191,96 @@ export function pickArt(references: readonly ArtReference[], scans: readonly num
   const confident = known.length === references.length && best.d <= MAX_DISTANCE && second - best.d >= MIN_MARGIN;
   return { printing, confident };
 }
+
+// --- Another copy of the same card -----------------------------------------
+
+/** A picture of the guide for `CopyWatch`: its middle, and crops around it that allow for a small move. */
+export interface WatchView {
+  middle: number[];
+  crops: number[][];
+}
+
+const WATCH_SIZE = 0.7;
+const WATCH_SIZES = [0.64, 0.7, 0.76];
+const WATCH_POSITIONS = [0, 0.25, 0.5, 0.75, 1];
+
+/** The guide `rect` of a camera picture, for `CopyWatch`. */
+export function watchView(px: Pixels, rect: Rect): WatchView {
+  const work = resample(px, rect);
+  const crop = (s: number, fx: number, fy: number) => grid(work, WORK_W * (1 - s) * fx, WORK_H * (1 - s) * fy, WORK_W * s, WORK_H * s);
+  return {
+    middle: crop(WATCH_SIZE, 0.5, 0.5),
+    crops: WATCH_SIZES.flatMap((s) => WATCH_POSITIONS.flatMap((fy) => WATCH_POSITIONS.map((fx) => crop(s, fx, fy)))),
+  };
+}
+
+/** How different a picture is from an earlier one, allowing for a small move. */
+export function watchDistance(earlier: WatchView, now: WatchView): number {
+  return Math.min(...now.crops.map((c) => descriptorDistance(earlier.middle, c)));
+}
+
+/** A picture further than this from the card's no longer shows it: a hand or another card is over it. */
+const WATCH_AWAY = 0.55;
+/** A picture at most this far shows the card again. Real card art, moved or dimmed: up to 0.4; covered: from 0.56. */
+const WATCH_BACK = 0.42;
+/** Two pictures in a row at most this far apart: nothing moves. */
+const WATCH_STILL = 0.15;
+/** Pictures (one per 0.1 s) in a row that decide the card went, or came back. */
+const WATCH_COUNT = 2;
+/** Still pictures of something else until that becomes the picture to watch. */
+const WATCH_RESTART = 10;
+
+/**
+ * Notices the next copy of a card put on top of (or in place of) the last one.
+ * Its number never leaves the view for long, but the picture tells: the card is
+ * covered, then the same picture is back and still. `see` gets a picture about
+ * every 0.1 s, more often than text can be read.
+ */
+export class CopyWatch {
+  private card: WatchView | null = null;
+  private last: WatchView | null = null;
+  private away = false;
+  private streak = 0;
+  private still = 0;
+
+  /** Watches a new card, from the next still picture on. */
+  restart(): void {
+    this.card = null;
+    this.away = false;
+    this.streak = 0;
+    this.still = 0;
+  }
+
+  /** The next picture; true when another copy of the card has come. */
+  see(now: WatchView): boolean {
+    const isStill = this.last !== null && watchDistance(this.last, now) <= WATCH_STILL;
+    this.last = now;
+    if (this.card === null) {
+      if (isStill) this.card = now;
+      return false;
+    }
+    const distance = watchDistance(this.card, now);
+    if (!this.away) {
+      this.streak = distance > WATCH_AWAY ? this.streak + 1 : 0;
+      if (this.streak >= WATCH_COUNT) {
+        this.away = true;
+        this.streak = 0;
+        this.still = 0;
+      }
+      return false;
+    }
+    this.still = isStill ? this.still + 1 : 0;
+    this.streak = isStill && distance <= WATCH_BACK ? this.streak + 1 : 0;
+    if (this.streak >= WATCH_COUNT) {
+      this.away = false;
+      this.streak = 0;
+      return true;
+    }
+    // Something else stays (the card was moved, or the first picture had a hand in it): watch that.
+    if (this.still >= WATCH_RESTART) {
+      this.restart();
+      this.card = now;
+    }
+    return false;
+  }
+}

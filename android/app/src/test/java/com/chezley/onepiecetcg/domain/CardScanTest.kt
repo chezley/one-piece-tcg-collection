@@ -3,6 +3,8 @@ package com.chezley.onepiecetcg.domain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** Same cases as web/src/lib/cardScan.test.ts and OnePieceTCGTests/CardScanTests.swift. */
 class CardScanTest {
@@ -205,6 +207,83 @@ class CardScanTest {
         assertEquals(false, CardScan.showsName("", "Marco"))
         assertEquals(false, CardScan.showsName("Marco", null))
         assertEquals(false, CardScan.showsName("Marco", ""))
+    }
+
+    // --- another copy put on top of the last
+
+    /** A made-up card picture: [seed] picks the art, [shift] moves it, [covered] puts a hand over most of it. */
+    private fun view(seed: Double, shift: Int = 0, covered: Boolean = false): ArtMatch.WatchView {
+        val width = 96
+        val height = 132
+        val argb = IntArray(width * height) { i ->
+            val x = i % width
+            val u = (x + shift) / 9.0
+            val v = (i / width) / 11.0
+            val hand = covered && x > 20
+            val r = if (hand) 205 else (128 + 120 * sin(u + seed) * cos(v)).toInt()
+            val g = if (hand) 150 else (128 + 120 * sin(v + seed * 2)).toInt()
+            val b = if (hand) 120 else (128 + 120 * cos(u * 0.7 + v * 0.5 + seed * 3)).toInt()
+            (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        }
+        return ArtMatch.watchView(
+            ArtMatch.Pixels(argb, width, height), ArtMatch.Rect(0.0, 0.0, width.toDouble(), height.toDouble()),
+        )
+    }
+
+    private val card = view(1.0)
+    private val moved = view(1.0, shift = 4)
+    private val hand = view(1.0, covered = true)
+
+    private fun counted(): ScanStabilizer {
+        val s = ScanStabilizer(2, 3)
+        s.push(listOf("A"))
+        assertEquals("A", s.push(listOf("A")))
+        repeat(3) { s.see(card) }
+        return s
+    }
+
+    @Test
+    fun countsAnotherCopyOnceTheSamePictureIsBack() {
+        val s = counted()
+        repeat(3) { s.see(hand) }
+        // Still covered: not yet, even if the number shows.
+        assertNull(s.push(listOf("A")))
+        repeat(3) { s.see(card) }
+        assertEquals("A", s.push(listOf("A")))
+        assertNull(s.push(listOf("A")))
+    }
+
+    @Test
+    fun countsEveryCopyAlsoWhenTheyComeFasterThanTextIsRead() {
+        val s = counted()
+        repeat(2) {
+            repeat(3) { s.see(hand) }
+            repeat(3) { s.see(moved) }
+        }
+        assertEquals("A", s.push(listOf("A")))
+        assertEquals("A", s.push(listOf("A")))
+        assertNull(s.push(listOf("A")))
+    }
+
+    @Test
+    fun doesNotCountACardThatLiesStillMovesALittleOrIsCoveredForAnInstant() {
+        val s = counted()
+        repeat(5) { s.see(card) }
+        repeat(5) { s.see(moved) }
+        s.see(hand)
+        repeat(5) { s.see(card) }
+        assertNull(s.push(listOf("A")))
+    }
+
+    @Test
+    fun doesNotCountAnotherPicture() {
+        val s = counted()
+        val other = view(3.0)
+        repeat(3) { s.see(hand) }
+        repeat(15) { s.see(other) }
+        assertNull(s.push(listOf("A")))
+        assertNull(s.push(listOf("B")))
+        assertEquals("B", s.push(listOf("B")))
     }
 
     // --- tallyLabel
