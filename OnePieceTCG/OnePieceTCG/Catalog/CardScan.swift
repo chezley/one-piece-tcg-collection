@@ -100,8 +100,39 @@ enum CardScan {
     /// small and often missed in a frame; the name then tells the card is still in view.
     static func showsName(_ text: String, name: String?) -> Bool {
         func letters(_ s: String) -> String { String(s.uppercased().unicodeScalars.filter { ("A"..."Z").contains($0) || ("0"..."9").contains($0) }) }
-        guard let name = name.map(letters), name.count >= 3 else { return false }
+        // "Zephyr(Navy)" is printed as Zephyr.
+        guard let name = name.map({ letters(String($0.prefix { $0 != "(" })) }), name.count >= 3 else { return false }
         return letters(text).contains(name)
+    }
+
+    /// Digits OCR takes for one another in the small card number.
+    private static let lookalikes: [Character: String] = [
+        "0": "689", "1": "7", "3": "58", "5": "368", "6": "058", "7": "1", "8": "03569", "9": "08",
+    ]
+
+    /// Checks the numbers read against the names in the text, since one digit is easily
+    /// misread (OP12-043 as OP12-048). IDs whose name is shown come first. When none is,
+    /// the one ID that differs by a lookalike digit and does have its name shown replaces
+    /// the misread one. `sure` is false when no name backs the first ID.
+    static func confirmIDs(_ ids: [String], text: String, nameOf: (String) -> String?) -> (ids: [String], sure: Bool) {
+        // Names in brackets are other cards, in the effect text.
+        let own = text.replacingOccurrences(of: "\\[[^\\]\\n]*\\]", with: " ", options: .regularExpression)
+        func shown(_ id: String) -> Bool { nameOf(id).map { showsName(own, name: $0) } ?? false }
+        let named = ids.filter(shown)
+        if !named.isEmpty { return (named + ids.filter { !named.contains($0) }, true) }
+        for id in ids {
+            let characters = Array(id)
+            var similar: [String] = []
+            for i in max(0, characters.count - 3)..<characters.count {
+                for digit in lookalikes[characters[i]] ?? "" {
+                    var other = characters
+                    other[i] = digit
+                    if shown(String(other)) { similar.append(String(other)) }
+                }
+            }
+            if similar.count == 1 { return (similar + ids.filter { $0 != id }, true) }
+        }
+        return (ids, false)
     }
 
     // MARK: Grading slabs
@@ -240,7 +271,7 @@ enum CardScan {
 }
 
 /// Turns per-frame reads into scans. A card number counts once it is read in
-/// `requiredReads` frames in a row. The same number then doesn't count again
+/// `requiredReads` frames in a row (twice as many when its name isn't seen). The same number then doesn't count again
 /// until it has been out of view for `clearFrames` frames in a row (take the
 /// card away, show the next copy) or another card has counted — unless the
 /// pictures (`see`) show another copy was put on top of it: then it counts at
@@ -262,17 +293,20 @@ final class ScanStabilizer {
         self.clearFrames = clearFrames
     }
 
-    /// The next picture of the guide, about every 0.1 s: notices another copy of the card that counted last.
+    /// The next picture of the guide, about every 0.05 s: notices another copy of the card that counted last.
     func see(_ view: ArtMatch.WatchView) {
         if locked != nil && watch.see(view) { copies += 1 }
     }
 
     /// The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
     /// `stillShown`: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
-    func push(_ ids: [String], stillShown: Bool = false) -> String? {
+    /// `sure`: the card's name backs the number (`CardScan.confirmIDs`).
+    func push(_ ids: [String], stillShown: Bool = false, sure: Bool = true) -> String? {
         if ids.isEmpty && locked != nil && stillShown {
             missing = 0
-            return nil
+            if copies == 0 { return nil }
+            copies -= 1
+            return locked
         }
         let id = ids.first
         if let locked {
@@ -298,7 +332,7 @@ final class ScanStabilizer {
             candidate = id
             streak = 1
         }
-        if streak < requiredReads || id == locked { return nil }
+        if streak < (sure ? requiredReads : 2 * requiredReads) || id == locked { return nil }
         locked = id
         missing = 0
         copies = 0
