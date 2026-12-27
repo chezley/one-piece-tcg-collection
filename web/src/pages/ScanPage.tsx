@@ -1,5 +1,5 @@
 // Collection → Scan: add cards by pointing the camera at them. Same screen as
-// ScanView.swift (iOS, VisionKit) and ScanScreen.kt (Android, CameraX + ML Kit).
+// ScanView.swift (iOS, AVFoundation + Vision) and ScanScreen.kt (Android, CameraX + ML Kit).
 //
 // On a phone it opens the rear camera and reads the card number with
 // tesseract.js (self-hosted in public/ocr, loaded only on this page). On a
@@ -15,7 +15,7 @@ import qrcode from 'qrcode-generator';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, GradeBadge, Modal, PageHeader } from '../components/ui';
 import { guideRect, pickArt, scanDescriptors, artDescriptor } from '../lib/artMatch';
-import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, slabGrading } from '../lib/cardScan';
+import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from '../lib/cardScan';
 import { canLookUpCert, certCardId, certGrading, certPrintingChoice, certSummary, lookUpCert, type CertInfo } from '../lib/certLookup';
 import { addOwnedCopies } from '../lib/collection';
 import { addGradedCopy, gradedEntryKey, setGradedQuantity, type Grading } from '../lib/grading';
@@ -238,7 +238,8 @@ function Scanner() {
 
     const handleText = async (text: string) => {
       const ids = matchCardIds(text, catalogIds);
-      const id = stabilizer.current.push(ids);
+      const last = cardsById.get(stabilizer.current.lockedId ?? '');
+      const id = stabilizer.current.push(ids, showsName(text, last?.name));
       if (!id || latest.current.pending) return;
       let card = cardsById.get(id);
       if (!card) return;

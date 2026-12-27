@@ -94,9 +94,9 @@ update all of them **before** shipping anything else that collects data (analyti
 is in `OnePieceTCG/OnePieceTCG.entitlements`). Google and Discord open in `ASWebAuthenticationSession`
 and come back to `logposedeck://auth`. Setup of the server side: `web/README.md` → Accounts.
 
-**Scanner (Collection → Scan)** reads cards with VisionKit's `DataScannerViewController` on the
-device; camera pictures never leave the phone (no privacy-label change). The art is picked by
-comparing a photo of the card in the guide with each printing's art (`Catalog/ArtMatch.swift`,
+**Scanner (Collection → Scan)** reads cards with Vision, from the camera's own frames
+(`Views/ScanCamera.swift`), on the device; camera pictures never leave the phone (no privacy-label change). The art is picked by
+comparing the frame of the card in the guide with each printing's art (`Catalog/ArtMatch.swift`,
 shared with web and Android): a clear match is added straight away, otherwise you're asked. The camera prompt text is
 `INFOPLIST_KEY_NSCameraUsageDescription`. The website's QR code (`https://logposedeck.com/scan`)
 opens the scanner through **Universal Links**: the App ID needs the **Associated Domains**

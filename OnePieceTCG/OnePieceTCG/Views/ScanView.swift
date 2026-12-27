@@ -1,11 +1,11 @@
+import AVFoundation
 import SwiftUI
 import SwiftData
 import UIKit
-import VisionKit
 
 /// Collection → Scan: add cards by pointing the camera at them. Same screen as
-/// web/src/pages/ScanPage.tsx and android/.../ui/screens/ScanScreen.kt. VisionKit's
-/// `DataScannerViewController` reads the text in view; `CardScan` (Catalog/CardScan.swift)
+/// web/src/pages/ScanPage.tsx and android/.../ui/screens/ScanScreen.kt. `CameraTextReader`
+/// (Views/ScanCamera.swift) reads the text in view; `CardScan` (Catalog/CardScan.swift)
 /// finds the card number and a slab's label, and `ArtMatch` (Catalog/ArtMatch.swift)
 /// picks the art by comparing the card in the guide with each printing's art. Opens from Collection and from the
 /// website's QR code (https://logposedeck.com/scan, a Universal Link: see `AppLinks`).
@@ -47,10 +47,10 @@ struct ScanView: View {
     @State private var notice: String?
     /// True while the art of a read card is being compared: the camera waits.
     @State private var resolving = false
-    @State private var grabber = FrameGrabber()
+    /// Camera access; nil until the user has answered.
+    @State private var cameraAllowed: Bool?
 
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
-    private var scannerAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
 
     var body: some View {
         NavigationStack {
@@ -103,6 +103,9 @@ struct ScanView: View {
                 ConfirmScanSheet(scan: scan) { printing, grading in add(scan.card, printing: printing, grading: grading) }
             }
             .task {
+                cameraAllowed = await AVCaptureDevice.requestAccess(for: .video)
+            }
+            .task {
                 let all = (try? repository.fetchAllCards()) ?? []
                 cards = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             }
@@ -110,8 +113,10 @@ struct ScanView: View {
     }
 
     @ViewBuilder private var camera: some View {
-        if scannerAvailable {
-            TextScanner(paused: pending != nil || resolving, grabber: grabber) { text in handle(text) }
+        if cameraAllowed == nil {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if cameraAllowed == true, ScanCamera.device != nil {
+            CameraTextReader(paused: pending != nil || resolving) { text, frame in handle(text, frame: frame) }
                 .overlay {
                     // The card guide (ArtMatch.guideInsetX / Y from the edges): the art is compared inside it.
                     GeometryReader { geo in
@@ -132,16 +137,17 @@ struct ScanView: View {
         }
     }
 
-    private func handle(_ text: String) {
-        guard let id = stabilizer.push(CardScan.matchCardIDs(text, catalogIDs: Set(cards.keys))),
-              let readCard = cards[id], pending == nil, !resolving else { return }
+    private func handle(_ text: String, frame: ScanFrame?) {
+        guard pending == nil, !resolving else { return }
+        let ids = CardScan.matchCardIDs(text, catalogIDs: Set(cards.keys))
+        let lastName = stabilizer.locked.flatMap { cards[$0]?.name }
+        guard let id = stabilizer.push(ids, stillShown: CardScan.showsName(text, name: lastName)),
+              let readCard = cards[id] else { return }
         let slab = CardScan.parseSlabLabel(text)
         resolving = true
         Task {
             var card = readCard
             var grading = slab?.grading
-            // The frame first: the card may move while the cert is looked up.
-            let frame = await grabber.capture()
             // A PSA slab: PSA's records give the grade, the card and the art's variety (CertLookup);
             // without them, the variety printed on the label narrows the art.
             var cert: CertInfo?
@@ -289,31 +295,6 @@ private struct ConfirmScanSheet: View {
     }
 }
 
-/// A camera frame the text was read from, upright, and the size of the view showing it.
-struct ScanFrame: Sendable {
-    let pixels: ArtMatch.Pixels
-    let viewW: Double
-    let viewH: Double
-}
-
-/// Takes a photo from the live scanner, for the art comparison.
-@MainActor
-final class FrameGrabber {
-    weak var scanner: DataScannerViewController?
-
-    func capture() async -> ScanFrame? {
-        guard let scanner, let photo = try? await scanner.capturePhoto(), photo.size.width > 0 else { return nil }
-        let view = scanner.view.bounds.size
-        // Drawn upright (the photo carries its orientation) and small: the comparison is coarse.
-        let size = CGSize(width: 480, height: 480 * photo.size.height / photo.size.width)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let upright = UIGraphicsImageRenderer(size: size, format: format).image { _ in photo.draw(in: CGRect(origin: .zero, size: size)) }
-        guard let cgImage = upright.cgImage, let pixels = ArtMatch.pixels(of: cgImage, maxWidth: 480) else { return nil }
-        return ScanFrame(pixels: pixels, viewW: view.width, viewH: view.height)
-    }
-}
-
 /// Art descriptors of printings, downloaded once while the app runs.
 @MainActor
 private enum ArtReferences {
@@ -323,89 +304,12 @@ private enum ArtReferences {
     static func descriptor(_ card: Card, printing: String) async -> [Double]? {
         if let cached = cache[printing] { return cached }
         guard let string = card.printingImageURL(printing), let url = URL(string: string),
-              let data = try? await URLSession.shared.data(from: url).0,
+              // Scanning waits for the art: don't let a bad connection hold it up for long.
+              let data = try? await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 8)).0,
               let image = UIImage(data: data)?.cgImage,
               let pixels = ArtMatch.pixels(of: image, maxWidth: 240) else { return nil }
         let descriptor = ArtMatch.artDescriptor(pixels)
         cache[printing] = descriptor
         return descriptor
-    }
-}
-
-/// VisionKit's live text scanner. Passes the text in view to `onText` every 0.3 s
-/// (also when nothing is in view, so the stabiliser sees a card leave), like the
-/// website and Android, so `ScanStabilizer`'s frame counts mean the same time.
-private struct TextScanner: UIViewControllerRepresentable {
-    let paused: Bool
-    let grabber: FrameGrabber
-    let onText: (String) -> Void
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeUIViewController(context: Context) -> DataScannerViewController {
-        let scanner = DataScannerViewController(
-            recognizedDataTypes: [.text()],
-            qualityLevel: .accurate,
-            recognizesMultipleItems: true,
-            isHighFrameRateTrackingEnabled: false,
-            isHighlightingEnabled: true
-        )
-        scanner.delegate = context.coordinator
-        grabber.scanner = scanner
-        context.coordinator.onText = onText
-        context.coordinator.start()
-        try? scanner.startScanning()
-        return scanner
-    }
-
-    func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
-        context.coordinator.onText = onText
-        context.coordinator.paused = paused
-    }
-
-    static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
-        scanner.stopScanning()
-        coordinator.stop()
-    }
-
-    @MainActor
-    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        var onText: (String) -> Void = { _ in }
-        var paused = false
-        private var latest = ""
-        private var timer: Timer?
-
-        func start() {
-            timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    guard let self, !self.paused else { return }
-                    self.onText(self.latest)
-                }
-            }
-        }
-
-        func stop() {
-            timer?.invalidate()
-            timer = nil
-        }
-
-        private func update(_ items: [RecognizedItem]) {
-            latest = items.compactMap { item -> String? in
-                if case .text(let text) = item { return text.transcript }
-                return nil
-            }.joined(separator: "\n")
-        }
-
-        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-            update(allItems)
-        }
-
-        func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-            update(allItems)
-        }
-
-        func dataScanner(_ dataScanner: DataScannerViewController, didRemove removedItems: [RecognizedItem], allItems: [RecognizedItem]) {
-            update(allItems)
-        }
     }
 }

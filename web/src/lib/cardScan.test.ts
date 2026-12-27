@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, slabGrading } from './cardScan';
+import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from './cardScan';
 
 // Same cases as OnePieceTCGTests/CardScanTests.swift and android/.../domain/CardScanTest.kt.
 const CATALOG = new Set(['OP05-119', 'OP01-120', 'OP01-001', 'ST01-001', 'EB01-001', 'PRB01-001', 'P-001']);
@@ -158,6 +158,29 @@ describe('ScanStabilizer', () => {
     s.reset();
     expect(s.push(['B'])).toBeNull();
     expect(s.push(['B'])).toBe('B');
+  });
+});
+
+describe('a card whose number is missed', () => {
+  it('stays the same copy while its name is in view', () => {
+    const s = new ScanStabilizer(2, 3);
+    s.push(['A']);
+    expect(s.push(['A'])).toBe('A');
+    for (let i = 0; i < 5; i++) expect(s.push([], true)).toBeNull();
+    expect(s.push(['A'])).toBeNull();
+    expect(s.push(['A'])).toBeNull();
+    // Another card still counts, whatever name is in view.
+    expect(s.push(['B'], true)).toBeNull();
+    expect(s.push(['B'], true)).toBe('B');
+  });
+
+  it('finds the name despite case, spaces and punctuation', () => {
+    expect(showsName('CHARACTER\nMarco\nWhitebeard Pirates', 'Marco')).toBe(true);
+    expect(showsName('MONKEY D LUFFY', 'Monkey.D.Luffy')).toBe(true);
+    expect(showsName('Portgas.D.Ace', 'Marco')).toBe(false);
+    expect(showsName('', 'Marco')).toBe(false);
+    expect(showsName('Marco', null)).toBe(false);
+    expect(showsName('Marco', '')).toBe(false);
   });
 });
 
