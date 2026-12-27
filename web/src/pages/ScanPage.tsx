@@ -15,7 +15,7 @@ import qrcode from 'qrcode-generator';
 import { Icon } from '../components/Icon';
 import { CardImage, Chip, GradeBadge, Modal, PageHeader } from '../components/ui';
 import { guideRect, pickArt, scanDescriptors, artDescriptor, watchView, type Rect } from '../lib/artMatch';
-import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from '../lib/cardScan';
+import { ScanStabilizer, confirmIds, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from '../lib/cardScan';
 import { canLookUpCert, certCardId, certGrading, certPrintingChoice, certSummary, lookUpCert, type CertInfo } from '../lib/certLookup';
 import { addOwnedCopies } from '../lib/collection';
 import { addGradedCopy, gradedEntryKey, setGradedQuantity, type Grading } from '../lib/grading';
@@ -237,9 +237,9 @@ function Scanner() {
     const canvas = document.createElement('canvas');
 
     const handleText = async (text: string) => {
-      const ids = matchCardIds(text, catalogIds);
+      const { ids, sure } = confirmIds(matchCardIds(text, catalogIds), text, (x) => cardsById.get(x)?.name);
       const last = cardsById.get(stabilizer.current.lockedId ?? '');
-      const id = stabilizer.current.push(ids, showsName(text, last?.name));
+      const id = stabilizer.current.push(ids, showsName(text, last?.name), sure);
       if (!id || latest.current.pending) return;
       const card = cardsById.get(id);
       if (!card) return;
@@ -297,7 +297,7 @@ function Scanner() {
       ctx.drawImage(video, 0, 0, small.width, small.height);
       const rect = guideRect(small.width, small.height, video.clientWidth || small.width, video.clientHeight || small.height);
       stabilizer.current.see(watchView(ctx.getImageData(0, 0, small.width, small.height), rect));
-    }, 100);
+    }, 60);
 
     // The whole frame's text (a slab's label) for the number it was read with: while that number
     // stays, reading its corner again is enough. Not kept for a slab: the next may be another cert.

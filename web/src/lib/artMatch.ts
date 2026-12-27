@@ -22,13 +22,15 @@ export const GRID_H = 11;
 /** The guide or art is first averaged down to this size (about the card's 63:88 shape). */
 const WORK_W = 48;
 const WORK_H = 66;
+/** Added to each colour before taking shares. */
+const DARK = 8;
 
 /** The card guide drawn on the camera view: inset from the view's edges by these fractions. */
 export const GUIDE_INSET_X = 0.12;
 export const GUIDE_INSET_Y = 0.1;
 
 /** Pick only when the best art is at most this far … */
-export const MAX_DISTANCE = 0.5;
+export const MAX_DISTANCE = 0.65;
 /** … and at least this much closer than the next different art. */
 export const MIN_MARGIN = 0.15;
 /** Printings whose arts are this close are the same art (a reprint). */
@@ -95,33 +97,48 @@ function resample(px: Pixels, r: Rect): Float64Array {
   return out;
 }
 
-/** The grid descriptor of a crop of the working image (in working-image pixels). */
+/**
+ * The grid descriptor of a crop of the working image (in working-image pixels):
+ * the shares of red and blue in each cell's light. Shares, not brightness, so a
+ * shadow, a bright stripe or glare on the card changes little.
+ */
 function grid(work: Float64Array, cx: number, cy: number, cw: number, ch: number): number[] {
-  const d: number[] = [];
-  for (let c = 0; c < 3; c++) {
-    const values: number[] = [];
-    for (let gy = 0; gy < GRID_H; gy++) {
-      const y0 = Math.floor(cy + (ch * gy) / GRID_H);
-      const y1 = Math.max(y0 + 1, Math.ceil(cy + (ch * (gy + 1)) / GRID_H));
-      for (let gx = 0; gx < GRID_W; gx++) {
-        const x0 = Math.floor(cx + (cw * gx) / GRID_W);
-        const x1 = Math.max(x0 + 1, Math.ceil(cx + (cw * (gx + 1)) / GRID_W));
-        let sum = 0;
-        let n = 0;
-        for (let y = y0; y < Math.min(y1, WORK_H); y++) {
-          for (let x = x0; x < Math.min(x1, WORK_W); x++) {
-            sum += work[(y * WORK_W + x) * 3 + c];
-            n++;
-          }
+  const reds: number[] = [];
+  const blues: number[] = [];
+  for (let gy = 0; gy < GRID_H; gy++) {
+    const y0 = Math.floor(cy + (ch * gy) / GRID_H);
+    const y1 = Math.min(WORK_H, Math.max(y0 + 1, Math.ceil(cy + (ch * (gy + 1)) / GRID_H)));
+    for (let gx = 0; gx < GRID_W; gx++) {
+      const x0 = Math.floor(cx + (cw * gx) / GRID_W);
+      const x1 = Math.min(WORK_W, Math.max(x0 + 1, Math.ceil(cx + (cw * (gx + 1)) / GRID_W)));
+      let red = 0;
+      let green = 0;
+      let blue = 0;
+      let n = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const o = (y * WORK_W + x) * 3;
+          red += work[o];
+          green += work[o + 1];
+          blue += work[o + 2];
+          n++;
         }
-        values.push(n > 0 ? sum / n : 0);
       }
+      n = Math.max(1, n);
+      // DARK keeps the noise of nearly black cells small.
+      const light = (red + green + blue) / n + 3 * DARK;
+      reds.push((red / n + DARK) / light);
+      blues.push((blue / n + DARK) / light);
     }
-    const mean = values.reduce((s, v) => s + v, 0) / values.length;
-    const sd = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length) || 1;
-    for (const v of values) d.push((v - mean) / sd);
   }
-  return d;
+  return [...normalized(reds), ...normalized(blues)];
+}
+
+/** Mean 0, spread 1; a plain picture (no spread but rounding) stays flat. */
+function normalized(values: number[]): number[] {
+  const mean = values.reduce((s, v) => s + v, 0) / values.length;
+  const sd = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length);
+  return values.map((v) => (sd < 1e-6 ? 0 : (v - mean) / sd));
 }
 
 /** The descriptor of a whole image (a printing's art), or of `rect` of it. */
@@ -134,7 +151,8 @@ export function artDescriptor(px: Pixels, rect: Rect = { x: 0, y: 0, width: px.w
 const RAW_CROPS: Array<[number, number[], number[]]> = [
   [1, [0.5], [0.5]],
   [0.92, [0, 0.5, 1], [0, 0.5, 1]],
-  [0.84, [0, 0.5, 1], [0, 0.5, 1]],
+  [0.84, [0, 0.25, 0.5, 0.75, 1], [0, 0.25, 0.5, 0.75, 1]],
+  [0.78, [0, 0.25, 0.5, 0.75, 1], [0, 0.25, 0.5, 0.75, 1]],
 ];
 // In a slab the card is about two thirds of the guide's width, below the label.
 const SLAB_CROPS: Array<[number, number[], number[]]> = [0.76, 0.72, 0.68, 0.64, 0.6].map((s) => [s, [0.25, 0.5, 0.75], [0.5, 0.75, 1]]);
@@ -175,7 +193,8 @@ export interface ArtPick {
  * Picks the printing whose art the scan shows. `references` are the card's
  * printings in printing order (standard art first). Confident only when every
  * art could be compared, the best is close enough and clearly closer than any
- * other art. A card with one printing needs no picture at all.
+ * other art. When it isn't clearly closer than the standard art, the standard
+ * art is the guess. A card with one printing needs no picture at all.
  */
 export function pickArt(references: readonly ArtReference[], scans: readonly number[][]): ArtPick {
   if (references.length === 1) return { printing: references[0].printing, confident: true };
@@ -185,10 +204,12 @@ export function pickArt(references: readonly ArtReference[], scans: readonly num
   const best = scored.reduce((a, b) => (b.d < a.d ? b : a));
   const sameArt = (r: { descriptor: number[] }) => descriptorDistance(r.descriptor, best.ref.descriptor) <= SAME_ART;
   // The first printing (in order) with the best art: the standard art over its reprints.
-  const printing = known.find(sameArt)!.printing;
+  const closest = known.find(sameArt)!.printing;
   const others = scored.filter((s) => !sameArt(s.ref));
   const second = others.length ? Math.min(...others.map((s) => s.d)) : Infinity;
   const confident = known.length === references.length && best.d <= MAX_DISTANCE && second - best.d >= MIN_MARGIN;
+  const standard = scored[0];
+  const printing = !confident && standard.ref.printing === references[0].printing && standard.d - best.d < MIN_MARGIN ? standard.ref.printing : closest;
   return { printing, confident };
 }
 
@@ -220,21 +241,23 @@ export function watchDistance(earlier: WatchView, now: WatchView): number {
 }
 
 /** A picture further than this from the card's no longer shows it: a hand or another card is over it. */
-const WATCH_AWAY = 0.55;
-/** A picture at most this far shows the card again. Real card art, moved or dimmed: up to 0.4; covered: from 0.56. */
+const WATCH_AWAY = 0.6;
+/** So different that one picture is enough. */
+const WATCH_GONE = 1;
+/** A picture at most this far shows the card again. On real footage a hand's shadow gives up to 0.51, a card dropped on top 1.2 or more. */
 const WATCH_BACK = 0.42;
 /** Two pictures in a row at most this far apart: nothing moves. */
 const WATCH_STILL = 0.15;
-/** Pictures (one per 0.1 s) in a row that decide the card went, or came back. */
+/** Pictures (one per 0.05 s or so) in a row that decide the card went, or came back. */
 const WATCH_COUNT = 2;
 /** Still pictures of something else until that becomes the picture to watch. */
-const WATCH_RESTART = 10;
+const WATCH_RESTART = 15;
 
 /**
  * Notices the next copy of a card put on top of (or in place of) the last one.
  * Its number never leaves the view for long, but the picture tells: the card is
  * covered, then the same picture is back and still. `see` gets a picture about
- * every 0.1 s, more often than text can be read.
+ * every 0.05 s, more often than text can be read.
  */
 export class CopyWatch {
   private card: WatchView | null = null;
@@ -262,7 +285,7 @@ export class CopyWatch {
     const distance = watchDistance(this.card, now);
     if (!this.away) {
       this.streak = distance > WATCH_AWAY ? this.streak + 1 : 0;
-      if (this.streak >= WATCH_COUNT) {
+      if (this.streak >= WATCH_COUNT || distance > WATCH_GONE) {
         this.away = true;
         this.streak = 0;
         this.still = 0;

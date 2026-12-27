@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 // Same cases as web/src/lib/artMatch.test.ts and OnePieceTCGTests/ArtMatchTests.swift.
 class ArtMatchTest {
@@ -59,7 +60,7 @@ class ArtMatchTest {
 
     @Test
     fun describesAnImageAsAGridOfNormalisedColours() {
-        assertEquals(8 * 11 * 3, reference(0).size)
+        assertEquals(8 * 11 * 2, reference(0).size)
         assertTrue(ArtMatch.artDescriptor(image(30, 40) { _, _ -> doubleArrayOf(120.0, 50.0, 200.0) }).all { it == 0.0 })
     }
 
@@ -67,15 +68,20 @@ class ArtMatchTest {
     fun ignoresLightingAndTellsDifferentArtsApart() {
         val lit = ArtMatch.artDescriptor(image(artW, artH) { x, y -> art(1, x, y).map { it * 0.6 + 40 }.toDoubleArray() })
         assertEquals(0.0, ArtMatch.descriptorDistance(reference(1), reference(1)), 0.0)
-        assertTrue(ArtMatch.descriptorDistance(reference(1), lit) < 0.01)
+        assertTrue(ArtMatch.descriptorDistance(reference(1), lit) < 0.05)
+        // Half of the card in deep shadow.
+        val shaded = ArtMatch.artDescriptor(
+            image(artW, artH) { x, y -> art(1, x, y).map { if (x < 30) it else it * 0.35 }.toDoubleArray() },
+        )
+        assertTrue(ArtMatch.descriptorDistance(reference(1), shaded) < 0.05)
         assertTrue(ArtMatch.descriptorDistance(reference(0), reference(1)) > 0.5)
         assertTrue(ArtMatch.descriptorDistance(reference(1), reference(2)) > 0.5)
     }
 
     @Test
-    fun tries19CropsOfARawCardAnd45OfASlab() {
+    fun tries60CropsOfARawCardAnd45OfASlab() {
         val frame = cameraFrame(0)
-        assertEquals(19, ArtMatch.scanDescriptors(frame, guide).size)
+        assertEquals(60, ArtMatch.scanDescriptors(frame, guide).size)
         assertEquals(45, ArtMatch.scanDescriptors(frame, guide, slab = true).size)
     }
 
@@ -103,6 +109,15 @@ class ArtMatchTest {
         val blank = ArtMatch.scanDescriptors(image(72, 100) { _, _ -> doubleArrayOf(90.0, 90.0, 90.0) }, guide)
         assertFalse(ArtMatch.pickArt(listOf(Reference("C", reference(0)), Reference("C_p1", reference(1))), blank).confident)
         assertEquals(Pick(null, false), ArtMatch.pickArt(listOf(Reference("C", null), Reference("C_p1", null)), scans))
+    }
+
+    @Test
+    fun guessesTheStandardArtWhenAnotherIsHardlyCloser() {
+        val a = Reference("C", doubleArrayOf(sqrt(0.81)))
+        val b = Reference("C_p1", doubleArrayOf(-sqrt(0.75)))
+        val scans = listOf(doubleArrayOf(0.0))
+        assertEquals(Pick("C", false), ArtMatch.pickArt(listOf(a, b), scans))
+        assertEquals(Pick("C_p1", false), ArtMatch.pickArt(listOf(b, a), scans))
     }
 
     @Test

@@ -209,6 +209,38 @@ class CardScanTest {
         assertEquals(false, CardScan.showsName("Marco", ""))
     }
 
+    // --- confirmIds
+
+    private fun confirm(ids: List<String>, text: String) = CardScan.confirmIds(ids, text) {
+        mapOf("OP12-043" to "Kuzan", "OP12-047" to "Sengoku", "OP12-048" to "Donquixote Rosinante", "OP12-046" to "Zephyr(Navy)")[it]
+    }
+
+    @Test
+    fun replacesAMisreadNumberByTheLookalikeWhoseNameIsShown() {
+        assertEquals(CardScan.ConfirmedIds(listOf("OP12-043"), true), confirm(listOf("OP12-048"), "OP12-048\nCHARACTER\nKuzan\nNavy"))
+        assertEquals(CardScan.ConfirmedIds(listOf("OP12-043"), true), confirm(listOf("OP12-043"), "OP12-043\nKuzan"))
+        assertEquals(CardScan.ConfirmedIds(listOf("OP12-046"), true), confirm(listOf("OP12-046"), "OP12-046\nZephyr"))
+    }
+
+    @Test
+    fun putsTheNumberWhoseNameIsShownFirst() {
+        assertEquals(CardScan.ConfirmedIds(listOf("OP12-043", "OP12-048"), true), confirm(listOf("OP12-048", "OP12-043"), "Kuzan"))
+    }
+
+    @Test
+    fun isNotSureWithoutANameAndIgnoresNamesInTheEffectText() {
+        assertEquals(CardScan.ConfirmedIds(listOf("OP12-048"), false), confirm(listOf("OP12-048"), "OP12-048"))
+        assertEquals(CardScan.ConfirmedIds(listOf("OP12-048"), false), confirm(listOf("OP12-048"), "cards other than [Kuzan]"))
+        assertEquals(CardScan.ConfirmedIds(emptyList(), false), confirm(emptyList(), "Kuzan"))
+    }
+
+    @Test
+    fun needsMoreReadsWhenNotSure() {
+        val s = ScanStabilizer(2, 3)
+        repeat(3) { assertNull(s.push(listOf("A"), sure = false)) }
+        assertEquals("A", s.push(listOf("A"), sure = false))
+    }
+
     // --- another copy put on top of the last
 
     /** A made-up card picture: [seed] picks the art, [shift] moves it, [covered] puts a hand over most of it. */
@@ -254,6 +286,15 @@ class CardScanTest {
     }
 
     @Test
+    fun countsWhenOnlyTheNameIsRead() {
+        val s = counted()
+        repeat(3) { s.see(hand) }
+        repeat(3) { s.see(card) }
+        assertEquals("A", s.push(emptyList(), stillShown = true))
+        assertNull(s.push(emptyList(), stillShown = true))
+    }
+
+    @Test
     fun countsEveryCopyAlsoWhenTheyComeFasterThanTextIsRead() {
         val s = counted()
         repeat(2) {
@@ -266,11 +307,10 @@ class CardScanTest {
     }
 
     @Test
-    fun doesNotCountACardThatLiesStillMovesALittleOrIsCoveredForAnInstant() {
+    fun doesNotCountACardThatLiesStillOrMovesALittle() {
         val s = counted()
         repeat(5) { s.see(card) }
         repeat(5) { s.see(moved) }
-        s.see(hand)
         repeat(5) { s.see(card) }
         assertNull(s.push(listOf("A")))
     }

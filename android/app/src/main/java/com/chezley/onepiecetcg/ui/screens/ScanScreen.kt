@@ -139,7 +139,7 @@ private fun pixelsOf(bitmap: Bitmap, maxWidth: Int): ArtMatch.Pixels {
 private const val FRAME_INTERVAL_MS = 150L
 
 /** The picture is looked at more often, so a quickly added copy isn't missed. */
-private const val VIEW_INTERVAL_MS = 100L
+private const val VIEW_INTERVAL_MS = 50L
 
 @Composable
 fun ScanScreen(onBack: () -> Unit) {
@@ -198,7 +198,8 @@ fun ScanScreen(onBack: () -> Unit) {
 
     val onText by rememberUpdatedState { text: String, frame: ScanFrame? ->
         val lastName = stabilizer.locked?.let { cards[it]?.name }
-        val id = stabilizer.push(CardScan.matchCardIds(text, cards.keys), CardScan.showsName(text, lastName))
+        val read = CardScan.confirmIds(CardScan.matchCardIds(text, cards.keys), text) { cards[it]?.name }
+        val id = stabilizer.push(read.ids, CardScan.showsName(text, lastName), read.sure)
         val readCard = id?.let { cards[it] }
         if (readCard != null && pending == null && !resolving) {
             val slab = CardScan.parseSlabLabel(text)
@@ -356,7 +357,7 @@ private fun ConfirmScanDialog(scan: PendingScan, onAdd: (String, Grading?) -> Un
 /**
  * Camera preview with the card guide, that reads the text in view (ML Kit,
  * on-device) and passes it to [onText] — with the frame when it may hold a card
- * number, for the art comparison. [onView] gets the picture about every 0.1 s,
+ * number, for the art comparison. [onView] gets the picture about every 0.05 s,
  * also while [paused] (text only).
  */
 @Composable

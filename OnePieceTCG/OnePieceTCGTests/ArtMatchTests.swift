@@ -53,21 +53,24 @@ final class ArtMatchTests: XCTestCase {
     }
 
     func testDescribesAnImageAsAGridOfNormalisedColours() {
-        XCTAssertEqual(reference(0).count, 8 * 11 * 3)
+        XCTAssertEqual(reference(0).count, 8 * 11 * 2)
         XCTAssertTrue(ArtMatch.artDescriptor(image(30, 40) { _, _ in [120, 50, 200] }).allSatisfy { $0 == 0 })
     }
 
     func testIgnoresLightingAndTellsDifferentArtsApart() {
         let lit = ArtMatch.artDescriptor(image(artW, artH) { x, y in art(1, x, y).map { $0 * 0.6 + 40 } })
         XCTAssertEqual(ArtMatch.descriptorDistance(reference(1), reference(1)), 0)
-        XCTAssertLessThan(ArtMatch.descriptorDistance(reference(1), lit), 0.01)
+        XCTAssertLessThan(ArtMatch.descriptorDistance(reference(1), lit), 0.05)
+        // Half of the card in deep shadow.
+        let shaded = ArtMatch.artDescriptor(image(artW, artH) { x, y in art(1, x, y).map { x < 30 ? $0 : $0 * 0.35 } })
+        XCTAssertLessThan(ArtMatch.descriptorDistance(reference(1), shaded), 0.05)
         XCTAssertGreaterThan(ArtMatch.descriptorDistance(reference(0), reference(1)), 0.5)
         XCTAssertGreaterThan(ArtMatch.descriptorDistance(reference(1), reference(2)), 0.5)
     }
 
-    func testTries19CropsOfARawCardAnd45OfASlab() {
+    func testTries60CropsOfARawCardAnd45OfASlab() {
         let frame = cameraFrame(0)
-        XCTAssertEqual(ArtMatch.scanDescriptors(frame, rect: guide).count, 19)
+        XCTAssertEqual(ArtMatch.scanDescriptors(frame, rect: guide).count, 60)
         XCTAssertEqual(ArtMatch.scanDescriptors(frame, rect: guide, slab: true).count, 45)
     }
 
@@ -115,6 +118,13 @@ final class ArtMatchTests: XCTestCase {
             ], scans: scans),
             ArtMatch.Pick(printing: nil, confident: false)
         )
+    }
+
+    func testGuessesTheStandardArtWhenAnotherIsHardlyCloser() {
+        let a = ArtMatch.Reference(printing: "C", descriptor: [0.81.squareRoot()])
+        let b = ArtMatch.Reference(printing: "C_p1", descriptor: [-(0.75.squareRoot())])
+        XCTAssertEqual(ArtMatch.pickArt([a, b], scans: [[0]]), ArtMatch.Pick(printing: "C", confident: false))
+        XCTAssertEqual(ArtMatch.pickArt([b, a], scans: [[0]]), ArtMatch.Pick(printing: "C_p1", confident: false))
     }
 
     func testNeedsNoPictureForACardWithOnePrinting() {

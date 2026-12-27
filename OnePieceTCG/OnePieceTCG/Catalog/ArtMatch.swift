@@ -22,13 +22,15 @@ enum ArtMatch {
     /// The guide or art is first averaged down to this size (about the card's 63:88 shape).
     private static let workW = 48
     private static let workH = 66
+    /// Added to each colour before taking shares.
+    private static let dark = 8.0
 
     /// The card guide drawn on the camera view: inset from the view's edges by these fractions.
     static let guideInsetX = 0.12
     static let guideInsetY = 0.1
 
     /// Pick only when the best art is at most this far …
-    static let maxDistance = 0.5
+    static let maxDistance = 0.65
     /// … and at least this much closer than the next different art.
     static let minMargin = 0.15
     /// Printings whose arts are this close are the same art (a reprint).
@@ -109,40 +111,48 @@ enum ArtMatch {
         return out
     }
 
-    /// The grid descriptor of a crop of the working image (in working-image pixels).
+    /// The grid descriptor of a crop of the working image (in working-image pixels):
+    /// the shares of red and blue in each cell's light. Shares, not brightness, so a
+    /// shadow, a bright stripe or glare on the card changes little.
     private static func grid(_ work: [Double], _ cx: Double, _ cy: Double, _ cw: Double, _ ch: Double) -> [Double] {
-        var d: [Double] = []
-        d.reserveCapacity(gridW * gridH * 3)
-        for c in 0..<3 {
-            var values: [Double] = []
-            values.reserveCapacity(gridW * gridH)
-            for gy in 0..<gridH {
-                let y0 = Int(floor(cy + ch * Double(gy) / Double(gridH)))
-                let y1 = max(y0 + 1, Int(ceil(cy + ch * Double(gy + 1) / Double(gridH))))
-                for gx in 0..<gridW {
-                    let x0 = Int(floor(cx + cw * Double(gx) / Double(gridW)))
-                    let x1 = max(x0 + 1, Int(ceil(cx + cw * Double(gx + 1) / Double(gridW))))
-                    var sum = 0.0
-                    var n = 0
-                    let yEnd = min(y1, workH)
-                    let xEnd = min(x1, workW)
-                    if y0 < yEnd && x0 < xEnd {
-                        for y in y0..<yEnd {
-                            for x in x0..<xEnd {
-                                sum += work[(y * workW + x) * 3 + c]
-                                n += 1
-                            }
+        var reds: [Double] = []
+        var blues: [Double] = []
+        reds.reserveCapacity(gridW * gridH)
+        blues.reserveCapacity(gridW * gridH)
+        for gy in 0..<gridH {
+            let y0 = Int(floor(cy + ch * Double(gy) / Double(gridH)))
+            let y1 = min(workH, max(y0 + 1, Int(ceil(cy + ch * Double(gy + 1) / Double(gridH)))))
+            for gx in 0..<gridW {
+                let x0 = Int(floor(cx + cw * Double(gx) / Double(gridW)))
+                let x1 = min(workW, max(x0 + 1, Int(ceil(cx + cw * Double(gx + 1) / Double(gridW)))))
+                var red = 0.0, green = 0.0, blue = 0.0
+                var n = 0
+                if y0 < y1 && x0 < x1 {
+                    for y in y0..<y1 {
+                        for x in x0..<x1 {
+                            let o = (y * workW + x) * 3
+                            red += work[o]
+                            green += work[o + 1]
+                            blue += work[o + 2]
+                            n += 1
                         }
                     }
-                    values.append(n > 0 ? sum / Double(n) : 0)
                 }
+                let count = Double(max(1, n))
+                // `dark` keeps the noise of nearly black cells small.
+                let light = (red + green + blue) / count + 3 * dark
+                reds.append((red / count + dark) / light)
+                blues.append((blue / count + dark) / light)
             }
-            let mean = values.reduce(0, +) / Double(values.count)
-            var sd = (values.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(values.count)).squareRoot()
-            if sd == 0 { sd = 1 }
-            for v in values { d.append((v - mean) / sd) }
         }
-        return d
+        return normalized(reds) + normalized(blues)
+    }
+
+    /// Mean 0, spread 1; a plain picture (no spread but rounding) stays flat.
+    private static func normalized(_ values: [Double]) -> [Double] {
+        let mean = values.reduce(0, +) / Double(values.count)
+        let sd = (values.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(values.count)).squareRoot()
+        return values.map { sd < 1e-6 ? 0 : ($0 - mean) / sd }
     }
 
     /// The descriptor of a whole image (a printing's art), or of `rect` of it.
@@ -156,7 +166,8 @@ enum ArtMatch {
     private static let rawCrops: [(Double, [Double], [Double])] = [
         (1, [0.5], [0.5]),
         (0.92, [0, 0.5, 1], [0, 0.5, 1]),
-        (0.84, [0, 0.5, 1], [0, 0.5, 1]),
+        (0.84, [0, 0.25, 0.5, 0.75, 1], [0, 0.25, 0.5, 0.75, 1]),
+        (0.78, [0, 0.25, 0.5, 0.75, 1], [0, 0.25, 0.5, 0.75, 1]),
     ]
     // In a slab the card is about two thirds of the guide's width, below the label.
     private static let slabCrops: [(Double, [Double], [Double])] =
@@ -188,7 +199,8 @@ enum ArtMatch {
     /// Picks the printing whose art the scan shows. `references` are the card's
     /// printings in printing order (standard art first). Confident only when every
     /// art could be compared, the best is close enough and clearly closer than any
-    /// other art. A card with one printing needs no picture at all.
+    /// other art. When it isn't clearly closer than the standard art, the standard
+    /// art is the guess. A card with one printing needs no picture at all.
     static func pickArt(_ references: [Reference], scans: [[Double]]) -> Pick {
         if references.count == 1 { return Pick(printing: references[0].printing, confident: true) }
         let known = references.compactMap { r in r.descriptor.map { (printing: r.printing, descriptor: $0) } }
@@ -199,10 +211,12 @@ enum ArtMatch {
         let bestArt = best.ref.descriptor
         func isSameArt(_ descriptor: [Double]) -> Bool { descriptorDistance(descriptor, bestArt) <= sameArt }
         // The first printing (in order) with the best art: the standard art over its reprints.
-        let printing = known.first { isSameArt($0.descriptor) }!.printing
+        let closest = known.first { isSameArt($0.descriptor) }!.printing
         let second = scored.filter { !isSameArt($0.ref.descriptor) }.map(\.d).min() ?? .infinity
         let confident = known.count == references.count && best.d <= maxDistance && second - best.d >= minMargin
-        return Pick(printing: printing, confident: confident)
+        let standard = scored[0]
+        let isStandard = !confident && standard.ref.printing == references[0].printing && standard.d - best.d < minMargin
+        return Pick(printing: isStandard ? standard.ref.printing : closest, confident: confident)
     }
 
     // MARK: Another copy of the same card (CopyWatch)
@@ -253,18 +267,20 @@ enum ArtMatch {
 /// Notices the next copy of a card put on top of (or in place of) the last one.
 /// Its number never leaves the view for long, but the picture tells: the card is
 /// covered, then the same picture is back and still. `see` gets a picture about
-/// every 0.1 s, more often than text can be read.
+/// every 0.05 s, more often than text can be read.
 struct CopyWatch {
     /// A picture further than this from the card's no longer shows it: a hand or another card is over it.
-    private static let awayDistance = 0.55
-    /// A picture at most this far shows the card again. Real card art, moved or dimmed: up to 0.4; covered: from 0.56.
+    private static let awayDistance = 0.6
+    /// So different that one picture is enough.
+    private static let goneDistance = 1.0
+    /// A picture at most this far shows the card again. On real footage a hand's shadow gives up to 0.51, a card dropped on top 1.2 or more.
     private static let backDistance = 0.42
     /// Two pictures in a row at most this far apart: nothing moves.
     private static let stillDistance = 0.15
-    /// Pictures (one per 0.1 s) in a row that decide the card went, or came back.
+    /// Pictures (one per 0.05 s or so) in a row that decide the card went, or came back.
     private static let count = 2
     /// Still pictures of something else until that becomes the picture to watch.
-    private static let restartCount = 10
+    private static let restartCount = 15
 
     private var card: ArtMatch.WatchView?
     private var last: ArtMatch.WatchView?
@@ -291,7 +307,7 @@ struct CopyWatch {
         let distance = ArtMatch.watchDistance(card, now)
         if !away {
             streak = distance > Self.awayDistance ? streak + 1 : 0
-            if streak >= Self.count {
+            if streak >= Self.count || distance > Self.goneDistance {
                 away = true
                 streak = 0
                 still = 0
