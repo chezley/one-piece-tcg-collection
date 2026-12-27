@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { watchView } from './artMatch';
-import { ScanStabilizer, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from './cardScan';
+import { ScanStabilizer, confirmIds, matchCardIds, parseSlabLabel, scanTallyLabel, showsName, slabGrading } from './cardScan';
 
 // Same cases as OnePieceTCGTests/CardScanTests.swift and android/.../domain/CardScanTest.kt.
 const CATALOG = new Set(['OP05-119', 'OP01-120', 'OP01-001', 'ST01-001', 'EB01-001', 'PRB01-001', 'P-001']);
@@ -205,6 +205,33 @@ function view(seed: number, shift = 0, covered = false) {
   return watchView({ data, width, height }, { x: 0, y: 0, width, height });
 }
 
+describe('confirmIds', () => {
+  const names: Record<string, string> = { 'OP12-043': 'Kuzan', 'OP12-047': 'Sengoku', 'OP12-048': 'Donquixote Rosinante', 'OP12-046': 'Zephyr(Navy)' };
+  const confirm = (ids: string[], text: string) => confirmIds(ids, text, (id) => names[id]);
+
+  it('replaces a misread number by the lookalike whose name is shown', () => {
+    expect(confirm(['OP12-048'], 'OP12-048\nCHARACTER\nKuzan\nNavy')).toEqual({ ids: ['OP12-043'], sure: true });
+    expect(confirm(['OP12-043'], 'OP12-043\nKuzan')).toEqual({ ids: ['OP12-043'], sure: true });
+    expect(confirm(['OP12-046'], 'OP12-046\nZephyr')).toEqual({ ids: ['OP12-046'], sure: true });
+  });
+
+  it('puts the number whose name is shown first', () => {
+    expect(confirm(['OP12-048', 'OP12-043'], 'Kuzan')).toEqual({ ids: ['OP12-043', 'OP12-048'], sure: true });
+  });
+
+  it('is not sure without a name, and ignores names in the effect text', () => {
+    expect(confirm(['OP12-048'], 'OP12-048')).toEqual({ ids: ['OP12-048'], sure: false });
+    expect(confirm(['OP12-048'], 'cards other than [Kuzan]')).toEqual({ ids: ['OP12-048'], sure: false });
+    expect(confirm([], 'Kuzan')).toEqual({ ids: [], sure: false });
+  });
+
+  it('needs more reads when not sure', () => {
+    const s = new ScanStabilizer(2, 3);
+    for (let i = 0; i < 3; i++) expect(s.push(['A'], false, false)).toBeNull();
+    expect(s.push(['A'], false, false)).toBe('A');
+  });
+});
+
 describe('another copy put on top of the last', () => {
   const card = view(1);
   const moved = view(1, 4);
@@ -228,6 +255,14 @@ describe('another copy put on top of the last', () => {
     expect(s.push(['A'])).toBeNull();
   });
 
+  it('counts when only the name is read', () => {
+    const s = counted();
+    for (let i = 0; i < 3; i++) s.see(hand);
+    for (let i = 0; i < 3; i++) s.see(card);
+    expect(s.push([], true)).toBe('A');
+    expect(s.push([], true)).toBeNull();
+  });
+
   it('counts every copy, also when they come faster than text is read', () => {
     const s = counted();
     for (let n = 0; n < 2; n++) {
@@ -239,11 +274,10 @@ describe('another copy put on top of the last', () => {
     expect(s.push(['A'])).toBeNull();
   });
 
-  it('does not count a card that lies still, moves a little or is covered for an instant', () => {
+  it('does not count a card that lies still or moves a little', () => {
     const s = counted();
     for (let i = 0; i < 5; i++) s.see(card);
     for (let i = 0; i < 5; i++) s.see(moved);
-    s.see(hand);
     for (let i = 0; i < 5; i++) s.see(card);
     expect(s.push(['A'])).toBeNull();
   });

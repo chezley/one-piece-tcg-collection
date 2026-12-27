@@ -47,7 +47,7 @@ enum ScanRegions {
 
 /// Live camera preview that passes the text in view to `onText` at most every 0.1 s
 /// (also when nothing is in view, so the stabiliser sees a card leave), with the frame
-/// when it may hold a card number. `onView` gets the picture about every 0.1 s, also
+/// when it may hold a card number. `onView` gets the picture about every 0.05 s, also
 /// while `paused` (text only), so a quickly added copy isn't missed.
 struct CameraTextReader: UIViewRepresentable {
     let paused: Bool
@@ -107,7 +107,7 @@ final class ScanCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, 
     }
 
     private static let textInterval: TimeInterval = 0.1
-    private static let viewInterval: TimeInterval = 0.1
+    private static let viewInterval: TimeInterval = 0.05
 
     /// Main thread only.
     var onText: (String, ScanFrame?) -> Void = { _, _ in }

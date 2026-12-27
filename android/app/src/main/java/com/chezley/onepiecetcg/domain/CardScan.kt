@@ -197,8 +197,39 @@ object CardScan {
      */
     fun showsName(text: String, name: String?): Boolean {
         fun letters(s: String) = s.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
-        val wanted = letters(name.orEmpty())
+        // "Zephyr(Navy)" is printed as Zephyr.
+        val wanted = letters(name.orEmpty().substringBefore('('))
         return wanted.length >= 3 && wanted in letters(text)
+    }
+
+    /** Numbers checked against the names in the text, see [confirmIds]. */
+    data class ConfirmedIds(val ids: List<String>, val sure: Boolean)
+
+    /** Digits OCR takes for one another in the small card number. */
+    private val LOOKALIKES = mapOf(
+        '0' to "689", '1' to "7", '3' to "58", '5' to "368", '6' to "058", '7' to "1", '8' to "03569", '9' to "08",
+    )
+    private val BRACKETED = Regex("\\[[^\\]\\n]*\\]")
+
+    /**
+     * Checks the numbers read against the names in the text, since one digit is easily
+     * misread (OP12-043 as OP12-048). IDs whose name is shown come first. When none is,
+     * the one ID that differs by a lookalike digit and does have its name shown replaces
+     * the misread one. `sure` is false when no name backs the first ID.
+     */
+    fun confirmIds(ids: List<String>, text: String, nameOf: (String) -> String?): ConfirmedIds {
+        // Names in brackets are other cards, in the effect text.
+        val own = text.replace(BRACKETED, " ")
+        fun shown(id: String) = showsName(own, nameOf(id))
+        val named = ids.filter { shown(it) }
+        if (named.isNotEmpty()) return ConfirmedIds(named + (ids - named.toSet()), true)
+        for (id in ids) {
+            val similar = (maxOf(0, id.length - 3) until id.length).flatMap { i ->
+                LOOKALIKES[id[i]].orEmpty().map { digit -> id.substring(0, i) + digit + id.substring(i + 1) }
+            }.filter { shown(it) }
+            if (similar.size == 1) return ConfirmedIds(similar + (ids - id), true)
+        }
+        return ConfirmedIds(ids, false)
     }
 
     /** A tally line in continuous mode: "OP05-119", "OP05-119_p1", "OP05-119 · PSA 10". */
@@ -208,7 +239,7 @@ object CardScan {
 
 /**
  * Turns per-frame reads into scans. A card number counts once it is read in
- * [requiredReads] frames in a row. The same number then doesn't count again
+ * [requiredReads] frames in a row (twice as many when its name isn't seen). The same number then doesn't count again
  * until it has been out of view for [clearFrames] frames in a row (take the
  * card away, show the next copy) or another card has counted — unless the
  * pictures ([see]) show another copy was put on top of it: then it counts at
@@ -227,7 +258,7 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
     private var copies = 0
     private val watch = CopyWatch()
 
-    /** The next picture of the guide, about every 0.1 s: notices another copy of the card that counted last. */
+    /** The next picture of the guide, about every 0.05 s: notices another copy of the card that counted last. */
     fun see(view: ArtMatch.WatchView) {
         if (locked != null && watch.see(view)) copies++
     }
@@ -235,11 +266,14 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
     /**
      * The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
      * [stillShown]: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
+     * [sure]: the card's name backs the number ([CardScan.confirmIds]).
      */
-    fun push(ids: List<String>, stillShown: Boolean = false): String? {
+    fun push(ids: List<String>, stillShown: Boolean = false, sure: Boolean = true): String? {
         if (ids.isEmpty() && locked != null && stillShown) {
             missing = 0
-            return null
+            if (copies == 0) return null
+            copies--
+            return locked
         }
         val id = ids.firstOrNull()
         locked?.let {
@@ -260,7 +294,7 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
             candidate = id
             streak = 1
         }
-        if (streak < requiredReads || id == locked) return null
+        if (streak < (if (sure) requiredReads else 2 * requiredReads) || id == locked) return null
         locked = id
         missing = 0
         copies = 0

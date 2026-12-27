@@ -216,15 +216,44 @@ export function slabGrading(reading: SlabReading): Grading {
  */
 export function showsName(text: string, name: string | null | undefined): boolean {
   const letters = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const wanted = letters(name ?? '');
+  // "Zephyr(Navy)" is printed as Zephyr.
+  const wanted = letters((name ?? '').replace(/\(.*$/, ''));
   return wanted.length >= 3 && letters(text).includes(wanted);
+}
+
+/** Digits OCR takes for one another in the small card number. */
+const LOOKALIKES: Record<string, string> = { '0': '689', '1': '7', '3': '58', '5': '368', '6': '058', '7': '1', '8': '03569', '9': '08' };
+
+/**
+ * Checks the numbers read against the names in the text, since one digit is easily
+ * misread (OP12-043 as OP12-048). IDs whose name is shown come first. When none is,
+ * the one ID that differs by a lookalike digit and does have its name shown replaces
+ * the misread one. `sure` is false when no name backs the first ID.
+ */
+export function confirmIds(ids: readonly string[], text: string, nameOf: (id: string) => string | undefined): { ids: string[]; sure: boolean } {
+  // Names in brackets are other cards, in the effect text.
+  const own = text.replace(/\[[^\]\n]*\]/g, ' ');
+  const shown = (id: string) => showsName(own, nameOf(id));
+  const named = ids.filter(shown);
+  if (named.length > 0) return { ids: [...named, ...ids.filter((id) => !named.includes(id))], sure: true };
+  for (const id of ids) {
+    const similar: string[] = [];
+    for (let i = id.length - 3; i < id.length; i++) {
+      for (const d of LOOKALIKES[id[i]] ?? '') {
+        const other = id.slice(0, i) + d + id.slice(i + 1);
+        if (shown(other)) similar.push(other);
+      }
+    }
+    if (similar.length === 1) return { ids: [similar[0], ...ids.filter((x) => x !== id)], sure: true };
+  }
+  return { ids: [...ids], sure: false };
 }
 
 // --- Steady reads ---------------------------------------------------------
 
 /**
  * Turns per-frame reads into scans. A card number counts once it is read in
- * `requiredReads` frames in a row. The same number then doesn't count again
+ * `requiredReads` frames in a row (twice as many when its name isn't seen). The same number then doesn't count again
  * until it has been out of view for `clearFrames` frames in a row (take the
  * card away, show the next copy) or another card has counted — unless the
  * pictures (`see`) show another copy was put on top of it: then it counts at
@@ -249,7 +278,7 @@ export class ScanStabilizer {
     return this.locked;
   }
 
-  /** The next picture of the guide, about every 0.1 s: notices another copy of the card that counted last. */
+  /** The next picture of the guide, about every 0.05 s: notices another copy of the card that counted last. */
   see(view: WatchView): void {
     if (this.locked !== null && this.watch.see(view)) this.copies++;
   }
@@ -257,11 +286,14 @@ export class ScanStabilizer {
   /**
    * The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
    * `stillShown`: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
+   * `sure`: the card's name backs the number (`confirmIds`).
    */
-  push(ids: readonly string[], stillShown = false): string | null {
+  push(ids: readonly string[], stillShown = false, sure = true): string | null {
     if (ids.length === 0 && this.locked !== null && stillShown) {
       this.missing = 0;
-      return null;
+      if (this.copies === 0) return null;
+      this.copies--;
+      return this.locked;
     }
     const id = ids[0] ?? null;
     if (this.locked !== null) {
@@ -283,7 +315,7 @@ export class ScanStabilizer {
       this.candidate = id;
       this.streak = 1;
     }
-    if (this.streak < this.requiredReads || id === this.locked) return null;
+    if (this.streak < (sure ? this.requiredReads : 2 * this.requiredReads) || id === this.locked) return null;
     this.locked = id;
     this.missing = 0;
     this.copies = 0;

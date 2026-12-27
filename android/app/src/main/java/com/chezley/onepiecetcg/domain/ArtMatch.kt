@@ -28,12 +28,15 @@ object ArtMatch {
     private const val WORK_W = 48
     private const val WORK_H = 66
 
+    /** Added to each colour before taking shares. */
+    private const val DARK = 8.0
+
     /** The card guide drawn on the camera view: inset from the view's edges by these fractions. */
     const val GUIDE_INSET_X = 0.12
     const val GUIDE_INSET_Y = 0.1
 
     /** Pick only when the best art is at most this far … */
-    const val MAX_DISTANCE = 0.5
+    const val MAX_DISTANCE = 0.65
     /** … and at least this much closer than the next different art. */
     const val MIN_MARGIN = 0.15
     /** Printings whose arts are this close are the same art (a reprint). */
@@ -99,35 +102,48 @@ object ArtMatch {
         return out
     }
 
-    /** The grid descriptor of a crop of the working image (in working-image pixels). */
+    /**
+     * The grid descriptor of a crop of the working image (in working-image pixels):
+     * the shares of red and blue in each cell's light. Shares, not brightness, so a
+     * shadow, a bright stripe or glare on the card changes little.
+     */
     private fun grid(work: DoubleArray, cx: Double, cy: Double, cw: Double, ch: Double): DoubleArray {
-        val d = DoubleArray(GRID_W * GRID_H * 3)
-        var k = 0
-        for (c in 0 until 3) {
-            val values = DoubleArray(GRID_W * GRID_H)
-            var i = 0
-            for (gy in 0 until GRID_H) {
-                val y0 = floor(cy + ch * gy / GRID_H).toInt()
-                val y1 = max(y0 + 1, ceil(cy + ch * (gy + 1) / GRID_H).toInt())
-                for (gx in 0 until GRID_W) {
-                    val x0 = floor(cx + cw * gx / GRID_W).toInt()
-                    val x1 = max(x0 + 1, ceil(cx + cw * (gx + 1) / GRID_W).toInt())
-                    var sum = 0.0
-                    var n = 0
-                    for (y in y0 until min(y1, WORK_H)) {
-                        for (x in x0 until min(x1, WORK_W)) {
-                            sum += work[(y * WORK_W + x) * 3 + c]
-                            n++
-                        }
+        val reds = DoubleArray(GRID_W * GRID_H)
+        val blues = DoubleArray(GRID_W * GRID_H)
+        for (gy in 0 until GRID_H) {
+            val y0 = floor(cy + ch * gy / GRID_H).toInt()
+            val y1 = min(WORK_H, max(y0 + 1, ceil(cy + ch * (gy + 1) / GRID_H).toInt()))
+            for (gx in 0 until GRID_W) {
+                val x0 = floor(cx + cw * gx / GRID_W).toInt()
+                val x1 = min(WORK_W, max(x0 + 1, ceil(cx + cw * (gx + 1) / GRID_W).toInt()))
+                var red = 0.0
+                var green = 0.0
+                var blue = 0.0
+                var n = 0
+                for (y in y0 until y1) {
+                    for (x in x0 until x1) {
+                        val o = (y * WORK_W + x) * 3
+                        red += work[o]
+                        green += work[o + 1]
+                        blue += work[o + 2]
+                        n++
                     }
-                    values[i++] = if (n > 0) sum / n else 0.0
                 }
+                n = max(1, n)
+                // DARK keeps the noise of nearly black cells small.
+                val light = (red + green + blue) / n + 3 * DARK
+                reds[gy * GRID_W + gx] = (red / n + DARK) / light
+                blues[gy * GRID_W + gx] = (blue / n + DARK) / light
             }
-            val mean = values.sum() / values.size
-            val sd = sqrt(values.sumOf { (it - mean) * (it - mean) } / values.size).let { if (it == 0.0) 1.0 else it }
-            for (v in values) d[k++] = (v - mean) / sd
         }
-        return d
+        return normalized(reds) + normalized(blues)
+    }
+
+    /** Mean 0, spread 1; a plain picture (no spread but rounding) stays flat. */
+    private fun normalized(values: DoubleArray): DoubleArray {
+        val mean = values.sum() / values.size
+        val sd = sqrt(values.sumOf { (it - mean) * (it - mean) } / values.size)
+        return DoubleArray(values.size) { if (sd < 1e-6) 0.0 else (values[it] - mean) / sd }
     }
 
     /** The descriptor of a whole image (a printing's art), or of [rect] of it. */
@@ -141,7 +157,8 @@ object ArtMatch {
     private val RAW_CROPS = listOf(
         Crops(1.0, listOf(0.5), listOf(0.5)),
         Crops(0.92, listOf(0.0, 0.5, 1.0), listOf(0.0, 0.5, 1.0)),
-        Crops(0.84, listOf(0.0, 0.5, 1.0), listOf(0.0, 0.5, 1.0)),
+        Crops(0.84, listOf(0.0, 0.25, 0.5, 0.75, 1.0), listOf(0.0, 0.25, 0.5, 0.75, 1.0)),
+        Crops(0.78, listOf(0.0, 0.25, 0.5, 0.75, 1.0), listOf(0.0, 0.25, 0.5, 0.75, 1.0)),
     )
     // In a slab the card is about two thirds of the guide's width, below the label.
     private val SLAB_CROPS = listOf(0.76, 0.72, 0.68, 0.64, 0.6).map { Crops(it, listOf(0.25, 0.5, 0.75), listOf(0.5, 0.75, 1.0)) }
@@ -169,7 +186,8 @@ object ArtMatch {
      * Picks the printing whose art the scan shows. [references] are the card's
      * printings in printing order (standard art first). Confident only when every
      * art could be compared, the best is close enough and clearly closer than any
-     * other art. A card with one printing needs no picture at all.
+     * other art. When it isn't clearly closer than the standard art, the standard
+     * art is the guess. A card with one printing needs no picture at all.
      */
     fun pickArt(references: List<Reference>, scans: List<DoubleArray>): Pick {
         if (references.size == 1) return Pick(references[0].printing, true)
@@ -179,10 +197,12 @@ object ArtMatch {
         val best = scored.minBy { it.second }
         fun sameArt(r: Reference) = descriptorDistance(r.descriptor!!, best.first.descriptor!!) <= SAME_ART
         // The first printing (in order) with the best art: the standard art over its reprints.
-        val printing = known.first { sameArt(it) }.printing
+        val closest = known.first { sameArt(it) }.printing
         val second = scored.filter { !sameArt(it.first) }.minOfOrNull { it.second } ?: Double.POSITIVE_INFINITY
         val confident = known.size == references.size && best.second <= MAX_DISTANCE && second - best.second >= MIN_MARGIN
-        return Pick(printing, confident)
+        val (standard, standardDistance) = scored[0]
+        val isStandard = !confident && standard.printing == references[0].printing && standardDistance - best.second < MIN_MARGIN
+        return Pick(if (isStandard) standard.printing else closest, confident)
     }
 
     // --- Another copy of the same card (CopyWatch)
@@ -212,7 +232,7 @@ object ArtMatch {
  * Notices the next copy of a card put on top of (or in place of) the last one.
  * Its number never leaves the view for long, but the picture tells: the card is
  * covered, then the same picture is back and still. [see] gets a picture about
- * every 0.1 s, more often than text can be read.
+ * every 0.05 s, more often than text can be read.
  */
 class CopyWatch {
     private var card: ArtMatch.WatchView? = null
@@ -241,7 +261,7 @@ class CopyWatch {
         val distance = ArtMatch.watchDistance(watched, now)
         if (!away) {
             streak = if (distance > AWAY) streak + 1 else 0
-            if (streak >= COUNT) {
+            if (streak >= COUNT || distance > GONE) {
                 away = true
                 streak = 0
                 still = 0
@@ -265,14 +285,16 @@ class CopyWatch {
 
     private companion object {
         /** A picture further than this from the card's no longer shows it: a hand or another card is over it. */
-        const val AWAY = 0.55
-        /** A picture at most this far shows the card again. Real card art, moved or dimmed: up to 0.4; covered: from 0.56. */
+        const val AWAY = 0.6
+        /** So different that one picture is enough. */
+        const val GONE = 1.0
+        /** A picture at most this far shows the card again. On real footage a hand's shadow gives up to 0.51, a card dropped on top 1.2 or more. */
         const val BACK = 0.42
         /** Two pictures in a row at most this far apart: nothing moves. */
         const val STILL = 0.15
-        /** Pictures (one per 0.1 s) in a row that decide the card went, or came back. */
+        /** Pictures (one per 0.05 s or so) in a row that decide the card went, or came back. */
         const val COUNT = 2
         /** Still pictures of something else until that becomes the picture to watch. */
-        const val RESTART = 10
+        const val RESTART = 15
     }
 }

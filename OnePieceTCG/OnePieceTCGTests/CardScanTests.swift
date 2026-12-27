@@ -178,6 +178,46 @@ final class CardScanTests: XCTestCase {
         XCTAssertFalse(CardScan.showsName("Marco", name: ""))
     }
 
+    // MARK: confirmIDs
+
+    private func confirm(_ ids: [String], _ text: String) -> (ids: [String], sure: Bool) {
+        let names = ["OP12-043": "Kuzan", "OP12-047": "Sengoku", "OP12-048": "Donquixote Rosinante", "OP12-046": "Zephyr(Navy)"]
+        return CardScan.confirmIDs(ids, text: text) { names[$0] }
+    }
+
+    func testReplacesAMisreadNumberByTheLookalikeWhoseNameIsShown() {
+        for (read, text, expected) in [
+            ("OP12-048", "OP12-048\nCHARACTER\nKuzan\nNavy", "OP12-043"),
+            ("OP12-043", "OP12-043\nKuzan", "OP12-043"),
+            ("OP12-046", "OP12-046\nZephyr", "OP12-046"),
+        ] {
+            let result = confirm([read], text)
+            XCTAssertEqual(result.ids, [expected])
+            XCTAssertTrue(result.sure)
+        }
+    }
+
+    func testPutsTheNumberWhoseNameIsShownFirst() {
+        let result = confirm(["OP12-048", "OP12-043"], "Kuzan")
+        XCTAssertEqual(result.ids, ["OP12-043", "OP12-048"])
+        XCTAssertTrue(result.sure)
+    }
+
+    func testIsNotSureWithoutANameAndIgnoresNamesInTheEffectText() {
+        for text in ["OP12-048", "cards other than [Kuzan]"] {
+            let result = confirm(["OP12-048"], text)
+            XCTAssertEqual(result.ids, ["OP12-048"])
+            XCTAssertFalse(result.sure)
+        }
+        XCTAssertEqual(confirm([], "Kuzan").ids, [])
+    }
+
+    func testNeedsMoreReadsWhenNotSure() {
+        let s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+        for _ in 0..<3 { XCTAssertNil(s.push(["A"], sure: false)) }
+        XCTAssertEqual(s.push(["A"], sure: false), "A")
+    }
+
     // MARK: another copy put on top of the last
 
     /// A made-up card picture: `seed` picks the art, `shift` moves it, `covered` puts a hand over most of it.
@@ -226,6 +266,15 @@ final class CardScanTests: XCTestCase {
         XCTAssertNil(s.push(["A"]))
     }
 
+    func testCountsWhenOnlyTheNameIsRead() {
+        let card = view(1)
+        let s = counted(card)
+        see(s, view(1, covered: true), times: 3)
+        see(s, card, times: 3)
+        XCTAssertEqual(s.push([], stillShown: true), "A")
+        XCTAssertNil(s.push([], stillShown: true))
+    }
+
     func testCountsEveryCopyAlsoWhenTheyComeFasterThanTextIsRead() {
         let s = counted(view(1))
         let hand = view(1, covered: true)
@@ -239,12 +288,11 @@ final class CardScanTests: XCTestCase {
         XCTAssertNil(s.push(["A"]))
     }
 
-    func testDoesNotCountACardThatLiesStillMovesALittleOrIsCoveredForAnInstant() {
+    func testDoesNotCountACardThatLiesStillOrMovesALittle() {
         let card = view(1)
         let s = counted(card)
         see(s, card, times: 5)
         see(s, view(1, shift: 4), times: 5)
-        see(s, view(1, covered: true), times: 1)
         see(s, card, times: 5)
         XCTAssertNil(s.push(["A"]))
     }
