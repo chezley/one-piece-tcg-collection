@@ -3,13 +3,11 @@ import XCTest
 
 /// Same cases as web/src/lib/artMatch.test.ts and android/.../domain/ArtMatchTest.kt.
 final class ArtMatchTests: XCTestCase {
-    /// Test arts, 60 × 84 pixels.
+    /// Test arts, 60 × 84 pixels: tiles of 6 × 6 in made-up colours.
     private func art(_ kind: Int, _ x: Int, _ y: Int) -> [Double] {
-        switch kind {
-        case 0: return [Double((x * 4) % 256), Double((y * 3) % 256), 128]
-        case 1: return [Double(255 - y * 3), 60, Double((x * 4) % 256)]
-        default: return [(x / 10 + y / 10) % 2 == 1 ? 220 : 30, 100, Double(((x + y) * 2) % 256)]
-        }
+        let tile = x / 6 * 7 + y / 6 * 13
+        func shade(_ n: Int) -> Double { Double((tile + n) * (tile + 3 * kind + n) % 11 * 23) }
+        return [shade(1), shade(2 + kind), shade(5)]
     }
 
     private func image(_ width: Int, _ height: Int, _ color: (Int, Int) -> [Double]) -> ArtMatch.Pixels {
@@ -52,26 +50,26 @@ final class ArtMatchTests: XCTestCase {
         XCTAssertEqual(wide.height, 768, accuracy: 1e-6)
     }
 
-    func testDescribesAnImageAsAGridOfNormalisedColours() {
-        XCTAssertEqual(reference(0).count, 8 * 11 * 2)
+    func testDescribesAnImageAsNormalisedOutlines() {
+        XCTAssertEqual(reference(0).count, 26 * 38)
         XCTAssertTrue(ArtMatch.artDescriptor(image(30, 40) { _, _ in [120, 50, 200] }).allSatisfy { $0 == 0 })
     }
 
     func testIgnoresLightingAndTellsDifferentArtsApart() {
         let lit = ArtMatch.artDescriptor(image(artW, artH) { x, y in art(1, x, y).map { $0 * 0.6 + 40 } })
-        XCTAssertEqual(ArtMatch.descriptorDistance(reference(1), reference(1)), 0)
-        XCTAssertLessThan(ArtMatch.descriptorDistance(reference(1), lit), 0.05)
+        XCTAssertEqual(ArtMatch.descriptorDistance(reference(1), reference(1)), 0, accuracy: 1e-9)
+        XCTAssertLessThan(ArtMatch.descriptorDistance(reference(1), lit), 0.2)
         // Half of the card in deep shadow.
         let shaded = ArtMatch.artDescriptor(image(artW, artH) { x, y in art(1, x, y).map { x < 30 ? $0 : $0 * 0.35 } })
-        XCTAssertLessThan(ArtMatch.descriptorDistance(reference(1), shaded), 0.05)
+        XCTAssertLessThan(ArtMatch.descriptorDistance(reference(1), shaded), 0.2)
         XCTAssertGreaterThan(ArtMatch.descriptorDistance(reference(0), reference(1)), 0.5)
         XCTAssertGreaterThan(ArtMatch.descriptorDistance(reference(1), reference(2)), 0.5)
     }
 
-    func testTries60CropsOfARawCardAnd45OfASlab() {
+    func testTries165CropsOfARawCardAnd174OfASlab() {
         let frame = cameraFrame(0)
-        XCTAssertEqual(ArtMatch.scanDescriptors(frame, rect: guide).count, 60)
-        XCTAssertEqual(ArtMatch.scanDescriptors(frame, rect: guide, slab: true).count, 45)
+        XCTAssertEqual(ArtMatch.scanDescriptors(frame, rect: guide).count, 165)
+        XCTAssertEqual(ArtMatch.scanDescriptors(frame, rect: guide, slab: true).count, 174)
     }
 
     func testPicksTheArtInTheCameraFrame() {
@@ -121,10 +119,12 @@ final class ArtMatchTests: XCTestCase {
     }
 
     func testGuessesTheStandardArtWhenAnotherIsHardlyCloser() {
-        let a = ArtMatch.Reference(printing: "C", descriptor: [0.81.squareRoot()])
-        let b = ArtMatch.Reference(printing: "C_p1", descriptor: [-(0.75.squareRoot())])
-        XCTAssertEqual(ArtMatch.pickArt([a, b], scans: [[0]]), ArtMatch.Pick(printing: "C", confident: false))
-        XCTAssertEqual(ArtMatch.pickArt([b, a], scans: [[0]]), ArtMatch.Pick(printing: "C_p1", confident: false))
+        // Two different arts, the second a little closer to the scan.
+        func at(_ angle: Double) -> [Double] { [2.0.squareRoot() * cos(angle), 2.0.squareRoot() * sin(angle)] }
+        let a = ArtMatch.Reference(printing: "C", descriptor: at(0.8))
+        let b = ArtMatch.Reference(printing: "C_p1", descriptor: at(-0.78))
+        XCTAssertEqual(ArtMatch.pickArt([a, b], scans: [at(0)]), ArtMatch.Pick(printing: "C", confident: false))
+        XCTAssertEqual(ArtMatch.pickArt([b, a], scans: [at(0)]), ArtMatch.Pick(printing: "C_p1", confident: false))
     }
 
     func testNeedsNoPictureForACardWithOnePrinting() {

@@ -191,12 +191,12 @@ class CardScanTest {
         val s = ScanStabilizer(2, 3)
         s.push(listOf("A"))
         assertEquals("A", s.push(listOf("A")))
-        repeat(5) { assertNull(s.push(emptyList(), stillShown = true)) }
+        repeat(5) { assertNull(s.push(emptyList(), sure = false) { it == "A" }) }
         assertNull(s.push(listOf("A")))
         assertNull(s.push(listOf("A")))
         // Another card still counts, whatever name is in view.
-        assertNull(s.push(listOf("B"), stillShown = true))
-        assertEquals("B", s.push(listOf("B"), stillShown = true))
+        assertNull(s.push(listOf("B")) { it == "A" })
+        assertEquals("B", s.push(listOf("B")) { it == "A" })
     }
 
     @Test
@@ -212,7 +212,10 @@ class CardScanTest {
     // --- confirmIds
 
     private fun confirm(ids: List<String>, text: String) = CardScan.confirmIds(ids, text) {
-        mapOf("OP12-043" to "Kuzan", "OP12-047" to "Sengoku", "OP12-048" to "Donquixote Rosinante", "OP12-046" to "Zephyr(Navy)")[it]
+        mapOf(
+            "OP12-043" to "Kuzan", "OP12-047" to "Sengoku", "OP12-048" to "Donquixote Rosinante", "OP12-046" to "Zephyr(Navy)",
+            "OP06-047" to "Charlotte Pudding", "OP05-047" to "Basil Hawkins",
+        )[it]
     }
 
     @Test
@@ -220,6 +223,11 @@ class CardScanTest {
         assertEquals(CardScan.ConfirmedIds(listOf("OP12-043"), true), confirm(listOf("OP12-048"), "OP12-048\nCHARACTER\nKuzan\nNavy"))
         assertEquals(CardScan.ConfirmedIds(listOf("OP12-043"), true), confirm(listOf("OP12-043"), "OP12-043\nKuzan"))
         assertEquals(CardScan.ConfirmedIds(listOf("OP12-046"), true), confirm(listOf("OP12-046"), "OP12-046\nZephyr"))
+    }
+
+    @Test
+    fun alsoCorrectsADigitOfTheSet() {
+        assertEquals(CardScan.ConfirmedIds(listOf("OP06-047"), true), confirm(listOf("OP05-047"), "OP05-047\nCharlotte Pudding"))
     }
 
     @Test
@@ -263,24 +271,28 @@ class CardScanTest {
     }
 
     private val card = view(1.0)
-    private val moved = view(1.0, shift = 4)
+    private val copy = view(1.0, shift = 4)
     private val hand = view(1.0, covered = true)
+    private val other = view(3.0)
 
+    private fun see(s: ScanStabilizer, view: ArtMatch.WatchView, times: Int) = repeat(times) { s.see(view) }
+
+    /** "A" counted, and lies still. */
     private fun counted(): ScanStabilizer {
         val s = ScanStabilizer(2, 3)
         s.push(listOf("A"))
         assertEquals("A", s.push(listOf("A")))
-        repeat(3) { s.see(card) }
+        see(s, card, 4)
         return s
     }
 
     @Test
-    fun countsAnotherCopyOnceTheSamePictureIsBack() {
+    fun countsAnotherCopyOnceItLiesStill() {
         val s = counted()
-        repeat(3) { s.see(hand) }
+        see(s, hand, 3)
         // Still covered: not yet, even if the number shows.
         assertNull(s.push(listOf("A")))
-        repeat(3) { s.see(card) }
+        see(s, copy, 4)
         assertEquals("A", s.push(listOf("A")))
         assertNull(s.push(listOf("A")))
     }
@@ -288,19 +300,21 @@ class CardScanTest {
     @Test
     fun countsWhenOnlyTheNameIsRead() {
         val s = counted()
-        repeat(3) { s.see(hand) }
-        repeat(3) { s.see(card) }
-        assertEquals("A", s.push(emptyList(), stillShown = true))
-        assertNull(s.push(emptyList(), stillShown = true))
+        see(s, hand, 3)
+        see(s, copy, 4)
+        assertEquals("A", s.push(emptyList(), sure = false) { it == "A" })
+        assertNull(s.push(emptyList(), sure = false) { it == "A" })
     }
 
     @Test
     fun countsEveryCopyAlsoWhenTheyComeFasterThanTextIsRead() {
         val s = counted()
-        repeat(2) {
-            repeat(3) { s.see(hand) }
-            repeat(3) { s.see(moved) }
+        for (shift in listOf(4, 8)) {
+            see(s, hand, 3)
+            see(s, view(1.0, shift), 4)
         }
+        // Frames without any text lose nothing.
+        repeat(5) { assertNull(s.push(emptyList())) }
         assertEquals("A", s.push(listOf("A")))
         assertEquals("A", s.push(listOf("A")))
         assertNull(s.push(listOf("A")))
@@ -309,21 +323,66 @@ class CardScanTest {
     @Test
     fun doesNotCountACardThatLiesStillOrMovesALittle() {
         val s = counted()
-        repeat(5) { s.see(card) }
-        repeat(5) { s.see(moved) }
-        repeat(5) { s.see(card) }
+        see(s, card, 5)
+        see(s, copy, 5)
+        see(s, card, 5)
         assertNull(s.push(listOf("A")))
     }
 
     @Test
-    fun doesNotCountAnotherPicture() {
+    fun doesNotCountAHandThatPassesOrTheCopyBelowWhenTheTopOneIsTakenOff() {
         val s = counted()
-        val other = view(3.0)
-        repeat(3) { s.see(hand) }
-        repeat(15) { s.see(other) }
+        see(s, hand, 3)
+        see(s, card, 4)
+        assertNull(s.push(listOf("A")))
+        see(s, hand, 3)
+        see(s, copy, 4)
+        assertEquals("A", s.push(listOf("A")))
+        see(s, hand, 3)
+        see(s, card, 4)
+        assertNull(s.push(listOf("A")))
+    }
+
+    @Test
+    fun countsNothingWhileTheCardLiesStillWhateverIsRead() {
+        val s = counted()
+        for (i in 0 until 20) {
+            see(s, card, 2)
+            assertNull(s.push(listOf(if (i % 10 < 5) "B" else "A"), sure = i % 2 == 0))
+        }
+        repeat(5) { assertNull(s.push(emptyList())) }
+        assertNull(s.push(listOf("A")))
+    }
+
+    @Test
+    fun countsSomethingThatLooksDifferentOnlyByItsNumber() {
+        val s = counted()
+        see(s, hand, 3)
+        see(s, other, 15)
+        // This text may be from before.
         assertNull(s.push(listOf("A")))
         assertNull(s.push(listOf("B")))
         assertEquals("B", s.push(listOf("B")))
+        // A copy that landed askew.
+        val t = counted()
+        see(t, hand, 3)
+        see(t, other, 4)
+        assertNull(t.push(listOf("A")))
+        assertEquals("A", t.push(listOf("A")))
+        assertNull(t.push(listOf("A")))
+    }
+
+    @Test
+    fun countsOnceTheSamePictureIsBackWhenThePhoneIsHeldByHand() {
+        val s = ScanStabilizer(2, 3)
+        repeat(2) { s.push(listOf("A")) }
+        fun held() = repeat(6) { s.see(view(1.0, it % 2 * 3)) }
+        held()
+        assertNull(s.push(listOf("A")))
+        see(s, hand, 3)
+        held()
+        assertEquals("A", s.push(listOf("A")))
+        assertNull(s.push(listOf("A")))
     }
 
     // --- tallyLabel

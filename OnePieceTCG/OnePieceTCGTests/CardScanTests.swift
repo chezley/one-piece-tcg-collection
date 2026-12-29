@@ -161,12 +161,12 @@ final class CardScanTests: XCTestCase {
         let s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
         _ = s.push(["A"])
         XCTAssertEqual(s.push(["A"]), "A")
-        for _ in 0..<5 { XCTAssertNil(s.push([], stillShown: true)) }
+        for _ in 0..<5 { XCTAssertNil(s.push([], sure: false, shows: { $0 == "A" })) }
         XCTAssertNil(s.push(["A"]))
         XCTAssertNil(s.push(["A"]))
         // Another card still counts, whatever name is in view.
-        XCTAssertNil(s.push(["B"], stillShown: true))
-        XCTAssertEqual(s.push(["B"], stillShown: true), "B")
+        XCTAssertNil(s.push(["B"], shows: { $0 == "A" }))
+        XCTAssertEqual(s.push(["B"], shows: { $0 == "A" }), "B")
     }
 
     func testFindsTheNameDespiteCaseSpacesAndPunctuation() {
@@ -181,7 +181,8 @@ final class CardScanTests: XCTestCase {
     // MARK: confirmIDs
 
     private func confirm(_ ids: [String], _ text: String) -> (ids: [String], sure: Bool) {
-        let names = ["OP12-043": "Kuzan", "OP12-047": "Sengoku", "OP12-048": "Donquixote Rosinante", "OP12-046": "Zephyr(Navy)"]
+        let names = ["OP12-043": "Kuzan", "OP12-047": "Sengoku", "OP12-048": "Donquixote Rosinante", "OP12-046": "Zephyr(Navy)",
+                     "OP06-047": "Charlotte Pudding", "OP05-047": "Basil Hawkins"]
         return CardScan.confirmIDs(ids, text: text) { names[$0] }
     }
 
@@ -195,6 +196,12 @@ final class CardScanTests: XCTestCase {
             XCTAssertEqual(result.ids, [expected])
             XCTAssertTrue(result.sure)
         }
+    }
+
+    func testAlsoCorrectsADigitOfTheSet() {
+        let result = confirm(["OP05-047"], "OP05-047\nCharlotte Pudding")
+        XCTAssertEqual(result.ids, ["OP06-047"])
+        XCTAssertTrue(result.sure)
     }
 
     func testPutsTheNumberWhoseNameIsShownFirst() {
@@ -247,63 +254,109 @@ final class CardScanTests: XCTestCase {
         for _ in 0..<times { s.see(view) }
     }
 
-    private func counted(_ card: ArtMatch.WatchView) -> ScanStabilizer {
+    /// "A" counted, and lies still.
+    private func counted() -> ScanStabilizer {
         let s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
         _ = s.push(["A"])
         XCTAssertEqual(s.push(["A"]), "A")
-        see(s, card, times: 3)
+        see(s, view(1), times: 4)
         return s
     }
 
-    func testCountsAnotherCopyOnceTheSamePictureIsBack() {
-        let card = view(1)
-        let s = counted(card)
+    func testCountsAnotherCopyOnceItLiesStill() {
+        let s = counted()
         see(s, view(1, covered: true), times: 3)
         // Still covered: not yet, even if the number shows.
         XCTAssertNil(s.push(["A"]))
-        see(s, card, times: 3)
+        see(s, view(1, shift: 4), times: 4)
         XCTAssertEqual(s.push(["A"]), "A")
         XCTAssertNil(s.push(["A"]))
     }
 
     func testCountsWhenOnlyTheNameIsRead() {
-        let card = view(1)
-        let s = counted(card)
+        let s = counted()
         see(s, view(1, covered: true), times: 3)
-        see(s, card, times: 3)
-        XCTAssertEqual(s.push([], stillShown: true), "A")
-        XCTAssertNil(s.push([], stillShown: true))
+        see(s, view(1, shift: 4), times: 4)
+        XCTAssertEqual(s.push([], sure: false, shows: { $0 == "A" }), "A")
+        XCTAssertNil(s.push([], sure: false, shows: { $0 == "A" }))
     }
 
     func testCountsEveryCopyAlsoWhenTheyComeFasterThanTextIsRead() {
-        let s = counted(view(1))
-        let hand = view(1, covered: true)
-        let moved = view(1, shift: 4)
-        for _ in 0..<2 {
-            see(s, hand, times: 3)
-            see(s, moved, times: 3)
+        let s = counted()
+        for shift in [4.0, 8.0] {
+            see(s, view(1, covered: true), times: 3)
+            see(s, view(1, shift: shift), times: 4)
         }
+        // Frames without any text lose nothing.
+        for _ in 0..<5 { XCTAssertNil(s.push([])) }
         XCTAssertEqual(s.push(["A"]), "A")
         XCTAssertEqual(s.push(["A"]), "A")
         XCTAssertNil(s.push(["A"]))
     }
 
     func testDoesNotCountACardThatLiesStillOrMovesALittle() {
-        let card = view(1)
-        let s = counted(card)
-        see(s, card, times: 5)
+        let s = counted()
+        see(s, view(1), times: 5)
         see(s, view(1, shift: 4), times: 5)
-        see(s, card, times: 5)
+        see(s, view(1), times: 5)
         XCTAssertNil(s.push(["A"]))
     }
 
-    func testDoesNotCountAnotherPicture() {
-        let s = counted(view(1))
+    func testDoesNotCountAHandThatPassesOrTheCopyBelowWhenTheTopOneIsTakenOff() {
+        let s = counted()
+        let hand = view(1, covered: true)
+        see(s, hand, times: 3)
+        see(s, view(1), times: 4)
+        XCTAssertNil(s.push(["A"]))
+        see(s, hand, times: 3)
+        see(s, view(1, shift: 4), times: 4)
+        XCTAssertEqual(s.push(["A"]), "A")
+        see(s, hand, times: 3)
+        see(s, view(1), times: 4)
+        XCTAssertNil(s.push(["A"]))
+    }
+
+    func testCountsNothingWhileTheCardLiesStillWhateverIsRead() {
+        let s = counted()
+        let card = view(1)
+        for i in 0..<20 {
+            see(s, card, times: 2)
+            XCTAssertNil(s.push([i % 10 < 5 ? "B" : "A"], sure: i % 2 == 0))
+        }
+        for _ in 0..<5 { XCTAssertNil(s.push([])) }
+        XCTAssertNil(s.push(["A"]))
+    }
+
+    func testCountsSomethingThatLooksDifferentOnlyByItsNumber() {
+        let s = counted()
         see(s, view(1, covered: true), times: 3)
         see(s, view(3), times: 15)
+        // This text may be from before.
         XCTAssertNil(s.push(["A"]))
         XCTAssertNil(s.push(["B"]))
         XCTAssertEqual(s.push(["B"]), "B")
+        // A copy that landed askew.
+        let t = counted()
+        see(t, view(1, covered: true), times: 3)
+        see(t, view(3), times: 4)
+        XCTAssertNil(t.push(["A"]))
+        XCTAssertEqual(t.push(["A"]), "A")
+        XCTAssertNil(t.push(["A"]))
+    }
+
+    func testCountsOnceTheSamePictureIsBackWhenThePhoneIsHeldByHand() {
+        let s = ScanStabilizer(requiredReads: 2, clearFrames: 3)
+        _ = s.push(["A"])
+        _ = s.push(["A"])
+        func held() {
+            for i in 0..<6 { s.see(view(1, shift: Double(i % 2 * 3))) }
+        }
+        held()
+        XCTAssertNil(s.push(["A"]))
+        see(s, view(1, covered: true), times: 3)
+        held()
+        XCTAssertEqual(s.push(["A"]), "A")
+        XCTAssertNil(s.push(["A"]))
     }
 
     // MARK: ScanRegions (iOS only)

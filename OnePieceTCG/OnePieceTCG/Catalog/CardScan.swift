@@ -112,8 +112,8 @@ enum CardScan {
 
     /// Checks the numbers read against the names in the text, since one digit is easily
     /// misread (OP12-043 as OP12-048). IDs whose name is shown come first. When none is,
-    /// the one ID that differs by a lookalike digit and does have its name shown replaces
-    /// the misread one. `sure` is false when no name backs the first ID.
+    /// the one ID that differs by a lookalike digit (also in the set: OP06-047 as OP05-047)
+    /// and does have its name shown replaces the misread one. `sure` is false when no name backs the first ID.
     static func confirmIDs(_ ids: [String], text: String, nameOf: (String) -> String?) -> (ids: [String], sure: Bool) {
         // Names in brackets are other cards, in the effect text.
         let own = text.replacingOccurrences(of: "\\[[^\\]\\n]*\\]", with: " ", options: .regularExpression)
@@ -123,7 +123,7 @@ enum CardScan {
         for id in ids {
             let characters = Array(id)
             var similar: [String] = []
-            for i in max(0, characters.count - 3)..<characters.count {
+            for i in characters.indices {
                 for digit in lookalikes[characters[i]] ?? "" {
                     var other = characters
                     other[i] = digit
@@ -271,11 +271,12 @@ enum CardScan {
 }
 
 /// Turns per-frame reads into scans. A card number counts once it is read in
-/// `requiredReads` frames in a row (twice as many when its name isn't seen). The same number then doesn't count again
-/// until it has been out of view for `clearFrames` frames in a row (take the
-/// card away, show the next copy) or another card has counted — unless the
-/// pictures (`see`) show another copy was put on top of it: then it counts at
-/// the next read. A class, so the many updates don't redraw the view holding it.
+/// `requiredReads` frames in a row (twice as many when its name isn't seen). The same
+/// number then doesn't count again until it has been out of view for `clearFrames`
+/// frames in a row (take the card away, show the next copy) or another card has
+/// counted — unless the pictures (`see`) show another copy was put on top of it. While
+/// the pictures show that nothing moved, nothing counts, whatever is read.
+/// A class, so the many updates don't redraw the view holding it.
 final class ScanStabilizer {
     let requiredReads: Int
     let clearFrames: Int
@@ -284,8 +285,16 @@ final class ScanStabilizer {
     /// The card that counted last, while it is still in view.
     private(set) var locked: String?
     private var missing = 0
+    /// Frames in a row without a number.
+    private var blank = 0
     /// Copies that came since the card counted, seen in the picture but not read yet.
     private var copies = 0
+    /// Something came that looks different: a copy only if the same number is read on it.
+    private var other = false
+    /// Something else may lie there now, so another number may count.
+    private var changed = false
+    /// The next text may still be from before the last card came.
+    private var stale = false
     private var watch = CopyWatch()
 
     init(requiredReads: Int = 2, clearFrames: Int = 3) {
@@ -295,48 +304,81 @@ final class ScanStabilizer {
 
     /// The next picture of the guide, about every 0.05 s: notices another copy of the card that counted last.
     func see(_ view: ArtMatch.WatchView) {
-        if locked != nil && watch.see(view) { copies += 1 }
+        guard locked != nil, let came = watch.see(view) else { return }
+        changed = true
+        if came == .moved { return }
+        if came == .copy { copies += 1 }
+        other = came == .other
+        stale = other
     }
 
     /// The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
-    /// `stillShown`: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
+    /// `shows`: whether the frame shows a card's name: often the name can be read when the small number can't.
     /// `sure`: the card's name backs the number (`CardScan.confirmIDs`).
-    func push(_ ids: [String], stillShown: Bool = false, sure: Bool = true) -> String? {
-        if ids.isEmpty && locked != nil && stillShown {
-            missing = 0
-            if copies == 0 { return nil }
-            copies -= 1
-            return locked
-        }
+    func push(_ ids: [String], sure: Bool = true, shows: (String) -> Bool = { _ in false }) -> String? {
         let id = ids.first
         if let locked {
-            if ids.contains(locked) {
+            let fresh = !stale
+            stale = false
+            if id == locked || ((id == nil || !sure) && shows(locked)) {
                 missing = 0
+                candidate = nil
+                streak = 0
                 if copies > 0 {
                     copies -= 1
-                    return locked
+                } else if !fresh {
+                    return nil
+                } else if other {
+                    other = false
+                    watch.accept()
+                } else {
+                    changed = false
+                    return nil
                 }
+                return locked
+            }
+            // The card lies where it lay: a misread, or no number read at all.
+            if watch.unchanged && !changed {
+                missing = 0
+                candidate = nil
+                streak = 0
+                return nil
+            }
+            if ids.contains(locked) {
+                missing = 0
             } else {
                 missing += 1
-                if missing >= clearFrames { self.locked = nil }
+                if missing >= clearFrames && copies == 0 { self.locked = nil }
             }
         }
         guard let id else {
-            candidate = nil
-            streak = 0
+            if let candidate, shows(candidate) {
+                blank = 0
+                return read(candidate, sure: true)
+            }
+            // The small number is often missed in a frame: that alone doesn't start the count again.
+            blank += 1
+            if blank >= clearFrames {
+                candidate = nil
+                streak = 0
+            }
             return nil
         }
+        blank = 0
+        return read(id, sure: sure)
+    }
+
+    private func read(_ id: String, sure: Bool) -> String? {
         if id == candidate {
             streak += 1
         } else {
             candidate = id
             streak = 1
         }
-        if streak < (sure ? requiredReads : 2 * requiredReads) || id == locked { return nil }
+        if streak < (sure ? requiredReads : 2 * requiredReads) { return nil }
         locked = id
         missing = 0
-        copies = 0
-        watch.restart()
+        forgetCopies()
         return id
     }
 
@@ -346,7 +388,14 @@ final class ScanStabilizer {
         streak = 0
         locked = nil
         missing = 0
+        forgetCopies()
+    }
+
+    private func forgetCopies() {
         copies = 0
+        other = false
+        changed = false
+        stale = false
         watch.restart()
     }
 }

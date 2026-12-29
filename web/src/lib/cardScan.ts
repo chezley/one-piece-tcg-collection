@@ -227,8 +227,8 @@ const LOOKALIKES: Record<string, string> = { '0': '689', '1': '7', '3': '58', '5
 /**
  * Checks the numbers read against the names in the text, since one digit is easily
  * misread (OP12-043 as OP12-048). IDs whose name is shown come first. When none is,
- * the one ID that differs by a lookalike digit and does have its name shown replaces
- * the misread one. `sure` is false when no name backs the first ID.
+ * the one ID that differs by a lookalike digit (also in the set: OP06-047 as OP05-047)
+ * and does have its name shown replaces the misread one. `sure` is false when no name backs the first ID.
  */
 export function confirmIds(ids: readonly string[], text: string, nameOf: (id: string) => string | undefined): { ids: string[]; sure: boolean } {
   // Names in brackets are other cards, in the effect text.
@@ -238,7 +238,7 @@ export function confirmIds(ids: readonly string[], text: string, nameOf: (id: st
   if (named.length > 0) return { ids: [...named, ...ids.filter((id) => !named.includes(id))], sure: true };
   for (const id of ids) {
     const similar: string[] = [];
-    for (let i = id.length - 3; i < id.length; i++) {
+    for (let i = 0; i < id.length; i++) {
       for (const d of LOOKALIKES[id[i]] ?? '') {
         const other = id.slice(0, i) + d + id.slice(i + 1);
         if (shown(other)) similar.push(other);
@@ -253,19 +253,27 @@ export function confirmIds(ids: readonly string[], text: string, nameOf: (id: st
 
 /**
  * Turns per-frame reads into scans. A card number counts once it is read in
- * `requiredReads` frames in a row (twice as many when its name isn't seen). The same number then doesn't count again
- * until it has been out of view for `clearFrames` frames in a row (take the
- * card away, show the next copy) or another card has counted — unless the
- * pictures (`see`) show another copy was put on top of it: then it counts at
- * the next read.
+ * `requiredReads` frames in a row (twice as many when its name isn't seen). The same
+ * number then doesn't count again until it has been out of view for `clearFrames`
+ * frames in a row (take the card away, show the next copy) or another card has
+ * counted — unless the pictures (`see`) show another copy was put on top of it. While
+ * the pictures show that nothing moved, nothing counts, whatever is read.
  */
 export class ScanStabilizer {
   private candidate: string | null = null;
   private streak = 0;
   private locked: string | null = null;
   private missing = 0;
+  /** Frames in a row without a number. */
+  private blank = 0;
   /** Copies that came since the card counted, seen in the picture but not read yet. */
   private copies = 0;
+  /** Something came that looks different: a copy only if the same number is read on it. */
+  private other = false;
+  /** Something else may lie there now, so another number may count. */
+  private changed = false;
+  /** The next text may still be from before the last card came. */
+  private stale = false;
   private readonly watch = new CopyWatch();
 
   constructor(
@@ -280,46 +288,77 @@ export class ScanStabilizer {
 
   /** The next picture of the guide, about every 0.05 s: notices another copy of the card that counted last. */
   see(view: WatchView): void {
-    if (this.locked !== null && this.watch.see(view)) this.copies++;
+    if (this.locked === null) return;
+    const came = this.watch.see(view);
+    if (came === null) return;
+    this.changed = true;
+    if (came === 'moved') return;
+    if (came === 'copy') this.copies++;
+    this.other = came === 'other';
+    this.stale = this.other;
   }
 
   /**
    * The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
-   * `stillShown`: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
+   * `shows`: whether the frame shows a card's name: often the name can be read when the small number can't.
    * `sure`: the card's name backs the number (`confirmIds`).
    */
-  push(ids: readonly string[], stillShown = false, sure = true): string | null {
-    if (ids.length === 0 && this.locked !== null && stillShown) {
-      this.missing = 0;
-      if (this.copies === 0) return null;
-      this.copies--;
-      return this.locked;
-    }
+  push(ids: readonly string[], sure = true, shows: (id: string) => boolean = () => false): string | null {
     const id = ids[0] ?? null;
     if (this.locked !== null) {
-      if (ids.includes(this.locked)) {
+      const fresh = !this.stale;
+      this.stale = false;
+      if (id === this.locked || ((id === null || !sure) && shows(this.locked))) {
         this.missing = 0;
-        if (this.copies > 0) {
-          this.copies--;
-          return this.locked;
+        this.candidate = null;
+        this.streak = 0;
+        if (this.copies > 0) this.copies--;
+        else if (!fresh) return null;
+        else if (this.other) {
+          this.other = false;
+          this.watch.accept();
+        } else {
+          this.changed = false;
+          return null;
         }
-      } else if (++this.missing >= this.clearFrames) this.locked = null;
+        return this.locked;
+      }
+      // The card lies where it lay: a misread, or no number read at all.
+      if (this.watch.unchanged && !this.changed) {
+        this.missing = 0;
+        this.candidate = null;
+        this.streak = 0;
+        return null;
+      }
+      if (ids.includes(this.locked)) this.missing = 0;
+      else if (++this.missing >= this.clearFrames && this.copies === 0) this.locked = null;
+    }
+    if (id === null && this.candidate !== null && shows(this.candidate)) {
+      this.blank = 0;
+      return this.read(this.candidate, true);
     }
     if (id === null) {
-      this.candidate = null;
-      this.streak = 0;
+      // The small number is often missed in a frame: that alone doesn't start the count again.
+      if (++this.blank >= this.clearFrames) {
+        this.candidate = null;
+        this.streak = 0;
+      }
       return null;
     }
+    this.blank = 0;
+    return this.read(id, sure);
+  }
+
+  private read(id: string, sure: boolean): string | null {
     if (id === this.candidate) this.streak++;
     else {
       this.candidate = id;
       this.streak = 1;
     }
-    if (this.streak < (sure ? this.requiredReads : 2 * this.requiredReads) || id === this.locked) return null;
+    if (this.streak < (sure ? this.requiredReads : 2 * this.requiredReads)) return null;
     this.locked = id;
     this.missing = 0;
-    this.copies = 0;
-    this.watch.restart();
+    this.forgetCopies();
     return id;
   }
 
@@ -329,7 +368,14 @@ export class ScanStabilizer {
     this.streak = 0;
     this.locked = null;
     this.missing = 0;
+    this.forgetCopies();
+  }
+
+  private forgetCopies(): void {
     this.copies = 0;
+    this.other = false;
+    this.changed = false;
+    this.stale = false;
     this.watch.restart();
   }
 }
