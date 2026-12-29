@@ -214,8 +214,8 @@ object CardScan {
     /**
      * Checks the numbers read against the names in the text, since one digit is easily
      * misread (OP12-043 as OP12-048). IDs whose name is shown come first. When none is,
-     * the one ID that differs by a lookalike digit and does have its name shown replaces
-     * the misread one. `sure` is false when no name backs the first ID.
+     * the one ID that differs by a lookalike digit (also in the set: OP06-047 as OP05-047)
+     * and does have its name shown replaces the misread one. `sure` is false when no name backs the first ID.
      */
     fun confirmIds(ids: List<String>, text: String, nameOf: (String) -> String?): ConfirmedIds {
         // Names in brackets are other cards, in the effect text.
@@ -224,7 +224,7 @@ object CardScan {
         val named = ids.filter { shown(it) }
         if (named.isNotEmpty()) return ConfirmedIds(named + (ids - named.toSet()), true)
         for (id in ids) {
-            val similar = (maxOf(0, id.length - 3) until id.length).flatMap { i ->
+            val similar = id.indices.flatMap { i ->
                 LOOKALIKES[id[i]].orEmpty().map { digit -> id.substring(0, i) + digit + id.substring(i + 1) }
             }.filter { shown(it) }
             if (similar.size == 1) return ConfirmedIds(similar + (ids - id), true)
@@ -239,11 +239,11 @@ object CardScan {
 
 /**
  * Turns per-frame reads into scans. A card number counts once it is read in
- * [requiredReads] frames in a row (twice as many when its name isn't seen). The same number then doesn't count again
- * until it has been out of view for [clearFrames] frames in a row (take the
- * card away, show the next copy) or another card has counted — unless the
- * pictures ([see]) show another copy was put on top of it: then it counts at
- * the next read.
+ * [requiredReads] frames in a row (twice as many when its name isn't seen). The same
+ * number then doesn't count again until it has been out of view for [clearFrames]
+ * frames in a row (take the card away, show the next copy) or another card has
+ * counted — unless the pictures ([see]) show another copy was put on top of it. While
+ * the pictures show that nothing moved, nothing counts, whatever is read.
  */
 class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames: Int = 3) {
     private var candidate: String? = null
@@ -254,51 +254,98 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
         private set
     private var missing = 0
 
+    /** Frames in a row without a number. */
+    private var blank = 0
+
     /** Copies that came since the card counted, seen in the picture but not read yet. */
     private var copies = 0
+
+    /** Something came that looks different: a copy only if the same number is read on it. */
+    private var other = false
+
+    /** Something else may lie there now, so another number may count. */
+    private var changed = false
+
+    /** The next text may still be from before the last card came. */
+    private var stale = false
     private val watch = CopyWatch()
 
     /** The next picture of the guide, about every 0.05 s: notices another copy of the card that counted last. */
     fun see(view: ArtMatch.WatchView) {
-        if (locked != null && watch.see(view)) copies++
+        if (locked == null) return
+        val came = watch.see(view) ?: return
+        changed = true
+        if (came == CopyWatch.Event.MOVED) return
+        if (came == CopyWatch.Event.COPY) copies++
+        other = came == CopyWatch.Event.OTHER
+        stale = other
     }
 
     /**
      * The card IDs read in one frame (best first); returns a card ID when it counts as a new scan.
-     * [stillShown]: the frame shows the last counted card's name, so a frame without a number doesn't mean it left.
      * [sure]: the card's name backs the number ([CardScan.confirmIds]).
+     * [shows]: whether the frame shows a card's name: often the name can be read when the small number can't.
      */
-    fun push(ids: List<String>, stillShown: Boolean = false, sure: Boolean = true): String? {
-        if (ids.isEmpty() && locked != null && stillShown) {
-            missing = 0
-            if (copies == 0) return null
-            copies--
-            return locked
-        }
+    fun push(ids: List<String>, sure: Boolean = true, shows: (String) -> Boolean = { false }): String? {
         val id = ids.firstOrNull()
-        locked?.let {
-            if (it in ids) {
+        val last = locked
+        if (last != null) {
+            val fresh = !stale
+            stale = false
+            if (id == last || ((id == null || !sure) && shows(last))) {
                 missing = 0
+                candidate = null
+                streak = 0
                 if (copies > 0) {
                     copies--
-                    return it
+                } else if (!fresh) {
+                    return null
+                } else if (other) {
+                    other = false
+                    watch.accept()
+                } else {
+                    changed = false
+                    return null
                 }
-            } else if (++missing >= clearFrames) locked = null
+                return last
+            }
+            // The card lies where it lay: a misread, or no number read at all.
+            if (watch.unchanged && !changed) {
+                missing = 0
+                candidate = null
+                streak = 0
+                return null
+            }
+            if (last in ids) missing = 0
+            else if (++missing >= clearFrames && copies == 0) locked = null
         }
         if (id == null) {
-            candidate = null
-            streak = 0
+            candidate?.let {
+                if (shows(it)) {
+                    blank = 0
+                    return read(it, true)
+                }
+            }
+            // The small number is often missed in a frame: that alone doesn't start the count again.
+            if (++blank >= clearFrames) {
+                candidate = null
+                streak = 0
+            }
             return null
         }
+        blank = 0
+        return read(id, sure)
+    }
+
+    private fun read(id: String, sure: Boolean): String? {
         if (id == candidate) streak++ else {
             candidate = id
             streak = 1
         }
-        if (streak < (if (sure) requiredReads else 2 * requiredReads) || id == locked) return null
+        if (streak < (if (sure) requiredReads else 2 * requiredReads)) return null
         locked = id
         missing = 0
-        copies = 0
-        watch.restart()
+        forgetCopies()
         return id
     }
 
@@ -308,7 +355,14 @@ class ScanStabilizer(private val requiredReads: Int = 2, private val clearFrames
         streak = 0
         locked = null
         missing = 0
+        forgetCopies()
+    }
+
+    private fun forgetCopies() {
         copies = 0
+        other = false
+        changed = false
+        stale = false
         watch.restart()
     }
 }

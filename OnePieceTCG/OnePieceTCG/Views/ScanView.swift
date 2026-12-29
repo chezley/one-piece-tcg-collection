@@ -144,8 +144,7 @@ struct ScanView: View {
     private func handle(_ text: String, frame: ScanFrame?) {
         guard pending == nil, !resolving else { return }
         let read = CardScan.confirmIDs(CardScan.matchCardIDs(text, catalogIDs: Set(cards.keys)), text: text) { cards[$0]?.name }
-        let lastName = stabilizer.locked.flatMap { cards[$0]?.name }
-        guard let id = stabilizer.push(read.ids, stillShown: CardScan.showsName(text, name: lastName), sure: read.sure),
+        guard let id = stabilizer.push(read.ids, sure: read.sure, shows: { CardScan.showsName(text, name: cards[$0]?.name) }),
               let readCard = cards[id] else { return }
         let slab = CardScan.parseSlabLabel(text)
         // Continuous mode goes on reading while the art is worked out.
