@@ -62,6 +62,12 @@ struct CollectionRow: Identifiable {
 /// The Collection tab's rows. Port of `collectionRows` in the website's
 /// `web/src/lib/collection.ts` — change them together.
 enum CollectionList {
+    /// Card IDs in order, each once: a card with several printings has several rows.
+    static func cardIDs(_ ids: [String]) -> [String] {
+        var seen: Set<String> = []
+        return ids.filter { seen.insert($0).inserted }
+    }
+
     /// One row per card and printing (card condition isn't tracked, so copies
     /// saved in different conditions are added together), for cards that
     /// match `query` (same search as Browse) and printings that match

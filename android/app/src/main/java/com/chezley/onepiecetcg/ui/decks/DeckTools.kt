@@ -5,6 +5,19 @@ package com.chezley.onepiecetcg.ui.decks
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,9 +98,18 @@ private val BAD = Color(0xFFC62828)
 
 /** A full-screen sheet with a "Done" button. */
 @Composable
-private fun ToolSheet(title: String, onDismiss: () -> Unit, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+private fun ToolSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    /** Keyboard keys of the sheet (its window gets them, not MainActivity): returns whether it used the key. */
+    onKey: ((KeyEvent) -> Boolean)? = null,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Scaffold(topBar = {
+        val focus = remember { FocusRequester() }
+        val keys = if (onKey == null) Modifier else Modifier.onKeyEvent(onKey).focusRequester(focus).focusable()
+        if (onKey != null) LaunchedEffect(Unit) { focus.requestFocus() }
+        Scaffold(modifier = keys, topBar = {
             TopAppBar(title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = { TextButton(onClick = onDismiss) { Text("Done") } })
         }) { padding ->
@@ -150,7 +172,16 @@ fun TestHandSheet(leader: Card?, lines: List<Pair<Card, Int>>, onDismiss: () -> 
     }
     val left = maxOf(0, deckSize - hand.opening.size - life - hand.drawn.size)
 
-    ToolSheet("Test hand", onDismiss) {
+    val shortcutsOn by AppGraph.get(LocalContext.current).settings.shortcutsEnabled.collectAsState()
+    // Keyboard: n deals a new hand.
+    val onKey = { event: KeyEvent ->
+        val isNew = shortcutsOn && event.key == Key.N && event.type == KeyEventType.KeyDown &&
+            !event.isCtrlPressed && !event.isAltPressed && !event.isMetaPressed
+        if (isNew) deal()
+        isNew
+    }
+
+    ToolSheet("Test hand", onDismiss, onKey) {
         item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 listOf(true to "Going first", false to "Going second").forEachIndexed { i, (first, label) ->

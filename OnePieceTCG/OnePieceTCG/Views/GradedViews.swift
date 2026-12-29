@@ -120,6 +120,8 @@ struct GradedCopiesSection: View {
     let rawCopies: Int
     let repository: CardRepository
     let onChange: () -> Void
+    /// A sheet of this section covers the page (its keyboard keys are off then).
+    @Binding var isEditing: Bool
 
     @State private var adding = false
     @State private var editing: OwnedCard?
@@ -153,6 +155,7 @@ struct GradedCopiesSection: View {
             let count = entries.reduce(0) { $0 + $1.quantity }
             Text(count > 0 ? "Graded copies · \(count)" : "Graded copies")
         }
+        .onChange(of: adding || editing != nil) { _, open in isEditing = open }
         .sheet(isPresented: $adding) {
             GradingEditor(title: "Add graded copy", rawCopies: rawCopies) { grading, fromRaw in
                 if fromRaw { _ = try? repository.gradeRawCopy(card, grading: grading, printingID: printing) }
@@ -173,9 +176,13 @@ struct GradedCopiesSection: View {
 struct GradedCollectionView: View {
     let owned: [OwnedCard]
     let repository: CardRepository
-    let onOpen: (Card, String) -> Void
+    /// Opens a card's page on a printing, with the IDs of the cards listed (the page's ← / →).
+    let onOpen: (Card, String, [String]) -> Void
     let onChange: () -> Void
 
+    @State private var isSearching = false
+    /// The row the arrow keys are on.
+    @State private var markedRow: GradedCollection.Row.ID?
     @AppStorage("gradedSort") private var sort: GradedCollection.Sort = .grade
     @State private var company: GradingCompany?
     @State private var query = ""
@@ -184,6 +191,10 @@ struct GradedCollectionView: View {
         let slabs = owned.filter(\.isGraded).reduce(0) { $0 + $1.quantity }
         let rows = GradedCollection.rows(owned, query: query, sort: sort, company: company)
         let companies = GradingCompany.allCases.filter { c in owned.contains { $0.grading?.company == c } }
+        let open = { (row: GradedCollection.Row) in
+            onOpen(row.card, row.printing, CollectionList.cardIDs(rows.map(\.card.id)))
+        }
+        ScrollViewReader { proxy in
         List {
             if slabs == 0 {
                 ContentUnavailableView(
@@ -207,7 +218,7 @@ struct GradedCollectionView: View {
                     ForEach(rows) { row in
                         HStack(spacing: 10) {
                             Button {
-                                onOpen(row.card, row.printing)
+                                open(row)
                             } label: {
                                 HStack(spacing: 10) {
                                     GradedThumbnail(urlString: row.card.printingImageURL(row.printing), width: 40, grading: row.grading)
@@ -229,6 +240,7 @@ struct GradedCollectionView: View {
                                 Text("×\(row.quantity)").font(.body.monospacedDigit()).foregroundStyle(.secondary)
                             }
                         }
+                        .keyCursor(markedRow == row.id)
                     }
                     .onDelete { offsets in
                         for index in offsets { try? repository.updateOwnedCard(rows[index].entry, quantity: rows[index].quantity - 1) }
@@ -242,6 +254,24 @@ struct GradedCollectionView: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: "Search graded cards")
+        // Keyboard: arrows mark a row, Return opens it, − removes a copy, ⌘F searches.
+        .pageKeys([.up, .down, .left, .right, .open, .remove]) { key in
+            let current = rows.firstIndex { $0.id == markedRow }
+            switch key {
+            case .open:
+                if let current { open(rows[current]) }
+            case .remove:
+                guard let current else { return }
+                try? repository.updateOwnedCard(rows[current].entry, quantity: rows[current].quantity - 1)
+                onChange()
+            default:
+                guard let next = Shortcuts.nextItemIndex(count: rows.count, columns: 1, current: current, direction: key) else { return }
+                markedRow = rows[next].id
+                proxy.scrollTo(rows[next].id)
+            }
+        }
+        }
+        .searchShortcut { isSearching = true }
+        .searchable(text: $query, isPresented: $isSearching, prompt: "Search graded cards")
     }
 }

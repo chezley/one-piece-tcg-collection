@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,7 +64,15 @@ import com.chezley.onepiecetcg.ui.components.Badge
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.DropdownField
 import com.chezley.onepiecetcg.ui.components.EmptyState
+import com.chezley.onepiecetcg.navigation.KeyboardShortcuts
+import com.chezley.onepiecetcg.ui.components.PageKeys
 import com.chezley.onepiecetcg.ui.components.RarityChips
+import com.chezley.onepiecetcg.ui.components.SearchShortcut
+import com.chezley.onepiecetcg.ui.components.columnCount
+import com.chezley.onepiecetcg.ui.components.keyCursor
+import com.chezley.onepiecetcg.ui.components.rememberListCursor
+import com.chezley.onepiecetcg.ui.components.reveal
+import com.chezley.onepiecetcg.ui.components.searchFieldKeys
 import com.chezley.onepiecetcg.ui.components.swatch
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.runtime.rememberCoroutineScope
@@ -77,7 +88,12 @@ import kotlinx.coroutines.launch
  * BrowsePage and the iOS BrowseView.
  */
 @Composable
-fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier, onOpenSpoilers: () -> Unit = {}) {
+fun BrowseScreen(
+    /** Gets the card ID and the IDs of the cards listed (the card page's ← / →). */
+    onOpenCard: (String, List<String>) -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenSpoilers: () -> Unit = {},
+) {
     val graph = AppGraph.get(LocalContext.current)
     val cards by remember { graph.cards.observeCards() }.collectAsState(initial = null)
     val sets by remember { graph.cards.observeSets() }.collectAsState(initial = emptyList())
@@ -92,6 +108,26 @@ fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier, on
     var showFilters by remember { mutableStateOf(false) }
     val results = remember(cards, filters, owned) { CardSearch.filter(cards.orEmpty(), filters, owned) }
 
+    // Keyboard: arrows mark a card, Enter opens it, + / − add or remove one standard copy, Ctrl+F searches.
+    val grid = rememberLazyGridState()
+    val search = remember { FocusRequester() }
+    val open = { cardId: String -> onOpenCard(cardId, results.map { it.id }) }
+    val cursor = rememberListCursor(
+        ids = { results.map { it.id } },
+        columns = { grid.columnCount },
+        reveal = { grid.reveal(it) },
+        onOpen = { open(results[it].id) },
+        onStep = { index, delta -> scope.launch { graph.cards.adjustOwnedQuantity(results[index], delta) } },
+    )
+    PageKeys(cursor::onKey)
+    SearchShortcut { search.requestFocus() }
+    LaunchedEffect(Unit) {
+        if (KeyboardShortcuts.searchOnBrowse) {
+            KeyboardShortcuts.searchOnBrowse = false
+            search.requestFocus()
+        }
+    }
+
     Scaffold(modifier = modifier, topBar = { TopAppBar(title = { Text("Browse") }) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             SpoilersBanner(onOpenSpoilers, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
@@ -102,7 +138,7 @@ fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier, on
                     placeholder = { Text("Name, number, trait or effect") },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).searchFieldKeys(search, onDown = cursor::start),
                 )
                 TextButton(onClick = { showFilters = true }) {
                     Icon(Icons.Filled.FilterList, contentDescription = null)
@@ -120,14 +156,15 @@ fun BrowseScreen(onOpenCard: (String) -> Unit, modifier: Modifier = Modifier, on
                 EmptyState("No cards match", "Try a different search or clear the filters.")
             } else {
                 LazyVerticalGrid(
+                    state = grid,
                     columns = GridCells.Adaptive(104.dp),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     items(results, key = { it.id }) { card ->
-                        Column {
-                            BrowseCell(card, owned[card.id] ?: 0) { onOpenCard(card.id) }
+                        Column(Modifier.keyCursor(cursor.id == card.id)) {
+                            BrowseCell(card, owned[card.id] ?: 0) { open(card.id) }
                             BulkCopiesButtons(card, ownedStandard[card.id] ?: 0) { delta ->
                                 scope.launch { graph.cards.adjustOwnedQuantity(card, delta) }
                             }

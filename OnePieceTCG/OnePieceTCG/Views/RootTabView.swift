@@ -5,7 +5,7 @@ struct RootTabView: View {
     @AppStorage(AppTheme.storageKey) private var theme: AppTheme = .system
     @State private var tab: Tab = .browse
     @ObservedObject private var links = AppLinks.shared
-    /// Settings → Keyboard: ⌘1–⌘7 switch tabs, ⌘/ shows every shortcut (`Shortcuts`, same tabs as the website).
+    /// Settings → Keyboard: ⌘1–⌘7 switch tabs, ⌘F searches, ⌘/ shows every shortcut (`Shortcuts`, same tabs as the website).
     @AppStorage(Shortcuts.enabledKey) private var shortcutsOn = true
     @State private var showingShortcuts = false
 
@@ -44,10 +44,11 @@ struct RootTabView: View {
         }
         .background {
             if shortcutsOn {
-                ShortcutKeys(onTab: { tab = Tab.allCases[$0] }, onShowShortcuts: { showingShortcuts = true })
+                ShortcutKeys(onTab: { tab = Tab.allCases[$0] }, onSearch: search, onShowShortcuts: { showingShortcuts = true })
             }
         }
         .sheet(isPresented: $showingShortcuts) { ShortcutsSheet() }
+        .onChange(of: showingShortcuts) { _, showing in KeyboardState.shared.isCovered = showing }
         .preferredColorScheme(theme.colorScheme)
         // https://logposedeck.com/scan (the website's QR code) opens Collection → Scan, also from a cold start.
         .onOpenURL { links.handle($0) }
@@ -69,6 +70,13 @@ struct RootTabView: View {
             await TournamentStore.refreshCache()
             await SpoilerStore.refreshCache()
         }
+    }
+
+    /// ⌘F: the screen's search field, or Browse's on a screen without one.
+    private func search() {
+        guard !showingShortcuts, !KeyboardState.shared.search() else { return }
+        KeyboardState.shared.searchOnBrowse = true
+        tab = .browse
     }
 }
 

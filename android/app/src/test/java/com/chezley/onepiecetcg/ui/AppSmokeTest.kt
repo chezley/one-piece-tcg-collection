@@ -1,11 +1,23 @@
 package com.chezley.onepiecetcg.ui
 
 import android.content.ClipboardManager
+import android.view.KeyEvent
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -29,7 +41,11 @@ import coil.request.ErrorResult
 import coil.request.ImageResult
 import com.chezley.onepiecetcg.AppGraph
 import com.chezley.onepiecetcg.MainActivity
+import com.chezley.onepiecetcg.domain.CardFilters
+import com.chezley.onepiecetcg.domain.CardSearch
 import com.chezley.onepiecetcg.domain.Rotation
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.rules.ExternalResource
@@ -244,5 +260,103 @@ class AppSmokeTest {
         waitForText("Spoilers")
         compose.onAllNodesWithText(" revealed", substring = true).onFirst().performClick()
         waitForText("Card list")
+    }
+
+    /** A key press and release on a hardware keyboard, as the activity's window gets it. */
+    private fun press(keyCode: Int, metaState: Int = 0) {
+        compose.runOnUiThread {
+            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+                compose.activity.dispatchKeyEvent(KeyEvent(0, 0, action, keyCode, 0, metaState))
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun keyboardMovesThroughCardsAndSearches() {
+        waitForText("Kouzuki Oden")
+        val ids = AppGraph.get(compose.activity).let { graph ->
+            runBlocking { CardSearch.filter(graph.cards.observeCards().first(), CardFilters(), emptyMap()) }.map { it.id }
+        }
+        // The first card, then the next one: + adds a copy, − takes it off again.
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        press(KeyEvent.KEYCODE_EQUALS)
+        compose.waitUntil(20_000) { compose.onAllNodes(hasContentDescription("${ids[1]}, 1 owned", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        press(KeyEvent.KEYCODE_MINUS)
+        compose.waitUntil(20_000) { compose.onAllNodes(hasContentDescription("${ids[1]}, 1 owned", substring = true)).fetchSemanticsNodes().isEmpty() }
+        // Enter opens it, ← / → step through the list and stop at its start; + adds a copy.
+        press(KeyEvent.KEYCODE_ENTER)
+        waitForText("${ids[1]} · ", substring = true)
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        waitForText("${ids[2]} · ", substring = true)
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
+        waitForText("${ids[1]} · ", substring = true)
+        press(KeyEvent.KEYCODE_DPAD_LEFT)
+        waitForText("${ids[0]} · ", substring = true)
+        press(KeyEvent.KEYCODE_EQUALS)
+        waitForText("In your collection · 1".uppercase())
+        // Back goes to the list, not to the cards stepped over.
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitForText("Name, number, trait or effect")
+
+        // Ctrl+F on a screen without a search field opens Browse's; while typing, keys only type.
+        tab("Stats")
+        waitForText("Catalog completion")
+        press(KeyEvent.KEYCODE_F, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
+        waitForText("Name, number, trait or effect")
+        val search = compose.onNode(hasSetTextAction())
+        search.assertIsFocused()
+        press(KeyEvent.KEYCODE_EQUALS)
+        search.assertIsFocused()
+        search.assertTextContains("=")
+        // ↓ leaves the field for the first card.
+        search.performTextReplacement("OP01-120")
+        waitForText("1 cards")
+        press(KeyEvent.KEYCODE_DPAD_DOWN)
+        search.assertIsNotFocused()
+        press(KeyEvent.KEYCODE_ENTER)
+        waitForText("OP01-120 · ", substring = true)
+    }
+
+    @Test
+    fun keyboardBuildsADeckAndTurnsBinderPages() {
+        Rotation.setCardBlocks(emptyMap())
+        tab("Decks")
+        waitForText("No competitive decks yet")
+        compose.onNodeWithText("New deck", useUnmergedTree = true).performClick()
+        waitForText("Choose a Leader")
+        waitForText("OP01-001 · Life 5", substring = true)
+        compose.onAllNodes(verticalScroll).onLast().performScrollToNode(hasText("OP01-001 · Life 5", substring = true))
+        compose.onNode(hasText("OP01-001 · Life 5", substring = true)).performClick()
+        waitForText("0/50 cards + Leader = 1/51")
+        // Down the pool far enough to scroll, adding the last card marked.
+        repeat(12) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
+        press(KeyEvent.KEYCODE_EQUALS)
+        // The Leader and the count are scrolled away; Ctrl+F brings the search field back.
+        press(KeyEvent.KEYCODE_F, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
+        compose.waitUntil(20_000) { compose.onAllNodes(hasSetTextAction() and isFocused()).fetchSemanticsNodes().isNotEmpty() }
+        press(KeyEvent.KEYCODE_ESCAPE)
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
+        compose.onNode(verticalScroll).performScrollToNode(hasText("1/50 cards + Leader = 2/51"))
+        // h opens Test hand, whose own window gets n.
+        press(KeyEvent.KEYCODE_H)
+        waitForText("Draw odds")
+        compose.onNodeWithText("Turn 1 (no draw)").performClick()
+        waitForText("Turn 1")
+        compose.onNode(isFocused() and hasAnyAncestor(isDialog())).performKeyInput { pressKey(Key.N) }
+        waitForText("Opening hand")
+        compose.onNodeWithText("Done").performClick()
+
+        tab("Collection")
+        compose.onNodeWithText("Binder").performClick()
+        // One empty page until the catalog has loaded.
+        compose.waitUntil(20_000) { compose.onAllNodes(hasContentDescription("Next page") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        press(KeyEvent.KEYCODE_DPAD_RIGHT)
+        waitForText("Page 2 of ", substring = true)
+        press(KeyEvent.KEYCODE_MOVE_END)
+        compose.waitUntil(20_000) { compose.onAllNodes(hasContentDescription("Next page") and isEnabled()).fetchSemanticsNodes().isEmpty() }
+        press(KeyEvent.KEYCODE_MOVE_HOME)
+        waitForText("Page 1 of ", substring = true)
     }
 }

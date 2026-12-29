@@ -1,10 +1,10 @@
 // Keyboard shortcuts: the cheat sheet's catalog, its filter, and the key matching.
 //
-// The catalog, the page → group mapping and the filter are mirrored in
-// OnePieceTCG/OnePieceTCG/App/Shortcuts.swift and
+// The catalog, the filter and moving through lists (nextItemIndex, adjacentCard)
+// are mirrored in OnePieceTCG/OnePieceTCG/App/Shortcuts.swift and
 // android/app/src/main/java/com/chezley/onepiecetcg/domain/Shortcuts.kt (with
 // the same tests). iOS and Android list their own key combos (⌘1 … on iPad,
-// Ctrl+1 … on Android); the web additionally has `g` sequences and list keys.
+// Ctrl+1 … on Android); the web additionally has `g` sequences and j / k.
 
 export type Platform = 'mac' | 'other';
 

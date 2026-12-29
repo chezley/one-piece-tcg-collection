@@ -41,14 +41,14 @@ struct SpoilersView: View {
 /// Browse's link to Spoilers, naming the next release. Empty when nothing is announced.
 struct SpoilersBanner: View {
     var store: SpoilerStore = .shared
+    /// Opens `SpoilersView`.
+    let onOpen: () -> Void
 
     var body: some View {
         let today = Spoilers.todayISO()
         let sets = Spoilers.upcomingSets(store.dataset.sets, today: today)
         if let next = sets.first {
-            NavigationLink {
-                SpoilersView(store: store)
-            } label: {
+            Button(action: onOpen) {
                 HStack(spacing: 12) {
                     Text("Spoilers")
                         .font(.caption.bold())

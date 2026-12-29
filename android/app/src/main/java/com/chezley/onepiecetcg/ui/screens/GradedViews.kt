@@ -34,6 +34,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import com.chezley.onepiecetcg.ui.components.searchFieldKeys
+import com.chezley.onepiecetcg.ui.components.reveal
+import com.chezley.onepiecetcg.ui.components.rememberListCursor
+import com.chezley.onepiecetcg.ui.components.keyCursor
+import com.chezley.onepiecetcg.ui.components.SearchShortcut
+import com.chezley.onepiecetcg.ui.components.PageKeys
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -201,7 +209,8 @@ fun GradedCollectionContent(
     owned: List<OwnedCard>,
     sort: GradedCollection.Sort,
     repository: CardRepository,
-    onOpenCard: (cardId: String, printing: String?) -> Unit,
+    /** Gets the card ID, the printing (null: standard art) and the IDs of the cards listed. */
+    onOpenCard: (cardId: String, printing: String?, trail: List<String>) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     var company by remember { mutableStateOf<GradingCompany?>(null) }
@@ -213,6 +222,21 @@ fun GradedCollectionContent(
         return
     }
     val companies = GradingCompany.entries.filter { c -> owned.any { it.grading?.company == c } }
+    // Keyboard: arrows mark a row, Enter opens it, − removes a copy, Ctrl+F searches.
+    val list = rememberLazyListState()
+    val search = remember { FocusRequester() }
+    val open = { row: GradedCollection.Row -> onOpenCard(row.card.id, row.printing.takeIf { it != row.card.id }, rows.map { it.card.id }.distinct()) }
+    val cursor = rememberListCursor(
+        ids = { rows.map { it.key } },
+        reveal = { list.reveal(it) },
+        onOpen = { open(rows[it]) },
+        onStep = { index, delta ->
+            val row = rows[index]
+            if (delta < 0) scope.launch { repository.updateOwnedCard(row.entry, row.quantity - 1) }
+        },
+    )
+    PageKeys(cursor::onKey)
+    SearchShortcut { search.requestFocus() }
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
@@ -220,7 +244,7 @@ fun GradedCollectionContent(
             placeholder = { Text("Search graded cards") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).searchFieldKeys(search, onDown = cursor::start),
         )
         if (companies.size > 1) {
             ChipRow(
@@ -234,11 +258,11 @@ fun GradedCollectionContent(
         Text("$slabs graded ${if (slabs == 1) "card" else "cards"}", style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp, 4.dp, 16.dp, 8.dp))
         if (rows.isEmpty()) EmptyState("No graded cards match")
-        LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
+        LazyColumn(state = list, contentPadding = PaddingValues(bottom = 16.dp)) {
             items(rows, key = { it.key }) { row ->
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.keyCursor(cursor.id == row.key).fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Row(
-                        Modifier.weight(1f).clickable { onOpenCard(row.card.id, row.printing.takeIf { it != row.card.id }) },
+                        Modifier.weight(1f).clickable { open(row) },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         GradedCardImage(row.card, 40.dp, row.printing, row.grading, contentDescription = null)

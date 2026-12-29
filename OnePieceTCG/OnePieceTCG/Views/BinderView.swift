@@ -11,8 +11,8 @@ struct BinderView: View {
     @Environment(\.modelContext) private var modelContext
     /// The collection (from `CollectionView`).
     let owned: [OwnedCard]
-    /// Opens a card's page on a printing.
-    let onOpen: (Card, String) -> Void
+    /// Opens a card's page on a printing, with the IDs of the binder's cards (the page's ← / →).
+    let onOpen: (Card, String, [String]) -> Void
 
     @State private var cards: [Card] = []
     @State private var sets: [CardSet] = []
@@ -96,7 +96,7 @@ struct BinderView: View {
             TabView(selection: Binding(get: { current }, set: { page = $0 })) {
                 ForEach(pages.indices, id: \.self) { index in
                     BinderPageView(pockets: pages[index], pocketsPerPage: pocketsPerPage, cardsByID: cardsByID,
-                                   onOpen: onOpen,
+                                   onOpen: { onOpen($0, $1, CollectionList.cardIDs(pockets.map(\.cardID))) },
                                    onPickArt: { cardID, printing in
                                        BinderArtStore.set(printing, for: cardID)
                                        art = BinderArtStore.art
@@ -111,6 +111,15 @@ struct BinderView: View {
             }
         }
         .padding(.horizontal)
+        // Keyboard: ← / → turn pages, Home / End go to the first / last.
+        .pageKeys([.left, .right, .home, .end]) { key in
+            switch key {
+            case .left: page = Binder.clampPage(current - 1, pageCount: pages.count)
+            case .right: page = Binder.clampPage(current + 1, pageCount: pages.count)
+            case .home: page = 0
+            default: page = Binder.clampPage(pages.count - 1, pageCount: pages.count)
+            }
+        }
         .onAppear(perform: reload)
         // Picks another device made arrive through sync (SyncService writes BinderArtStore).
         .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).receive(on: RunLoop.main)) { _ in

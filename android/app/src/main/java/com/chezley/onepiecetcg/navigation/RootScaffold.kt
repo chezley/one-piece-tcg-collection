@@ -82,12 +82,24 @@ fun RootScaffold() {
         navController.navigate(MY_GAMES_ROUTE) { launchSingleTop = true }
     }
 
+    // The card page's ← / →: the list each open card page was opened from, by back stack entry.
+    val cardTrails = remember { mutableMapOf<String, List<String>>() }
+    val openCardFrom: (String, String?, List<String>) -> Unit = { cardId, printing, trail ->
+        navController.navigate(CardDetailRoute.path(cardId, printing))
+        navController.currentBackStackEntry?.let { cardTrails[it.id] = trail }
+    }
+
     // Hardware keyboard: Ctrl+1 to Ctrl+7 switch tabs, Ctrl+/ shows the cheat sheet (MainActivity → KeyboardShortcuts).
     var showingShortcuts by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         KeyboardShortcuts.actions.collect { action ->
             when (action) {
                 Shortcuts.Action.ShowShortcuts -> showingShortcuts = !showingShortcuts
+                // A screen without a search field: Browse (always at the bottom of the back stack) has one.
+                Shortcuts.Action.Search -> {
+                    KeyboardShortcuts.searchOnBrowse = true
+                    navController.popBackStack(OnePieceDestination.Browse.route, inclusive = false)
+                }
                 is Shortcuts.Action.Tab -> navController.navigate(OnePieceDestination.entries[action.index].route) {
                     popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                     launchSingleTop = true
@@ -135,7 +147,7 @@ fun RootScaffold() {
         ) {
             val openCard: (String) -> Unit = { navController.navigate(CardDetailRoute.path(it)) }
             composable(OnePieceDestination.Browse.route) {
-                BrowseScreen(onOpenCard = openCard, onOpenSpoilers = { navController.navigate(SpoilerRoute.LIST) })
+                BrowseScreen(onOpenCard = { cardId, trail -> openCardFrom(cardId, null, trail) }, onOpenSpoilers = { navController.navigate(SpoilerRoute.LIST) })
             }
             composable(SpoilerRoute.LIST) {
                 SpoilersScreen(onBack = { navController.popBackStack() }, onOpenSet = { navController.navigate(SpoilerRoute.set(it)) })
@@ -183,7 +195,7 @@ fun RootScaffold() {
             composable(MY_GAMES_ROUTE) { MyGamesScreen(onBack = { navController.popBackStack() }) }
             composable(OnePieceDestination.Collection.route) {
                 CollectionScreen(
-                    onOpenCard = { cardId, printing -> navController.navigate(CardDetailRoute.path(cardId, printing)) },
+                    onOpenCard = openCardFrom,
                     onScan = { navController.navigate(SCAN_ROUTE) },
                 )
             }
@@ -218,6 +230,16 @@ fun RootScaffold() {
                     onBack = { navController.popBackStack() },
                     onOpenCard = openCard,
                     initialPrinting = backStackEntry.arguments?.getString(CardDetailRoute.ARG_PRINTING),
+                    onStepCard = step@{ delta ->
+                        val trail = cardTrails[backStackEntry.id].orEmpty()
+                        val next = Shortcuts.adjacentCard(trail, cardId, delta) ?: return@step false
+                        // Replaces this page, so Back still returns to the list. Ignored while this page is already being replaced.
+                        if (navController.currentBackStackEntry?.id == backStackEntry.id) {
+                            navController.navigate(CardDetailRoute.path(next)) { popUpTo(CardDetailRoute.ROUTE) { inclusive = true } }
+                            navController.currentBackStackEntry?.let { cardTrails[it.id] = trail }
+                        }
+                        true
+                    },
                 )
             }
             composable(
@@ -226,7 +248,8 @@ fun RootScaffold() {
             ) { backStackEntry ->
                 val deckId = backStackEntry.arguments?.getString(DeckRoute.ARG_DECK_ID) ?: return@composable
                 DeckBuilderScreen(
-                    deckId = deckId, onBack = { navController.popBackStack() }, onOpenCard = openCard,
+                    deckId = deckId, onBack = { navController.popBackStack() },
+                    onOpenCard = { cardId, trail -> openCardFrom(cardId, null, trail) },
                     onOpenDecklist = { eventId, index -> navController.navigate(TournamentRoute.list(eventId, index)) },
                 )
             }

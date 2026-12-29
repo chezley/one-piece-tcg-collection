@@ -32,6 +32,11 @@ struct CollectionView: View {
     /// printing of the row that was tapped.
     @State private var detailCard: Card?
     @State private var detailPrinting: String?
+    /// The cards of the view it was opened from (the card page's ← / →).
+    @State private var detailTrail: [String] = []
+    @State private var isSearching = false
+    /// The row the arrow keys are on.
+    @State private var markedRow: String?
     @State private var errorMessage: String?
     /// Collection → Scan (ScanView), also opened by the website's QR code (AppLinks).
     @ObservedObject private var links = AppLinks.shared
@@ -47,15 +52,9 @@ struct CollectionView: View {
         NavigationStack {
             Group {
                 if mode == .binder {
-                    BinderView(owned: owned, onOpen: { card, printing in
-                        detailPrinting = printing
-                        detailCard = card
-                    })
+                    BinderView(owned: owned, onOpen: open)
                 } else if mode == .graded {
-                    GradedCollectionView(owned: owned, repository: repository, onOpen: { card, printing in
-                        detailPrinting = printing
-                        detailCard = card
-                    }, onChange: reload)
+                    GradedCollectionView(owned: owned, repository: repository, onOpen: open, onChange: reload)
                 } else {
                     list(rows: rows, totals: totals, alternateCopies: alternateCopies, cardTotals: cardTotals)
                 }
@@ -88,7 +87,7 @@ struct CollectionView: View {
             }
             .fullScreenCover(isPresented: $links.scannerOpen, onDismiss: reload) { ScanView() }
             .navigationDestination(item: $detailCard) { card in
-                CardDetailView(card: card, initialPrinting: detailPrinting)
+                CardDetailView(card: card, initialPrinting: detailPrinting, trail: { detailTrail })
             }
             .alert("Couldn't update your collection", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK") { errorMessage = nil }
@@ -99,9 +98,35 @@ struct CollectionView: View {
         }
     }
 
+    private func open(_ card: Card, _ printing: String, _ trail: [String]) {
+        detailPrinting = printing
+        detailTrail = trail
+        detailCard = card
+    }
+
+    private func open(_ row: CollectionRow, in rows: [CollectionRow]) {
+        open(row.card, row.printing, CollectionList.cardIDs(rows.map(\.card.id)))
+    }
+
+    /// Keyboard: arrows mark a row, Return opens it, + / − step its copies.
+    private func press(_ key: Shortcuts.PageKey, rows: [CollectionRow], proxy: ScrollViewProxy) {
+        let current = rows.firstIndex { $0.id == markedRow }
+        switch key {
+        case .open:
+            if let current { open(rows[current], in: rows) }
+        case .add, .remove:
+            if let current { setQuantity(rows[current], rows[current].quantity + (key == .add ? 1 : -1)) }
+        default:
+            guard let next = Shortcuts.nextItemIndex(count: rows.count, columns: 1, current: current, direction: key) else { return }
+            markedRow = rows[next].id
+            proxy.scrollTo(rows[next].id)
+        }
+    }
+
     /// The list of owned cards, one row per card and printing.
     private func list(rows: [CollectionRow], totals: (unique: Int, copies: Int), alternateCopies: Int,
                       cardTotals: [String: Int]) -> some View {
+        ScrollViewReader { proxy in
         List {
             if totals.unique == 0 {
                 ContentUnavailableView(
@@ -125,10 +150,11 @@ struct CollectionView: View {
                             row: row,
                             // Only when the card is owned in other printings too: otherwise it would repeat the quantity.
                             total: cardTotals[row.card.id].flatMap { $0 != row.quantity ? $0 : nil },
-                            onOpen: { detailPrinting = row.printing; detailCard = row.card },
+                            onOpen: { open(row, in: rows) },
                             onIncrement: { setQuantity(row, row.quantity + 1) },
                             onDecrement: { setQuantity(row, row.quantity - 1) }
                         )
+                        .keyCursor(markedRow == row.id)
                     }
                     .onDelete { offsets in
                         for index in offsets { setQuantity(rows[index], 0) }
@@ -142,7 +168,10 @@ struct CollectionView: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: "Search your collection")
+        .pageKeys(Shortcuts.PageKey.list, enabled: !links.scannerOpen && errorMessage == nil) { press($0, rows: rows, proxy: proxy) }
+        }
+        .searchShortcut { isSearching = true }
+        .searchable(text: $query, isPresented: $isSearching, prompt: "Search your collection")
     }
 
     private func reload() {
