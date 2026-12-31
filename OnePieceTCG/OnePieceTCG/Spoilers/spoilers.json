@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-30T09:54:01Z",
+ "generatedAt": "2026-12-31T07:22:59Z",
  "sets": [
   {
    "id": "EB06",
@@ -127,6 +127,26 @@
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-004"
     },
     {
+     "id": "EB06-005",
+     "name": "Portgas D. Ace",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Red"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/1849189b-18a2-492c-92f9-43c62592db4c.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-005"
+    },
+    {
      "id": "EB06-007",
      "name": "Yasopp",
      "rarity": "C",
@@ -231,6 +251,26 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/ca276286-140c-4128-9fcb-df5d17f0f5c6.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-013"
+    },
+    {
+     "id": "EB06-014",
+     "name": "Gaimon",
+     "rarity": "R",
+     "category": "Character",
+     "colors": [
+      "Green"
+     ],
+     "cost": null,
+     "life": null,
+     "power": null,
+     "counter": null,
+     "attribute": null,
+     "traits": [],
+     "effect": null,
+     "trigger": null,
+     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/84d3d759-177a-41aa-b34e-2c50feb0cb77.png",
+     "source": "optcg.gg",
+     "sourceURL": "https://www.optcg.gg/products/cards/EB06-014"
     },
     {
      "id": "EB06-016",
@@ -403,46 +443,6 @@
      "imageURL": "https://image.optcg.gg/images/spoilers/EB06/1e858dc3-fcdf-47bb-97a3-765d22ea61f2.png",
      "source": "optcg.gg",
      "sourceURL": "https://www.optcg.gg/products/cards/EB06-027"
-    },
-    {
-     "id": "EB06-028",
-     "name": "Mr.Store",
-     "rarity": "C",
-     "category": "Character",
-     "colors": [
-      "Blue"
-     ],
-     "cost": null,
-     "life": null,
-     "power": null,
-     "counter": null,
-     "attribute": null,
-     "traits": [],
-     "effect": null,
-     "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/6b665f9e-6205-4e14-9cb2-09dfe4120a8a.png",
-     "source": "optcg.gg",
-     "sourceURL": "https://www.optcg.gg/products/cards/EB06-028"
-    },
-    {
-     "id": "EB06-031",
-     "name": "Issho",
-     "rarity": "R",
-     "category": "Character",
-     "colors": [
-      "Purple"
-     ],
-     "cost": null,
-     "life": null,
-     "power": null,
-     "counter": null,
-     "attribute": null,
-     "traits": [],
-     "effect": null,
-     "trigger": null,
-     "imageURL": "https://image.optcg.gg/images/spoilers/EB06/649eaeac-e329-4ab7-9999-15e596fc9cb4.png",
-     "source": "optcg.gg",
-     "sourceURL": "https://www.optcg.gg/products/cards/EB06-031"
     }
    ],
    "reveals": []
