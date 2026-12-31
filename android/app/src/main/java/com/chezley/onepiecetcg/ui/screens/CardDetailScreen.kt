@@ -51,6 +51,8 @@ import com.chezley.onepiecetcg.data.model.Card
 import com.chezley.onepiecetcg.domain.CardPlayRate
 import com.chezley.onepiecetcg.domain.PlayRateStore
 import com.chezley.onepiecetcg.domain.Printings
+import com.chezley.onepiecetcg.domain.Shortcuts
+import com.chezley.onepiecetcg.ui.components.PageKeys
 import com.chezley.onepiecetcg.domain.percent
 import com.chezley.onepiecetcg.ui.components.CreditText
 import com.chezley.onepiecetcg.ui.components.PriceLines
@@ -80,6 +82,8 @@ fun CardDetailScreen(
     modifier: Modifier = Modifier,
     /** Printing shown first (the Collection tab opens the row's printing). */
     initialPrinting: String? = null,
+    /** Keyboard ← (-1) / → (1): shows the previous / next card of the list this one was opened from; false when there is none. */
+    onStepCard: (Int) -> Boolean = { false },
 ) {
     val context = LocalContext.current
     val viewModel: CardDetailViewModel = viewModel(
@@ -88,6 +92,17 @@ fun CardDetailScreen(
     )
     val state by viewModel.uiState.collectAsState()
     val graph = AppGraph.get(context)
+
+    // Keyboard: ← / → step through the list, + / − add or remove a copy of the art shown.
+    PageKeys { key ->
+        when (key) {
+            Shortcuts.PageKey.LEFT -> onStepCard(-1)
+            Shortcuts.PageKey.RIGHT -> onStepCard(1)
+            Shortcuts.PageKey.ADD -> { viewModel.increment(); true }
+            Shortcuts.PageKey.REMOVE -> { if (state.quantity > 0) viewModel.decrement(); true }
+            else -> false
+        }
+    }
 
     Scaffold(
         modifier = modifier,

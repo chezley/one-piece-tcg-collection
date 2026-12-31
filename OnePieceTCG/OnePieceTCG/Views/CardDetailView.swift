@@ -1,14 +1,52 @@
 import SwiftUI
 import SwiftData
 
-/// One card: its art (with every alternate-art printing), the copies you own
-/// of each printing, stats, effect and play rates. Port of the website's
-/// `web/src/pages/CardPage.tsx` — change them together.
+/// A card's page. With a keyboard, ← / → step through the list it was opened
+/// from (`trail`), replacing the page, so Back still returns to the list.
 struct CardDetailView: View {
     let card: Card
     var playRates: PlayRateStore = .shared
     /// Printing shown first (the Collection tab opens the row's printing).
-    var initialPrinting: String? = nil
+    var initialPrinting: String?
+    /// IDs of the cards of the list it was opened from, read once when the page opens.
+    let trail: () -> [String]
+
+    @Environment(\.modelContext) private var modelContext
+    /// The card stepped to; nil for the one that was opened.
+    @State private var stepped: Card?
+    @State private var cardIDs: [String]?
+
+    init(card: Card, playRates: PlayRateStore = .shared, initialPrinting: String? = nil, trail: @escaping () -> [String] = { [] }) {
+        self.card = card
+        self.playRates = playRates
+        self.initialPrinting = initialPrinting
+        self.trail = trail
+    }
+
+    var body: some View {
+        let shown = stepped ?? card
+        CardPageView(card: shown, playRates: playRates, initialPrinting: stepped == nil ? initialPrinting : nil, onStep: step)
+            .id(shown.id)
+            .onAppear { if cardIDs == nil { cardIDs = trail() } }
+    }
+
+    private func step(_ delta: Int) {
+        guard let next = Shortcuts.adjacentCard(cardIDs ?? [], id: (stepped ?? card).id, delta: delta),
+              let found = try? SwiftDataCardRepository(modelContext: modelContext).card(withID: next) else { return }
+        stepped = found
+    }
+}
+
+/// One card: its art (with every alternate-art printing), the copies you own
+/// of each printing, stats, effect and play rates. Port of the website's
+/// `web/src/pages/CardPage.tsx` — change them together.
+struct CardPageView: View {
+    let card: Card
+    let playRates: PlayRateStore
+    /// Printing shown first.
+    let initialPrinting: String?
+    /// Keyboard ← (-1) / → (1): shows the previous / next card.
+    let onStep: (Int) -> Void
 
     @Environment(\.modelContext) private var modelContext
     /// Raw copies of the shown printing.
@@ -18,6 +56,8 @@ struct CardDetailView: View {
     /// Printing ID -> copies across conditions.
     @State private var ownedByPrinting: [String: Int] = [:]
     @State private var setName: String?
+    /// The sheet for a graded copy is open.
+    @State private var isGrading = false
     /// Which printing the big image shows.
     @State private var shownPrinting: String?
     @State private var errorMessage: String?
@@ -47,7 +87,7 @@ struct CardDetailView: View {
 
             collectionSection
             GradedCopiesSection(card: card, printing: printing, entries: graded, rawCopies: owned,
-                                repository: repository, onChange: reload)
+                                repository: repository, onChange: reload, isEditing: $isGrading)
             statsSection
 
             if let effect = card.effect, !effect.isEmpty {
@@ -90,6 +130,15 @@ struct CardDetailView: View {
         .listStyle(.insetGrouped)
         .navigationTitle(card.name)
         .navigationBarTitleDisplayMode(.inline)
+        // Keyboard: ← / → step through the list, + / − add or remove a copy of the art shown.
+        .pageKeys([.left, .right, .add, .remove], enabled: !isGrading && errorMessage == nil) { key in
+            switch key {
+            case .left: onStep(-1)
+            case .right: onStep(1)
+            case .add: setQuantity(min(owned + 1, 999))
+            default: if owned > 0 { setQuantity(owned - 1) }
+            }
+        }
         .onAppear(perform: reload)
         .alert("Couldn't update your collection", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK") { errorMessage = nil }

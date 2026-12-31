@@ -102,10 +102,11 @@ private struct KeyCap: View {
     }
 }
 
-/// Invisible buttons that give the tab bar its ⌘1–⌘7 and ⌘/ shortcuts (iPadOS
+/// Invisible buttons that give the tab bar its ⌘1–⌘7, ⌘F and ⌘/ shortcuts (iPadOS
 /// lists them, by title, while ⌘ is held).
 struct ShortcutKeys: View {
     let onTab: (Int) -> Void
+    let onSearch: () -> Void
     let onShowShortcuts: () -> Void
 
     var body: some View {
@@ -114,6 +115,8 @@ struct ShortcutKeys: View {
                 Button(title) { onTab(index) }
                     .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
             }
+            Button("Search", action: onSearch)
+                .keyboardShortcut("f", modifiers: .command)
             Button("Keyboard shortcuts", action: onShowShortcuts)
                 .keyboardShortcut("/", modifiers: .command)
         }

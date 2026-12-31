@@ -14,15 +14,26 @@ struct BrowseView: View {
     @State private var ownedStandard: [String: Int] = [:]
     @State private var filters = CardFilters()
     @State private var isShowingFilters = false
+    /// Card whose detail page is shown.
+    @State private var detailCard: Card?
+    @State private var isShowingSpoilers = false
+    @State private var isSearching = false
+    /// The card the arrow keys are on, and the grid's width (for its columns).
+    @State private var markedID: String?
+    @State private var gridWidth: CGFloat = 0
+    @ObservedObject private var keyboard = KeyboardState.shared
 
     private var repository: CardRepository { SwiftDataCardRepository(modelContext: modelContext) }
-    private let columns = [GridItem(.adaptive(minimum: 104), spacing: 12)]
+    private static let cellWidth: CGFloat = 104
+    private static let cellSpacing: CGFloat = 12
+    private let columns = [GridItem(.adaptive(minimum: Self.cellWidth), spacing: Self.cellSpacing)]
 
     var body: some View {
         let results = CardSearch.filter(cards, filters, owned: owned)
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
-                SpoilersBanner()
+                SpoilersBanner { isShowingSpoilers = true }
                     .padding(.horizontal)
                 Text("\(results.count) cards")
                     .font(.footnote)
@@ -37,7 +48,7 @@ struct BrowseView: View {
                     LazyVGrid(columns: columns, spacing: 16) {
                         ForEach(results) { card in
                             VStack(spacing: 4) {
-                                NavigationLink(value: card) {
+                                Button { detailCard = card } label: {
                                     BrowseCell(card: card, owned: owned[card.id, default: 0])
                                 }
                                 .buttonStyle(.plain)
@@ -46,15 +57,21 @@ struct BrowseView: View {
                                     reload()
                                 }
                             }
+                            .keyCursor(markedID == card.id)
                         }
                     }
+                    .readWidth($gridWidth)
                     .padding(.horizontal)
                 }
                 CreditText(Legal.Credits.catalog)
                     .padding()
             }
+            // Keyboard: arrows mark a card, Return opens it, + / − add or remove one standard copy, ⌘F searches.
+            .pageKeys(Shortcuts.PageKey.list, enabled: !isShowingFilters) { press($0, results: results, proxy: proxy) }
+            }
+            .searchShortcut { isSearching = true }
             .navigationTitle("Browse")
-            .searchable(text: $filters.query, prompt: "Name, number, trait or effect")
+            .searchable(text: $filters.query, isPresented: $isSearching, prompt: "Name, number, trait or effect")
             .toolbar {
                 Button {
                     isShowingFilters = true
@@ -65,9 +82,10 @@ struct BrowseView: View {
                             : "line.3.horizontal.decrease.circle")
                 }
             }
-            .navigationDestination(for: Card.self) { card in
-                CardDetailView(card: card)
+            .navigationDestination(item: $detailCard) { card in
+                CardDetailView(card: card, trail: { results.map(\.id) })
             }
+            .navigationDestination(isPresented: $isShowingSpoilers) { SpoilersView() }
             .sheet(isPresented: $isShowingFilters) {
                 NavigationStack {
                     BrowseFiltersView(filters: $filters, sets: sets, rarities: rarities)
@@ -77,6 +95,31 @@ struct BrowseView: View {
             .onAppear(perform: reload)
             // The catalog is seeded in the background on first launch; pick it up when it lands.
             .onReceive(NotificationCenter.default.publisher(for: ModelContext.didSave)) { _ in reload() }
+        }
+        // ⌘F on a screen without a search field (RootTabView): back to the grid, in its search field.
+        .onChange(of: keyboard.searchOnBrowse, initial: true) { _, wanted in
+            guard wanted else { return }
+            keyboard.searchOnBrowse = false
+            detailCard = nil
+            isShowingSpoilers = false
+            DispatchQueue.main.async { isSearching = true }
+        }
+    }
+
+    private func press(_ key: Shortcuts.PageKey, results: [Card], proxy: ScrollViewProxy) {
+        let current = results.firstIndex { $0.id == markedID }
+        switch key {
+        case .open:
+            if let current { detailCard = results[current] }
+        case .add, .remove:
+            guard let current else { return }
+            try? repository.addOwnedCopies(key == .add ? 1 : -1, of: results[current])
+            reload()
+        default:
+            let perRow = Shortcuts.gridColumns(width: gridWidth, minimum: Self.cellWidth, spacing: Self.cellSpacing)
+            guard let next = Shortcuts.nextItemIndex(count: results.count, columns: perRow, current: current, direction: key) else { return }
+            markedID = results[next].id
+            proxy.scrollTo(results[next].id)
         }
     }
 

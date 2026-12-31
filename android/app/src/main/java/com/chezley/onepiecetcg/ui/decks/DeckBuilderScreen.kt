@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 
 package com.chezley.onepiecetcg.ui.decks
 
@@ -6,6 +6,7 @@ import com.chezley.onepiecetcg.domain.DeckFormat
 import com.chezley.onepiecetcg.domain.BanList
 import com.chezley.onepiecetcg.domain.BanViolation
 import com.chezley.onepiecetcg.domain.Rotation
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,12 +21,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import com.chezley.onepiecetcg.domain.DeckUndo
+import com.chezley.onepiecetcg.domain.Shortcuts
 import com.chezley.onepiecetcg.navigation.KeyboardShortcuts
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
@@ -59,6 +65,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -100,6 +107,13 @@ import com.chezley.onepiecetcg.ui.components.Badge
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.ChipRow
 import com.chezley.onepiecetcg.ui.components.RarityChips
+import com.chezley.onepiecetcg.ui.components.ListCursor
+import com.chezley.onepiecetcg.ui.components.PageKeys
+import com.chezley.onepiecetcg.ui.components.SearchShortcut
+import com.chezley.onepiecetcg.ui.components.keyCursor
+import com.chezley.onepiecetcg.ui.components.rememberListCursor
+import com.chezley.onepiecetcg.ui.components.reveal
+import com.chezley.onepiecetcg.ui.components.searchFieldKeys
 import com.chezley.onepiecetcg.ui.components.ColorDots
 import com.chezley.onepiecetcg.ui.components.QuantityStepper
 
@@ -115,7 +129,8 @@ private val OK_GREEN = Color(0xFF1F8A4C)
 fun DeckBuilderScreen(
     deckId: String,
     onBack: () -> Unit,
-    onOpenCard: (String) -> Unit,
+    /** Gets the card ID and the IDs of the cards listed (the card page's ← / →). */
+    onOpenCard: (String, List<String>) -> Unit,
     modifier: Modifier = Modifier,
     /** Opens a tournament decklist (event ID, index in its standings). */
     onOpenDecklist: (String, Int) -> Unit = { _, _ -> },
@@ -145,6 +160,54 @@ fun DeckBuilderScreen(
     val keysFree = !searchFocused && !renaming && artFor == null && tool == null
     LaunchedEffect(keysFree) {
         if (keysFree) KeyboardShortcuts.undoActions.collect { if (it == DeckUndo.KeyAction.UNDO) vm.undo() else vm.redo() }
+    }
+
+    // Keyboard: arrows mark a card of the pool or the deck, Enter opens it, + / − add or remove one, h opens Test hand,
+    // Ctrl+F searches the pool.
+    val list = rememberLazyListState()
+    val search = remember { FocusRequester() }
+    val shown = remember(s, tab, deckView) {
+        when {
+            tab == 0 -> vm.filteredPool(s)
+            deckView == DeckViewMode.GRID -> vm.deckGridLines(s).map { it.first }
+            else -> vm.deckLines(s).map { it.first }
+        }
+    }
+    val inGrid = tab == 1 && deckView == DeckViewMode.GRID
+    var gridColumns by remember { mutableIntStateOf(1) }
+    val openCard = { cardId: String -> onOpenCard(cardId, shown.map { it.id }) }
+    val cursor = rememberListCursor(
+        ids = { shown.map { it.id } },
+        columns = { if (inGrid) gridColumns else 1 },
+        // The cards are the last items of the list; the deck grid is one item, whose tiles scroll themselves into view.
+        reveal = { index ->
+            val total = list.layoutInfo.totalItemsCount
+            if (!inGrid) list.reveal(total - shown.size + index)
+            else if (list.layoutInfo.visibleItemsInfo.none { it.index == total - 1 }) list.scrollToItem(total - 1)
+        },
+        onOpen = { openCard(shown[it].id) },
+        onStep = { index, delta ->
+            val card = shown[index]
+            if (delta < 0) { if ((s.deck?.cards?.get(card.id) ?: 0) > 0) vm.remove(card) } else if (vm.canAdd(card)) vm.add(card)
+        },
+    )
+    PageKeys { key ->
+        if (key == Shortcuts.PageKey.TEST_HAND && s.deck?.cards?.isNotEmpty() == true) {
+            tool = "hand"
+            true
+        } else {
+            cursor.onKey(key)
+        }
+    }
+    SearchShortcut {
+        tab = 0
+        scope.launch {
+            // The search field is in the list: bring it back first.
+            withFrameNanos {}
+            if (list.layoutInfo.visibleItemsInfo.none { it.key == POOL_SEARCH_KEY }) list.scrollToItem(POOL_SEARCH_INDEX)
+            withFrameNanos {}
+            runCatching { search.requestFocus() }
+        }
     }
 
     Scaffold(
@@ -221,8 +284,8 @@ fun DeckBuilderScreen(
         }
         val count = s.deck?.mainDeckCount ?: 0
         val lines = vm.deckLines(s)
-        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item { Header(vm, s, count, onOpenCard, onPickArt = { artFor = it }) }
+        LazyColumn(Modifier.padding(padding).fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
+            item { Header(vm, s, count, openCard, onPickArt = { artFor = it }) }
             item { BanWarning(vm, s) }
             item {
                 TabRow(selectedTabIndex = tab) {
@@ -230,8 +293,8 @@ fun DeckBuilderScreen(
                     Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Deck ($count)") })
                 }
             }
-            if (tab == 0) poolSection(vm, s, onOpenCard) { searchFocused = it }
-            else deckSection(vm, s, lines, deckView, graph.settings::setDeckView, onOpenCard, onPickArt = { artFor = it })
+            if (tab == 0) poolSection(vm, s, openCard, cursor, search) { searchFocused = it }
+            else deckSection(vm, s, lines, deckView, graph.settings::setDeckView, openCard, cursor, { gridColumns = it }, onPickArt = { artFor = it })
         }
     }
 
@@ -301,16 +364,18 @@ private fun LazyListScope.poolSection(
     vm: DeckBuilderViewModel,
     s: DeckBuilderUiState,
     onOpenCard: (String) -> Unit,
+    cursor: ListCursor,
+    search: FocusRequester,
     onSearchFocus: (Boolean) -> Unit,
 ) {
     val pool = vm.filteredPool(s)
-    item {
+    item(key = POOL_SEARCH_KEY) {
         Column(Modifier.padding(16.dp, 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = s.query, onValueChange = vm::setQuery, singleLine = true,
                 placeholder = { Text("Name, number or type") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth().onFocusChanged { onSearchFocus(it.isFocused) },
+                modifier = Modifier.fillMaxWidth().onFocusChanged { onSearchFocus(it.isFocused) }.searchFieldKeys(search, onDown = cursor::start),
             )
             ChipRow(CategoryFilter.entries, s.category, { it.title }, { vm.setCategory(it ?: CategoryFilter.ALL) })
             RarityChips(vm.poolRarities(s), s.rarities, vm::setRarities)
@@ -328,7 +393,7 @@ private fun LazyListScope.poolSection(
         CardRow(card, vm.playRate(card), s.deck?.cards?.get(card.id) ?: 0, vm.canAdd(card, s),
             onAdd = { vm.add(card) }, onRemove = { vm.remove(card) },
             onAddMany = { vm.add(card, DeckRules.BULK_COPIES) }, onRemoveMany = { vm.remove(card, DeckRules.BULK_COPIES) },
-            onOpen = { onOpenCard(card.id) })
+            onOpen = { onOpenCard(card.id) }, modifier = Modifier.keyCursor(cursor.id == card.id))
         HorizontalDivider()
     }
 }
@@ -340,6 +405,8 @@ private fun LazyListScope.deckSection(
     view: DeckViewMode,
     onViewChange: (DeckViewMode) -> Unit,
     onOpenCard: (String) -> Unit,
+    cursor: ListCursor,
+    onGridColumns: (Int) -> Unit,
     onPickArt: (Card) -> Unit,
 ) {
     val issues = vm.issues(s)
@@ -379,34 +446,46 @@ private fun LazyListScope.deckSection(
         }
     }
     if (view == DeckViewMode.GRID) {
-        if (lines.isNotEmpty()) item { DeckGrid(vm, s, onOpenCard) }
+        if (lines.isNotEmpty()) item { DeckGrid(vm, s, onOpenCard, cursor, onGridColumns) }
         return
     }
     items(lines, key = { "deck-${it.first.id}" }) { (card, copies) ->
         CardRow(card, vm.playRate(card), copies, vm.canAdd(card, s), onAdd = { vm.add(card) }, onRemove = { vm.remove(card) },
             onAddMany = { vm.add(card, DeckRules.BULK_COPIES) }, onRemoveMany = { vm.remove(card, DeckRules.BULK_COPIES) },
             onOpen = { onOpenCard(card.id) }, printing = vm.printing(card, s), artSummary = vm.artSummary(card, s),
-            onPickArt = { onPickArt(card) })
+            onPickArt = { onPickArt(card) }, modifier = Modifier.keyCursor(cursor.id == card.id))
         HorizontalDivider()
     }
 }
+
+/** The card pool's search field in the deck builder's list: after the Leader, the ban list and the tabs. */
+private const val POOL_SEARCH_KEY = "pool-search"
+private const val POOL_SEARCH_INDEX = 3
 
 private val TILE_MIN = 52.dp
 private val TILE_GAP = 5.dp
 
 /** The deck as a grid of pictures, filled row by row, small enough that a whole deck fits on screen. */
 @Composable
-private fun DeckGrid(vm: DeckBuilderViewModel, s: DeckBuilderUiState, onOpenCard: (String) -> Unit) {
+private fun DeckGrid(
+    vm: DeckBuilderViewModel,
+    s: DeckBuilderUiState,
+    onOpenCard: (String) -> Unit,
+    cursor: ListCursor,
+    onColumns: (Int) -> Unit,
+) {
     val lines = vm.deckGridLines(s)
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         val columns = maxOf(1, ((maxWidth + TILE_GAP) / (TILE_MIN + TILE_GAP)).toInt())
+        LaunchedEffect(columns) { onColumns(columns) }
         val tileWidth: Dp = (maxWidth - TILE_GAP * (columns - 1)) / columns
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             lines.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
                     row.forEach { (card, copies) ->
                         DeckTile(card, copies, vm.printing(card, s), tileWidth, vm.canAdd(card, s),
-                            onAdd = { vm.add(card) }, onRemove = { vm.remove(card) }, onOpen = { onOpenCard(card.id) })
+                            onAdd = { vm.add(card) }, onRemove = { vm.remove(card) }, onOpen = { onOpenCard(card.id) },
+                            marked = cursor.id == card.id)
                     }
                 }
             }
@@ -425,8 +504,12 @@ private fun DeckTile(
     onAdd: () -> Unit,
     onRemove: () -> Unit,
     onOpen: () -> Unit,
+    /** The keyboard's arrows are on this card. */
+    marked: Boolean,
 ) {
-    Column(Modifier.width(width), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val intoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(marked) { if (marked) intoView.bringIntoView() }
+    Column(Modifier.width(width).bringIntoViewRequester(intoView).keyCursor(marked), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Box(Modifier.clickable(onClick = onOpen).semantics { contentDescription = "${card.name}, $copies copies" }) {
             CardImage(card, width = width, printing = printing, contentDescription = null)
             Text(
@@ -465,8 +548,9 @@ private fun CardRow(
     /** What the art button says: "SP", "2× Standard · 1× TR · 1× SP"; null for "Choose art". */
     artSummary: String? = null,
     onPickArt: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
             CardImage(card, width = 40.dp, printing = printing, contentDescription = null)
             Spacer(Modifier.width(10.dp))

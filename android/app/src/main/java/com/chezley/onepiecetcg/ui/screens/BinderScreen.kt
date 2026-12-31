@@ -61,6 +61,8 @@ import com.chezley.onepiecetcg.data.model.OwnedCard
 import com.chezley.onepiecetcg.domain.Binder
 import com.chezley.onepiecetcg.domain.BinderPocket
 import com.chezley.onepiecetcg.domain.PocketsPerPage
+import com.chezley.onepiecetcg.domain.Shortcuts
+import com.chezley.onepiecetcg.ui.components.PageKeys
 import com.chezley.onepiecetcg.ui.components.CardImage
 import com.chezley.onepiecetcg.ui.components.DropdownField
 import kotlinx.coroutines.launch
@@ -72,10 +74,11 @@ import kotlinx.coroutines.launch
  * owned art fills it. Port of the website's `BinderView.tsx` and the iOS
  * `BinderView`; logic in `domain/Binder.kt`.
  *
- * [onOpenCard] gets the card ID and the pocket's printing ID (null: standard art).
+ * [onOpenCard] gets the card ID, the pocket's printing ID (null: standard art)
+ * and the IDs of the binder's cards (the card page's ← / →).
  */
 @Composable
-fun BinderContent(owned: List<OwnedCard>, onOpenCard: (cardId: String, printing: String?) -> Unit, modifier: Modifier = Modifier) {
+fun BinderContent(owned: List<OwnedCard>, onOpenCard: (cardId: String, printing: String?, trail: List<String>) -> Unit, modifier: Modifier = Modifier) {
     val graph = AppGraph.get(LocalContext.current)
     val cards by remember { graph.cards.observeCards() }.collectAsState(initial = emptyList())
     val sets by remember { graph.cards.observeSets() }.collectAsState(initial = emptyList())
@@ -106,6 +109,20 @@ fun BinderContent(owned: List<OwnedCard>, onOpenCard: (cardId: String, printing:
     // A new set or layout starts on the first page.
     LaunchedEffect(set, pocketsPerPage, altArts, ownedOnly) { pager.scrollToPage(0) }
     val current = Binder.clampPage(pager.currentPage, pages.size)
+
+    // Keyboard: ← / → turn pages, Home / End go to the first / last. Counts from where a turn under way is going.
+    PageKeys { key ->
+        val from = Binder.clampPage(pager.targetPage, pages.size)
+        val target = when (key) {
+            Shortcuts.PageKey.LEFT -> from - 1
+            Shortcuts.PageKey.RIGHT -> from + 1
+            Shortcuts.PageKey.HOME -> 0
+            Shortcuts.PageKey.END -> pages.size - 1
+            else -> return@PageKeys false
+        }
+        scope.launch { pager.animateScrollToPage(Binder.clampPage(target, pages.size)) }
+        true
+    }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,7 +157,7 @@ fun BinderContent(owned: List<OwnedCard>, onOpenCard: (cardId: String, printing:
                 pockets = pages.getOrElse(index) { emptyList() },
                 pocketsPerPage = pocketsPerPage,
                 cardsById = cardsById,
-                onOpenCard = onOpenCard,
+                onOpenCard = { cardId, printing -> onOpenCard(cardId, printing, pockets.map { it.cardId }.distinct()) },
                 onPickArt = { cardId, printing -> graph.binderArt.set(printing, cardId) },
             )
         }

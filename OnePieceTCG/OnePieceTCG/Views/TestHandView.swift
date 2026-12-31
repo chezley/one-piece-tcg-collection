@@ -65,6 +65,8 @@ struct TestHandView: View {
             oddsSection
             customSection
         }
+        // Keyboard: n deals a new hand.
+        .pageKeys([.newHand]) { _ in deal() }
         .navigationTitle("Test hand")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

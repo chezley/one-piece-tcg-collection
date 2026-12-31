@@ -35,6 +35,10 @@ struct DeckBuilderView: View {
     @Environment(\.openURL) private var openURL
     /// Card whose detail page is shown (tap a card's image or name).
     @State private var detailCard: Card?
+    /// The card the arrow keys are on, and the deck grid's width (for its columns).
+    @State private var markedID: String?
+    @State private var gridWidth: CGFloat = 0
+    @FocusState private var isSearchFocused: Bool
     private let repository: DeckRepository
 
     init(deck: Deck, repository: DeckRepository, playRates: PlayRateStore = .shared) {
@@ -43,10 +47,67 @@ struct DeckBuilderView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            builder
+                // Keyboard: arrows mark a card of the pool or the deck, Return opens it, + / − add or remove one, h opens Test hand.
+                .pageKeys(Shortcuts.PageKey.list + [.testHand], enabled: !isCovered) { press($0, proxy: proxy) }
+                // ⌘F: the search field is in the list, so bring it back before focusing it.
+                .searchShortcut {
+                    proxy.scrollTo(Self.searchID)
+                    DispatchQueue.main.async { isSearchFocused = true }
+                }
+        }
+    }
+
+    // MARK: - Keyboard
+
+    private static let searchID = "pool-search"
+
+    /// A sheet or alert is open over the builder.
+    private var isCovered: Bool {
+        isTestingHand || isCheckingHealth || isComparing || isPrepping || isSharingImage || isRenaming || artCard != nil
+    }
+
+    private var showsDeckGrid: Bool {
+        tab == .deck && (DeckViewMode(rawValue: deckViewRaw) ?? .grid) == .grid
+    }
+
+    /// The cards listed below the tabs, in order.
+    private var shownCards: [Card] {
+        if tab == .pool { return model.filteredPool }
+        return showsDeckGrid ? model.deckGridCards.map(\.card) : model.deckCards.map(\.card)
+    }
+
+    private func press(_ key: Shortcuts.PageKey, proxy: ScrollViewProxy) {
+        if key == .testHand {
+            isTestingHand = !model.deckCards.isEmpty
+            return
+        }
+        let cards = shownCards
+        let current = cards.firstIndex { $0.id == markedID }
+        switch key {
+        case .open:
+            if let current { detailCard = cards[current] }
+        case .add:
+            if let current, model.canAdd(cards[current]) { model.add(cards[current]) }
+        case .remove:
+            if let current, model.copies(of: cards[current]) > 0 { model.remove(cards[current]) }
+        default:
+            let columns = showsDeckGrid
+                ? Shortcuts.gridColumns(width: gridWidth, minimum: Self.tileWidth, spacing: Self.tileSpacing) : 1
+            guard let next = Shortcuts.nextItemIndex(count: cards.count, columns: columns, current: current, direction: key) else { return }
+            markedID = cards[next].id
+            proxy.scrollTo(cards[next].id)
+        }
+    }
+
+    // MARK: - Page
+
+    private var builder: some View {
         List {
             Section { header }
             banSection
-            Section { searchField }
+            Section { searchField.id(Self.searchID) }
             Section {
                 Picker("View", selection: $tab) {
                     ForEach(Tab.allCases) { tab in
@@ -161,7 +222,7 @@ struct DeckBuilderView: View {
             }
         }
         .navigationDestination(item: $detailCard) { card in
-            CardDetailView(card: card, playRates: model.playRates)
+            CardDetailView(card: card, playRates: model.playRates, trail: { shownCards.map(\.id) })
         }
         .safeAreaInset(edge: .bottom) {
             if let message = model.errorMessage {
@@ -267,6 +328,7 @@ struct DeckBuilderView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
+                .focused($isSearchFocused)
                 .accessibilityLabel("Search the card pool")
             if !model.searchText.isEmpty {
                 Button {
@@ -312,6 +374,7 @@ struct DeckBuilderView: View {
                     onRemoveMany: { model.remove(card, copies: DeckRules.bulkCopies) },
                     onOpen: { detailCard = card }
                 )
+                .keyCursor(markedID == card.id)
             }
         }
     }
@@ -366,7 +429,7 @@ struct DeckBuilderView: View {
         }
         if (DeckViewMode(rawValue: deckViewRaw) ?? .grid) == .grid && !model.deckCards.isEmpty {
             Section(categoryBreakdown) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 52, maximum: 90), spacing: 5)], spacing: 6) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.tileWidth, maximum: 90), spacing: Self.tileSpacing)], spacing: 6) {
                     ForEach(model.deckGridCards) { entry in
                         DeckTile(
                             card: entry.card,
@@ -377,8 +440,10 @@ struct DeckBuilderView: View {
                             onRemove: { model.remove(entry.card) },
                             onOpen: { detailCard = entry.card }
                         )
+                        .keyCursor(markedID == entry.card.id)
                     }
                 }
+                .readWidth($gridWidth)
                 .padding(.vertical, 4)
             }
         } else {
@@ -403,9 +468,14 @@ struct DeckBuilderView: View {
                     onPickArt: { artCard = entry.card },
                     onOpen: { detailCard = entry.card }
                 )
+                .keyCursor(markedID == entry.card.id)
             }
         }
     }
+
+    /// The deck grid's smallest tile and the gap between tiles.
+    private static let tileWidth: CGFloat = 52
+    private static let tileSpacing: CGFloat = 5
 
     private var categoryBreakdown: String {
         var totals: [String: Int] = [:]
